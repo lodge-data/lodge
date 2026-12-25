@@ -594,7 +594,9 @@ def _sentence(
     if cause.change == "grant_added":
         return f"{subject.name} was given {names.name(cause.key_id or cause.dimension_id)}"
     if cause.change == "requirement_changed":
-        labels = ", ".join(names.name(key) for key in keys) or "the same keys"
+        labels = ", ".join(names.name(key) for key in keys)
+        if not labels:
+            return f"What someone needs to open {record} was worked out again"
         return f"{record} changed what opens it: {labels}"
     if cause.change == "value_changed":
         return f"Updated {cause.name} on {record}"

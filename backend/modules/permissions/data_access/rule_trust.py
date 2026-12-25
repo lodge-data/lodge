@@ -7,8 +7,12 @@ version reads the same content as the last one anybody confirmed, and the
 person saving it may confirm it, its confirmations become theirs in the same
 transaction.
 
-An edit that reads anything else (another field, another link, another record
-type, or a different choice of records by type) carries nothing and asks.
+An edit that only adds a property read from the records the rule selects keeps the
+sheets that write other record types: none of them can set it. It asks
+again for the sheets that write the selected types, and for the records.
+
+An edit that reads anything else (another link, another record type, or a
+different choice of records) carries nothing and asks.
 """
 
 from __future__ import annotations
@@ -73,8 +77,27 @@ def reads_of(rule: ClassificationRule | GrantRule) -> frozenset[str]:
     return frozenset(reads)
 
 
+def _adds_only_own_fields(
+    before: ClassificationRule | GrantRule, after: ClassificationRule | GrantRule
+) -> bool:
+    """Whether ``after`` reads all ``before`` did plus only properties of the records it selects.
+
+    The selected types must be named, or any sheet could write the new property.
+    """
+    if not isinstance(before, ClassificationRule) or not isinstance(after, ClassificationRule):
+        return False
+    if not after.selector.entity_types or not reads_of(before) < reads_of(after):
+        return False
+    fields = {
+        expression.model_dump_json()
+        for expression in _expressions(after)
+        if isinstance(expression, FieldValues) and expression.path[0] == "properties"
+    }
+    return reads_of(after) - reads_of(before) <= fields
+
+
 def _counted_before(session: Session, stored: StoredRule) -> list[uuid.UUID]:
-    """The last confirmed version's approvals that still counted, if it read the same.
+    """The last confirmed version's approvals that still counted and cover this version.
 
     Withdrawn approvals are not carried, and a version whose approvals were all
     withdrawn is not skipped for an older one: withdrawing is a decision. An
@@ -83,9 +106,12 @@ def _counted_before(session: Session, stored: StoredRule) -> list[uuid.UUID]:
     rows = (
         session.execute(
             text(
-                "SELECT id,actor_id,rule_definition,completed_at,revoked_at "
-                "FROM access_input_approvals WHERE project_id=:p AND rule_id=:r "
-                "AND rule_version=(SELECT max(rule_version) FROM access_input_approvals "
+                "SELECT a.id,a.actor_id,a.rule_definition,a.completed_at,a.revoked_at,"
+                "m.mapping_config->>'entity_type' AS writes "
+                "FROM access_input_approvals a LEFT JOIN tabular_ontology_mappings m "
+                "ON a.source_kind='mapping' AND m.id=a.mapping_id AND m.project_id=a.project_id "
+                "WHERE a.project_id=:p AND a.rule_id=:r "
+                "AND a.rule_version=(SELECT max(rule_version) FROM access_input_approvals "
                 "WHERE project_id=:p AND rule_id=:r AND rule_version<:v)"
             ),
             {"p": stored.project_id, "r": stored.id, "v": stored.version},
@@ -100,7 +126,11 @@ def _counted_before(session: Session, stored: StoredRule) -> list[uuid.UUID]:
     except RuleError:
         return []
     if reads_of(earlier.rule) != reads_of(stored.rule):
-        return []
+        if not _adds_only_own_fields(earlier.rule, stored.rule):
+            return []
+        # An unknown type, and the records confirmed as they were, may hold the new property.
+        selected = stored.rule.selector.entity_types
+        rows = [row for row in rows if row["writes"] and row["writes"] not in selected]
     needs = input_needs(session, earlier)
     authorized: dict[uuid.UUID | None, bool] = {None: True}
     counted = []
@@ -169,7 +199,7 @@ def carry_confirmations(session: Session, actor: Actor, stored: StoredRule) -> i
                 "source_kind": row.source_kind,
                 "mapping_id": str(row.mapping_id) if row.mapping_id else None,
                 "version": stored.version,
-                "reason": "rule_edit_reads_the_same",
+                "reason": "rule_edit_keeps_what_was_confirmed",
             },
             required=True,
             defer_commit=True,

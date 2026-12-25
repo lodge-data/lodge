@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import uuid
 from collections.abc import Callable
 from functools import partial
@@ -42,8 +43,12 @@ logger = logging.getLogger(__name__)
 
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 # Reads a client sends as POST that are not in the public manifest. Each reads
-# only: a cohort body too long for a query string.
-_REVIEWED_READ_POSTS = frozenset({("POST", "/api/ontology/entities/page")})
+# only: a cohort or a record set too long for a query string. The history of a
+# record set is asked for by Lodge and, under its own prefix, by a published app.
+_REVIEWED_READ_POSTS = re.compile(
+    r"/api/ontology/entities/page"
+    r"|/api/(?:ontology|public-apps/[^/]+)/value-history/records(?:/batch)?"
+)
 _EXPORT_WORDS = ("export", "download")
 
 
@@ -69,7 +74,7 @@ def refusal(request: Request) -> str | None:
         and all(scope.startswith("read:") for scope in operation["scopes"])
     ):
         return None
-    if (method, path) in _REVIEWED_READ_POSTS:
+    if method == "POST" and _REVIEWED_READ_POSTS.fullmatch(path):
         return None
     return "change anything"
 

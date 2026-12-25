@@ -73,7 +73,7 @@ export function HiddenRecordsCard({
     );
   }, [data]);
 
-  const confirm = useCallback(
+  const confirmOne = useCallback(
     async (sheet: WaitingSheet) => {
       setBusy(sheet.key);
       setNotes((current) => ({ ...current, [sheet.key]: "" }));
@@ -91,15 +91,31 @@ export function HiddenRecordsCard({
           window.dispatchEvent(new Event(SHEET_CONFIRMED_EVENT));
       } catch (cause) {
         setNotes((current) => ({ ...current, [sheet.key]: messageOf(cause) }));
+      }
+    },
+    [context],
+  );
+  /** One at a time, so each sheet keeps its own answer and one refusal stops no other. */
+  const confirm = useCallback(
+    async (sheets: WaitingSheet[]) => {
+      try {
+        for (const sheet of sheets) await confirmOne(sheet);
       } finally {
         setBusy(null);
         reload();
       }
     },
-    [context, reload],
+    [confirmOne, reload],
   );
 
   if (!visible || !data || (!hasWaitingSheets(data) && !error)) return null;
+  // A sheet that hides records changed something: it is looked at on its own.
+  const routine = data.sheets.filter(
+    (sheet) =>
+      sheet.state === "needs_confirmation" &&
+      sheet.can_confirm &&
+      sheet.records === 0,
+  );
   const heading =
     data.hidden === 0
       ? i18nT("Sheet updates are waiting for confirmation")
@@ -168,11 +184,26 @@ export function HiddenRecordsCard({
             </span>
           ) : null}
         </div>
-        <p className="text-caption text-muted-foreground">
-          {i18nT(
-            "Held until confirmed because access rules depend on these sheets.",
-          )}
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-caption text-muted-foreground">
+            {i18nT(
+              "Held until confirmed because access rules depend on these sheets.",
+            )}
+          </p>
+          {routine.length > 1 ? (
+            <Button
+              type="button"
+              size="sm"
+              disabled={busy !== null}
+              onClick={() => void confirm(routine)}
+              className="rounded-md"
+            >
+              {busy !== null
+                ? i18nT("Confirming…")
+                : i18nT("Confirm all {count}", { count: routine.length })}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       {error ? <ErrorNote>{error}</ErrorNote> : null}
@@ -189,8 +220,9 @@ export function HiddenRecordsCard({
               key={sheet.key}
               sheet={sheet}
               busy={busy === sheet.key}
+              waiting={busy !== null}
               note={notes[sheet.key] ?? ""}
-              onConfirm={() => void confirm(sheet)}
+              onConfirm={() => void confirm([sheet])}
             />
           ))}
         </div>
@@ -215,11 +247,14 @@ export function HiddenRecordsCard({
 function SheetRow({
   sheet,
   busy,
+  waiting,
   note,
   onConfirm,
 }: {
   sheet: WaitingSheet;
   busy: boolean;
+  /** Another confirmation is still being sent. */
+  waiting: boolean;
   note: string;
   onConfirm: () => void;
 }) {
@@ -302,7 +337,7 @@ function SheetRow({
             <Button
               type="button"
               size="sm"
-              disabled={busy}
+              disabled={waiting}
               onClick={onConfirm}
               className="rounded-md"
             >

@@ -496,8 +496,11 @@ content as the last version anybody confirmed, and the person saving it may
 confirm the rule, its approvals carry to the new version as that person's own,
 in the same transaction (`rule_trust.carry_confirmations`). Turning a rule
 off and on, changing the keys it gives or the values it compares a field with
-all read the same content. Reading another field, identifier, link or
-record type does not, and asks again. Carrying reviews nothing: each record
+all read the same content. When a classification rule that names its record
+types reads what it did plus another property of those records, the sheets that
+write other record types carry, because none of them can set that property. The
+sheets that write the selected types, and the records confirmed as they were,
+ask again. Reading another identifier, link or record type carries nothing. Carrying reviews nothing: each record
 keeps the digest it was confirmed with, so a record changed since, or never
 confirmed, is still held, and a mapping is carried only while it is as confirmed.
 Withdrawing a mapping's approval withdraws every one that rule version holds for
@@ -1581,7 +1584,8 @@ Theo Harlan now" button.
   exactly what each person would open after the change, record by record, and
   its "View as" button shows what they open today.
 - **Read only, everywhere.** Every request of a session runs as the viewed
-  person. Reads pass, as do the read-only operations a client sends as POST.
+  person. Reads pass, as do the read-only operations a client sends as POST,
+  such as the history of a set of records in Lodge or in a published app.
   Any other write, and any export or download, is refused with "You are
   viewing as Theo Harlan, so you cannot change anything." The database
   transaction is read only as well, so a write the request check did not

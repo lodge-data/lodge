@@ -5,7 +5,8 @@ were renamed and edited. Each of those ended every confirmation, refreshes were
 refused, and a person had to notice and confirm the same sheet again.
 
 These tests pin what keeps a confirmation (a column the mapping does not read,
-a pause, a rule edit that reads the same content), what still ends it (a
+a pause, a rule edit that reads the same content or one more property the sheet
+cannot write), what still ends it (a
 mapping that writes something else, a rule that reads something else, a
 withdrawal, an unreviewed change to a record), and that a sheet which does need
 confirming is listed before anything stops.
@@ -47,6 +48,7 @@ from backend.modules.permissions.data_access.admin_writes import authorize_admin
 from backend.modules.permissions.data_access.authority import Actor
 from backend.modules.permissions.data_access.governance_worker import drain
 from backend.modules.permissions.data_access.input_approvals import (
+    approve_mapping_inputs,
     current_approvals,
     revoke_input_approval,
 )
@@ -72,6 +74,7 @@ from backend.tests.integration.access.test_access_source_trust import (
     _governed_people,
     _held,
     _sheet,
+    _sync,
 )
 from backend.tests.support.data_access import AccessFixture
 from backend.tests.support.data_access import access_fixture as access_fixture
@@ -326,6 +329,96 @@ def test_a_rule_that_follows_another_link_asks_again_before_anything_stops(owner
     assert sheet["updates_paused"] is False
     assert _confirm(engine, owner_engine, f, sheet["key"])["confirmed"] == 1
     assert _waiting(engine, f)["sheets"] == []
+
+
+def _second_sheet(owner_engine, f: AccessFixture, mapping_id: uuid.UUID, writes: str):
+    """Another synced sheet of the same table shape, making records of type ``writes``."""
+    with Session(owner_engine) as session:
+        first = session.get(TabularOntologyMapping, mapping_id)
+        table = DataTable(
+            project_id=f.project,
+            tenant_id=f.tenant,
+            display_name="Clubs",
+            pg_table_name=f"clubs_{uuid.uuid4().hex}",
+        )
+        session.add(table)
+        session.flush()
+        revision = _sync(session, f, table.id)
+        second = TabularOntologyMapping(
+            project_id=f.project,
+            tenant_id=f.tenant,
+            datatable_id=table.id,
+            name="Clubs",
+            status="active",
+            schema_fingerprint=first.schema_fingerprint,
+            mapping_config={"entity_type": writes, "property_mappings": []},
+        )
+        session.add(second)
+        session.commit()
+        return second.id, revision
+
+
+def test_reading_one_more_property_asks_only_for_the_sheets_that_can_write_it(
+    engine, owner_engine, access_fixture
+):
+    """One added property used to end every sheet's confirmation, 28 at once."""
+    f = access_fixture
+    _, people, revision = _sheet(owner_engine, f)
+    rule_id = _governed_people(owner_engine, f, people, revision)
+    clubs, clubs_revision = _second_sheet(owner_engine, f, people, "club")
+    plays = RelatedValues(
+        path=(RelationshipStep(relationship_type="plays_for", direction="outgoing"),),
+        value=FieldValues(path=("properties", "team")),
+    )
+
+    def read_also(*values):
+        with Session(owner_engine) as session:
+            rule = get_rule(session, f.project, rule_id).rule
+        scope = rule.scopes[0]
+        _save(
+            engine,
+            f,
+            rule_id,
+            rule=rule.model_copy(
+                update={
+                    "scopes": (
+                        *rule.scopes,
+                        *(scope.model_copy(update={"values": value}) for value in values),
+                    )
+                }
+            ),
+        )
+        drain(lambda: Session(owner_engine))
+
+    def trusted() -> set[uuid.UUID]:
+        with Session(owner_engine) as session:
+            ids = current_approvals(session, get_rule(session, f.project, rule_id))
+            return set(
+                session.scalars(
+                    text(
+                        "SELECT mapping_id FROM access_input_approvals "
+                        "WHERE id=ANY(:ids) AND mapping_id IS NOT NULL"
+                    ),
+                    {"ids": ids},
+                )
+            )
+
+    read_also(plays)
+    with _as_owner(engine, f) as (session, actor):
+        stored = get_rule(session, f.project, rule_id)
+        for sheet in ((people, revision), (clubs, clubs_revision)):
+            approve_mapping_inputs(session, f.project, actor, stored, *sheet)
+        session.commit()
+    drain(lambda: Session(owner_engine))
+    assert trusted() == {people, clubs}
+
+    read_also(FieldValues(path=("properties", "region")))
+    assert trusted() == {clubs}
+    assert [sheet["mapping_id"] for sheet in _waiting(engine, f)["sheets"]] == [str(people)]
+
+    # Another link can read what any sheet writes: every sheet is asked for.
+    read_also(plays.model_copy(update={"value": RecordIdentity()}))
+    assert trusted() == set()
 
 
 def _confirm_twice(owner_engine, approval_id: uuid.UUID) -> uuid.UUID:

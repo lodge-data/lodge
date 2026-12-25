@@ -367,9 +367,45 @@ def test_requests_are_audited_and_writes_and_exports_refused(engine, owner_engin
     ]
 
 
+def test_record_history_answers_while_viewing_as_someone(
+    engine, owner_engine, coached, monkeypatch
+):
+    """The history route runs in the session's read-only transaction, as the viewed person."""
+    from contextlib import nullcontext
+
+    from backend.api.ontology import value_history
+
+    f, ids, _ = coached
+    started = _start(engine, owner_engine, f, Subject(kind="user", subject_id=ids["theo"]))
+    row = _row(owner_engine, started.row.id)
+    viewed = viewed_principal(Session(owner_engine), row)
+    assert viewed is not None
+    request = _request("POST", "/api/ontology/value-history/records")
+    with _viewing(engine, f, row, viewed.database) as session:
+        visible = session.scalars(
+            text("SELECT id FROM entities WHERE project_id=:p"), {"p": f.project}
+        ).all()
+        assert visible
+        monkeypatch.setattr(value_history, "get_session", lambda: nullcontext(session))
+        answer = value_history.post_record_set_history(
+            value_history.RecordSetHistoryRequest(entity_ids=[visible[0]]), request, viewed.user
+        )
+    assert answer["count_now"] >= 1
+
+
 def test_refusal_admits_reads_and_reviewed_read_posts():
     assert guard.refusal(_request("GET", "/api/ontology/entities")) is None
     assert guard.refusal(_request("POST", "/api/ontology/entities/page")) is None
+    # "Record history" in an app, and in Lodge, asks for its records in a body.
+    for prefix in ("/api/ontology", "/api/public-apps/exapp_1"):
+        for path in ("records", "records/batch"):
+            history = f"{prefix}/value-history/{path}"
+            assert guard.refusal(_request("POST", history)) is None
+            assert guard.refusal(_request("DELETE", history)) == "change anything"
+        assert guard.refusal(_request("POST", f"{prefix}/value-history")) == "change anything"
+    assert guard.refusal(_request("POST", "/api/public-apps/a/b/value-history/records")) == (
+        "change anything"
+    )
     assert guard.refusal(_request("DELETE", "/api/ontology/entities/x")) == "change anything"
     assert guard.refusal(_request("GET", "/api/documents/x", b"download=1")) == (
         "export or download data"

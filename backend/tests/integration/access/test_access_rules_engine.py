@@ -1,5 +1,6 @@
 """Rules decide who sees which record, end to end through the database policies."""
 
+import importlib
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -427,6 +428,24 @@ def test_a_branch_copy_does_not_take_the_record_from_its_manager(
         assert session.scalar(
             text("SELECT count(*) FROM entities WHERE id = :id"), {"id": athlete_id}
         )
+
+    # The upgrade rechecks what earlier evaluations stored: only the rule that
+    # keys a record by the record itself, once.
+    recheck = importlib.import_module("backend.migrations.versions.0981_recheck_identity_rules")
+    with Session(owner_engine) as session:
+        for _ in range(2):
+            session.execute(text(recheck._REAPPLY))
+        session.commit()
+        queued = session.scalars(
+            text(
+                "SELECT r.name FROM access_work w JOIN access_rules r ON r.id=w.rule_id "
+                "WHERE w.project_id=:p AND w.kind='rule_apply' AND w.status='queued'"
+            ),
+            {"p": f.project},
+        ).all()
+    assert queued == ["Athlete"]
+    _run(owner_engine)
+    assert "Athlete A1" in _visible(engine, f)
 
 
 def _job(owner_engine, project, kind, payload):

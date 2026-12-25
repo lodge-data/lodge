@@ -135,4 +135,24 @@ describe("HiddenRecordsCard", () => {
     expect(html).toContain("Confirm this sheet");
     expect(html).not.toContain("Confirm and show them");
   });
+
+  it("offers one button for sheets that hid nothing, and leaves the rest", () => {
+    const sheet = WAITING.sheets[0]!;
+    const quiet = (key: string, more = {}) => ({
+      ...sheet,
+      key,
+      records: 0,
+      types: [],
+      held: [],
+      ...more,
+    });
+    const show = (sheets: WaitingSheets["sheets"]) => {
+      state.data = { ...WAITING, sheets };
+      return render();
+    };
+    expect(
+      show([quiet("a"), quiet("b"), quiet("c", { can_confirm: false }), sheet]),
+    ).toContain("Confirm all 2");
+    expect(show([quiet("a"), sheet])).not.toContain("Confirm all");
+  });
 });

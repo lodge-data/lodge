@@ -67,9 +67,11 @@ after it is merged to Main.
 
 A person confirms once, signed in, a sheet that access rules read. The
 confirmation lasts through every later sync, new columns, a pause, a rename and
-rule edits that read the same content. It is needed again only when the sheet
-writes something else, a rule reads something else, or whoever confirmed it no
-longer holds the authority. Do not tell a person to confirm on every sync, and
+rule edits that read the same content. A rule edit that only reads one more
+property of the records it selects asks again for the sheets that write those
+records, not for the others. It is needed again only when the sheet writes
+something else, a rule reads something else that sheet could write, or whoever
+confirmed it no longer holds the authority. Do not tell a person to confirm on every sync, and
 do not confirm for them.
 
 Record-level access, project roles, membership and person-record links can be
