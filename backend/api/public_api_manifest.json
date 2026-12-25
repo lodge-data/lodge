@@ -478,8 +478,8 @@
         "scripts/check-guidance-build-context.sh"
       ],
       "review": {
-        "sha256": "f480c0b7557c807fafaad58f1b9f5694ae1525811072fb86b4351973dc3db5b0",
-        "reason": "Dockerfile now copies LICENSE and creates the self-host secrets directory in the community stage; agent operating instructions are unaffected"
+        "sha256": "6a640b01f98ffc34dd7e5e4c96c49481b20bb0a397bf1f259535aa3434e525c0",
+        "reason": "Dockerfile now copies the realtime service into the self-host community stage and creates its token directory; the hosted image and the release workflow are unchanged, so the operating instructions are unaffected."
       }
     },
     "access": {

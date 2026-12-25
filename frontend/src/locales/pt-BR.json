@@ -10658,7 +10658,7 @@
   "Each connection holds its own sign-in": "Cada conexão guarda o próprio login",
   "Each key is shown with the rule or grant that gave it.": "Cada chave é exibida com a regra ou a concessão que a deu.",
   "Each label is one clearance a person can hold.": "Cada rótulo é uma autorização que uma pessoa pode ter.",
-  "Each organization's administrators connect its AI on this page. Lodge-managed provider keys are under Providers.": "Os administradores de cada organização conectam a IA dela nesta página. As chaves de provedor gerenciadas pelo Lodge ficam em Provedores.",
+  "Organizations without their own AI use this model. Keys for every provider are under Providers.": "As organizações sem IA própria usam este modelo. As chaves de todos os provedores ficam em Provedores.",
   "Each person reads this project's data as themselves:": "Cada pessoa lê os dados deste projeto como ela mesma:",
   "Each pipeline's Predict step for this model runs the version you choose from its next run on. Its triggers stay as they are.": "O passo Prever de cada pipeline para este modelo executa a versão que você escolher a partir da próxima execução. Os gatilhos dele continuam como estão.",
   "Each position is written with the date it began, and the map keeps the history. Undated coordinates are refused.": "Cada posição é gravada com a data em que começou, e o mapa mantém o histórico. Coordenadas sem data são recusadas.",

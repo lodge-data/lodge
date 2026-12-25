@@ -1,4 +1,4 @@
-"""Create this install's secret key on first boot, once.
+"""Create this install's generated secrets on first boot, once.
 
 Usage:
     python -m backend.scripts.ops.ensure_secret_key
@@ -6,7 +6,9 @@ Usage:
 Writes a random key to the path in ``LODGE_SECRET_KEY_DEFAULT_FILE`` when that
 file does not exist. ``backend.core.settings.config_secrets`` reads the file only
 when no ``LODGE_SECRET_KEY``, ``LODGE_SECRET_KEY_FILE`` or
-``LODGE_SECRET_KEY_REF`` is set, so nothing is generated when one is.
+``LODGE_SECRET_KEY_REF`` is set, so nothing is generated when one is. The token
+the API and the realtime service share works the same way, under
+``LODGE_REALTIME_SERVICE_TOKEN``.
 
 Runs before any other Lodge process and must not import ``backend.config``,
 which refuses to load without a key.
@@ -21,13 +23,13 @@ import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
-_EXPLICIT_SOURCES = ("LODGE_SECRET_KEY", "LODGE_SECRET_KEY_FILE", "LODGE_SECRET_KEY_REF")
 
-
-def ensure_secret_key(env: Mapping[str, str]) -> bool:
-    """Return True only when a new key was written."""
-    default_file = env.get("LODGE_SECRET_KEY_DEFAULT_FILE", "").strip()
-    if not default_file or any(env.get(name, "").strip() for name in _EXPLICIT_SOURCES):
+def ensure_secret_key(env: Mapping[str, str], name: str = "LODGE_SECRET_KEY") -> bool:
+    """Return True only when a new value was written for the setting ``name``."""
+    default_file = env.get(f"{name}_DEFAULT_FILE", "").strip()
+    if not default_file or any(
+        env.get(source, "").strip() for source in (name, f"{name}_FILE", f"{name}_REF")
+    ):
         return False
     path = Path(default_file)
     if path.exists():
@@ -53,6 +55,7 @@ def ensure_secret_key(env: Mapping[str, str]) -> bool:
 def main() -> int:
     if ensure_secret_key(os.environ):
         print("Generated a secret key for this install. Back it up with the database.")
+    ensure_secret_key(os.environ, "LODGE_REALTIME_SERVICE_TOKEN")
     return 0
 
 

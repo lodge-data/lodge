@@ -490,3 +490,10 @@ select:not([multiple]):not(.appearance-none):is(
   background-color: var(--selection-fill);
   box-shadow: inset 0 0 0 1px var(--selection-border-strong), var(--selection-shadow);
 }
+
+/* The spreadsheet types through this empty, off-screen editor. Chrome lays it
+   out with no height when its tab loads in the background (inert), keeps that
+   after the tab is shown, and then drops every keystroke. */
+[data-u-comp="editor"][contenteditable="true"] {
+  min-height: 1px;
+}

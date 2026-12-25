@@ -33,6 +33,7 @@ def test_core_compose_runs_community_edition_on_minimal_topology() -> None:
         "worker",
         "scheduler",
         "sandbox-runner",
+        "realtime",
     }
 
     for svc_name in ("migrate", "api", "worker", "scheduler"):
@@ -48,7 +49,7 @@ def test_core_compose_runs_community_edition_on_minimal_topology() -> None:
     for svc_name in ("migrate", "api", "sandbox-runner"):
         assert services[svc_name]["build"]["target"] == "community"
 
-    for svc_name in ("db", "migrate", "api", "worker", "scheduler", "sandbox-runner"):
+    for svc_name in ("db", "migrate", "api", "worker", "scheduler", "sandbox-runner", "realtime"):
         assert services[svc_name]["pull_policy"] == "missing"
         assert "ghcr.io/lodge-data/" in services[svc_name]["image"]
 
@@ -81,8 +82,28 @@ def test_core_compose_generates_its_secret_key_and_shares_it_with_lodge_services
     command = services["migrate"]["command"][-1]
     assert command.index("ops.ensure_secret_key") < command.index("alembic")
     # The sandbox runs project code, so it never sees the key.
-    for svc_name in ("db", "redis", "sandbox-runner"):
+    for svc_name in ("db", "redis", "sandbox-runner", "realtime"):
         assert "lodge-secrets" not in str(services[svc_name]), svc_name
+
+
+def test_core_compose_serves_live_editing_on_the_api_port() -> None:
+    services = _load_core_compose()["services"]
+    realtime = services["realtime"]
+    assert "ports" not in realtime
+    assert realtime["image"] == services["api"]["image"]
+
+    env = services["api"]["environment"]
+    assert env["LODGE_REALTIME_HOCUSPOCUS_WS_URL"].endswith(":-same-origin}")
+    assert env["LODGE_REALTIME_PROXY_URL"] == "ws://realtime:1234"
+
+    token = "/var/lib/lodge-realtime/token"
+    assert env["LODGE_REALTIME_SERVICE_TOKEN_DEFAULT_FILE"] == token
+    assert realtime["environment"]["REALTIME_SERVICE_TOKEN_FILE"] == token
+    mount = "realtime_token:/var/lib/lodge-realtime"
+    assert mount in services["migrate"]["volumes"]
+    for svc_name in ("api", "worker", "scheduler", "realtime"):
+        assert f"{mount}:ro" in services[svc_name]["volumes"], svc_name
+    assert "lodge-realtime" not in str(services["sandbox-runner"])
 
 
 def test_env_example_keeps_core_stack_defaults_that_work_on_plain_http() -> None:

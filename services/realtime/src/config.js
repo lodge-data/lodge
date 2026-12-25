@@ -1,7 +1,11 @@
+import { readFileSync } from "node:fs";
+
 export function readConfig(env = process.env) {
   return {
     serviceToken:
-      env.REALTIME_SERVICE_TOKEN || env.LODGE_REALTIME_SERVICE_TOKEN || "",
+      env.REALTIME_SERVICE_TOKEN ||
+      env.LODGE_REALTIME_SERVICE_TOKEN ||
+      readToken(env.REALTIME_SERVICE_TOKEN_FILE),
     apiBaseUrl: trimTrailingSlash(
       env.REALTIME_API_BASE_URL || "http://api:8000",
     ),
@@ -9,6 +13,10 @@ export function readConfig(env = process.env) {
     address: env.REALTIME_ADDRESS || "0.0.0.0",
     quiet: env.REALTIME_QUIET === "true",
   };
+}
+
+function readToken(path) {
+  return path ? readFileSync(path, "utf8").trim() : "";
 }
 
 function trimTrailingSlash(value) {

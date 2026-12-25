@@ -67,34 +67,26 @@ class TestExecuteRejections:
         ).first()
         assert existed is None
 
-    def test_runtime_failure_message_scrubbed(
+    def test_runtime_failure_repeats_only_the_authors_own_words(
         self,
         db_session: Session,
         project: Project,
     ) -> None:
-        """When the SELECT parses cleanly AND clears the cross-
-        project guard but Postgres rejects it at execution
-        (e.g. missing column on a real upstream table), the
-        TransformExecutionError must carry a generic message -
-        raw psycopg2 text would leak schema / column / search-
-        path names into HTTP responses."""
+        """When the SELECT clears the guards but Postgres rejects it (e.g. a
+        misspelled column on a real table), the author is told which name is
+        wrong. Postgres's hint names real columns, and the raw text carries
+        the statement and output relation, so neither may be passed on."""
         upstream_pg = project_pg_name(project, "rt_err_up")
         make_pg_table(db_session, upstream_pg, [{"id": 1, "label": "x"}])
         t = seed_transform(
             db_session,
             project,
             display_name="bad_runtime",
-            source_code=f'SELECT no_such_column FROM "{upstream_pg}"',
+            source_code=f'SELECT labell FROM "{upstream_pg}"',
         )
         with pytest.raises(TransformExecutionError) as excinfo:
             execute_sql_transform(db_session, t)
-        assert "see server logs" in str(excinfo.value)
-        # Raw psycopg2 text would include words like
-        # 'relation', 'does not exist', 'no_such_column'.
-        # Confirm scrubbing.
-        msg = str(excinfo.value)
-        assert "no_such_column" not in msg
-        assert "does not exist" not in msg
+        assert str(excinfo.value) == ('transform execution failed: column "labell" does not exist')
         assert excinfo.value.__cause__ is not None
         db_session.rollback()
 

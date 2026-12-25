@@ -6,6 +6,7 @@ import { useIsSystemAdmin } from "@/hooks/useIsSystemAdmin";
 import { useI18n } from "@/lib/i18n";
 import { type AIRouteStatus } from "./aiSetupApi";
 import { ConnectAIWalkthrough } from "./ConnectAIWalkthrough";
+import { PlatformAISetup } from "./PlatformAISetup";
 import { useWorkspaceAI } from "./useWorkspaceAI";
 
 /** The workspace's own AI: which chat and search models it uses, on whose key. */
@@ -14,8 +15,8 @@ export function AdminAI() {
   const { status, setStatus, error, connected } = useWorkspaceAI();
   const [connecting, setConnecting] = useState(false);
 
-  // Each workspace connects its own AI here. A Lodge operator belongs to no
-  // workspace, so there is nothing of theirs to connect.
+  // Each workspace connects its own AI here. The person who runs the
+  // installation belongs to no workspace; they set the model it provides.
   const isSystemAdmin = useIsSystemAdmin();
 
   return (
@@ -52,10 +53,11 @@ export function AdminAI() {
       {isSystemAdmin ? (
         <p className="text-sm text-muted-foreground" data-testid="admin-ai-operator">
           {i18nT(
-            "Each organization's administrators connect its AI on this page. Lodge-managed provider keys are under Providers.",
+            "Organizations without their own AI use this model. Keys for every provider are under Providers.",
           )}
         </p>
       ) : null}
+      {isSystemAdmin ? <PlatformAISetup /> : null}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}

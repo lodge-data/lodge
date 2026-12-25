@@ -13,7 +13,11 @@ from backend.core.db.owner_operations import create_asset_table_as, drop_asset_t
 from backend.core.security.sql_safety import is_valid_data_table_name, quote_ident
 from backend.core.transforms.errors import TransformExecutionError, TransformResult
 from backend.core.transforms.incremental import IncrementalInputs
-from backend.core.transforms.sql.validation import _MSG_BAD_OUTPUT_NAME, _MSG_EXEC_FAILED
+from backend.core.transforms.sql.validation import (
+    _MSG_BAD_OUTPUT_NAME,
+    _MSG_EXEC_FAILED,
+    _postgres_failure_message,
+)
 from backend.models.tables.data_tables import DataTable
 from backend.models.transforms import Transform
 
@@ -313,7 +317,7 @@ def _execute_via_postgres_legacy(
             transform.id,
             output_pg,
         )
-        raise TransformExecutionError(_MSG_EXEC_FAILED) from exc
+        raise TransformExecutionError(_postgres_failure_message(exc)) from exc
 
     if existing_dt is not None:
         existing_dt.pg_table_name = output_pg

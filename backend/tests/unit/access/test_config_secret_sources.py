@@ -156,6 +156,23 @@ def test_ensure_secret_key_leaves_an_explicit_key_alone(tmp_path, name: str) -> 
     assert not path.exists()
 
 
+def test_ensure_secret_key_generates_the_realtime_token(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    _clear_lodge_secret_env(monkeypatch)
+    for suffix in ("", "_FILE", "_REF"):
+        monkeypatch.delenv(f"LODGE_REALTIME_SERVICE_TOKEN{suffix}", raising=False)
+    monkeypatch.setenv("LODGE_SECRET_KEY", _VALID_SECRET)
+    path = tmp_path / "token"
+    env = {"LODGE_REALTIME_SERVICE_TOKEN_DEFAULT_FILE": str(path)}
+
+    assert ensure_secret_key(env, "LODGE_REALTIME_SERVICE_TOKEN") is True
+    monkeypatch.setenv("LODGE_REALTIME_SERVICE_TOKEN_DEFAULT_FILE", str(path))
+
+    settings = Settings(_env_file=None)
+    assert settings.realtime_service_token == path.read_text(encoding="utf-8")
+
+
 def test_secret_file_paths_must_be_absolute(monkeypatch: pytest.MonkeyPatch) -> None:
     _clear_lodge_secret_env(monkeypatch)
     monkeypatch.setenv("LODGE_SECRET_KEY_FILE", "relative-secret")

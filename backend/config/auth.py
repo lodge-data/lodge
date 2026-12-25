@@ -209,6 +209,9 @@ class CoreSettings(BaseModel):
     # different customer's hostname from one global environment value.
     realtime_hocuspocus_ws_url: str = "ws://localhost:1234"
     realtime_hocuspocus_health_url: str = "http://localhost:1234/health"
+    # Set only where no gateway routes /realtime-collab, as in the core Compose
+    # stack: the API then forwards that path to this ws:// address itself.
+    realtime_proxy_url: str = ""
     realtime_session_ttl_seconds: int = 300
     realtime_service_token: str = Field(default="", repr=False)
 

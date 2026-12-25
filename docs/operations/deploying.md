@@ -17,9 +17,10 @@ is the hosted version.
 | `worker` | Ingestion, transforms, pipelines, and agent jobs |
 | `scheduler` | Cron-style tasks and recovery of interrupted work |
 | `sandbox-runner` | Runs authored Python in isolation |
+| `realtime` | Live editing of tables, spreadsheets, documents, and transform source. Browsers reach it through the `api` port, at `/realtime-collab` |
 
 It does not include Office document editing, the browser code editor for apps,
-OpenSearch, realtime collaboration, or the bundled nginx. Those are in the
+OpenSearch, or the bundled nginx. Those are in the
 [full Compose file](#the-full-compose-file).
 
 ## Prerequisites
@@ -111,8 +112,9 @@ For unattended installs, set `LODGE_INITIAL_ADMIN_EMAIL` and
 stack. The `migrate` service creates that account. It does nothing once any
 user exists.
 
-Then add a model provider key in **Admin -> Providers**, and create API keys for
-agents and integrations in **Admin -> API Keys**.
+Then connect a chat model in **Admin -> AI**: pick a provider, paste its API key,
+and choose a model. Create API keys for agents and integrations in
+**Admin -> API Keys**.
 
 ## Step 4: Put TLS in front
 
@@ -155,14 +157,23 @@ location / {
     proxy_buffering off;       # agent answers stream
     proxy_read_timeout 300s;
 }
+
+location /realtime-collab {       # live editing uses a WebSocket
+    proxy_pass http://127.0.0.1:8000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 3600s;
+}
 ```
 
 ## Step 5: Check the installation
 
 - [ ] `https://<your-domain>/healthz/ready` returns `{"status":"ready"}`
 - [ ] You can sign in, and `/admin` opens for your user
-- [ ] `docker compose -f docker-compose.core.yml ps` shows `api`, `db`, `redis`
-      and `sandbox-runner` as healthy
+- [ ] `docker compose -f docker-compose.core.yml ps` shows `api`, `db`, `redis`,
+      `realtime` and `sandbox-runner` as healthy
 - [ ] A test document finishes ingesting
 - [ ] A Python transform runs, which proves the sandbox runner works on your
       kernel
@@ -171,8 +182,8 @@ location / {
 
 ## Upgrades
 
-There are no tagged releases yet; v0.1.0 is planned. Until then the images
-follow `main`. Take a [backup](operating.md#backup), then:
+The `latest` images follow `main`; release tags such as `v0.1.1` are also
+published. Take a [backup](operating.md#backup), then:
 
 ```bash
 git pull
@@ -441,8 +452,7 @@ the runtime credential must also be configured for their principal pool.
 ## The full Compose file
 
 [`docker-compose.yml`](../../docker-compose.yml) is the file Lodge's hosted
-deployments are built from. It adds the app editor, Collabora, realtime
-collaboration, OpenSearch, page snapshots, telemetry intake, nginx, and separate
+deployments are built from. It adds the app editor, Collabora, OpenSearch, page snapshots, telemetry intake, nginx, and separate
 worker pools. [`docker-compose.community.yml`](../../docker-compose.community.yml)
 switches its Lodge images to the community build.
 

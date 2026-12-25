@@ -24,6 +24,7 @@ from backend.api.library.destination_errors import register_destination_refusal
 from backend.api.oauth.cors import OAuthEndpointCorsMiddleware
 from backend.api.public_apps.cors import PublicAppCorsMiddleware
 from backend.api.public_openapi import register_public_openapi
+from backend.api.realtime.proxy import router as realtime_proxy_router
 from backend.app_lifespan import lifespan
 from backend.app_routers import register_api_routers
 from backend.config import settings
@@ -308,6 +309,7 @@ app.add_middleware(GatewayDbBudgetMiddleware)
 app.add_middleware(ServerTimingMiddleware)
 
 register_api_routers(app)
+app.include_router(realtime_proxy_router)
 register_public_openapi(app)
 
 

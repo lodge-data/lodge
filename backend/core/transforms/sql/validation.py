@@ -97,6 +97,30 @@ def _user_attributable_sql_message(prefix: str, exc: BaseException) -> str:
     return f"{prefix}: {cause_class}: {msg}"
 
 
+# SQLSTATEs Postgres raises while it reads the statement, before it touches a
+# row: the message repeats the author's own SQL and never contains data.
+_USER_ATTRIBUTABLE_SQLSTATES = frozenset(
+    {
+        "42601",  # syntax error
+        "42P01",  # undefined table
+        "42703",  # undefined column
+        "42702",  # ambiguous column
+        "42803",  # grouping error
+        "42804",  # datatype mismatch
+        "42883",  # undefined function
+    }
+)
+
+
+def _postgres_failure_message(exc: BaseException) -> str:
+    """``_MSG_EXEC_FAILED``, or Postgres's reason when the SQL itself is wrong."""
+    original = getattr(exc, "orig", None)
+    if getattr(original, "pgcode", None) not in _USER_ATTRIBUTABLE_SQLSTATES:
+        return _MSG_EXEC_FAILED
+    reason = getattr(getattr(original, "diag", None), "message_primary", None)
+    return f"transform execution failed: {reason[:1024]}" if reason else _MSG_EXEC_FAILED
+
+
 # Postgres keywords that can write or escape the read-only
 # intent regardless of the surrounding statement type. Caught
 # as a substring-style deny because some of these (COPY, DO)
@@ -263,7 +287,8 @@ def _validate_project_scoped(
                 f"source_code references {ref!r}, which is outside this "
                 f"project's data namespace. Transforms can only read tables "
                 f"matching {allowed_prefix}<name>; cross-project reads and "
-                "system-table reads are rejected."
+                "system-table reads are rejected. A file uploaded as orders.csv "
+                f"is {allowed_prefix}orders_csv."
             )
 
 
@@ -350,6 +375,7 @@ __all__ = [
     "_MSG_NOT_SQL",
     "_extract_schema_qualified_refs",
     "_extract_table_refs_and_ctes",
+    "_postgres_failure_message",
     "_user_attributable_sql_message",
     "_validate_project_scoped",
     "_validate_select_only",

@@ -1,6 +1,6 @@
 # Lodge Open-Core Infrastructure Stack (Community Edition)
 #
-# Lean 6-service runtime (+ one-shot migrate/bootstrap) for running Lodge as
+# Lean 7-service runtime (+ one-shot migrate/bootstrap) for running Lodge as
 # governed data and AI infrastructure (API, MCP, connectors, ontology,
 # Python and SQL transforms, copy-on-write branches, actions, access control,
 # and the web UI) with zero private container registries, zero TLS cert
@@ -22,9 +22,8 @@
 #   - Set POSTGRES_PASSWORD and LODGE_APP_DB_PASSWORD in `.env` before the first
 #     boot of a stack you expose beyond localhost.
 #   - Set LODGE_COOKIE_SECURE=true behind a TLS-terminating reverse proxy.
-#   - For the full platform stack (App IDE, Collabora Office, Yjs realtime
-#     collaboration, OpenSearch, snapshotter, edge telemetry, nginx), see
-#     `docker-compose.yml`.
+#   - For the full platform stack (App IDE, Collabora Office, OpenSearch,
+#     snapshotter, edge telemetry, nginx), see `docker-compose.yml`.
 
 name: lodge-core
 
@@ -53,6 +52,12 @@ x-core-env: &core-env
   # /metrics has no authentication; turn it on only behind a private network.
   LODGE_METRICS_ENABLED: ${LODGE_METRICS_ENABLED:-false}
   LODGE_OPENSEARCH_ENABLED: "false"
+  # Spreadsheets and transform source open through the `realtime` service. The
+  # browser reaches it on the API's own port, and `migrate` creates the token.
+  LODGE_REALTIME_HOCUSPOCUS_WS_URL: ${LODGE_REALTIME_HOCUSPOCUS_WS_URL:-same-origin}
+  LODGE_REALTIME_HOCUSPOCUS_HEALTH_URL: http://realtime:1234/health
+  LODGE_REALTIME_PROXY_URL: ws://realtime:1234
+  LODGE_REALTIME_SERVICE_TOKEN_DEFAULT_FILE: /var/lib/lodge-realtime/token
   LODGE_SANDBOX_RUNNER_SOCKET: /run/lodge-sandbox/sandbox.sock
   LODGE_SANDBOX_RUNNER_JOBS_DIR: /sandbox-jobs
   LODGE_OPENAI_API_KEY: ${LODGE_OPENAI_API_KEY:-}
@@ -125,6 +130,7 @@ services:
       LODGE_SEED_USER_PASSWORD: ${LODGE_SEED_USER_PASSWORD:-}
     volumes:
       - secrets:/var/lib/lodge-secrets
+      - realtime_token:/var/lib/lodge-realtime
     command:
       - /bin/sh
       - -c
@@ -176,6 +182,7 @@ services:
       LODGE_PORT: ${LODGE_PORT:-8000}
     volumes:
       - secrets:/var/lib/lodge-secrets:ro
+      - realtime_token:/var/lib/lodge-realtime:ro
       - documentdata:/app/data
       - backupdata:/backups
       - sandbox_socket:/run/lodge-sandbox
@@ -201,6 +208,33 @@ services:
       retries: 6
       start_period: 15s
 
+  realtime:
+    logging: *core-logging
+    image: ${LODGE_BACKEND_IMAGE:-ghcr.io/lodge-data/lodge-core:latest}
+    pull_policy: missing
+    command: ["node", "services/realtime/src/server.js"]
+    environment:
+      REALTIME_API_BASE_URL: http://api:8000
+      REALTIME_SERVICE_TOKEN_FILE: /var/lib/lodge-realtime/token
+    volumes:
+      - realtime_token:/var/lib/lodge-realtime:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - internal
+    # Long enough to save edits still held in memory.
+    stop_grace_period: 60s
+    mem_limit: ${LODGE_REALTIME_MEM_LIMIT:-512m}
+    memswap_limit: ${LODGE_REALTIME_MEM_LIMIT:-512m}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:1234/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
   worker:
     logging: *core-logging
     image: ${LODGE_BACKEND_IMAGE:-ghcr.io/lodge-data/lodge-core:latest}
@@ -218,6 +252,7 @@ services:
       LODGE_WORKER_DATABASE_MAX_OVERFLOW: ${LODGE_WORKER_DATABASE_MAX_OVERFLOW:-2}
     volumes:
       - secrets:/var/lib/lodge-secrets:ro
+      - realtime_token:/var/lib/lodge-realtime:ro
       - documentdata:/app/data
       - backupdata:/backups
       - worker_owners:/worker-owners
@@ -251,6 +286,7 @@ services:
       LODGE_WORKER_RECOVERY_LOCK_DIR: /worker-owners
     volumes:
       - secrets:/var/lib/lodge-secrets:ro
+      - realtime_token:/var/lib/lodge-realtime:ro
       - documentdata:/app/data
       - backupdata:/backups
       - worker_owners:/worker-owners
@@ -316,6 +352,7 @@ services:
 
 volumes:
   secrets:
+  realtime_token:
   pgdata:
   redisdata:
   documentdata:

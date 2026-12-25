@@ -233,6 +233,14 @@ USER appuser
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]
 
 
+# The live-editing server for docker-compose.core.yml, which runs it from this
+# image; the full stack builds docker/realtime/Dockerfile instead.
+FROM node:25-alpine AS realtime-service
+WORKDIR /realtime
+COPY services/realtime/package.json services/realtime/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY services/realtime/src ./src
+
 # ---------------------------------------------------------------------------
 # Stage 3b -- Pure Apache-2.0 Community Edition runtime image
 # Copies only the stripped backend tree from community-backend-src so
@@ -241,10 +249,12 @@ CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--wo
 FROM backend-base AS community
 
 COPY --from=community-backend-src --chown=appuser:appuser /src/backend/ ./backend/
+COPY --from=realtime-service --chown=appuser:appuser /realtime ./services/realtime/
 COPY LICENSE /licenses/LICENSE
 # Mount point for the secret key docker-compose.core.yml generates on first boot;
 # a new named volume takes its ownership and mode from here.
-RUN install -d -o appuser -g appuser -m 0700 /var/lib/lodge-secrets
+# The realtime token has its own, so that service never sees the secret key.
+RUN install -d -o appuser -g appuser -m 0700 /var/lib/lodge-secrets /var/lib/lodge-realtime
 
 ARG GIT_SHA=""
 ENV LODGE_GIT_SHA=${GIT_SHA} \

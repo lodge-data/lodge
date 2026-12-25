@@ -14,7 +14,7 @@ Lodge is an operational data and AI platform built as a single monorepo. This do
 | `backend/enterprise/` | Commercial extensions: OIDC and SAML sign-in, SCIM, tenant administration, custom domains and branding, quotas and usage metering, cost and billing reports, managed-deployment monitoring |
 | `frontend/` | React + TypeScript workbench SPA (Operations Control, Ontology Studio, Automation Builder, App Studio, Documents, Network Analysis) |
 | `packages/` | Shared workspace packages: `@lodge/cli` (`packages/cli`) and the WebGL/GPU graph renderer (`packages/gpu-graph`) |
-| `services/` | Optional sidecars for full production topologies: Hocuspocus realtime collaboration (`services/realtime`), UNO document bridge (`services/uno`), GPU model runner host (`services/lodge_runner_host`) |
+| `services/` | Sidecars: Hocuspocus realtime editing (`services/realtime`), and for full production topologies the UNO document bridge (`services/uno`), GPU model runner host (`services/lodge_runner_host`) |
 | `sdks/` | TypeScript (`sdks/typescript`) and Python (`sdks/python`) client SDKs |
 | `oss/` | Standalone Apache-2.0 libraries extracted from Lodge's core (`lodge-verbatim`, `lodge-egress`, `lodge-linkage`, `lodge-mutation-gate`) |
 | `scripts/` | Verification harnesses, architecture checkers, security scanners, and local workspace tooling |
@@ -95,5 +95,5 @@ Architectural invariants are enforced as executable tests under `backend/tests/c
 
 | Topology | Compose File | Services | Intended Use |
 |---|---|---|---|
-| **Open-Core Quickstart** | [`docker-compose.core.yml`](docker-compose.core.yml) | `db`, `redis`, `migrate`, `api`, `worker`, `scheduler`, `sandbox-runner` | Single-machine self-hosting, local evaluation, CI/agent sandboxes |
+| **Open-Core Quickstart** | [`docker-compose.core.yml`](docker-compose.core.yml) | `db`, `redis`, `migrate`, `api`, `worker`, `scheduler`, `realtime`, `sandbox-runner` | Single-machine self-hosting, local evaluation, CI/agent sandboxes |
 | **Full Production Stack** | [`docker-compose.yml`](docker-compose.yml) | Multi-replica `api`, `nginx`, `sandbox-runner`, `app-ide`, `realtime`, `opensearch`, `uno`, dedicated workers | Lodge's hosted deployments. It needs secrets, a runtime database role, and certificates set up first, so it is not a one-command install; see [the deployment guide](docs/operations/deploying.md#the-full-compose-file) |

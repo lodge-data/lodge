@@ -9,7 +9,7 @@ from fastapi import Request
 from backend.config import settings
 
 _SAME_ORIGIN = "same-origin"
-_REALTIME_PATH = "/realtime-collab"
+REALTIME_PATH = "/realtime-collab"
 
 
 class RealtimeOriginError(ValueError):
@@ -34,11 +34,21 @@ def browser_realtime_url(request: Request) -> str:
         host = _single_forwarded_value(request.headers.get("x-forwarded-host")) or host
         scheme = _single_forwarded_value(request.headers.get("x-forwarded-proto")) or scheme
 
+    elif _https_page_on(request, host):
+        # Behind a TLS proxy Lodge was not told to trust, the request looks like
+        # plain HTTP. The page's own origin says otherwise, and a browser on an
+        # HTTPS page refuses ws://.
+        scheme = "https"
+
     if scheme not in {"http", "https"}:
         raise RealtimeOriginError("request scheme must be http or https")
     netloc = _validated_netloc(host)
     websocket_scheme = "wss" if scheme == "https" else "ws"
-    return f"{websocket_scheme}://{netloc}{_REALTIME_PATH}"
+    return f"{websocket_scheme}://{netloc}{REALTIME_PATH}"
+
+
+def _https_page_on(request: Request, host: str | None) -> bool:
+    return host is not None and request.headers.get("origin") == f"https://{host}"
 
 
 def _single_forwarded_value(value: str | None) -> str | None:
@@ -73,4 +83,4 @@ def _validated_netloc(host: str | None) -> str:
     return parsed.netloc
 
 
-__all__ = ["RealtimeOriginError", "browser_realtime_url"]
+__all__ = ["REALTIME_PATH", "RealtimeOriginError", "browser_realtime_url"]

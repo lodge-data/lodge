@@ -15,8 +15,11 @@ def _request(
     host: str = "lodgeplatform.com",
     forwarded_host: str | None = None,
     forwarded_proto: str | None = None,
+    origin: str | None = None,
 ) -> Request:
     headers = [(b"host", host.encode())]
+    if origin is not None:
+        headers.append((b"origin", origin.encode()))
     if forwarded_host is not None:
         headers.append((b"x-forwarded-host", forwarded_host.encode()))
     if forwarded_proto is not None:
@@ -65,6 +68,20 @@ def test_same_origin_uses_plain_ws_for_local_http(monkeypatch: pytest.MonkeyPatc
     assert browser_realtime_url(_request(scheme="http", host="127.0.0.1:5173")) == (
         "ws://127.0.0.1:5173/realtime-collab"
     )
+
+
+@pytest.mark.parametrize(
+    ("origin", "scheme"),
+    [("https://lodge.example.com", "wss"), ("https://other.example.com", "ws")],
+)
+def test_https_page_behind_an_untrusted_proxy_gets_a_secure_socket(
+    monkeypatch: pytest.MonkeyPatch, origin: str, scheme: str
+) -> None:
+    monkeypatch.setattr(settings, "realtime_hocuspocus_ws_url", "same-origin")
+    monkeypatch.setattr(settings, "trust_proxy_headers", False)
+
+    request = _request(scheme="http", host="lodge.example.com", origin=origin)
+    assert browser_realtime_url(request) == f"{scheme}://lodge.example.com/realtime-collab"
 
 
 def test_forwarded_origin_requires_explicit_proxy_trust(monkeypatch: pytest.MonkeyPatch) -> None:

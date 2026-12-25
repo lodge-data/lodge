@@ -91,7 +91,7 @@ And the cost of software (time and money) is exponentially decreasing, so keepin
 
 Prefer managed hosting? Start free on **[Lodge Cloud](https://lodgelabs.ai/signup.html)**.
 
-To self-host you need Docker with at least **8 GB RAM** allocated. The core stack runs Postgres, Redis, the API with its MCP server and web UI, a background worker, the scheduler, and the Python sandbox runner. That covers the ontology, identity resolution, connectors, Python and SQL transforms, copy-on-write branches, actions, access control, and agents. It does not include in-browser Office editing, the app code editor, OpenSearch, or live multiplayer editing.
+To self-host you need Docker with at least **8 GB RAM** allocated. The core stack runs Postgres, Redis, the API with its MCP server and web UI, a background worker, the scheduler, the realtime editing service, and the Python sandbox runner. That covers the ontology, identity resolution, connectors, Python and SQL transforms, copy-on-write branches, actions, access control, and agents. It does not include in-browser Office editing, the app code editor, or OpenSearch.
 
 ### Start the Core Infra stack
 
@@ -116,6 +116,8 @@ docker compose -f docker-compose.core.yml logs api | grep "First-run setup"
 ```
 
 Only someone who can read that log can claim a new install, and `/setup` locks permanently once the first account exists. To try Lodge with realistic supply-chain data immediately, upload the 4 CSVs in [`docs-site/static/downloads/logistics-control-tutorial/`](docs-site/static/downloads/logistics-control-tutorial/) from **Library -> New -> Upload files**.
+
+The built-in chat and agents need a model. Open **Admin -> AI** and add an API key from OpenAI, Google AI Studio, OpenRouter, MiniMax, or Azure OpenAI. Uploading data, the ontology, transforms, branches, and the MCP server work without one, so you can also [connect Claude Code, Codex, or Cursor](#connect-claude-code-codex-or-cursor-mcp) instead.
 
 For headless or automated deployments (CI, containers, or coding agents), pass `LODGE_INITIAL_ADMIN_EMAIL` and `LODGE_INITIAL_ADMIN_PASSWORD` (at least 8 characters) in `.env` or your environment before starting Compose:
 

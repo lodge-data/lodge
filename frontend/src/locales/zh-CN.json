@@ -10658,7 +10658,7 @@
   "Each connection holds its own sign-in": "每个连接保存各自的登录信息",
   "Each key is shown with the rule or grant that gave it.": "每个键都会显示授予它的规则或授权。",
   "Each label is one clearance a person can hold.": "每个标签对应一项人员可持有的许可。",
-  "Each organization's administrators connect its AI on this page. Lodge-managed provider keys are under Providers.": "各组织的管理员在此页面连接其 AI。由 Lodge 管理的提供商密钥在“提供商”下。",
+  "Organizations without their own AI use this model. Keys for every provider are under Providers.": "未连接自有 AI 的组织使用此模型。所有提供商的密钥都在“提供商”下。",
   "Each person reads this project's data as themselves:": "每个人都以自己的身份读取此项目的数据：",
   "Each pipeline's Predict step for this model runs the version you choose from its next run on. Its triggers stay as they are.": "此模型在各流水线中的“预测”步骤，将从下次运行起使用您选择的版本。其触发器保持不变。",
   "Each position is written with the date it began, and the map keeps the history. Undated coordinates are refused.": "每个位置都带有开始日期，地图会保留历史记录。不带日期的坐标会被拒绝。",

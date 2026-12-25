@@ -10658,7 +10658,7 @@
   "Each connection holds its own sign-in": "У каждого подключения свой вход",
   "Each key is shown with the rule or grant that gave it.": "Каждый ключ показан вместе с правилом или разрешением, которое его выдало.",
   "Each label is one clearance a person can hold.": "Каждая метка — это один допуск, который может быть у человека.",
-  "Each organization's administrators connect its AI on this page. Lodge-managed provider keys are under Providers.": "Администраторы каждой организации подключают её ИИ на этой странице. Ключи провайдеров, управляемые Lodge, находятся в разделе «Провайдеры».",
+  "Organizations without their own AI use this model. Keys for every provider are under Providers.": "Организации без собственного ИИ используют эту модель. Ключи всех провайдеров находятся в разделе «Провайдеры».",
   "Each person reads this project's data as themselves:": "Каждый человек читает данные этого проекта от своего имени:",
   "Each pipeline's Predict step for this model runs the version you choose from its next run on. Its triggers stay as they are.": "Шаг «Прогноз» каждого конвейера для этой модели будет запускать выбранную вами версию, начиная со следующего запуска. Триггеры остаются прежними.",
   "Each position is written with the date it began, and the map keeps the history. Undated coordinates are refused.": "Каждая позиция записывается с датой начала, а карта хранит историю. Координаты без даты отклоняются.",

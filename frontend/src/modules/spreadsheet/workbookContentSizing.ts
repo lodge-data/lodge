@@ -2,6 +2,11 @@ type RecordValue = Record<string, unknown>;
 const MIN_COLUMN_WIDTH = 96;
 const MAX_COLUMN_WIDTH = 480;
 const CELL_PADDING = 20;
+/** Text needing more lines than this stays on one clipped line, so a single
+ *  long value (a route, a JSON body) cannot push the other rows off screen. */
+const MAX_WRAPPED_LINES = 8;
+const CLIP = 2;
+const WRAP = 3;
 
 /** Fill missing dimensions without overriding imported or manually saved sizes. */
 export function sizeSheetToContent(
@@ -66,7 +71,9 @@ export function sizeSheetToContent(
         measure(line, style),
       );
       if (lines <= 1) continue;
-      row[column] = { ...cell, s: { ...style, tb: 3 } };
+      const fits = lines <= MAX_WRAPPED_LINES;
+      row[column] = { ...cell, s: { ...style, tb: fits ? WRAP : CLIP } };
+      if (!fits) continue;
       rowHeight = Math.max(
         rowHeight,
         lines * (typeof style.fs === "number" ? style.fs : 11) * 1.8 + 6,
@@ -94,13 +101,15 @@ function record(value: unknown): RecordValue {
     : {};
 }
 
+/** Lines ``text`` wraps to. Stops counting once past ``MAX_WRAPPED_LINES``. */
 function wrappedLineCount(
   text: string,
   width: number,
   measure: (text: string) => number,
 ): number {
-  return text.split(/\r?\n/).reduce((total, line) => {
-    let count = 1;
+  let count = 0;
+  for (const line of text.split(/\r?\n/)) {
+    count += 1;
     let current = "";
     for (const word of line.match(/\S+\s*|\s+/gu) ?? []) {
       if (measure(current + word) <= width) {
@@ -114,11 +123,13 @@ function wrappedLineCount(
       for (const character of word.trimStart()) {
         if (current && measure(current + character) > width) {
           count += 1;
+          if (count > MAX_WRAPPED_LINES) return count;
           current = "";
         }
         current += character;
       }
     }
-    return total + count;
-  }, 0);
+    if (count > MAX_WRAPPED_LINES) return count;
+  }
+  return count;
 }
