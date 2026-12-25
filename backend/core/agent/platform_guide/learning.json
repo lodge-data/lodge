@@ -1,0 +1,187 @@
+{
+  "docs_url": "https://docs.lodgelabs.ai",
+  "course": {
+    "title": "Lodge Operator Training",
+    "about": "Ten narrated lessons that follow one team from a first look around a project to deciding who sees what. Each lesson shows the work in Lodge, then from the person's own AI assistant. Someone new to Lodge should start with lesson 1.",
+    "full_video": "5tsWHIbK76c",
+    "playlist": "PLJHwECM7T0FE",
+    "lessons": [
+      {
+        "title": "Lesson 1: What Lodge is",
+        "about": "A first look around a project, its Library and its Data Map.",
+        "doc": "docs/course/01-what-lodge-is.md",
+        "video": "gCDA0G8oOP8"
+      },
+      {
+        "title": "Lesson 2: Connect your AI",
+        "about": "Connect your own assistant to a project, approve what it may do, and answer the questions it asks you.",
+        "doc": "docs/course/02-connect-your-ai.md",
+        "video": "5JP3BAgskLo"
+      },
+      {
+        "title": "Lesson 3: Bring data in",
+        "about": "Upload tables and documents, tag them, and watch the runs that bring them in.",
+        "doc": "docs/course/03-bring-data-in.md",
+        "video": "10Kq0aJHfm8"
+      },
+      {
+        "title": "Lesson 4: Model it, the Data Map",
+        "about": "Decide what kinds of record your project has, what details each one carries, and how tables become linked records.",
+        "doc": "docs/course/04-model-it-the-data-map.md",
+        "video": "Qj-EYn4xKoM"
+      },
+      {
+        "title": "Lesson 5: Change safely with branches",
+        "about": "Try changes on a branch, choose what to keep, and merge it into Main after Lodge checks it.",
+        "doc": "docs/course/05-change-safely.md",
+        "video": "UoAdkTomd00"
+      },
+      {
+        "title": "Lesson 6: Find the source of every value",
+        "about": "Trace any value back to the table row or document it came from.",
+        "doc": "docs/course/06-find-the-source.md",
+        "video": "o_WML2t15-0"
+      },
+      {
+        "title": "Lesson 7: Automate the routine",
+        "about": "Actions change records, automations propose them, approvals keep a person in charge, and pipelines run steps on a schedule.",
+        "doc": "docs/course/07-automate.md",
+        "video": "uXyzk3F769o"
+      },
+      {
+        "title": "Lesson 8: Build an app",
+        "about": "Use and change a Lodge app that reads your records and runs your actions, and see every run in the record's history.",
+        "doc": "docs/course/08-build-an-app.md",
+        "video": "suul0TFYfMI"
+      },
+      {
+        "title": "Lesson 9: Publish and share",
+        "about": "Publish one saved revision of an app at its own link, choose who can open it, and republish when the app changes.",
+        "doc": "docs/course/09-publish-and-share.md",
+        "video": "2woUJu-jQ4c"
+      },
+      {
+        "title": "Lesson 10: Decide who sees what",
+        "about": "Add people with the right role, invite outside guests, review access changes your AI drafts, and check exactly what someone can see.",
+        "doc": "docs/course/10-decide-who-sees-what.md",
+        "video": "qQk7Hrzgs7Y"
+      }
+    ]
+  },
+  "howtos": {
+    "title": "Lodge how-tos",
+    "about": "Short videos, each showing one task from start to finish in under two minutes.",
+    "index": "docs/how-tos/index.md",
+    "playlist": "PLXVssmGr3xn8",
+    "items": [
+      {
+        "title": "How to link your email",
+        "about": "Connect a Gmail account so Lodge can read the mail you choose, and turn on sending only if you want it.",
+        "doc": "docs/getting-started/connect-your-data.md",
+        "video": "rwMU4Dw_AKw"
+      },
+      {
+        "title": "How to view Lodge as someone else",
+        "about": "See a project exactly as another person sees it, read only, then end the session.",
+        "doc": "docs/course/10-decide-who-sees-what.md",
+        "video": "qJ0YjI3YxuE"
+      },
+      {
+        "title": "How to invite a guest",
+        "about": "Add someone outside your organization as a guest who can open the apps you publish for guests.",
+        "doc": "docs/recipes/publish-app-to-outside-people.md",
+        "video": "ioqsmQ80BIk"
+      },
+      {
+        "title": "How to check what changed in a project",
+        "about": "Read an item's own activity, and the organization audit log with its event and person filters.",
+        "doc": "docs/admin-panel/audit-and-logs.md",
+        "video": "n34ZaWaH4JI"
+      },
+      {
+        "title": "How to find where a value came from",
+        "about": "Right-click a value to see the row it came from, then open its full lineage.",
+        "doc": "docs/course/06-find-the-source.md",
+        "video": "nQE_Gs6pghc"
+      },
+      {
+        "title": "How to see resolution runs",
+        "about": "Look at recent resolution runs, and review a pair Lodge thinks might be the same record.",
+        "doc": "docs/capabilities/ontology-studio.md",
+        "video": "4yd9lkNfyDY"
+      },
+      {
+        "title": "How to choose the AI Lodge uses",
+        "about": "Connect your own AI provider: pick the provider and model, paste your key, and test it.",
+        "doc": "docs/getting-started/use-your-own-ai.md",
+        "video": "7b6l8xCK7rQ"
+      },
+      {
+        "title": "How to choose the search model",
+        "about": "Choose the embedding model Lodge uses for search, and where a system administrator sets its size.",
+        "doc": "docs/admin-panel/system-config.md",
+        "video": "fqtdi35a8BQ"
+      },
+      {
+        "title": "How to add someone to a project",
+        "about": "Add a person to a project and choose their role.",
+        "doc": "docs/getting-started/invite-your-team.md",
+        "video": "kg6NaSM4mjI"
+      },
+      {
+        "title": "How to create an API key",
+        "about": "Issue an API key with only the access it needs, and copy it before it disappears.",
+        "doc": "docs/auth/api-key-rotation.md",
+        "video": "hNuqRQHw2YU"
+      },
+      {
+        "title": "How to connect Google Drive",
+        "about": "Connect Google Drive and choose the drive or folder Lodge brings in.",
+        "doc": "docs/getting-started/connect-your-data.md",
+        "video": "TO7iVPc6Oyw"
+      },
+      {
+        "title": "How to upload files",
+        "about": "Upload files to the Library, and see a spreadsheet become a table.",
+        "doc": "docs/api/file-uploads.md",
+        "video": "tAP6RGQfA0c"
+      },
+      {
+        "title": "How to restore an earlier version of a table",
+        "about": "Restore an earlier version of a table as a new current version, keeping all history.",
+        "doc": "docs/api/datatable-versions.md",
+        "video": "V5yT0O_56cU"
+      },
+      {
+        "title": "How to delete a branch you no longer need",
+        "about": "Move a branch you no longer need to Deleted, where it can still be restored.",
+        "doc": "docs/capabilities/branches-and-approvals.md",
+        "video": "HaqyP9tQE5o"
+      },
+      {
+        "title": "How to approve an action that is waiting",
+        "about": "Find an action waiting for approval, check what it will do, and approve it.",
+        "doc": "docs/capabilities/branches-and-approvals.md",
+        "video": "XLxSYb1dzRE"
+      },
+      {
+        "title": "How to choose your notifications",
+        "about": "Choose which notifications reach you in the app, by email and in Slack.",
+        "doc": "docs/getting-started/decisions-and-notifications.md",
+        "video": "kpXdb6CuXss"
+      },
+      {
+        "title": "How to publish an app and share it",
+        "about": "Choose who can open an app, publish it, and copy the link to share.",
+        "doc": "docs/recipes/publish-app-to-outside-people.md",
+        "video": "6SLzX12VPnk"
+      },
+      {
+        "title": "How to search across Lodge",
+        "about": "Search one project from anywhere, or every project from the search page, and narrow the results.",
+        "doc": "docs/getting-started/projects-and-assets.md",
+        "video": "Q3TdZ6QjbRM"
+      }
+    ]
+  }
+}

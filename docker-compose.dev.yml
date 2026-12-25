@@ -1,0 +1,108 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      # Read-only mount so backend cross-stack drift tests can grep
+      # frontend source for registered keys without forking a separate
+      # CI runner. Read-only because the api process must never write
+      # frontend source on a dev stack.
+      - ./frontend:/app/frontend:ro
+      # Same pattern for docs — the connector-docs drift test
+      # (test_connector_docs.py) checks every registered connector
+      # has a docs/connectors/ entry. Read-only for the same reason.
+      - ./docs:/app/docs:ro
+    environment:
+      # Secret key flow: a prod deployment sets LODGE_SECRET_KEY in
+      # the shell or in .env and that wins via ``${...:-default}``.
+      # The fallback below is a long-but-recognizable dev sentinel
+      # that satisfies the secret-key validator (length + not on the
+      # weak-list) while staying unmistakably non-production.
+      # Operators copy-pasting a new deployment MUST override.
+      - LODGE_SECRET_KEY=${LODGE_SECRET_KEY:-dev-stack-fixture-not-for-production-rotate-before-prod}
+      - LODGE_DATABASE_URL=postgresql://lodge:lodge@db:5432/lodge
+      - LODGE_REDIS_URL=redis://redis:6379/0
+      - LODGE_PGVECTOR_CONNECTION_STRING=postgresql://lodge:lodge@db:5432/lodge
+      - LODGE_DEBUG=true
+      - LODGE_COOKIE_SECURE=false
+      - LODGE_FRONTEND_URL=http://localhost:5173
+      - LODGE_APP_IDE_PUBLIC_ORIGIN=http://127.0.0.1:8091
+      - LODGE_REALTIME_HOCUSPOCUS_WS_URL=${LODGE_REALTIME_HOCUSPOCUS_WS_URL:-ws://localhost:1234}
+      - LODGE_REALTIME_HOCUSPOCUS_HEALTH_URL=${LODGE_REALTIME_HOCUSPOCUS_HEALTH_URL:-http://realtime:1234/health}
+      - LODGE_OPENAI_API_KEY=${LODGE_OPENAI_API_KEY}
+      - LODGE_AGENT_API_KEY=${LODGE_AGENT_API_KEY}
+      - LODGE_AGENT_API_BASE=${LODGE_AGENT_API_BASE}
+      - LODGE_AGENT_MODEL=${LODGE_AGENT_MODEL}
+      - OAUTHLIB_INSECURE_TRANSPORT=1
+      - LOG_LEVEL=debug
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    volumes:
+      - ./backend:/app/backend
+    environment:
+      # Secret key flow: a prod deployment sets LODGE_SECRET_KEY in
+      # the shell or in .env and that wins via ``${...:-default}``.
+      # The fallback below is a long-but-recognizable dev sentinel
+      # that satisfies the secret-key validator (length + not on the
+      # weak-list) while staying unmistakably non-production.
+      # Operators copy-pasting a new deployment MUST override.
+      - LODGE_SECRET_KEY=${LODGE_SECRET_KEY:-dev-stack-fixture-not-for-production-rotate-before-prod}
+      - LODGE_DATABASE_URL=postgresql://lodge:lodge@db:5432/lodge
+      - LODGE_REDIS_URL=redis://redis:6379/0
+      - LODGE_PGVECTOR_CONNECTION_STRING=postgresql://lodge:lodge@db:5432/lodge
+      - LODGE_DEBUG=true
+      - LODGE_OPENAI_API_KEY=${LODGE_OPENAI_API_KEY}
+      - LODGE_AGENT_API_KEY=${LODGE_AGENT_API_KEY}
+      - LODGE_AGENT_API_BASE=${LODGE_AGENT_API_BASE}
+      - LODGE_AGENT_MODEL=${LODGE_AGENT_MODEL}
+
+  realtime:
+    ports:
+      - "127.0.0.1:1234:1234"
+
+  app-ide:
+    ports:
+      - "127.0.0.1:8091:8091"
+    networks:
+      - app_ide_gateway
+      - app_ide_dev
+    environment:
+      - LODGE_APP_IDE_PUBLIC_ORIGIN=http://127.0.0.1:8091
+      - LODGE_APP_IDE_PARENT_ORIGIN=http://localhost:5173
+
+  app-ide-runtime:
+    environment:
+      - LODGE_APP_IDE_SHARED_ROOT=/app-ide-sessions
+      - LODGE_APP_IDE_MAX_SESSIONS=8
+
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  opensearch:
+    # Expose OpenSearch on localhost so developers can curl the cluster
+    # API directly during Phase 9 work. Never exposed in production —
+    # the api + worker containers reach it over the internal network.
+    ports:
+      - "127.0.0.1:9200:9200"
+
+  nginx:
+    profiles:
+      - disabled
+
+networks:
+  app_ide_dev:
+    driver: bridge

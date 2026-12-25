@@ -1,0 +1,1 @@
+{"data": {"id": 9, "guid": "a0000102-0000-4000-8000-000000000102", "name": "Morgan Diaz", "first_name": "Morgan", "last_name": "Diaz", "email": "agent@example.com", "active": true, "time_zone": "US/Eastern", "team": {"_href": "https://api.salesloft.com/v2/team", "id": 4242}, "team_admin": true}}

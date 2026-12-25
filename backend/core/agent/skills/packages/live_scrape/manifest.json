@@ -1,0 +1,38 @@
+{
+  "name": "live_scrape",
+  "title": "Live scrape over repeating public sources",
+  "deliverable_kinds": [
+    "live scrape",
+    "source discovery",
+    "scheduled scrape",
+    "recurring ingest",
+    "web table",
+    "roster refresh",
+    "listing refresh",
+    "directory refresh",
+    "social feed refresh",
+    "X feed refresh",
+    "live ontology"
+  ],
+  "when_to_use": "discovering source families and historical traversal rules, then keeping an ontology live by re-pulling structured public sources on a schedule",
+  "tools": [
+    "attach_entity_sources",
+    "control_ontology_workspace",
+    "control_transform_workspace",
+    "control_workflow_automation",
+    "correct_ontology_records",
+    "firecrawl_extract",
+    "firecrawl_map",
+    "firecrawl_scrape",
+    "firecrawl_search",
+    "get_corpus_profile",
+    "query_ontology",
+    "query_project_sql",
+    "search_project_assets",
+    "traverse_ontology",
+    "web_search"
+  ],
+  "docs": [
+    "tasks/parser_contract.md"
+  ]
+}

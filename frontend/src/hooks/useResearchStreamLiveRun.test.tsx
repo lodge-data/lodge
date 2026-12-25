@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const { apiFetch, apiFetchStream } = vi.hoisted(() => ({
+  apiFetch: vi.fn(),
+  apiFetchStream: vi.fn(),
+}));
+vi.mock("@/api/client", async (original) => ({
+  ...(await original<typeof import("@/api/client")>()),
+  apiFetch,
+  apiFetchStream,
+}));
+
+import { useResearchStream } from "./useResearchStream";
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+const saved = [
+  { id: "m1", role: "user", content: "Build it", metadata_json: null },
+  { id: "m2", role: "assistant", content: "Waiting for your approval", metadata_json: null },
+];
+const runActive = () =>
+  Response.json({ detail: "A run is already in progress for this conversation." }, { status: 409 });
+const liveStream = () =>
+  new Response('event: text_delta\ndata: {"text":"Resumed"}\n\nevent: done\ndata: {}\n\n');
+
+function serve({ live, steered }: { live: boolean; steered: boolean }) {
+  apiFetchStream.mockImplementation(async (path: string) => {
+    if (path === "/research/stream") return runActive();
+    return live ? liveStream() : new Response(null, { status: 404 });
+  });
+  apiFetch.mockImplementation(async (path: string) => {
+    if (path.endsWith("/steer")) {
+      if (!steered) throw new Error("No active run");
+      return { status: "queued", message_id: "m3", created_at: "" };
+    }
+    return path.endsWith("/approvals") ? [] : saved;
+  });
+}
+
+async function send(options: Parameters<ReturnType<typeof useResearchStream>["startResearch"]>[3]) {
+  let latest!: ReturnType<typeof useResearchStream>;
+  function Harness() {
+    latest = useResearchStream();
+    return null;
+  }
+  const root = createRoot(document.createElement("div"));
+  await act(async () => root.render(<Harness />));
+  await act(async () => {
+    await latest.startResearch("approve in the app?", "p1", "c1", options);
+  });
+  const thread = latest.messages;
+  await act(async () => root.unmount());
+  return thread;
+}
+
+const steers = () => apiFetch.mock.calls.filter(([path]) => path.endsWith("/steer"));
+
+afterEach(() => {
+  apiFetch.mockReset();
+  apiFetchStream.mockReset();
+});
+
+describe("a message sent while the agent is already running", () => {
+  it("reaches the live run, which the chat then shows", async () => {
+    serve({ live: true, steered: true });
+    const queueForLater = vi.fn();
+    const text = JSON.stringify(await send({ queueForLater }));
+
+    expect(steers()).toHaveLength(1);
+    expect(queueForLater).not.toHaveBeenCalled();
+    expect(text).toContain("Waiting for your approval");
+    expect(text).toContain("Resumed");
+    expect(text).toContain("approve in the app?");
+    expect(text).not.toContain('"type":"error"');
+  });
+
+  it("is kept for after the run when the run cannot take it", async () => {
+    serve({ live: true, steered: false });
+    const queueForLater = vi.fn();
+    await send({ queueForLater });
+    expect(queueForLater).toHaveBeenCalledOnce();
+  });
+
+  it("waits with its attachments instead of losing them", async () => {
+    serve({ live: true, steered: true });
+    const queueForLater = vi.fn();
+    await send({ queueForLater, attachmentAssetIds: ["a1"] });
+    expect(steers()).toHaveLength(0);
+    expect(queueForLater).toHaveBeenCalledOnce();
+  });
+
+  it("stays in the chat to retry when there is no run to join", async () => {
+    serve({ live: false, steered: false });
+    const thread = await send({});
+    expect(thread.at(-2)).toMatchObject({ role: "user", unsent: true });
+    expect(JSON.stringify(thread.at(-1))).toContain('"type":"error"');
+  });
+});

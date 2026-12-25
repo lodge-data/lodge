@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# The `lodge` command, installed onto PATH by `make agent-env-install`.
+#
+# Agents run from many different directories, in many worktrees, under
+# different tools. The shim is the one name they can all reach, and it resolves
+# which checkout to act on rather than hardcoding one:
+#
+#   1. the git worktree containing the current directory, when it has the CLI,
+#      so a worktree runs the version it has checked out
+#   2. otherwise $LODGE_REPO
+#   3. otherwise ~/lodge
+#
+# That means an agent working in a branch gets that branch's tooling, and an
+# agent working anywhere else still gets a working command.
+#
+# Note the trust boundary this implies: running `lodge` inside a repository
+# executes that repository's copy of the CLI. That is the same trust you extend
+# by running `make` or a git hook in a checkout, and it is what makes the
+# version track the branch, but do not run it inside a repository you would not
+# run a build in.
+set -euo pipefail
+
+cli_from() {
+  local root="$1"
+  [ -n "$root" ] && [ -f "$root/scripts/lodge/main.py" ] && printf '%s' "$root/scripts/lodge/main.py"
+}
+
+root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+cli="$(cli_from "$root" || true)"
+
+if [ -z "${cli:-}" ]; then
+  cli="$(cli_from "${LODGE_REPO:-$HOME/lodge}" || true)"
+fi
+
+if [ -z "${cli:-}" ]; then
+  echo "lodge: cannot find scripts/lodge/main.py in $(pwd), \$LODGE_REPO, or ~/lodge" >&2
+  echo "lodge: set LODGE_REPO to a Lodge checkout" >&2
+  exit 2
+fi
+
+exec python3 "$cli" "$@"

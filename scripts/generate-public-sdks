@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+uv run --no-project --python 3.12 \
+  --with-requirements backend/requirements.lock \
+  python scripts/generate_openapi.py --surface public
+
+discriminator_config="$(mktemp "$repo_root/.sdk-codegen.XXXXXX.json")"
+trap 'rm -f "$discriminator_config"' EXIT
+python3 scripts/check_sdk_discriminators.py docs/public-openapi.json \
+  --generator-config "$discriminator_config"
+
+typescript_out="$repo_root/sdks/generated/typescript/src"
+python_out="$repo_root/sdks/generated/python"
+python3 - "$typescript_out" "$python_out" <<'PY'
+from pathlib import Path
+import shutil
+import sys
+
+for raw in sys.argv[1:]:
+    path = Path(raw).resolve()
+    if "sdks/generated" not in path.as_posix():
+        raise SystemExit(f"Refusing to clean non-generated path: {path}")
+    shutil.rmtree(path, ignore_errors=True)
+PY
+
+# Binary/multipart alternatives still import form models in typescript-fetch.
+# Keep those models so the generated imports compile.
+typescript_args=(
+  generate
+  --input-spec docs/public-openapi.json
+  --generator-name typescript-fetch
+  --template-dir sdks/generated/typescript-templates
+  --config "${discriminator_config#"$repo_root"/}"
+  --output "${typescript_out#"$repo_root"/}"
+  --additional-properties=supportsES6=true,typescriptThreePlus=true
+  --global-property=models,apis,skipFormModel=false,apiDocs=false,modelDocs=false,apiTests=false,modelTests=false,supportingFiles=runtime.ts:index.ts
+)
+if command -v java >/dev/null 2>&1; then
+  npx --yes @openapitools/openapi-generator-cli@2.41.0 "${typescript_args[@]}"
+else
+  # Same generator version as openapitools.json, for hosts without a JRE.
+  generator_version="$(python3 -c 'import json; print(json.load(open("openapitools.json"))["generator-cli"]["version"])')"
+  docker run --rm --user "$(id -u):$(id -g)" -v "$repo_root:/local" -w /local \
+    "openapitools/openapi-generator-cli:v${generator_version}" "${typescript_args[@]}"
+fi
+
+python3 - "$typescript_out" <<'PY'
+from pathlib import Path
+import shutil
+import sys
+
+output = Path(sys.argv[1])
+shutil.rmtree(output / ".openapi-generator", ignore_errors=True)
+for path in output.rglob("*.ts"):
+    lines = path.read_text().splitlines()
+    path.write_text("\n".join(line.rstrip() for line in lines).rstrip() + "\n")
+PY
+
+uvx --from openapi-python-client==0.29.1 openapi-python-client generate \
+  --path docs/public-openapi.json \
+  --config sdks/generated/python-config.yaml \
+  --custom-template-path sdks/generated/python-templates \
+  --meta setup \
+  --output-path "$python_out" \
+  --overwrite \
+  --fail-on-warning
+
+python3 - "$python_out/.ruff_cache" <<'PY'
+from pathlib import Path
+import shutil
+import sys
+
+shutil.rmtree(Path(sys.argv[1]), ignore_errors=True)
+PY
+
+echo "Generated TypeScript and Python clients from docs/public-openapi.json"

@@ -1,0 +1,82 @@
+{
+  "name": "@lodge-labs/sdk",
+  "version": "0.2.0",
+  "description": "TypeScript client for the Lodge HTTP API. The same modules run inside App Workspace.",
+  "keywords": [
+    "lodge",
+    "sdk",
+    "api-client",
+    "typescript",
+    "operational-apps",
+    "data-platform",
+    "entity-resolution",
+    "knowledge-graph",
+    "ontology",
+    "ai-agents",
+    "governed-data"
+  ],
+  "homepage": "https://docs.lodgelabs.ai/api/sdks",
+  "author": "Lodge Labs, Inc. (https://lodgelabs.ai)",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ontology": {
+      "types": "./dist/ontology.d.ts",
+      "import": "./dist/ontology.js"
+    },
+    "./access": {
+      "types": "./dist/access.d.ts",
+      "import": "./dist/access.js"
+    },
+    "./operations": {
+      "types": "./dist/operations.d.ts",
+      "import": "./dist/operations.js"
+    },
+    "./assets": {
+      "types": "./dist/assets.d.ts",
+      "import": "./dist/assets.js"
+    },
+    "./network": {
+      "types": "./dist/network.d.ts",
+      "import": "./dist/network.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewer.d.ts",
+      "import": "./dist/viewer.js"
+    },
+    "./value-refs": {
+      "types": "./dist/value_refs.d.ts",
+      "import": "./dist/value_refs.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {}
+}

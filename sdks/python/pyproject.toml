@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lodge-sdk"
+version = "0.1.0"
+description = "Generated Python SDK for the Lodge HTTP API."
+license = { text = "Apache-2.0" }
+authors = [{ name = "Lodge" }]
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # Lodge's runtime stack pins httpx >=0.27; the SDK matches so a
+    # consumer who already has lodge-sdk in a venv with the backend
+    # doesn't get a duplicate install of two minor versions.
+    "httpx>=0.27.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.3,<10.0.0",
+    "respx>=0.20.0,<1.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lodge_sdk*"]
+
+[tool.setuptools.package-data]
+"lodge_sdk" = ["py.typed"]

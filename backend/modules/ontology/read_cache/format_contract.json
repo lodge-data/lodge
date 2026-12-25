@@ -1,0 +1,359 @@
+{
+  "history": [
+    {
+      "version": 1,
+      "sources_sha256": "93c62eb9563c6acb5b9b8a0d28590357edc23b7b33d03244860267afc24e1498",
+      "justification": "Initial record: the version-keyed identity replaces the deployed build"
+    },
+    {
+      "version": 1,
+      "sources_sha256": "74421c5e3b8eb358016b49f4ab1b845214d3b675948f6d8e1af0e37cb56e1be3",
+      "justification": "Adds the relationship traversal response and its shaping modules to the covered surface; the entity page and cohort bytes are unchanged (the relationship window serializer was extracted without changing its output)"
+    },
+    {
+      "version": 1,
+      "sources_sha256": "c4478da8e851012752d0dbb0d9e6e3cb7296d8fce2c1aae3e39bf22e41642007",
+      "justification": "Marking and subject guards honour public disclosure (blocks_embed) only for public-app reads, which never share entries while any marking or subject scope exists; signed-in bytes are unchanged. 304 on a matching validator returns no body."
+    },
+    {
+      "version": 1,
+      "sources_sha256": "bc6ff5a346fa387e8341a286ef945ad209f86aadc46242b390f33bbc674f3b94",
+      "justification": "Fence probe reads cohort summary sources through a generic FenceExtension (a SQL digest); the summary statement budget now brackets the computation in both branches instead of authorization; response bytes unchanged"
+    },
+    {
+      "version": 1,
+      "sources_sha256": "f154a5bebb309d2225d01afbaadab5eef74e43ecc0639ccc00add21a2b61e9a5",
+      "justification": "Adds the transitions projection modules to the covered surface and a transitions branch to the cohort projection render. Existing request bodies render the same bytes; a request with projection.transitions is a new identity, so no version bump"
+    },
+    {
+      "version": 1,
+      "sources_sha256": "ad74929b19561c7911d018d9f1c5340b6d009f0e0264903726a6b42e931f1588",
+      "justification": "Adds the completed-refresh brief surface; batched and individual governed reads are byte-equivalent. Existing page, cohort and traversal response formats remain unchanged; no previous brief snapshots exist."
+    },
+    {
+      "version": 1,
+      "sources_sha256": "48df3b05cf6b14a26dd8581ba0e0dd610d57fdd30a87d11306534e18e150cd3a",
+      "justification": "Preparation scheduling separates new refreshes from unfinished passes; response shape unchanged."
+    },
+    {
+      "version": 2,
+      "sources_sha256": "172c9f2308831e8a9c2b5f0ff0396f441e2178167631e891f47a0f2ca1d89170",
+      "justification": "Version 2: stable branch-scoped signals, shared searches and canonical histories; bounded source inputs are bound to the caller, disclosure, tenant, branch and database-enforced read-only repeatable-read view."
+    },
+    {
+      "version": 3,
+      "sources_sha256": "bfb749b168969b226c451d4ae0d63a65e1ac2054b2bfcdd1f50512f35be812d8",
+      "justification": "Use PostgreSQL case matching and first-pattern attribution for indexed signal candidates, preserving dotted Turkish I and Greek sigma matches; invalidate older prepared cards and response caches."
+    },
+    {
+      "version": 3,
+      "sources_sha256": "fd1b4a255640c2069221da1a7b22907c6125c8fc29c7400c9381d6346ed04492",
+      "justification": "Version 3 output is unchanged: select narrow bounded card identities before full hydration; narrow only long ASCII index lookups while retaining complete Unicode patterns and full canonical-name admission."
+    },
+    {
+      "version": 3,
+      "sources_sha256": "61a6e5dc19a35b9c2df11c6749a67e1c5d15184dbc3b644cf3e759fac7a112fd",
+      "justification": "Version 3 output is unchanged: remove global ordering before the background batch limit and use a bounded literal ASCII window for index candidates. Complete canonical-name matching, first-pattern attribution, Unicode context, scope, pending eligibility, per-card computation, pass cutoff, publication, audit, and cached response identity are unchanged."
+    },
+    {
+      "version": 3,
+      "sources_sha256": "ef70a0aff621efdfebac617e77da7c502b92d8b7f6b8e9750d634f05a7e4d0ac",
+      "justification": "Version 3 output is unchanged: long ASCII signal searches use one bounded literal word instead of a multiword prefix. The complete original canonical-name predicate, first-pattern attribution, ordering, per-subject exclusion, signal limits, Unicode case matching, scope, publication, and cached response identity are unchanged."
+    },
+    {
+      "version": 4,
+      "sources_sha256": "4ee4772a035074e69c6e9a7541d8ba87ccb659a6a5ab3c5ba6ea544e7dceba1d",
+      "justification": "Version 4 renders current operation-specific record and property admission, corrected bundled relationship populations, protected traversal endpoints, and readable time-series summaries. Invalidate earlier cached responses after the access-model release. Actual pipeline reader evidence does not alter HTTP response bytes."
+    },
+    {
+      "version": 4,
+      "sources_sha256": "79a467dc145e6173e3c1375fc08b9a2f4a48a908083a713d4f7ddfdd1b440820",
+      "justification": "Brief refresh on change: change horizons are collected beside the brief, never in it; completed cards read their trend live with the same shape; shared response cache bytes unchanged"
+    },
+    {
+      "version": 4,
+      "sources_sha256": "ae8d2de10a3af2d5d963ac95baf35221d21f73b6833c3cb362fe436b49643433",
+      "justification": "Scope cached page eligibility and invalidation to open inputs; response bytes are unchanged."
+    },
+    {
+      "version": 4,
+      "sources_sha256": "6547a68b36a67e0bbef1df38add38f1749c9642d89b228c41c441cc61d9fd4f1",
+      "justification": "Allow safely fenced cohort response caching; response bytes are unchanged."
+    },
+    {
+      "version": 5,
+      "sources_sha256": "64b89f94bf7aec3a95d2a333472299033d327dcfb4617a2df167fff4fee5a0b5",
+      "justification": "Version 5 invalidates prior cached responses after summary source discovery, projection paging, and hydration changes were not recorded in the format contract. Cover the new paging and coalescing modules as well."
+    },
+    {
+      "version": 5,
+      "sources_sha256": "2376620e3d562903375afbf28b0d91dca01842ab488abc8bb90531a4084fe240",
+      "justification": "Keep garbage collection paused while assembling a batch of summary pages; the validated owners, payloads, order, and encoded response bytes do not change."
+    },
+    {
+      "version": 5,
+      "sources_sha256": "1f4a5f83304590ea0373d3fc4e0971ad7849cee1a07ce5ef9682112e7c06f78e",
+      "justification": "Decode compressed cohort JSON with the existing Pydantic parser, falling back to the standard decoder for unsupported values; the cache encoder, validation, and response bytes remain unchanged."
+    },
+    {
+      "version": 5,
+      "sources_sha256": "b745da5c461e49832a7e4c3a47c4b6756469f32b79c934ef69abdbb5426dec1c",
+      "justification": "Cohort owner admission uses the same governed unordered identity read already used by summary projections; the caller restores owner order, and response bytes are unchanged."
+    },
+    {
+      "version": 5,
+      "sources_sha256": "7bf1617850cffb7c9882d4b929741edfc309104e967960bbfa5d6c269e5a0863",
+      "justification": "Filtered discovery covers full reads and worker pages without changing governed results."
+    },
+    {
+      "version": 5,
+      "sources_sha256": "e05fcd7da7d45ab6845d7df5e8d352285c58120120c9c44db19bdae20b1c6688",
+      "justification": "Reuse the governed anchor and omit unrequested last-only aggregates; response bytes and overflow checks are unchanged."
+    },
+    {
+      "version": 5,
+      "sources_sha256": "bea59dfbc1c8b1f27aeeff86557dd68a98bf24707b3c01f94b8df6a5355cc798",
+      "justification": "Reuse only current open-input slices when a revision-fenced source proof guarantees identical cohort responses."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "7449398da94a41cb020e9a3d9cb46302c76701e3fcbcf0f577d8a4a1a85956fb",
+      "justification": "Source access checks can change cached results, so version 6 invalidates prior response bytes; restricted summaries are current and policy keyed."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "31d40c71531e902ba04c48907fa2540b4e41ad7cf8b27ebf18ea67db97243e3b",
+      "justification": "Combine the unchanged trigger-presence proof with its version read; response bytes and access decisions are unchanged."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "f7141e0ca4401fbd94781df469bf8f8ca9535c9b8f8e453114dca378462b51b6",
+      "justification": "Share concurrent cacheable page computations after each caller repeats authorization and the existing fence; response bytes and cache identity are unchanged."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "5860c07ffbee10de12e291780ec6ec2693f610b26636bddfc0cad2b5e3372c4a",
+      "justification": "Wait asynchronously for identical entity-page fills while preserving the same data fence, authorization and response bytes."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "0d11339082c00128ea1d825d583dc82fb53af8ddf4f71f33ade5fbb9362af16d",
+      "justification": "Projected pages defer one protected-value read until final rendering while preserving property order, disclosure checks and response bytes."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "bb77aa8f546c16de0fd61973d856b34c004a733d7617d470fbaacb09a18b7d4e",
+      "justification": "Use the routed query-parameter declarations to discard ignored parameters from entity-page cache identities; accepted inputs, guarded response bytes and existing canonical identities are unchanged."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "fb26258701bd8fcb5f3ba69ff7000fcca34aedebb1e56dd9c89669020ebf2ddc",
+      "justification": "Entity page related cohort and traverse start ids resolve merged ids."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "02796077daecc7c34b6de79fa76f49f8b7c66cfa0bb86463ba1622fd2e1b0316",
+      "justification": "No response change."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "ca23fcbdb61fb45bc1b2ee8bcd3f41eafd6c55c63347146ae8ebf19eccab9cb8",
+      "justification": "Merge of main: entity page coalescing and summary fence reads alongside merged-id resolution for related cohorts and traverse starts; response bytes and access decisions are unchanged."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "e6e6d74f54df35e74109c43250c1bae1383881f14db2655c6f012d3e16d04b18",
+      "justification": "Simplify pass: shared ref and lookup helpers; no response change."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "e6e6d74f54df35e74109c43250c1bae1383881f14db2655c6f012d3e16d04b18",
+      "justification": "Catalog helper renamed; no response change."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "bad29922bd9b6d7dc836d0698e2c40b022ffa5191dd428387160f85896b59484",
+      "justification": "Merge of main: page-cache perf changes on main alongside merged-id resolution for related cohorts and traverse starts; response bytes and access decisions are unchanged."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "eddb097cd2c008edf184cffa04dd8f251772c92e37eb1bd74b18d934ae72e8a8",
+      "justification": "Coordinate cacheable page misses across API processes; every recipient repeats authorization and freshness checks, and response identity and bytes are unchanged."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "a283ee0fe3d900fb09805ad2a7ef6b2b10f5bd1d192e3141dd31f200c5fc0326",
+      "justification": "Detach page-fill watcher context without changing authorization, cache identity, or response bytes."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "146edf2c24a754b96f3d5ac5fb7f006abde44169898aa4ac9ac4dd1fc4c38fc6",
+      "justification": "Refresh project authorization after coalesced waits; response identity and bytes are unchanged."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "19e40640cf49ae2695473f1308146e9b7912b17b51cff25b9848c84ba017854a",
+      "justification": "Wait asynchronously for shared cohort fills while retaining the same authorization, identity, freshness checks, and response bytes."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "e1e1e10d8cd723439ec955e6d5157b645d66cd6aca4dd10fc98c2d4769f40824",
+      "justification": "Coordinate cacheable cohort fills across API processes while preserving response identity, bytes, freshness, and per-caller authorization."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "34eed75e2b5148b9cc5b2df13c83fb2a504e00c7f87f0deb805a0470ad3733ac",
+      "justification": "Refresh admission, batch sizing, and paged discovery preserve governed response bytes."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "951485e0aaf483feea1ca07d3683971dffc15c3fb1398f7a5efc8cc8f49ee46f",
+      "justification": "Fenced caller-invariant visibility reuse preserves the governed projection response."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "c223236a33751a8bef91667f7645ae38e7e300a5217eb8a403434c2af92c7c17",
+      "justification": "Skip unused aggregate-shape slices without changing served responses."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "7d6d2228f929eb8892200810715c7c5ebbcc68a3a05cc54cec120f57927199bf",
+      "justification": "Reuse fenced projection rendering while preserving per-request as-of and disclosure."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "bb5d94764b2e09c8334485162147a951e141dc27255581036b65e85f504e2b2b",
+      "justification": "Serialize summary publication and recover interrupted refresh leases without changing cached response formats."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "b340626095136878b519882be1fd6e29563a6d53c53a9cef61f2ef0e207f5e46",
+      "justification": "Validate requested visibility decisions without changing response or cache formats."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "283e438f067aa8402a2b7f0913ddc682f1d83481677fe221c359d4b268dd5196",
+      "justification": "Normalize property order for snapshot-free projection render keys without changing response formats."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "eb06a7be3f08f3d3c312cf52420db1f0b408f860f671057de635ed8a5a6e44fd",
+      "justification": "Reuse fresh open-input projections for exact matching window subsets without changing response formats."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "1d4888475171e761dd400a85385f7edd388604cdda18b3cc97413820afd7b3bd",
+      "justification": "Reuse matching transition projection windows without changing response formats."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "472002507b086c006ccfa357e0fd00c03b563d562e2156579643fcdff2f04e02",
+      "justification": "Choose bounded candidate discovery by filter selectivity without changing summary results."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "f1f91d0051582b3663d3e2f60c6a89d6ac7c776731c9563660ea0cff53f095c7",
+      "justification": "Prioritize interactive summary refreshes without changing response formats."
+    },
+    {
+      "version": 6,
+      "sources_sha256": "008ad4a80b27845ae00dc905ea7d8988b9c4716b1dbd4fcf3ff366829518e326",
+      "justification": "Prune missing summary registry descriptors without changing response formats."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "c2caa769c70ff34d9384f9d714b393807bc98a5808c5357bbe921ab008fb43ba",
+      "justification": "Invalidate responses produced by window reuse across different source-discovery envelopes."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "90ff83b396fafa13f7a64cd213ddb8310bdc1d61df6e5394dce2b4d830097e77",
+      "justification": "Avoid unused matrix statistics for first-and-last projections without changing cached response bytes."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "d54cb15200dca6cb741d7295a3ae53c06c9e1f853dcff17c1364902349134acd",
+      "justification": "Track cached cohort reads for summary warmup without changing stored response bytes"
+    },
+    {
+      "version": 7,
+      "sources_sha256": "c5e20a6c3fa807096d7fdaf2a5245e4ab8e8ebafb82585158ba695f07b67a55b",
+      "justification": "Publish summary cache entries atomically and stage bounded idle-page reclamation; response bytes are unchanged"
+    },
+    {
+      "version": 7,
+      "sources_sha256": "57bc18ed8afc77801c5a81ac48afd410da42f845f45f8b5d30dddb49b70e4c33",
+      "justification": "Use certified indexed membership lookups for bounded directories; response bytes are unchanged"
+    },
+    {
+      "version": 7,
+      "sources_sha256": "d9187bd4a396d221537dbcf3fc8a86f72ee047a48e4ded6e07824217e546a7db",
+      "justification": "Order mixed-source timestamps by UTC; previously comparable timelines keep their existing response format."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "37825ccaaaec48eeeb8a80d9b1a129ba12fb79a5cf09d68599cfa570f3b387f9",
+      "justification": "Cache only invariant relationship-filtered summaries with relationship versioning; existing response bytes and cache identities are unchanged."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "65f0cd851907535f00591cd9b2c1c4bda200088c1ddf8079a03b649891467483",
+      "justification": "Permit related-page caching after a bundle-aware access proof; response bytes are unchanged."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "d9bda8981d438bc29735fd746e66101aae9cdf51f0c0b63682023cdcc590bbb0",
+      "justification": "Replay relationship-filtered summary pages under the existing relationship and access fences; request identities and response bytes are unchanged."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "5f03ca18f5a2049d2c6c17a74cdadd77b105257580e9fd94a2ffe2c8e7edb6b0",
+      "justification": "Keep the existing page-fill lease through the database read budget; response identities, authorization and bytes are unchanged."
+    },
+    {
+      "version": 7,
+      "sources_sha256": "46f604bc6d7f2d4ff12984e6e8f98601022dc2240be618d8431203ec7943e2ea",
+      "justification": "Small filtered or searched name pages use canonical branch ownership and existing visibility; candidate selection, bounded cursor validation, and database-collation cutoff proof share one statement, with full-query fallback. Response bytes are unchanged."
+    },
+    {
+      "version": 8,
+      "sources_sha256": "099c1e39fc6643b776e0b87a5b97c5a39d8fd479cc6535eda10a70636c6e98a7",
+      "justification": "Version 8: cross-project relationships resolve foreign endpoints on their owners Main and can change traversal responses; invalidate prior cached bytes."
+    },
+    {
+      "version": 8,
+      "sources_sha256": "6c88302a858206928b492a6b84a03061dbfe4d0144a0cb69c10aa16207bd7ee9",
+      "justification": "Relationship reads build the foreign-project list only behind a gate on cross-project edges or types. The rows read, request identities and response bytes are unchanged."
+    },
+    {
+      "version": 8,
+      "sources_sha256": "feb85817c65885279ad20a40eeced3382419cde2316aa0fc5a58afb73454e776",
+      "justification": "Merge main's page-fill lease into the cross-project read path; the rows read, request identities and response bytes are unchanged."
+    },
+    {
+      "version": 8,
+      "sources_sha256": "3ec0bdadd55a0c8c63b99e719bc9077f116341361f2f93db4a2cba9d59afaebf",
+      "justification": "Merge main's canonical-ownership name pages into the cross-project read path; the rows read, request identities and response bytes are unchanged."
+    },
+    {
+      "version": 8,
+      "sources_sha256": "686b25e41be9af2908badf43559596d0604aba17cfa74e0b77f3b44baff7e172",
+      "justification": "Add project_id to EntityDetail, the uncached single-entity read. Cached entity page and cohort rows, request identities and response bytes are unchanged."
+    },
+    {
+      "version": 9,
+      "sources_sha256": "9a925f9fdaa8689f9ff48b21e095497241c06dd57d4106fd4a3b86e2268be0b5",
+      "justification": "Invalidate pages built before changes to entity visibility, relationship candidates and field-level access. The narrower write refusal alone does not alter cached reads."
+    },
+    {
+      "version": 9,
+      "sources_sha256": "27b2d51b1f49b87e521ad37fabc151eb81413ac029d5d8a3bc2cdde65fe79922",
+      "justification": "Carry timestamps from page query and deduplicate foldable member and property-definition lookups without changing response bytes"
+    },
+    {
+      "version": 9,
+      "sources_sha256": "9ee0c1a33532a2803be18fd5a2d2ecbfc5c796d179d41392c9710fdbbb8e35cd",
+      "justification": "Module moves, comments, and the relationship type filter split into its own covered module; the relationship summary schema now documents entity_project_id, which rows already carried. Response bytes are unchanged."
+    }
+  ]
+}

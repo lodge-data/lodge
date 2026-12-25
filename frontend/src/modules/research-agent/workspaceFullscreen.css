@@ -1,0 +1,78 @@
+header:has(+ #main-content .workspace-fullscreen-chrome [role="tablist"]) {
+  border-bottom-width: 0;
+}
+
+.workspace-fullscreen[data-fullscreen="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100vw;
+  height: 100dvh;
+  outline: none;
+}
+
+.workspace-fullscreen-edge {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 43;
+  height: 6px;
+  background: transparent;
+}
+.workspace-fullscreen-edge:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.workspace-fullscreen[data-fullscreen="true"] .workspace-fullscreen-chrome,
+.workspace-fullscreen[data-fullscreen="true"] [data-workspace-toolbar] {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 42;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.workspace-fullscreen[data-fullscreen="true"] [data-workspace-toolbar] {
+  top: 38px;
+  background: var(--background);
+  z-index: 41;
+}
+
+.workspace-fullscreen[data-fullscreen="true"] .workspace-fullscreen-chrome {
+  height: 38px;
+}
+
+.workspace-fullscreen[data-controls-revealed="true"]
+  .workspace-fullscreen-chrome,
+.workspace-fullscreen[data-controls-revealed="true"] [data-workspace-toolbar],
+.workspace-fullscreen:has(
+    .workspace-fullscreen-chrome:focus-within,
+    [data-workspace-toolbar]:focus-within
+  )
+  .workspace-fullscreen-chrome,
+.workspace-fullscreen:has(
+    .workspace-fullscreen-chrome:focus-within,
+    [data-workspace-toolbar]:focus-within
+  )
+  [data-workspace-toolbar],
+body:has([data-radix-popper-content-wrapper])
+  .workspace-fullscreen
+  .workspace-fullscreen-chrome,
+body:has([data-radix-popper-content-wrapper])
+  .workspace-fullscreen
+  [data-workspace-toolbar] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  .workspace-fullscreen-edge {
+    left: calc(50% - 24px);
+    right: auto;
+    width: 48px;
+    height: 28px;
+    border-bottom: 2px solid var(--muted-foreground);
+    border-radius: 0 0 6px 6px;
+    background: var(--background);
+  }
+}

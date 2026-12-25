@@ -1,0 +1,18 @@
+{
+  "usage": [
+    {
+      "limitType": "requestLimit",
+      "description": "The maximum number of requests you can make",
+      "limit": 1000000,
+      "currentUsage": 89,
+      "usageRemaining": 999911
+    },
+    {
+      "limitType": "uniqueIdLimit",
+      "description": "The maximum number of person or company records you can redeem",
+      "limit": 10000,
+      "currentUsage": 12,
+      "usageRemaining": 9988
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "lodge_interface",
+  "title": "Lodge interface map: every page, where it is and who can open it",
+  "deliverable_kinds": [
+    "where do i find",
+    "how do i get to",
+    "which page",
+    "where is the setting",
+    "admin settings",
+    "link to a page"
+  ],
+  "when_to_use": "telling the person where a page, setting or control is, linking to a Lodge page, or answering what a Lodge page or administration area does",
+  "tools": [],
+  "docs": []
+}

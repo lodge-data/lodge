@@ -1,0 +1,4069 @@
+{
+  "findings": [
+    {
+      "file": "src/components/workbench/ConfigurationWalkthrough.tsx",
+      "kind": "jsx-expression",
+      "text": "About ${String(label)}"
+    },
+    {
+      "file": "src/components/workbench/ConfigurationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Back"
+    },
+    {
+      "file": "src/components/workbench/ConfigurationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Continue"
+    },
+    {
+      "file": "src/components/workbench/ConfigurationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "of"
+    },
+    {
+      "file": "src/components/workbench/ConfigurationWalkthrough.tsx",
+      "kind": "variable-copy:submitLabel",
+      "text": "Save"
+    },
+    {
+      "file": "src/hooks/useProjectActiveWork.ts",
+      "kind": "function-output",
+      "text": "Needs approval"
+    },
+    {
+      "file": "src/hooks/useProjectActiveWork.ts",
+      "kind": "function-output",
+      "text": "Paused"
+    },
+    {
+      "file": "src/hooks/useProjectActiveWork.ts",
+      "kind": "function-output",
+      "text": "Queued"
+    },
+    {
+      "file": "src/hooks/useProjectActiveWork.ts",
+      "kind": "function-output",
+      "text": "Running"
+    },
+    {
+      "file": "src/hooks/useProjectActiveWork.ts",
+      "kind": "function-output",
+      "text": "Starting"
+    },
+    {
+      "file": "src/hooks/useProjectActiveWork.ts",
+      "kind": "function-output",
+      "text": "Stopping"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Analyze workspace data"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Inspect ${capabilitySubject(helpTools[0])} instructions"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Inspect ${capabilitySubject(tool)}"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Inspect Lodge capability instructions"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Inspect Lodge capability schema"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Inspect saved Lodge result"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Inspect workspace files"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "List Lodge capabilities"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Prepare workspace data"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Read workspace files"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Search workspace files"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Update ${capabilitySubject(tool)}"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "function-output",
+      "text": "Update workspace files"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Cancel automation run"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect app diagnostics"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect app file"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect app workspace"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect automation run"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect automation run"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect automation workflow"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect ontology model"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Inspect project data catalog"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Query project data"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Read app file"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Run automation"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Validate ontology"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Wait for app diagnostics"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:CONTEXTUAL_ACTION_LABELS",
+      "text": "Wait for automation run"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Analyze project data"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Inspect automations"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Inspect source"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Inspect workspace state"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Map website"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Read web page"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Search project assets"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Search the web"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Search the web"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:LODGE_TOOL_LABELS",
+      "text": "Update project assets"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Archive"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Build"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Cancel"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Configure"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Create"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Create"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Deprecate"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Inspect"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Inspect"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "List"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Open"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Profile"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Read"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Restore"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Retire"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Run"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Search"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Update"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Update"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Update"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Validate"
+    },
+    {
+      "file": "src/modules/agent-activity/ShellActivityParser.ts",
+      "kind": "variable-copy:verbs",
+      "text": "Wait"
+    },
+    {
+      "file": "src/modules/branches/ProjectBranchProvider.tsx",
+      "kind": "error-message",
+      "text": "This branch is read-only and cannot be checked out."
+    },
+    {
+      "file": "src/modules/branches/ProjectBranchProvider.tsx",
+      "kind": "error-message",
+      "text": "This branch is unavailable for checkout."
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Azure billed"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Azure billing"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Azure could not attribute cost"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Azure reconciliation"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Billed after deployment stops"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Cost unavailable"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Estimate unavailable"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Lodge estimate"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Not estimated"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Pending"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Reconciliation failed"
+    },
+    {
+      "file": "src/modules/models/deploymentPresentation.ts",
+      "kind": "variable-copy:englishMessages",
+      "text": "Serving profile unavailable"
+    },
+    {
+      "file": "src/modules/models/ModelCardWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "v"
+    },
+    {
+      "file": "src/modules/models/ModelCardWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "v"
+    },
+    {
+      "file": "src/modules/models/ModelCardWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "v"
+    },
+    {
+      "file": "src/modules/models/ModelCreationWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "rows"
+    },
+    {
+      "file": "src/modules/network-analysis/CompactOntologyPane.tsx",
+      "kind": "error-message",
+      "text": "Entity type is not editable here."
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapModeControl.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapStyleDialog.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapStyleDialog.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapStyleDialog.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapStyleDialog.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapStyleDialog.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/network-analysis/geo/GeoMapStyleDialog.tsx",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "${Array.isArray(config.roles) ? config.roles.length : 0} resource role(s)"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "${text(config.profile) || \"delivery\"} route using action inputs"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "${text(config.provider) || \"Configured default\"} email provider"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Add at least one required capability for every resource role."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Add at least one resource role."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Agent task ${text(config.agent_task_id)}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Before ${text(config.before_file_id)}; after ${text(config.after_file_id)}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Choose at least one object type for every resource role."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Choose the property that stores resource capabilities."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Enter a valid reply-to email address."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Enter a valid sender email address."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Function ${text(config.function_id)}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Give every resource role a name."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "No external execution"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Observation cohort supplied when the action runs"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Project member ${text(config.user_id)}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "function-output",
+      "text": "Webhook ${text(config.webhook_subscription_id)}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Apply a governed correction to an asserted observation cohort."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Apply the object and relationship changes configured in this action."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Create an in-app notification for a specific project member."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Deliver the action event to a governed webhook subscription."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Queue a cancellable agent task and show its progress with the action run."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Queue a cancellable comparison of two project files."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Queue route planning for resource and stop IDs supplied by action inputs."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Run a governed Lodge Function with this object and the action inputs."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Select capable operational objects and queue a governed resource task."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:description",
+      "text": "Send the approved action payload through a configured email provider."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Assign operational resources"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Call a webhook"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Compare before and after media"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Correct observation identity"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Lodge changes only"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Notify a project member"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Plan a route"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Run a Function"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Run an agent task"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:label",
+      "text": "Send an email"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionAdapterModel.ts",
+      "kind": "property:tooltip",
+      "text": "A Function is reusable code that performs a specific, repeatable task—such as calculating a value, transforming fields, or calling a service. Unlike an agent task, it follows the code you define instead of deciding what to do with AI. Lodge runs it in a governed sandbox and records the result with the action."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "After file ID"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Before file ID"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Capability property"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Count"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Email provider"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "From address (optional)"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Project member"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Reply-to address (optional)"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Required capabilities"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Resource ID input"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Resource role"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Route profile"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Stop ID input"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:label",
+      "text": "Webhook subscription"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "capabilities"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Choose a configured webhook"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Choose a profile"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Choose an action input"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Choose an action input"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Choose who should be notified"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "drive, refrigerated"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Use the configured default"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "imperative-message",
+      "text": "Some project execution targets are unavailable to this account."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "jsx-expression",
+      "text": "delivery"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "jsx-text",
+      "text": "Choose the real governed capability Lodge should invoke. Object and relationship changes configured earlier still run with it."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "jsx-text",
+      "text": "Configure this target"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "jsx-text",
+      "text": "Eligible object types"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "jsx-text",
+      "text": "Execution target"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "jsx-text",
+      "text": "Recipients, subject, and body come from action inputs or the target object's email fields and remain visible at approval."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "jsx-text",
+      "text": "What should this action execute?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "property:label",
+      "text": "Delivery"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "property:label",
+      "text": "Gmail"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "property:label",
+      "text": "Resend"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "property:label",
+      "text": "Sales"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionExecutionStep.tsx",
+      "kind": "property:label",
+      "text": "SMTP"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Action"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Approval"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Available from"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Effects"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Execution setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Execution"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Inputs"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Moves to"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Object"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "attribute:submitLabel",
+      "text": "Save action"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Action setup failed"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Action setup saved"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Action type created"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "${form.effects.length} configured"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "${form.inputs.length} configured"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "${type.operational_config.states?.length ?? 0} workflow states"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Any state"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Edit action setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "May run automatically"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "New action type"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "No state change"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Not required"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Required"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Workflow setup required"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Configure"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Create one in Schema"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "It remains editable in the Actions workbench after saving."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "No operational object types exist yet."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Review the action type"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "What kind of object can run this action?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:description",
+      "text": "Add only values that must be entered at run time. Leave this empty if the action needs no operator input."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:description",
+      "text": "Add the ordered changes this action makes to objects or connections. Leave this empty when an external trigger does all the work."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:description",
+      "text": "Choose where it appears and whether running it advances the object's workflow."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:description",
+      "text": "Use a short verb phrase that describes the outcome."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:label",
+      "text": "Action name"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:label",
+      "text": "Stable name"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Draft email"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:placeholder",
+      "text": "draft_email"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:title",
+      "text": "What must the operator provide?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:title",
+      "text": "What should Lodge change?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:title",
+      "text": "What should operators call this action?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "attribute:title",
+      "text": "When should this action be available?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "jsx-text",
+      "text": "After it runs"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "jsx-text",
+      "text": "Keep the current state"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "jsx-text",
+      "text": "Leave every state unselected to make the action available from any state."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "jsx-text",
+      "text": "Lodge uses this identifier in saved data. It is filled from the action name and cannot be changed after creation."
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "jsx-text",
+      "text": "Move to"
+    },
+    {
+      "file": "src/modules/ontology-studio/ActionSetupSteps.tsx",
+      "kind": "jsx-text",
+      "text": "Operators can run it from"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Remove property"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Remove state"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Allowed values, comma separated"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "attribute:placeholder",
+      "text": "property_name"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "attribute:placeholder",
+      "text": "state_name"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Add property"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Add state"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Define fields operators, extraction, and actions can read or write."
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Enable operational workflow"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "First listed state"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "How does this object move through work?"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Initial state"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "No workflow needed"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Operational types must have an enabled workflow and at least one starting state before Actions can target them."
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Properties"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Required"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "Terminal"
+    },
+    {
+      "file": "src/modules/ontology-studio/EntityTypeCreationFields.tsx",
+      "kind": "jsx-text",
+      "text": "World types represent resolved real things. Actions and lifecycle states belong to operational types."
+    },
+    {
+      "file": "src/modules/ontology-studio/ExtractionSection.tsx",
+      "kind": "imperative-message",
+      "text": "Failed to open the source configuration"
+    },
+    {
+      "file": "src/modules/ontology-studio/GeoBindingEditor.tsx",
+      "kind": "jsx-text",
+      "text": "Create geometry property"
+    },
+    {
+      "file": "src/modules/ontology-studio/GeoBindingEditor.tsx",
+      "kind": "jsx-text",
+      "text": "Create latitude and longitude properties"
+    },
+    {
+      "file": "src/modules/ontology-studio/MaterializationRetryHistory.tsx",
+      "kind": "attribute:scope",
+      "text": "col"
+    },
+    {
+      "file": "src/modules/ontology-studio/MaterializationTelemetry.tsx",
+      "kind": "attribute:scope",
+      "text": "col"
+    },
+    {
+      "file": "src/modules/ontology-studio/MaterializationTelemetry.tsx",
+      "kind": "jsx-text",
+      "text": "s"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Never merge rules"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "imperative-message",
+      "text": "That equivalent value already exists. Choose a different value."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-expression",
+      "text": "· Also limits candidate search"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-expression",
+      "text": "Missing values also prevent merging."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-expression",
+      "text": "Missing values do not block a match."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-expression",
+      "text": "Rule ${index + 1} equivalent value ${aliasIndex + 1}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-expression",
+      "text": "Rule ${index + 1} field"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-expression",
+      "text": "Rule ${index + 1} normalized value ${aliasIndex + 1}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "· preserved"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Add equivalent value"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Add rule"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Different values prevent merging, regardless of score."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Field"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "must agree"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Never merge rules"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "No additional rules configured."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Normalization:"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Remove rule"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Remove value"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionConstraints.tsx",
+      "kind": "jsx-text",
+      "text": "Require a value on both records"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Adjudicator model"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Adjudicator rationale"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Decision note"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Evidence type"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Evidence value"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Explanation"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Formula score"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Predicted confidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Predicted outcome"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Source"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:title",
+      "text": "Complete evidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "attribute:title",
+      "text": "Prediction details"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "display-array",
+      "text": "None"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "error-message",
+      "text": "No entity ID was recorded"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "No entity ID"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": ". The complete recorded decision snapshot is shown above."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Close"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Compare the complete entity records and supporting evidence before making a decision."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Current full profile"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Current profile unavailable:"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Keep separate"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Loading properties, sources, relationships, and facets…"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Match evidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Merge, keep left"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Merge, keep right"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "No current profile fields were returned."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "No snapshot fields were recorded."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Review resolution decision"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionDetailDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Separate merged entities"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionPaging.tsx",
+      "kind": "jsx-expression",
+      "text": "${offset + 1}–${offset + count} shown"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionPaging.tsx",
+      "kind": "jsx-expression",
+      "text": "No rows shown"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionPaging.tsx",
+      "kind": "jsx-text",
+      "text": "Next"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionPaging.tsx",
+      "kind": "jsx-text",
+      "text": "Previous"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionToolbar.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Decision status"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionToolbar.tsx",
+      "kind": "jsx-text",
+      "text": "Accepted"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionToolbar.tsx",
+      "kind": "jsx-text",
+      "text": "Needs review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionToolbar.tsx",
+      "kind": "jsx-text",
+      "text": "New resolution run"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionDecisionToolbar.tsx",
+      "kind": "jsx-text",
+      "text": "Rejected"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Refresh name groups"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "imperative-message",
+      "text": "s"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Saved ${changes.length} name decision${changes.length === 1 ? \"\" : \"s\"} as contract v${result.contract_version}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Adjudicate ${group.display_name}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "No record context"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Treat ${group.display_name} as the same entity"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "% settled by rule"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Automatically treat this name set as one entity"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "comparisons"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Comparisons"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Decision"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "duplicate names ·"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Load"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "more"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Name-set decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Name"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "No duplicate-name groups found for"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "of"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Records"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Save"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Send this name set through candidate adjudication"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionNameRulesPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Showing"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPassHistory.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Resolution pass history"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPassHistory.tsx",
+      "kind": "jsx-text",
+      "text": "· Complete"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPassHistory.tsx",
+      "kind": "jsx-text",
+      "text": "found so far. More candidates may be discovered."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPassHistory.tsx",
+      "kind": "jsx-text",
+      "text": "Pass history"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPassHistory.tsx",
+      "kind": "jsx-text",
+      "text": "Pass"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPassHistory.tsx",
+      "kind": "jsx-text",
+      "text": "scored /"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:detail",
+      "text": "Edit them in the Name rules tab"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:detail",
+      "text": "Project-wide, regardless of source"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:label",
+      "text": "Automatic decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:label",
+      "text": "Exact evidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:label",
+      "text": "Matching"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:label",
+      "text": "Name rules"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:label",
+      "text": "Scope"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:label",
+      "text": "Supporting evidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:label",
+      "text": "Uncertain cases"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "attribute:value",
+      "text": "All saved decisions applied"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "· disabled"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "${draft.comparisonFields.length} comparison fields"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "${formatNumber(draft.qaSampleSize, locale)} candidate QA sample"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Codex, then manual review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Confidence ${draft.autoApplyConfidence.toFixed(2)} or higher"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Configure"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Contract v${contract.version}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Edit setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Every ${entityTypeLabel} in this project"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Manual review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "No exact identifier namespaces"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "No supporting identifier namespaces"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Not configured"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Configure resolution"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Configure scope, matching, evidence, and review in a short guided flow."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-text",
+      "text": "New run"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-text",
+      "text": "No resolution setup for"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Resolution setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "variable-copy:METHOD_LABELS",
+      "text": "Codex adjudication"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "variable-copy:METHOD_LABELS",
+      "text": "Configured resolution model"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "variable-copy:METHOD_LABELS",
+      "text": "Exact identifiers and saved rules"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "variable-copy:METHOD_LABELS",
+      "text": "Fellegi–Sunter scoring formula"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionPolicyPanel.tsx",
+      "kind": "variable-copy:modelLabel",
+      "text": "No model selected"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Refresh resolution monitor"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Resolution run steps"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Cancellation requested"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Decision failed"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Failed to cancel run"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Match rejected"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Merge accepted"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Repair failed"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "imperative-message",
+      "text": "Repair queued"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "${formatNumber(proposedCount, locale)} need review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Cancel"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Cancelling"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Candidate match"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "contract v${contract.version}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Counting decisions…"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Project-wide runs"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "Resolution decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-expression",
+      "text": "save a setup first"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "ago"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Candidate"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Decision"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "decisions."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Engine"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "entity ·"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Entity"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Every"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Evidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Loading decisions…"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "New resolution run"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "No resolution runs for"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "No"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Recent runs"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Status"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Submitted"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "Updated"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "jsx-text",
+      "text": "v"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:confirmLabel",
+      "text": "Cancel run"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:confirmLabel",
+      "text": "Confirm merge"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:confirmLabel",
+      "text": "Keep separate"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:confirmLabel",
+      "text": "Repair merge"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:description",
+      "text": "The active entity graph will be rebuilt without this merge, and the pair will be protected from merging again."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:description",
+      "text": "The worker stops at its next checkpoint and unapplied merges remain unchanged."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:description",
+      "text": "This will ${choiceLabel}. The decision is recorded in the audit trail."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:title",
+      "text": "Cancel this ${entityTypeLabel} resolution run?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:title",
+      "text": "Confirm resolution decision"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "property:title",
+      "text": "Separate these merged entities?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "variable-copy:choiceLabel",
+      "text": "keep these entities separate"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "variable-copy:choiceLabel",
+      "text": "merge these entities and keep the left record"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionRunPanel.tsx",
+      "kind": "variable-copy:choiceLabel",
+      "text": "merge these entities and keep the right record"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "function-output",
+      "text": "${formatNumber(completed, locale)} of ${formatNumber(total, locale)} ${noun}"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:detail",
+      "text": "Queued for ${queuedFor}. Starts when a resolution worker is available."
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:detail",
+      "text": "Starts when a resolution worker is available."
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:detail",
+      "text": "Waiting for the current operation to reach a durable checkpoint."
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:label",
+      "text": "Decide"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:label",
+      "text": "Embed"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:label",
+      "text": "Find pairs"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:label",
+      "text": "Finish"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:label",
+      "text": "Merge"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:label",
+      "text": "Prepare"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:label",
+      "text": "Score"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "${detail.pass_number ? `Pass ${detail.pass_number} · ` : \"\"}${stageDefinition?.title ?? run.status}"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Applying merges"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Embedding entities"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Finalizing"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Finding candidate pairs"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Pass ${detail.pass_number} ·"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Preparing project data"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Scoring candidates"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Stopping safely"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Waiting for a worker"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "property:title",
+      "text": "Writing decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "variable-copy:noun",
+      "text": "items"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "variable-copy:OPERATION_LABELS",
+      "text": "Calculating identity statistics"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "variable-copy:OPERATION_LABELS",
+      "text": "Checking entity embeddings"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "variable-copy:OPERATION_LABELS",
+      "text": "Counting active entities"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "variable-copy:OPERATION_LABELS",
+      "text": "Finding entities ready for activation"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionRunProgress.ts",
+      "kind": "variable-copy:OPERATION_LABELS",
+      "text": "Rebuilding identifier claims"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Entity type to resolve"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Refresh Resolution Workbench"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "jsx-expression",
+      "text": "Loading policy…"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "jsx-expression",
+      "text": "selected"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "jsx-text",
+      "text": "Create an entity type before configuring resolution."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "jsx-text",
+      "text": "Entire project"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "jsx-text",
+      "text": "entity, regardless of source"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "jsx-text",
+      "text": "Every"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "jsx-text",
+      "text": "Resolve"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "property:label",
+      "text": "Decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "property:label",
+      "text": "Name rules"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "property:label",
+      "text": "Runs"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSection.tsx",
+      "kind": "property:label",
+      "text": "Setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:allLabel",
+      "text": "Choose exact identifiers"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:allLabel",
+      "text": "Choose supporting identifiers"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Automatic decision threshold"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:aria-label",
+      "text": "QA sample size"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Resolution model"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Uncertain case review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:ariaLabel",
+      "text": "Select exact identifier properties"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:ariaLabel",
+      "text": "Select supporting identifier properties"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:detail",
+      "text": "Conflicting records cannot be merged, regardless of score"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:detail",
+      "text": "Manage individual sets in the Name decisions workbench"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:detail",
+      "text": "Normalization is applied before equality and conflict checks"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:detail",
+      "text": "Only candidates admitted by these blocking lanes reach the scorer"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:detail",
+      "text": "Records with conflicting values are excluded from the same candidate block"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:emptyMessage",
+      "text": "No properties are declared for this entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:emptyMessage",
+      "text": "No properties are declared for this entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:help",
+      "text": "A shared value helps find or score candidates but can never prove identity by itself. Use potentially reused values such as abbreviations, school names, or conference."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:help",
+      "text": "A shared value proves identity by itself and may authorize an automatic match. Use only stable, unique IDs such as an official team ID or canonical URI."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:help",
+      "text": "The number of automatic decisions Lodge randomly sets aside for quality review. It audits the run without changing which records are compared or resolved."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Automatic decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Automatically match"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Candidate blocking"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Cannot-link rules"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Composite keys"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Exact evidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Exact identifiers"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Limit comparisons"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Matching"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Must agree"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Name decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Never match"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Normalize before matching"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "QA sample"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Required agreement"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Saved name decisions"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Scope"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Supporting evidence"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Supporting identifiers"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Uncertain cases"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:value",
+      "text": "Apply all saved decisions for this entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "attribute:value",
+      "text": "Apply every approved decision for this entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "${entityTypeLabel} resolution queued"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "${entityTypeLabel} resolution setup saved as v${saved.version}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Resolution setup failed"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "· Lodge default"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "At or above ${draft.autoApplyConfidence.toFixed(2)}"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Codex, then manual review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Edit resolution setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Every ${entityTypeLabel} in this project"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Manual review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "New resolution run"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "No exact identifiers selected"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "No supporting identifiers selected"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Save and start run"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Save setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "· render v"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Approved Model Asset release · ready deployment · approved model card"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Automatic decision threshold"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Choose the boundary before deciding how records are matched."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Codex, then manual review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Every"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Fields compared by the formula"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "How should Lodge decide a match?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "in this project"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Project-wide, regardless of source. Only"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "records are included."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Resolution model"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Review the exact setup"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Send to manual review"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Set the automatic decision boundary and route uncertain candidates."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Source-only resolution is not available for this run type, so this setup will not imply a boundary the runtime cannot enforce."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Starting the run may automatically merge candidates that meet this contract."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "These are the actual scoring paths available to the resolver."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "These rules can prove a match, prevent one, standardize values, or limit which records are compared."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "This will be saved as a versioned contract and remain editable in the workbench."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Uncertain cases"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "What happens after scoring?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "What should this setup resolve?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Which rules run before scoring?"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:description",
+      "text": "Only decide matches proven by identifiers or approved name decisions."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:description",
+      "text": "Score bounded candidate pairs with the configured comparison formula."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:description",
+      "text": "Send bounded ambiguous pairs to Codex without a structured scorer."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:description",
+      "text": "Use the active served model, then route uncertain cases for review."
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:label",
+      "text": "Codex adjudication"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:label",
+      "text": "Configured resolution model"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:label",
+      "text": "Exact identifiers and saved rules"
+    },
+    {
+      "file": "src/modules/ontology-studio/ResolutionSetupDialog.tsx",
+      "kind": "property:label",
+      "text": "Fellegi–Sunter scoring formula"
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionWorkbenchApi.ts",
+      "kind": "error-message",
+      "text": "The selected keeper entity is unavailable."
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionWorkbenchApi.ts",
+      "kind": "function-output",
+      "text": "Choose a field for every rule."
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionWorkbenchApi.ts",
+      "kind": "function-output",
+      "text": "Complete or remove each equivalent value."
+    },
+    {
+      "file": "src/modules/ontology-studio/resolutionWorkbenchApi.ts",
+      "kind": "property:note",
+      "text": "Operator separated the entities in the Resolution Workbench."
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "attribute:aria-label",
+      "text": "required"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "${label} for ${input.label}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "Choose a property"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "Enter ${input.label.toLowerCase()}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "Fixed value for ${input.label}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "No properties declared"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "Object property for ${input.label}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "Source for ${input.label}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-expression",
+      "text": "Supplies the action's ${input.label} input."
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "A field from the triggering event"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "A property from this object"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "Choose yes or no"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "Fixed value"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "For"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "No"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "Object property"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "The same fixed value every time"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "This action needs no operator inputs, so there is nothing to supply."
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "Use"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "jsx-text",
+      "text": "Yes"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "property:label",
+      "text": "${value} (not in current schema)"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "variable-copy:label",
+      "text": "Event field name"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingFields.tsx",
+      "kind": "variable-copy:label",
+      "text": "Fixed value"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingModel.ts",
+      "kind": "function-output",
+      "text": "Event field: ${boundValue}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingModel.ts",
+      "kind": "function-output",
+      "text": "Fixed value: ${boundValue}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingModel.ts",
+      "kind": "function-output",
+      "text": "Not supplied"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleBindingModel.ts",
+      "kind": "function-output",
+      "text": "Object property: ${boundValue}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RulePropertyTriggerField.tsx",
+      "kind": "attribute:aria-label",
+      "text": "Property that wakes the automation"
+    },
+    {
+      "file": "src/modules/ontology-studio/RulePropertyTriggerField.tsx",
+      "kind": "jsx-expression",
+      "text": "Choose a property"
+    },
+    {
+      "file": "src/modules/ontology-studio/RulePropertyTriggerField.tsx",
+      "kind": "jsx-expression",
+      "text": "No properties declared"
+    },
+    {
+      "file": "src/modules/ontology-studio/RulePropertyTriggerField.tsx",
+      "kind": "jsx-text",
+      "text": "Property"
+    },
+    {
+      "file": "src/modules/ontology-studio/RulePropertyTriggerField.tsx",
+      "kind": "property:label",
+      "text": "${value} (not in current schema)"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Action"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Automation"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Behavior"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Initial state"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Object"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Severity"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Trigger"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Escalate overdue case"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:submitLabel",
+      "text": "Save automation"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "attribute:value",
+      "text": "Off"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "display-array",
+      "text": "A property changes"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "display-array",
+      "text": "A schedule is reached"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "display-array",
+      "text": "An action finishes"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "display-array",
+      "text": "Object enters a state"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "display-array",
+      "text": "Object remains in a state"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Automation created off by default"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Automation setup failed"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Automation setup saved"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Create a proposal for review"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Edit automation"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Input · ${input.label}"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "New automation"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "Run automatically if policy permits"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-expression",
+      "text": "warning"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Any outcome"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Automation name"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Cancelled"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Choose a state"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Create a proposal for review"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Critical"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Cron schedule"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Failed"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "For each action input, choose where its value should come from."
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Info"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "It will be saved off. Turn it on from the Automations workbench after inspection."
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Outcome"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Review the automation"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Run automatically if policy permits"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Saving does not turn on the automation. You can review it in the workbench first."
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Severity"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "State"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Succeeded"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "The automation always evaluates one object at a time."
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Timezone"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Wait time in minutes"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Warning"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "What should the action receive?"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "When should it wake?"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "When triggered"
+    },
+    {
+      "file": "src/modules/ontology-studio/RuleSetupDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Which action should this automation run?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:label",
+      "text": "Color"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:label",
+      "text": "From"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:label",
+      "text": "To"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Basketball Team"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:placeholder",
+      "text": "basketball_team"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:placeholder",
+      "text": "case, service_case"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Plays for"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:placeholder",
+      "text": "plays_for"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:submitLabel",
+      "text": "Create entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:submitLabel",
+      "text": "Create relationship type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:title",
+      "text": "New entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:title",
+      "text": "New relationship type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:title",
+      "text": "Review the entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "attribute:title",
+      "text": "Review the relationship type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Aliases, properties, and inference policy remain editable in the relationship workbench."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Aliases"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Any entity type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Bind declared numeric or geometry properties. Leave this unset when location does not apply."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Cardinality"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Choose the allowed source, target, and cardinality."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Choose the visual identity and any source names that should map to this type."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Description"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Description"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Display name"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Display name"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Does this type have a location?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Give it a stable key for contracts and a clear name for people."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "How should it appear?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Kind"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Many to many"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Many to one"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "No parent type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "One to many"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "One to one"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Operational — workflow objects"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Parent type"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Place it in the ontology and define the fields every object may carry."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Stable key"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Stable key"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "The saved type opens in the schema workbench for further editing."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "Use a verb-like stable key that reads clearly from source to target."
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "What can it connect?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "What does this type contain?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "What kind of thing is this?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "What relationship does this represent?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SchemaCreationWalkthrough.tsx",
+      "kind": "jsx-text",
+      "text": "World — resolved real things"
+    },
+    {
+      "file": "src/modules/ontology-studio/schemaSelectionOptions.ts",
+      "kind": "property:label",
+      "text": "${value} (not in current schema)"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Extraction contract saved"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Failed to load the extraction contract"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Failed to save the contract"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractDialog.tsx",
+      "kind": "property:confirmLabel",
+      "text": "Disable"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractDialog.tsx",
+      "kind": "property:description",
+      "text": "This source will stop producing ontology entities and relationships until the contract is re-enabled."
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractDialog.tsx",
+      "kind": "property:title",
+      "text": "Disable ontology for this source?"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "attribute:allLabel",
+      "text": "All active object types"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "attribute:allLabel",
+      "text": "All inferred relationship types"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "attribute:ariaLabel",
+      "text": "Select extractable object types"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "attribute:ariaLabel",
+      "text": "Select extractable relationship types"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "attribute:emptyMessage",
+      "text": "No object types defined"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "attribute:emptyMessage",
+      "text": "No relationship types defined"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "display-array",
+      "text": "Disabled"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "display-array",
+      "text": "Do not extract ontology data from this source"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "display-array",
+      "text": "Entities and relationships"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "display-array",
+      "text": "Entities only"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "display-array",
+      "text": "Extract objects and the relationships between them"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "display-array",
+      "text": "Extract objects without relationships"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "function-output",
+      "text": "Disabled"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "function-output",
+      "text": "Entities and relationships"
+    },
+    {
+      "file": "src/modules/ontology-studio/SourceContractWalkthrough.tsx",
+      "kind": "function-output",
+      "text": "Entities only"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Context"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Name"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "attribute:label",
+      "text": "Type"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "attribute:placeholder",
+      "text": "Why this object exists or what operators should know"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "attribute:submitLabel",
+      "text": "Create object"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "attribute:title",
+      "text": "New object"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Object created"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Unable to create object"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "imperative-message",
+      "text": "Unable to load object fields"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "(optional)"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Choose one of the operational types defined in Schema."
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Choose"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Context"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Describe the object"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "It will start in the type’s configured initial state."
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Name"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "No"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Not set"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Review the object"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "The object will be created immediately and appear in the Objects workbench."
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "What kind of object is this?"
+    },
+    {
+      "file": "src/modules/operations/ObjectCreationDialog.tsx",
+      "kind": "jsx-text",
+      "text": "Yes"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleGraph.tsx",
+      "kind": "jsx-expression",
+      "text": "${data.liveCount} running"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleGraph.tsx",
+      "kind": "jsx-expression",
+      "text": "Action"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleGraph.tsx",
+      "kind": "jsx-expression",
+      "text": "State"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleGraph.tsx",
+      "kind": "jsx-expression",
+      "text": "Terminal state"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleGraph.tsx",
+      "kind": "jsx-text",
+      "text": "No lifecycle actions are configured for this object type."
+    },
+    {
+      "file": "src/modules/operations/operationsLifecycleGraphModel.ts",
+      "kind": "property:detail",
+      "text": "Lifecycle state"
+    },
+    {
+      "file": "src/modules/operations/operationsLifecycleGraphModel.ts",
+      "kind": "property:detail",
+      "text": "Moves object state"
+    },
+    {
+      "file": "src/modules/operations/operationsLifecycleGraphModel.ts",
+      "kind": "property:detail",
+      "text": "Terminal state"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "attribute:label",
+      "text": "Board"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "attribute:label",
+      "text": "Table"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "action"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Executing"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Hide lifecycle graph"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Hide lifecycle graph"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "No runs"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Restricted object"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Restricted object"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Show lifecycle graph"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Show lifecycle graph"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "state"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-expression",
+      "text": "Updated ${formatWhen(object.updated_at)}"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Clear"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Focused on"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Latest activity"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Lifecycle graph unavailable:"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "No objects"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "No runtime objects match this view."
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Object"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "review"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Review"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Showing the newest loaded objects only."
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "State"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "jsx-text",
+      "text": "Updated"
+    },
+    {
+      "file": "src/modules/operations/OperationsLifecycleWorkbench.tsx",
+      "kind": "property:display_name",
+      "text": "Other"
+    },
+    {
+      "file": "src/modules/research-agent/ActionReceiptCard.tsx",
+      "kind": "jsx-text",
+      "text": "Open in workbench"
+    },
+    {
+      "file": "src/modules/spreadsheet/ServerBackedUniverView.tsx",
+      "kind": "error-message",
+      "text": "Spreadsheet is not ready"
+    },
+    {
+      "file": "src/modules/tabular-ontology/AggregationChoiceCard.tsx",
+      "kind": "variable-copy:SHADOW_LABELS",
+      "text": "Average"
+    },
+    {
+      "file": "src/modules/tabular-ontology/AggregationChoiceCard.tsx",
+      "kind": "variable-copy:SHADOW_LABELS",
+      "text": "Count"
+    },
+    {
+      "file": "src/modules/tabular-ontology/AggregationChoiceCard.tsx",
+      "kind": "variable-copy:SHADOW_LABELS",
+      "text": "First value"
+    },
+    {
+      "file": "src/modules/tabular-ontology/AggregationChoiceCard.tsx",
+      "kind": "variable-copy:SHADOW_LABELS",
+      "text": "Latest value"
+    },
+    {
+      "file": "src/modules/tabular-ontology/AggregationChoiceCard.tsx",
+      "kind": "variable-copy:SHADOW_LABELS",
+      "text": "Maximum"
+    },
+    {
+      "file": "src/modules/tabular-ontology/AggregationChoiceCard.tsx",
+      "kind": "variable-copy:SHADOW_LABELS",
+      "text": "Minimum"
+    },
+    {
+      "file": "src/modules/tabular-ontology/AggregationChoiceCard.tsx",
+      "kind": "variable-copy:SHADOW_LABELS",
+      "text": "Total"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/materializationProgress.ts",
+      "kind": "module-source-translation",
+      "text": "defineSourceText executes before locale changes; use defineText metadata"
+    },
+    {
+      "file": "src/modules/tabular-ontology/SummaryRepairFields.tsx",
+      "kind": "variable-copy:LABELS",
+      "text": "Average"
+    },
+    {
+      "file": "src/modules/tabular-ontology/SummaryRepairFields.tsx",
+      "kind": "variable-copy:LABELS",
+      "text": "Count"
+    },
+    {
+      "file": "src/modules/tabular-ontology/SummaryRepairFields.tsx",
+      "kind": "variable-copy:LABELS",
+      "text": "First value"
+    },
+    {
+      "file": "src/modules/tabular-ontology/SummaryRepairFields.tsx",
+      "kind": "variable-copy:LABELS",
+      "text": "Latest value"
+    },
+    {
+      "file": "src/modules/tabular-ontology/SummaryRepairFields.tsx",
+      "kind": "variable-copy:LABELS",
+      "text": "Maximum"
+    },
+    {
+      "file": "src/modules/tabular-ontology/SummaryRepairFields.tsx",
+      "kind": "variable-copy:LABELS",
+      "text": "Minimum"
+    },
+    {
+      "file": "src/modules/tabular-ontology/SummaryRepairFields.tsx",
+      "kind": "variable-copy:LABELS",
+      "text": "Sum"
+    },
+    {
+      "file": "src/modules/workspace/useWorkspaceEntityFacets.ts",
+      "kind": "imperative-message",
+      "text": "error"
+    },
+    {
+      "file": "src/modules/workspace/useWorkspaceEntityFacets.ts",
+      "kind": "imperative-message",
+      "text": "loading"
+    },
+    {
+      "file": "src/modules/workspace/useWorkspaceEntityFacets.ts",
+      "kind": "imperative-message",
+      "text": "ready"
+    }
+  ]
+}

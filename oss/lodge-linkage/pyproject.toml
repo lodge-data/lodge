@@ -1,0 +1,80 @@
+[project]
+name = "lodge-linkage"
+version = "0.1.0"
+description = "Fellegi-Sunter record linkage with random-pair u estimation and an explicit undecided band."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Lodge Labs, Inc." }]
+requires-python = ">=3.10"
+# Pure Python, standard library only. That is deliberate: no GPL transitive
+# dependency (Splink 4 requires python-igraph, which is GPL), and nothing to
+# compile.
+dependencies = []
+keywords = ["record-linkage", "entity-resolution", "deduplication", "fellegi-sunter", "probabilistic-matching", "fuzzy-matching", "master-data-management", "data-quality", "matching"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/lodge-data/lodge-linkage"
+Source = "https://github.com/lodge-data/lodge-linkage"
+Documentation = "https://github.com/lodge-data/lodge-linkage#readme"
+Issues = "https://github.com/lodge-data/lodge-linkage/issues"
+Changelog = "https://github.com/lodge-data/lodge-linkage/blob/main/CHANGELOG.md"
+Company = "https://lodgelabs.ai"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+lint = ["ruff==0.17.6", "mypy==2.4.1", "pytest>=8"]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lodge_linkage"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src",
+    "tests",
+    "benchmarks",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "pyproject.toml",
+]
+
+[tool.uv]
+# Rebuild the installed copy whenever the source changes, not only when this
+# file does, so a consumer installing it by path never runs stale code.
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src", "tests"]

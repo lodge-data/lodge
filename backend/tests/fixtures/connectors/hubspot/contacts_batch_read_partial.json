@@ -1,0 +1,3 @@
+{"status": "COMPLETE", "results": [
+  {"id": "101", "properties": {"email": "jordan@example.com"}, "createdAt": "2026-09-01T12:00:00.000Z", "updatedAt": "2026-10-01T09:30:00.000Z", "archived": false}
+], "numErrors": 1, "errors": [{"status": "error", "category": "OBJECT_NOT_FOUND", "message": "Could not get some CONTACT objects, they may be deleted or not exist. Check that ids are valid.", "context": {"ids": ["102"]}}], "startedAt": "2026-10-19T15:00:00.000Z", "completedAt": "2026-10-19T15:00:00.100Z"}

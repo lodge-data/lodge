@@ -1,0 +1,50 @@
+{
+  "cases": {
+    "fallback": {
+      "checksum_equal": true,
+      "direct_checksum": "50c3af678948e03b1aef4520fab3adfefa305f0cff05e529505528a72b555bcc",
+      "direct_entity_model_allocations": 0,
+      "direct_peak_traced_bytes": 21902794,
+      "direct_peak_to_legacy_ratio": 0.9997827233473897,
+      "direct_seconds": 0.07293229199785856,
+      "direct_to_legacy_ratio": 0.18936990526460937,
+      "legacy_checksum": "50c3af678948e03b1aef4520fab3adfefa305f0cff05e529505528a72b555bcc",
+      "legacy_entity_model_allocations": 120000,
+      "legacy_peak_traced_bytes": 21907554,
+      "legacy_seconds": 0.3851313749983092
+    },
+    "native": {
+      "checksum_equal": true,
+      "direct_checksum": "bbf7d3fad77989ee0c26af6967a8a753a7bfcaad9a36d27925741a8c0d18cda9",
+      "direct_entity_model_allocations": 0,
+      "direct_peak_traced_bytes": 21902794,
+      "direct_peak_to_legacy_ratio": 0.9997827233473897,
+      "direct_seconds": 0.07363941700168652,
+      "direct_to_legacy_ratio": 0.18999148463350593,
+      "legacy_checksum": "bbf7d3fad77989ee0c26af6967a8a753a7bfcaad9a36d27925741a8c0d18cda9",
+      "legacy_entity_model_allocations": 120000,
+      "legacy_peak_traced_bytes": 21907554,
+      "legacy_seconds": 0.38759325000137324
+    }
+  },
+  "config": {
+    "iterations": 5,
+    "rows": 20000
+  },
+  "contract": {
+    "checksum": "sha256(canonical-json-COPY-values)",
+    "direct": "new_tabular_entity_values dictionary passed to COPY",
+    "fixed_utcnow": "2026-09-03T12:00:00+00:00",
+    "legacy": "Entity.model_construct followed by tabular_entity_value"
+  },
+  "thresholds": {
+    "fallback": {
+      "max_peak_ratio": 1.1,
+      "max_wall_ratio": 0.75
+    },
+    "native": {
+      "max_peak_ratio": 1.1,
+      "max_wall_ratio": 0.75
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "config": {
+    "contribution_iterations": 2,
+    "fanout": 4,
+    "rows": 100000
+  },
+  "contributions": {
+    "checksum_equal": true,
+    "direct_checksum": "08cb1b69df2081d1561f17765a6f77a1d83dd8163f0d33e73e20bd75d238c523",
+    "direct_entity_model_allocations": 0,
+    "direct_peak_traced_bytes": 185685840,
+    "direct_process_cpu_seconds": 4.016513,
+    "direct_to_legacy_cpu_ratio": 0.67155954129781,
+    "direct_to_legacy_peak_ratio": 0.3689461043441505,
+    "direct_to_legacy_wall_ratio": 0.6755856244050897,
+    "direct_wall_seconds": 4.0874540420009,
+    "legacy_checksum": "08cb1b69df2081d1561f17765a6f77a1d83dd8163f0d33e73e20bd75d238c523",
+    "legacy_entity_model_allocations": 300000,
+    "legacy_peak_traced_bytes": 503287168,
+    "legacy_process_cpu_seconds": 5.980874000000002,
+    "legacy_wall_seconds": 6.0502383330021985
+  },
+  "relationships": {
+    "checksum": "4eed52306f0ceb48bd4e7e4c227dcd2a3128022f535d338924c7ccc29a05a90a",
+    "fanout": 4,
+    "peak_rss_mb": 1112.578125,
+    "process_cpu_seconds": 3.540291,
+    "relationship_model_allocations": 0,
+    "relationship_observations": 400000,
+    "rows": 100000,
+    "wall_seconds": 3.5895133330013778
+  },
+  "thresholds": {
+    "max_cpu_ratio": 0.8,
+    "max_peak_ratio": 0.8,
+    "max_wall_ratio": 0.8
+  }
+}

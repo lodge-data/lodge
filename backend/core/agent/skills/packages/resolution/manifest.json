@@ -1,0 +1,24 @@
+{
+  "name": "resolution",
+  "title": "Entity resolution: select source policy, then reuse contracts",
+  "deliverable_kinds": [
+    "entity resolution",
+    "deduplication",
+    "identity resolution",
+    "merge duplicates",
+    "clean up the ontology",
+    "resolve entities",
+    "source identity strategy",
+    "source ingestion resolution",
+    "mapping identity resolution"
+  ],
+  "when_to_use": "source ingestion or refresh that may create duplicate world entities, choosing source-specific identity/matching policy before materialization, deduplicating an entity type, or resolving repeated records with existing contracts",
+  "tools": [
+    "get_resolution_name_rule_report",
+    "apply_resolution_name_rules",
+    "query_ontology_workspace",
+    "control_ontology_workspace",
+    "await_background_work"
+  ],
+  "docs": []
+}

@@ -1,0 +1,20 @@
+# Per-package license exceptions.
+#
+# Format: ``<package_name><TAB><reviewed_license_string>``
+# Lines starting with ``#`` and blank lines are ignored.
+#
+# Use this file ONLY when:
+# 1. The package's metadata is broken (License field empty,
+#    UNKNOWN, or otherwise unparseable), AND
+# 2. The upstream source / repo carries an actually-permissive
+#    license, AND
+# 3. An operator has reviewed and signed off on shipping the dep.
+#
+# Adding an entry is a compliance decision — the line itself is
+# the audit trail. Whoever adds the entry is asserting that they
+# verified the upstream license out-of-band.
+#
+# Format example:
+#   somepkg	MIT (verified upstream at github.com/foo/bar/LICENSE)
+
+loro	MIT (verified upstream at https://github.com/loro-dev/loro/blob/main/LICENSE)

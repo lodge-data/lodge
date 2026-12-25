@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Acme Foundry Onboarding Fixture",
+  "description": "Realistic CRM plus market-stream fixture pack for managed-pipeline customer E2E validation.",
+  "crm_tables": [
+    {
+      "path": "crm/accounts.csv",
+      "expected_rows": 8,
+      "primary_key": ["account_id"],
+      "entity_type": "Account"
+    },
+    {
+      "path": "crm/contacts.csv",
+      "expected_rows": 10,
+      "primary_key": ["contact_id"],
+      "entity_type": "Contact",
+      "foreign_keys": [
+        {"column": "account_id", "target_path": "crm/accounts.csv", "target_column": "account_id"}
+      ]
+    },
+    {
+      "path": "crm/users.csv",
+      "expected_rows": 4,
+      "primary_key": ["owner_id"],
+      "entity_type": "User"
+    },
+    {
+      "path": "crm/opportunities.csv",
+      "expected_rows": 8,
+      "primary_key": ["opportunity_id"],
+      "entity_type": "Opportunity",
+      "foreign_keys": [
+        {"column": "account_id", "target_path": "crm/accounts.csv", "target_column": "account_id"},
+        {"column": "owner_id", "target_path": "crm/users.csv", "target_column": "owner_id"}
+      ]
+    },
+    {
+      "path": "crm/orders.csv",
+      "expected_rows": 8,
+      "primary_key": ["order_id"],
+      "entity_type": "Order",
+      "foreign_keys": [
+        {"column": "account_id", "target_path": "crm/accounts.csv", "target_column": "account_id"}
+      ]
+    },
+    {
+      "path": "crm/invoices.csv",
+      "expected_rows": 10,
+      "primary_key": ["invoice_id"],
+      "entity_type": "Invoice",
+      "foreign_keys": [
+        {"column": "account_id", "target_path": "crm/accounts.csv", "target_column": "account_id"},
+        {"column": "order_id", "target_path": "crm/orders.csv", "target_column": "order_id"}
+      ]
+    },
+    {
+      "path": "crm/interactions.csv",
+      "expected_rows": 12,
+      "primary_key": ["interaction_id"],
+      "entity_type": "Interaction",
+      "foreign_keys": [
+        {"column": "account_id", "target_path": "crm/accounts.csv", "target_column": "account_id"},
+        {"column": "contact_id", "target_path": "crm/contacts.csv", "target_column": "contact_id"}
+      ]
+    },
+    {
+      "path": "crm/tickets.csv",
+      "expected_rows": 12,
+      "primary_key": ["ticket_id"],
+      "entity_type": "Ticket",
+      "foreign_keys": [
+        {"column": "account_id", "target_path": "crm/accounts.csv", "target_column": "account_id"},
+        {"column": "contact_id", "target_path": "crm/contacts.csv", "target_column": "contact_id"}
+      ]
+    },
+    {
+      "path": "crm/product_usage.csv",
+      "expected_rows": 10,
+      "primary_key": ["usage_id"],
+      "entity_type": "ProductUsage",
+      "foreign_keys": [
+        {"column": "account_id", "target_path": "crm/accounts.csv", "target_column": "account_id"}
+      ]
+    },
+    {
+      "path": "crm/messy_crm_export.csv",
+      "expected_rows": 10,
+      "primary_key": ["row_id"],
+      "entity_type": "MessyCrmExport",
+      "drift_fixture": true
+    }
+  ],
+  "market_streams": [
+    {
+      "path": "market/market_symbols.csv",
+      "expected_rows": 5,
+      "primary_key": ["symbol"]
+    },
+    {
+      "path": "market/coinbase_ticks.csv",
+      "expected_rows": 8,
+      "primary_key": ["product_id", "timestamp"],
+      "symbol_column": "product_id"
+    },
+    {
+      "path": "market/coingecko_market_chart.csv",
+      "expected_rows": 8,
+      "primary_key": ["coin_id", "timestamp"],
+      "symbol_column": "symbol"
+    },
+    {
+      "path": "market/yahoo_intraday_bars.csv",
+      "expected_rows": 12,
+      "primary_key": ["ticker", "timestamp"],
+      "symbol_column": "ticker"
+    }
+  ],
+  "transforms": [
+    {
+      "path": "transforms/account_health.sql",
+      "output": "account_health"
+    },
+    {
+      "path": "transforms/combined_market_prices.sql",
+      "output": "combined_market_prices"
+    }
+  ],
+  "playbook_path": "backend/tests/fixtures/customer_e2e/PLAYBOOK.md"
+}

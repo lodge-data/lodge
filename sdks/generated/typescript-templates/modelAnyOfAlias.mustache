@@ -1,0 +1,74 @@
+{{#model}}
+/** {{#lambda.indented_star_1}}{{{unescapedDescription}}}{{/lambda.indented_star_1}} */
+export type {{classname}} = '{{title}}' extends {{{sdkNullableObjectAliasTitleTypes}}} ? { [key: string]: unknown } | null : ({{#composedSchemas.anyOf}}{{#isEnum}}{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{/isEnum}}{{^isEnum}}{{#isModel}}{ [key: string]: unknown }{{/isModel}}{{^isModel}}{{#isContainer}}{{#isArray}}Array<unknown>{{/isArray}}{{^isArray}}{ [key: string]: unknown }{{/isArray}}{{/isContainer}}{{^isContainer}}{{#isPrimitiveType}}{{#isAnyType}}{}{{/isAnyType}}{{^isAnyType}}{{{datatype}}}{{/isAnyType}}{{/isPrimitiveType}}{{^isPrimitiveType}}{{{openApiType}}}{{/isPrimitiveType}}{{/isContainer}}{{/isModel}}{{/isEnum}}{{^-last}} | {{/-last}}{{/composedSchemas.anyOf}}{{#isNullable}} | null{{/isNullable}});
+
+export function instanceOf{{classname}}(value: unknown): value is {{classname}} {
+    if (({{{sdkNullableObjectAliasTitlesJson}}} as readonly string[]).includes('{{title}}')) {
+        return value === null || (typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date));
+    }
+    return {{#isNullable}}value === null || {{/isNullable}}{{#composedSchemas.anyOf}}(
+{{#isEnum}}
+        {{#allowableValues}}{{#enumVars}}value === {{{value}}}{{^-last}} || {{/-last}}{{/enumVars}}{{/allowableValues}}
+{{/isEnum}}
+{{^isEnum}}
+{{#isModel}}
+        value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)
+{{/isModel}}
+{{^isModel}}
+{{#isArray}}
+        Array.isArray(value)
+{{/isArray}}
+{{^isArray}}
+{{#isMap}}
+        value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)
+{{/isMap}}
+{{^isMap}}
+        false
+        {{#isString}}|| typeof value === 'string'{{/isString}}
+        {{#isNumeric}}|| (typeof value === 'number' && Number.isFinite(value)){{/isNumeric}}
+        {{#isBoolean}}|| typeof value === 'boolean'{{/isBoolean}}
+        {{#isDate}}|| (value instanceof Date && Number.isFinite(value.getTime())){{/isDate}}
+        {{#isDateTime}}|| (value instanceof Date && Number.isFinite(value.getTime())){{/isDateTime}}
+        {{#isAnyType}}|| (value !== null && value !== undefined){{/isAnyType}}
+        || (String('{{openApiType}}') === 'null' && value === null)
+{{/isMap}}
+{{/isArray}}
+{{/isModel}}
+{{/isEnum}}
+    ){{^-last}} || {{/-last}}{{/composedSchemas.anyOf}};
+}
+
+export function {{classname}}FromJSON(json: any): {{classname}} {
+    return {{classname}}FromJSONTyped(json, false);
+}
+
+export function {{classname}}FromJSONTyped(json: any, ignoreDiscriminator: boolean): {{classname}} {
+    if (json == null) return json;
+{{#composedSchemas.anyOf}}
+{{#isDate}}
+    if (typeof json === 'string') return new Date(json);
+{{/isDate}}
+{{#isDateTime}}
+    if (typeof json === 'string') return new Date(json);
+{{/isDateTime}}
+{{/composedSchemas.anyOf}}
+    return json;
+}
+
+export function {{classname}}ToJSON(json: any): any {
+    return {{classname}}ToJSONTyped(json, false);
+}
+
+export function {{classname}}ToJSONTyped(value?: {{classname}} | null, ignoreDiscriminator: boolean = false): any {
+    const raw: unknown = value;
+{{#composedSchemas.anyOf}}
+{{#isDate}}
+    if (raw instanceof Date) return raw.toISOString();
+{{/isDate}}
+{{#isDateTime}}
+    if (raw instanceof Date) return raw.toISOString();
+{{/isDateTime}}
+{{/composedSchemas.anyOf}}
+    return raw;
+}
+{{/model}}

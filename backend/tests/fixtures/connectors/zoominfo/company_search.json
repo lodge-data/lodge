@@ -1,0 +1,15 @@
+{
+  "maxResults": 2,
+  "totalResults": 2,
+  "currentPage": 1,
+  "data": [
+    {
+      "id": 200003,
+      "name": "Larkmoor University"
+    },
+    {
+      "id": 200004,
+      "name": "Larkmoor School of Music"
+    }
+  ]
+}

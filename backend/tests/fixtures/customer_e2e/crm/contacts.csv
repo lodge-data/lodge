@@ -1,0 +1,11 @@
+contact_id,account_id,full_name,email,title,department,phone,created_at
+C200,A100,Maya Patel,maya.patel@acmemed.example,VP Operations,Operations,+1-312-555-0101,2024-01-16T11:00:00Z
+C201,A100,Jon Bell,jon.bell@acmemed.example,Director of Data,Analytics,+1-312-555-0102,2024-01-18T10:30:00Z
+C202,A101,Lina Torres,lina.torres@northstarlogistics.example,Head of Fleet Ops,Operations,+1-415-555-0110,2024-02-14T12:00:00Z
+C203,A102,Samir Rao,samir.rao@blueridgeenergy.example,Chief Risk Officer,Risk,+1-404-555-0111,2024-03-10T09:00:00Z
+C204,A103,Elena Morris,elena.morris@keystoneretail.example,VP Merchandising,Merchandising,+1-212-555-0112,2024-05-21T15:30:00Z
+C205,A104,Peter Novak,peter.novak@atlasbio.example,Director Lab Informatics,R&D,+1-650-555-0113,2024-06-05T13:45:00Z
+C206,A105,Nadia Simmons,nadia.simmons@harborcitybank.example,SVP Compliance,Compliance,+1-312-555-0114,2024-07-18T10:20:00Z
+C207,A106,Grace Kim,grace.kim@summitlearning.example,Program Director,Programs,+1-512-555-0115,2024-08-10T14:05:00Z
+C208,A107,Owen Hughes,owen.hughes@greenlinemfg.example,Plant Systems Lead,Manufacturing,+1-617-555-0116,2024-09-26T11:50:00Z
+C209,A105,Marco Ivers,marco.ivers@harborcitybank.example,Data Platform Owner,Technology,+1-312-555-0117,2024-07-22T16:10:00Z

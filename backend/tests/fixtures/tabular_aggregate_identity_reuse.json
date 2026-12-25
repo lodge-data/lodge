@@ -1,0 +1,51 @@
+{
+  "config": {
+    "batch_size": 5000,
+    "fanout": 4,
+    "identity_columns": 2,
+    "rows": 100000,
+    "source_columns": 32
+  },
+  "shapes": {
+    "archive": {
+      "cached_checksum": "e091e4d85fe6f92ecf4fa26261921aa331745b626765d17446040fc931af4900",
+      "cached_peak_traced_bytes": 2345076,
+      "cached_process_cpu_seconds": 1.6853320000000007,
+      "cached_to_legacy_cpu_ratio": 0.5245367945319487,
+      "cached_to_legacy_peak_ratio": 1.0369523344600151,
+      "cached_to_legacy_wall_ratio": 0.523196235122937,
+      "cached_wall_seconds": 1.6917929579976771,
+      "checksum_equal": true,
+      "fanout": 4,
+      "legacy_checksum": "e091e4d85fe6f92ecf4fa26261921aa331745b626765d17446040fc931af4900",
+      "legacy_peak_traced_bytes": 2261508,
+      "legacy_process_cpu_seconds": 3.2129910000000006,
+      "legacy_wall_seconds": 3.2335725000011735,
+      "rows": 100000,
+      "source_columns": 32
+    },
+    "native": {
+      "cached_checksum": "2db62c0f934d52fb92a850cc6a1deec31675233be3aac760864b48e91b8616ef",
+      "cached_peak_traced_bytes": 2344955,
+      "cached_process_cpu_seconds": 1.649902,
+      "cached_to_legacy_cpu_ratio": 0.5169222189499276,
+      "cached_to_legacy_peak_ratio": 1.0369653169349635,
+      "cached_to_legacy_wall_ratio": 0.5120046062618488,
+      "cached_wall_seconds": 1.6788711249973858,
+      "checksum_equal": true,
+      "fanout": 4,
+      "legacy_checksum": "2db62c0f934d52fb92a850cc6a1deec31675233be3aac760864b48e91b8616ef",
+      "legacy_peak_traced_bytes": 2261363,
+      "legacy_process_cpu_seconds": 3.19178,
+      "legacy_wall_seconds": 3.279015666001214,
+      "rows": 100000,
+      "source_columns": 32
+    }
+  },
+  "peak_rss_mb": 373.65625,
+  "thresholds": {
+    "max_cpu_ratio": 0.85,
+    "max_peak_ratio": 1.1,
+    "max_wall_ratio": 0.85
+  }
+}

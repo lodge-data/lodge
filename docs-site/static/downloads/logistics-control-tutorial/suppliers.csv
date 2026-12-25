@@ -1,0 +1,5 @@
+supplier_id,supplier_name,country,city,risk_tier,on_time_percent,account_owner
+SUP-100,Northstar Components,US,Reno,high,78,Maya Chen
+SUP-200,Summit Castings,US,Fort Wayne,medium,91,Jon Bell
+SUP-300,Aster Controls,US,El Paso,low,98,Priya Shah
+SUP-400,Harbor Fasteners,MX,Monterrey,medium,89,Maya Chen

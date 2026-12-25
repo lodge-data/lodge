@@ -1,0 +1,4 @@
+facility_id,facility_name,city,region,daily_output_units,operations_lead
+FAC-AUS,Austin Assembly,Austin,South,4200,Elena Ruiz
+FAC-DET,Detroit Powertrain,Detroit,Midwest,3600,Noah Williams
+FAC-RNO,Reno Distribution,Reno,West,2800,Sam Lee

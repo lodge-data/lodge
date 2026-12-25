@@ -1,0 +1,213 @@
+# Python checks that read project_branch_id and are NOT a Main-ownership
+# decision on a layered-table row. test_python_branch_ownership_contract.py fails
+# on any check missing from this list and on any entry no longer in the code.
+#
+# One line per occurrence: <path> :: <check as ast.unparse prints it> :: <reason>.
+# A check on a layered row (LAYERED_TABLES) does not belong here: use
+# is_main_owned / is_owned_by / owner_of / owner_of_label or the clause
+# builders in backend/core/ontology/branch_visibility.py instead.
+backend/api/asset_lineage_graph/branch_filter.py :: col(model.project_branch_id) != branch_id :: only reached with a branch selected; a member label never equals a live branch
+backend/api/files/upload_session_support.py :: upload.project_branch_id != current_project_branch_id() :: upload sessions are branch-history staging rows (branch_history), never layered or promoted
+backend/api/files/promote.py :: VideoAsset.project_branch_id == project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/api/managed_pipelines/agent_tasks.py :: task.project_branch_id not in {None, scope} :: managed pipeline definitions and agent tasks relabel at merge, not layered
+backend/api/managed_pipelines/runs.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/api/modeling/routes.py :: ModelAsset.project_branch_id == branch_id :: model assets relabel at merge, not layered
+backend/api/modeling/routes.py :: ModelVersion.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/api/modeling/serving_routes.py :: ModelDeployment.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/api/network/geo_tracks.py :: run.project_branch_id != current_project_branch_id() :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/api/network/geo_tracks.py :: run.project_branch_id != current_project_branch_id() :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/api/network/site_model_access.py :: model.project_branch_id != current_project_branch_id() :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/api/network/site_model_spatial.py :: snapshot.project_branch_id != current_project_branch_id() :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/api/network/site_model_spatial.py :: snapshot.project_branch_id != model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/api/network/site_model_spatial.py :: geometry.project_branch_id != model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/api/ontology/operation_detail_reads.py :: run.project_branch_id != first.project_branch_id :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/api/realtime/internal.py :: collab.project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/api/research/conversation_runtime.py :: conversation.project_branch_id == branch_id :: conversation plane: carries a label for replay, never owned by a branch
+backend/api/research/stream.py :: body.project_branch_id is not None :: the request or worker scope, not a row label
+backend/api/research/stream.py :: body.project_branch_id is None :: the request or worker scope, not a row label
+backend/api/workspaces/thumbnails.py :: col(WorkspaceThumbnail.project_branch_id).is_not_distinct_from(branch_id) :: workspace captures relabel at merge with their workspace, not layered; exact label is the owner
+backend/core/agent/project_branch_context.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/core/agent/project_branch_tool.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/core/agent/workflow_automation/generation_agent_tasks.py :: task.project_branch_id not in (None, scope) :: managed pipeline definitions and agent tasks relabel at merge, not layered
+backend/core/connectors/sources/http_dataset/durable_pages.py :: DataTable.project_branch_id == getattr(self._connector, 'project_branch_id', None) :: datatables, mappings and their runs relabel at merge, not layered
+backend/core/network/projections/binary/requests.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/core/network/projections/geo_placement.py :: projection.project_branch_id != current_project_branch_id() :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/core/network/projections/materialization.py :: projection.project_branch_id != branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/core/network/projections/viewer_analysis_authority.py :: projection.project_branch_id != current_project_branch_id() :: projection caches relabel at merge, not layered; private analysis receipt binds the exact current projection branch
+backend/core/ontology/branch_change_tracking.py :: getattr(row, 'project_branch_id', None) != scope :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/branch_scope.py :: col(model.project_branch_id) == scope :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/branch_scope.py :: col(model.project_branch_id) == scope :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/branch_scope.py :: getattr(row, 'project_branch_id', None) != target :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/branch_scope.py :: row.project_branch_id == scope :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/branch_scope.py :: col(model.project_branch_id) == scope :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/branch_scope.py :: getattr(row, 'project_branch_id') == scope :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/branch_scope.py :: col(model.project_branch_id) == scope :: branch-scope guard internals; Main is decided through is_main_owned
+backend/core/ontology/purge/mapping.py :: mapping.project_branch_id != selected_branch :: datatables, mappings and their runs relabel at merge, not layered
+backend/core/ops/tasks/ontology/engineering_verification_refresh.py :: col(EngineeringVerificationRefreshState.project_branch_id).is_not_distinct_from(col(OntologyOperationRun.project_branch_id)) :: branch-history rows are never Main; exact label is the owner
+backend/core/ops/tasks/system/asset_graph_sensors.py :: col(ProjectBranch.id) == col(AssetGraphExecution.project_branch_id) :: branch-history rows are never Main; exact label is the owner
+backend/core/project_branches/namespace.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/core/project_branches/runtime.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/core/tables/ingestion/replace_lineage.py :: col(DataTableTransaction.project_branch_id) == branch_id :: datatables, mappings and their runs relabel at merge, not layered; read before the merge relabels the working copy
+backend/core/tables/transactions/changes.py :: datatable.project_branch_id not in {None, current_project_branch_id()} :: datatables, mappings and their runs relabel at merge, not layered
+backend/core/tables/transactions/compaction.py :: dt.project_branch_id != current_project_branch_id() :: datatables, mappings and their runs relabel at merge, not layered
+backend/core/wopi/tokens.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/core/wopi/tokens.py :: payload.get('project_branch_id') is not None :: serializes a label for a payload or message; decides nothing
+backend/modules/app_workspaces/ide_runtime.py :: row.project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/modules/document_workspaces/reextract.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/modules/managed_pipelines/definitions/branching.py :: definition.project_branch_id == scope :: managed pipeline definitions and agent tasks relabel at merge, not layered
+backend/modules/managed_pipelines/definitions/branching.py :: ManagedPipelineDefinition.project_branch_id == scope :: managed pipeline definitions and agent tasks relabel at merge, not layered
+backend/modules/managed_pipelines/definitions/service.py :: ManagedPipelineDefinition.project_branch_id == scope :: managed pipeline definitions and agent tasks relabel at merge, not layered
+backend/modules/managed_pipelines/model_training_inputs.py :: ModelVersion.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/managed_pipelines/model_step_common.py :: table.project_branch_id != project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/managed_pipelines/model_training_inputs.py :: version.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/managed_pipelines/model_training_runtime.py :: ManagedPipelineRunNode.project_branch_id == run_node.project_branch_id :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/modules/managed_pipelines/ontology/readiness.py :: child.project_branch_id == mapping.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/managed_pipelines/ontology/readiness.py :: table.project_branch_id not in (None, run.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/managed_pipelines/property_writeback_lookup.py :: entity.project_branch_id == branch_id :: only reached with a branch selected; a member label never equals a live branch
+backend/modules/managed_pipelines/runs/records.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/modules/managed_pipelines/runs/start.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/modules/modeling/artifact_versions.py :: ModelVersion.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/artifact_versions.py :: ModelVersion.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/pipeline_steps.py :: ModelVersion.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/tracking.py :: ModelDatasetLink.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelCardRevision.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelCardRevision.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelCardRevision.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelCardRevision.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelCardRevision.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelVersion.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelRun.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelRelease.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/cards.py :: ModelDeployment.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/compute_admission.py :: version.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/deployments.py :: version.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/run_inputs.py :: project_branch_id is not None :: selected run scope, not a row ownership label
+backend/modules/modeling/finalization.py :: run.project_branch_id or 'main' :: model assets relabel at merge, not layered
+backend/modules/modeling/finalization.py :: ModelVersion.project_branch_id == model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/releases.py :: version.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/releases.py :: evaluation.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/modeling/releases.py :: version.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/ontology/geo/occupancy.py :: shadow.c.project_branch_id == scope :: only reached with a branch selected; a member label never equals a live branch
+backend/modules/ontology/identity_resolution/claims/write_locks.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/modules/ontology/identity_resolution/runs/repair_receipts.py :: revision.project_branch_id != run.project_branch_id :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/identity_resolution/scoring_models.py :: release.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/ontology/identity_resolution/scoring_models.py :: version.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/ontology/identity_resolution/scoring_models.py :: selected_deployment.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/ontology/identity_resolution/scoring_models.py :: selected_card.project_branch_id != model.project_branch_id :: model assets relabel at merge, not layered
+backend/modules/ontology/observations/identity_corrections.py :: mapping.project_branch_id != datatable.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/operations/effects_related_lookup.py :: col(Entity.project_branch_id) == scope :: only reached with a branch selected; a member label never equals a live branch
+backend/modules/ontology/operations/external_task_context.py :: model.project_branch_id != run.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/operations/external_task_context.py :: pinned_snapshot.project_branch_id != run.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/operations/external_task_observation_requirements.py :: col(SpatialObservationEvidence.project_branch_id) == run.project_branch_id :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/operations/external_task_verification_dispositions.py :: row.project_branch_id != run.project_branch_id :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/operations/external_task_verification_refresh.py :: model.project_branch_id != run.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/operations/external_task_verification_refresh.py :: file.project_branch_id != run.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/operations/object_state.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/modules/ontology/operations/resource_task_spatial.py :: model.project_branch_id != run.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/operations/resource_task_spatial_selection.py :: candidate.project_branch_id != run.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/operations/resource_task_spatial_selection.py :: model.project_branch_id != run.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/operations/type_revisions.py :: operation_type.project_branch_id != current_project_branch_id() :: operation type definitions relabel at merge, not layered
+backend/modules/ontology/projection/contract.py :: envelope.project_branch_id != selected_branch_id :: the request or worker scope, not a row label
+backend/modules/ontology/projection/contract.py :: self.project_branch_id is not None :: the request or worker scope, not a row label
+backend/modules/ontology/projection/materialization_baseline.py :: run.project_branch_id != mapping.project_branch_id :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/modules/ontology/projection/materialization_baseline.py :: run.project_branch_id == mapping.project_branch_id :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/modules/ontology/projection/materialization_baseline.py :: col(candidate.project_branch_id).is_not_distinct_from(run.project_branch_id) :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/modules/ontology/projection/materialization_baseline.py :: TabularOntologyMaterializationRun.project_branch_id == run.project_branch_id :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/modules/ontology/projection/materialization_dispatch.py :: col(run.project_branch_id).is_not_distinct_from(project_branch_id) :: run or job rows relabel at merge (relabel_at_merge), not layered
+backend/modules/ontology/projection/materialization_run_kind.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/modules/ontology/relationship_contributions/branch_cleanup.py :: relationship.project_branch_id == branch_id :: only reached with a branch selected; a member label never equals a live branch
+backend/modules/ontology/relationship_integrity.py :: revision.project_branch_id != current_project_branch_id() :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/relationship_integrity.py :: revision.project_branch_id != current_project_branch_id() :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/relationship_integrity.py :: revision.project_branch_id != current_project_branch_id() :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/spatial/coverage_evidence.py :: col(SpatialCoverageEvidence.project_branch_id) == project_branch_id :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/spatial/geometry.py :: model.project_branch_id != envelope.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/geometry.py :: owner_of(entity) != envelope.project_branch_id :: compares an owner with the run's projection envelope scope
+backend/modules/ontology/spatial/geometry.py :: source_file.project_branch_id not in {None, model.project_branch_id} :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/geometry.py :: col(SiteModelEntityGeometry.project_branch_id) == model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/observation_evidence.py :: col(SpatialObservationEvidence.project_branch_id) == project_branch_id :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/spatial/placements.py :: owner_of(parent) != model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/snapshot_integrity.py :: payload['project_branch_id'] == _uuid_string(snapshot.project_branch_id) :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/spatial/snapshots.py :: model.project_branch_id != current_project_branch_id() :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/snapshots.py :: source_file.project_branch_id != model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/snapshots.py :: run.project_branch_id != model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/snapshots.py :: model.project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/modules/ontology/spatial/source_claims.py :: col(SpatialFrameTransform.project_branch_id) == model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/spatial/transform_reviews.py :: transform.project_branch_id != model.project_branch_id :: site models, snapshots, transforms, files and projections relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/approval/core.py :: proposal.project_branch_id == current_project_branch_id() :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/graph_refresh_dependency.py :: col(parent.project_branch_id).is_not_distinct_from(col(execution.project_branch_id)) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/graph_refresh_dependency.py :: col(TabularOntologyPropertyIndexRun.project_branch_id).is_not_distinct_from(parent.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/graph_refresh_dependency.py :: col(TabularOntologyMaterializationRun.project_branch_id).is_not_distinct_from(parent.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/identifiers/superseded_claims.py :: project_branch_id is None :: picks main_owned_sql or branch_owned_sql from the scope
+backend/modules/ontology/tabular_mapping/materialization/cleanup.py :: col(TabularOntologyMapping.project_branch_id).is_not_distinct_from(current_project_branch_id()) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/compiled_rows.py :: projection_envelope.project_branch_id != relationship_projection_envelope.project_branch_id :: the request or worker scope, not a row label
+backend/modules/ontology/tabular_mapping/materialization/entities.py :: entity_values[0]['project_branch_id'] is not None :: the scope this run writes with, taken from values it built
+backend/modules/ontology/tabular_mapping/materialization/entity_checkpoint_retry.py :: col(candidate.project_branch_id).is_not_distinct_from(run.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/entity_reuse.py :: run.project_branch_id != mapping.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/entity_reuse.py :: TabularOntologyMaterializationRun.project_branch_id == run.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/existing_contributions.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/modules/ontology/tabular_mapping/materialization/existing_contributions.py :: col(EntityTabularContribution.project_branch_id) == branch_id :: only reached with a branch selected; a member label never equals a live branch
+backend/modules/ontology/tabular_mapping/materialization/existing_contributions.py :: col(Entity.project_branch_id).is_distinct_from(project_branch_id) :: only reached with a branch selected; a member label never equals a live branch
+backend/modules/ontology/tabular_mapping/materialization/existing_contributions.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/modules/ontology/tabular_mapping/materialization/existing_entity_updates.py :: values[0]['project_branch_id'] is not None :: the scope this run writes with, taken from values it built
+backend/modules/ontology/tabular_mapping/materialization/identity_file_index.py :: col(Coverage.project_branch_id).is_not_distinct_from(table.project_branch_id) :: branch-history rows are never Main; exact label is the owner
+backend/modules/ontology/tabular_mapping/materialization/identity_file_index.py :: col(DataTableFile.project_branch_id).is_not_distinct_from(self.source_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/identity_file_index.py :: col(DataTableFile.project_branch_id).is_not_distinct_from(self.source_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/join_match_context.py :: table.project_branch_id is None :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/join_match_context.py :: mapping.project_branch_id is None :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/native_aggregate_relationships.py :: relationship_projection_envelope.project_branch_id or 'main' :: serializes a label for a payload or message; decides nothing
+backend/modules/ontology/tabular_mapping/materialization/prepared_retry.py :: col(TabularOntologyMaterializationRun.project_branch_id).is_not_distinct_from(run.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/receipt_correction.py :: table.project_branch_id not in (None, run.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/receipt_correction.py :: col(AssetMaterialization.project_branch_id).is_not_distinct_from(run.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/receipt_correction.py :: col(TabularOntologyMaterializationRun.project_branch_id).is_not_distinct_from(run.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/materialization/relationship_buffers.py :: relationships[0].get('project_branch_id') is None :: the scope this run writes with, taken from values it built
+backend/modules/ontology/tabular_mapping/materialization/stale_output_rows.py :: edge.project_branch_id == branch_id :: only reached with a branch selected; a member label never equals a live branch
+backend/modules/ontology/tabular_mapping/output_repair_plan.py :: mapping.project_branch_id != current_project_branch_id() :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/property_index_coverage.py :: mapping.project_branch_id != parent.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/property_index_coverage.py :: child.project_branch_id == parent.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/property_index_runs.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/modules/ontology/tabular_mapping/property_index_work.py :: col(prior.project_branch_id).is_not_distinct_from(parent.project_branch_id) :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/purge_preview.py :: col(TabularOntologyMappingPurgeRun.project_branch_id) == mapping.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/purge_preview.py :: col(TabularOntologyMappingPurgeRun.project_branch_id) == mapping.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/purge_preview.py :: col(TabularOntologyMaterializationRun.project_branch_id) == mapping.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/ontology/tabular_mapping/purge_run_kind.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/modules/ontology/timeseries/cache_completion.py :: run.project_branch_id != mapping.project_branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/modules/versions/restore/__init__.py :: datatable.project_branch_id != branch_id :: datatables, mappings and their runs relabel at merge, not layered
+backend/workers/asset_graph.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/workers/entity_embedding_reconcile.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/workers/entity_embedding_reconcile.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/workers/entity_resolution.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/workers/entity_resolution.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/workers/managed_pipelines.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/workers/managed_pipelines.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/workers/ontology_extraction.py :: project_branch_id is None :: the request or worker scope, not a row label
+backend/workers/ontology_extraction.py :: project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/workers/scheduler.py :: job.project_branch_id is not None :: serializes a label for a payload or message; decides nothing
+backend/workers/tabular_materialization_actor.py :: project_branch_id is not None :: the request or worker scope, not a row label
+backend/modules/asset_graph/sensors/concrete/network_graph_projection.py :: col(NetworkGraphProjection.project_branch_id) == event.project_branch_id :: projection caches relabel at merge, not layered; invalidation targets the event branch
+backend/modules/ontology/projection/materialization_run_kind.py :: run.project_branch_id != project_branch_id :: materialization runs relabel at merge, not layered; dispatch matches the durable run branch before carrying its tenant
+backend/modules/ontology/tabular_mapping/materialization/input_writes.py :: envelope.project_branch_id != run.project_branch_id :: compares an immutable projection envelope with its exact persisted job scope, not ownership of a layered asset
+backend/modules/ontology/tabular_mapping/materialization/input_writes.py :: row.get('project_branch_id') != binding.branch_id :: validates newly generated or staged output stamps against the exact job scope; existing asset ownership uses canonical SQL scope builders
+backend/core/tables/access/pinned_selection.py :: transaction.project_branch_id != table.project_branch_id :: binds an immutable table transaction to its exact non-layered table scope; both are physically promoted at merge
+backend/modules/modeling/output_access.py :: run.project_branch_id != table.project_branch_id :: binds a new prediction table to the exact producing non-layered model run before publication
+backend/modules/modeling/serving_intents.py :: caller_branch != subject.project_branch_id :: authenticates the selected request scope against a non-layered serving or operation intent, not layered ownership
+backend/modules/ontology/operations/model_inference.py :: current_project_branch_id() != run.project_branch_id :: binds the ambient request scope to its exact non-layered operation run before admission stamps it
+backend/modules/ontology/operations/model_result_access.py :: request.project_branch_id != run.project_branch_id :: binds an inference result to its exact non-layered producing operation run
+backend/core/agent/model_admission.py :: saved.get('project_branch_id') not in (None, str(current_project_branch_id()) if current_project_branch_id() else None) :: binds a signed native message admission to its admitted request scope, allowing Main intent inheritance; does not determine layered asset ownership
+backend/modules/ontology/identity_resolution/candidates/embedding_custody.py :: item.get('project_branch_id') != (str(project_branch_id) if project_branch_id else None) :: binds immutable vector evidence and its exact inference request scope; promoted row visibility cannot retag the original execution authority
+backend/modules/ontology/identity_resolution/candidates/embedding_custody.py :: request.project_branch_id != project_branch_id :: binds immutable vector evidence and its exact inference request scope; promoted row visibility cannot retag the original execution authority
+backend/modules/ontology/identity_resolution/decision_result_access.py :: decision.project_branch_id != history.project_branch_id :: checks copied result association against its exact original run, decision or proposal scope; deliberately withholds mismatched historical output rather than deciding Main ownership
+backend/modules/ontology/identity_resolution/decision_result_access.py :: decision.project_branch_id != proposal.project_branch_id :: checks copied result association against its exact original run, decision or proposal scope; deliberately withholds mismatched historical output rather than deciding Main ownership
+backend/modules/ontology/identity_resolution/decision_result_access.py :: linked_run.project_branch_id != decision.project_branch_id :: checks copied result association against its exact original run, decision or proposal scope; deliberately withholds mismatched historical output rather than deciding Main ownership
+backend/modules/ontology/identity_resolution/decision_result_access.py :: row.project_branch_id != run.project_branch_id :: checks copied result association against its exact original run, decision or proposal scope; deliberately withholds mismatched historical output rather than deciding Main ownership
+backend/modules/ontology/identity_resolution/decision_result_access.py :: row.project_branch_id != runs[row.run_id].project_branch_id :: checks copied result association against its exact original run, decision or proposal scope; deliberately withholds mismatched historical output rather than deciding Main ownership
+backend/modules/ontology/identity_resolution/model_delegation.py :: receipt['project_branch_id'] is None :: preserves the signed receipt's original Main-wide admission when resealing a successor
+backend/modules/ontology/identity_resolution/model_delegation.py :: receipt['project_branch_id'] not in (None, successor_branch, source_branch if successor_branch is None else None) :: validates exact signed admission for unchanged pins on the successor or promotion from the signed source branch to Main
+backend/modules/ontology/operations/operation_types.py :: col(OntologyOperationTypeDefinition.project_branch_id).is_not_distinct_from(project_branch_id) :: matches the physical active-name unique index slot including NULL, not logical branch ownership
+backend/modules/ontology/identity_resolution/model_delegation.py :: value.get('project_branch_id') not in (None, str(project_branch_id) if project_branch_id else None) :: validates a signed exact contract admission scope with normal Main intent inheritance; serving scope remains separately fenced
+backend/modules/ontology/identity_resolution/model_input_result_access.py :: context_manifest.project_branch_id != run.project_branch_id :: binds immutable checkpoint custody to its original consumer run scope; membership promotion cannot alter the original source floor
+backend/modules/ontology/identity_resolution/model_input_result_access.py :: manifest.project_branch_id != run.project_branch_id :: binds immutable checkpoint custody to its original consumer run scope; membership promotion cannot alter the original source floor
+backend/modules/ontology/identity_resolution/model_input_use_reads.py :: identity['project_branch_id'] != (str(manifest.project_branch_id) if manifest.project_branch_id else None) :: verifies immutable consumed-input receipt scope against its exact checkpoint, cycle root and consumer; does not select layered rows
+backend/modules/ontology/identity_resolution/model_input_use_reads.py :: root.project_branch_id != row.project_branch_id :: verifies immutable consumed-input receipt scope against its exact checkpoint, cycle root and consumer; does not select layered rows
+backend/modules/ontology/identity_resolution/model_input_use_reads.py :: row.project_branch_id != (uuid.UUID(identity['project_branch_id']) if identity['project_branch_id'] else None) :: verifies immutable consumed-input receipt scope against its exact checkpoint, cycle root and consumer; does not select layered rows
+backend/modules/video_storyboards/store.py :: files.c.project_branch_id == branch_id :: branch purge only: purge_branch_state refuses a Main member until compaction relabels its rows, so the label selects files the purged branch still owns; their storyboard blobs go with them
+backend/modules/ontology/source_writeback/merge_writeback.py :: SourceWriteback.project_branch_id == branch_id :: source_writebacks is an append-only audit ledger, not a layered table: the label records the branch an edit was made on, and a merge moves or resolves those rows itself

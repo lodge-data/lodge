@@ -1,0 +1,27 @@
+{
+ "id": "901",
+ "displayName": "Northfield Otters",
+ "shortDisplayName": "Northfield",
+ "location": "Northfield",
+ "name": "Otters",
+ "abbreviation": "NFO",
+ "slug": "northfield-otters",
+ "color": "450084",
+ "alternateColor": "ffffff",
+ "isActive": true,
+ "logos": [
+  {
+   "href": "https://a.espncdn.com/i/teamlogos/ncaa/500/901.png"
+  }
+ ],
+ "venue": {
+  "fullName": "Otter Pavilion",
+  "address": {
+   "city": "Northfield",
+   "state": "VA"
+  }
+ },
+ "groups": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2024/types/3/groups/27?lang=en&region=us"
+ }
+}

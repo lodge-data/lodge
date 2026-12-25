@@ -1,0 +1,8 @@
+{
+  "changed": 100000,
+  "chunk_size": 500,
+  "entities": 100000,
+  "peak_rss_bytes": 1079443456,
+  "sql_statements": 1002,
+  "wall_seconds": 6.8724525
+}

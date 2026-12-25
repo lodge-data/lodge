@@ -1,0 +1,27 @@
+{
+  "name": "enrichment",
+  "title": "Identity-safe research enrichment",
+  "deliverable_kinds": [
+    "enrichment",
+    "research",
+    "entity research",
+    "prospect research",
+    "record enrichment",
+    "open-source research"
+  ],
+  "when_to_use": "researching or enriching a list of people, organizations, products, places, or other records with source-backed facts and durable per-record checkpoints",
+  "tools": [
+    "attach_entity_sources",
+    "control_ontology_workspace",
+    "correct_ontology_records",
+    "firecrawl_scrape",
+    "materialize_ontology_records",
+    "query_ontology",
+    "run_python",
+    "update_plan",
+    "web_search"
+  ],
+  "docs": [
+    "tasks/checkpoint_contract.md"
+  ]
+}

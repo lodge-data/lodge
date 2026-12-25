@@ -1,0 +1,137 @@
+{
+  "schema": "lodge.ontology.projection-proof.v1",
+  "required_stage_order": [
+    "entity_projection",
+    "entity_resolution",
+    "profile_consolidation",
+    "deterministic_relationship_projection",
+    "inferred_relationship_projection",
+    "review_decisions",
+    "graph_writes",
+    "stale_cleanup"
+  ],
+  "required_triggers": [
+    "agent_commit_entity",
+    "agent_commit_relationship",
+    "agent_document_extraction",
+    "document_extraction",
+    "event",
+    "manual",
+    "manual_assertion",
+    "pipeline",
+    "review_decision",
+    "scheduled",
+    "tabular_ontology"
+  ],
+  "required_review_statuses": [
+    "accepted",
+    "manual_asserted",
+    "proposed",
+    "rejected",
+    "superseded"
+  ],
+  "required_projector_keys": [
+    "attribute_hub_projection",
+    "document_declared_relationship",
+    "document_entity_projector",
+    "graph_fact_review",
+    "inferred_relationship_proposer",
+    "manual_graph_fact_assertion",
+    "row_edge_projection",
+    "semantic_fact_lift_projection",
+    "structured_evidence_projection",
+    "tabular_agent_entity_projector",
+    "tabular_entity_projector",
+    "tabular_relationship_join"
+  ],
+  "required_proof_invariants": [
+    "asset_boundary",
+    "cleanup_scope",
+    "graph_write_coverage",
+    "profile_coverage",
+    "registered_projector",
+    "registered_trigger",
+    "review_state_audit",
+    "stage_manifest",
+    "stage_statuses"
+  ],
+  "graph_write_constructor_owners": {
+    "Entity": [
+      "backend/core/ontology/registry/core.py"
+    ],
+    "EntityRelationship": [
+      "backend/core/ontology/registry/relationships.py",
+      "backend/modules/ontology/tabular_mapping/materialization/relationships.py"
+    ],
+    "EntityProfile": [
+      "backend/modules/ontology/entity_profiles/service.py"
+    ],
+    "OntologyEntityContribution": [
+      "backend/modules/ontology/source_entities/contribution_upsert.py"
+    ],
+    "OntologyGraphFactProposal": [
+      "backend/modules/ontology/graph_facts/crud.py"
+    ],
+    "OntologyProjectionRun": [
+      "backend/modules/ontology/projection/contract.py"
+    ],
+    "OntologyPropertyProvenance": [
+      "backend/core/ontology/provenance/properties.py",
+      "backend/modules/projects/data_copy/graph.py"
+    ],
+    "OntologyRelationshipContribution": [
+      "backend/modules/ontology/relationship_contributions/service.py"
+    ]
+  },
+  "graph_write_service_call_owners": {
+    "create_entity": [
+      "backend/api/ontology/manual_writes.py",
+      "backend/core/agent/materialize_tool.py",
+      "backend/core/ontology/registry/core.py",
+      "backend/modules/ontology/geo/geofences.py",
+      "backend/modules/ontology/source_entities/contribution_projection.py",
+      "backend/modules/projects/data_copy/graph.py",
+      "backend/scripts/integrations/import_spatial_environment_glb.py",
+      "backend/scripts/integrations/import_spatial_room_glb.py",
+      "backend/scripts/seeds/seed_fridge_world_acceptance.py",
+      "backend/scripts/seeds/seed_geo_alert_demo.py",
+      "backend/scripts/seeds/seed_hive_workcell.py",
+      "backend/scripts/seeds/seed_search_benchmark.py",
+      "backend/scripts/seeds/seed_spatial_delivery_demo.py",
+      "backend/scripts/seeds/seed_spatial_room_demo.py"
+    ],
+    "merge_entity": [
+      "backend/core/ontology/registry/core.py",
+      "backend/modules/ontology/entity_source_extraction.py",
+      "backend/modules/ontology/operations/effects_related_reuse.py",
+      "backend/modules/ontology/source_entities/contribution_projection.py"
+    ],
+    "create_relationship": [
+      "backend/api/ontology/relationship_writes.py",
+      "backend/core/agent/materialize_tool.py",
+      "backend/core/ontology/extraction/single_pass_relationships.py",
+      "backend/core/ontology/registry/relationships.py",
+      "backend/modules/ontology/cross_project_resolution/links.py",
+      "backend/modules/ontology/document_projectors/relationship.py",
+      "backend/modules/ontology/graph_facts/writes.py",
+      "backend/modules/ontology/hive/copresence.py",
+      "backend/modules/ontology/hive/covisibility.py",
+      "backend/modules/ontology/mentions/text_mention.py",
+      "backend/modules/ontology/observations/relationship_bindings.py",
+      "backend/modules/ontology/proximity/spatial_proximity.py",
+      "backend/modules/ontology/recovery/core_relationship_projection.py",
+      "backend/modules/projects/data_copy/graph.py",
+      "backend/scripts/integrations/import_spatial_environment_glb.py",
+      "backend/scripts/seeds/seed_fridge_world_acceptance.py",
+      "backend/scripts/seeds/seed_hive_workcell.py",
+      "backend/scripts/seeds/seed_search_benchmark.py",
+      "backend/scripts/seeds/seed_spatial_delivery_demo.py",
+      "backend/scripts/seeds/seed_spatial_room_demo.py"
+    ]
+  },
+  "ui_routes": {
+    "admin_path": "/admin/ontology-completeness",
+    "api_path": "/admin/ontology/projection-runs",
+    "component": "OntologyStudioLauncher"
+  }
+}

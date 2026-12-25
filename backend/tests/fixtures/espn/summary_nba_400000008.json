@@ -1,0 +1,1885 @@
+{
+ "header": {
+  "id": "400000008",
+  "season": {
+   "year": 2027,
+   "type": 2
+  },
+  "competitions": [
+   {
+    "id": "400000008",
+    "date": "2026-11-05T01:00Z",
+    "competitors": [
+     {
+      "id": "905",
+      "order": 0,
+      "homeAway": "home",
+      "team": {
+       "id": "905",
+       "location": "Harbor City",
+       "name": "Cranes",
+       "abbreviation": "HCC",
+       "displayName": "Harbor City Cranes",
+       "color": "007ac1",
+       "alternateColor": "ffffff"
+      },
+      "score": "17"
+     },
+     {
+      "id": "906",
+      "order": 1,
+      "homeAway": "away",
+      "team": {
+       "id": "906",
+       "location": "Ridgeway",
+       "name": "Pikes",
+       "abbreviation": "RWP",
+       "displayName": "Ridgeway Pikes",
+       "color": "860038",
+       "alternateColor": "ffffff"
+      },
+      "score": "16"
+     }
+    ],
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final"
+     }
+    }
+   }
+  ],
+  "league": {
+   "slug": "nba"
+  }
+ },
+ "plays": [
+  {
+   "id": "4000000084",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "615",
+    "text": "Jumpball"
+   },
+   "text": "Jump Ball won by Harbor City",
+   "awayScore": 0,
+   "homeScore": 0,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "12:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   }
+  },
+  {
+   "id": "4000000085",
+   "sequenceNumber": "5",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Bram Oakhurst made Three Point Jumper.",
+   "awayScore": 3,
+   "homeScore": 0,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "10:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 3,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 8,
+    "y": 19
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "4000000086",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Oren Thornfield missed Jumper.",
+   "awayScore": 3,
+   "homeScore": 0,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "9:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 36,
+    "y": 17
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900002"
+     }
+    }
+   ]
+  },
+  {
+   "id": "4000000087",
+   "sequenceNumber": "7",
+   "type": {
+    "id": "155",
+    "text": "Defensive Rebound"
+   },
+   "text": "Enzo Winterbourne Defensive Rebound.",
+   "awayScore": 3,
+   "homeScore": 0,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "8:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900007"
+     }
+    }
+   ]
+  },
+  {
+   "id": "4000000088",
+   "sequenceNumber": "8",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Ivo Nettlebrook made Layup.",
+   "awayScore": 3,
+   "homeScore": 2,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "6:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 2
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "4000000089",
+   "sequenceNumber": "9",
+   "type": {
+    "id": "519",
+    "text": "PersonalFoul"
+   },
+   "text": "Foul on Bram Oakhurst.",
+   "awayScore": 3,
+   "homeScore": 2,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "5:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000810",
+   "sequenceNumber": "10",
+   "type": {
+    "id": "540",
+    "text": "MadeFreeThrow"
+   },
+   "text": "Oren Thornfield made Free Throw.",
+   "awayScore": 3,
+   "homeScore": 3,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "4:00"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900002"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000811",
+   "sequenceNumber": "11",
+   "type": {
+    "id": "598",
+    "text": "Lost Ball Turnover"
+   },
+   "text": "Enzo Winterbourne Turnover.",
+   "awayScore": 3,
+   "homeScore": 3,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "2:40"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900007"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000812",
+   "sequenceNumber": "12",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Calix Larkmoor made Layup.",
+   "awayScore": 5,
+   "homeScore": 3,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "1:20"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 26,
+    "y": 2
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900004"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000813",
+   "sequenceNumber": "13",
+   "type": {
+    "id": "412",
+    "text": "End Period"
+   },
+   "text": "End of 1st Quarter",
+   "awayScore": 5,
+   "homeScore": 3,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Quarter"
+   },
+   "clock": {
+    "displayValue": "0:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0
+  },
+  {
+   "id": "40000000814",
+   "sequenceNumber": "14",
+   "type": {
+    "id": "155",
+    "text": "Defensive Rebound"
+   },
+   "text": "Oren Thornfield Defensive Rebound.",
+   "awayScore": 5,
+   "homeScore": 3,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "12:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900002"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000815",
+   "sequenceNumber": "15",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Tobin Foxglove made Three Point Jumper.",
+   "awayScore": 5,
+   "homeScore": 6,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "10:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 3,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 8,
+    "y": 23
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900003"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000816",
+   "sequenceNumber": "16",
+   "type": {
+    "id": "580",
+    "text": "OfficialTVTimeOut"
+   },
+   "text": "Official TV Timeout",
+   "awayScore": 5,
+   "homeScore": 6,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "9:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0
+  },
+  {
+   "id": "40000000817",
+   "sequenceNumber": "17",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Bram Oakhurst made Layup.",
+   "awayScore": 7,
+   "homeScore": 6,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "8:00"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 3
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000818",
+   "sequenceNumber": "18",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Oren Thornfield missed Jumper.",
+   "awayScore": 7,
+   "homeScore": 6,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "6:40"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": -214748340,
+    "y": -214748365
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900002"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000819",
+   "sequenceNumber": "19",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Tobin Foxglove missed Jumper.",
+   "awayScore": 7,
+   "homeScore": 6,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "5:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 38,
+    "y": 18
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900003"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000820",
+   "sequenceNumber": "20",
+   "type": {
+    "id": "155",
+    "text": "Defensive Rebound"
+   },
+   "text": "Calix Larkmoor Defensive Rebound.",
+   "awayScore": 7,
+   "homeScore": 6,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "4:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900004"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000821",
+   "sequenceNumber": "21",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Wyatt Fernhollow made Layup.",
+   "awayScore": 7,
+   "homeScore": 8,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "2:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 26,
+    "y": 3
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900001"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000822",
+   "sequenceNumber": "22",
+   "type": {
+    "id": "519",
+    "text": "PersonalFoul"
+   },
+   "text": "Foul on Dario Elmsworth.",
+   "awayScore": 7,
+   "homeScore": 8,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "1:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900006"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000823",
+   "sequenceNumber": "23",
+   "type": {
+    "id": "412",
+    "text": "End Period"
+   },
+   "text": "End of 2nd Quarter",
+   "awayScore": 7,
+   "homeScore": 8,
+   "period": {
+    "number": 2,
+    "displayValue": "2nd Quarter"
+   },
+   "clock": {
+    "displayValue": "0:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0
+  },
+  {
+   "id": "40000000824",
+   "sequenceNumber": "24",
+   "type": {
+    "id": "598",
+    "text": "Lost Ball Turnover"
+   },
+   "text": "Calix Larkmoor Turnover.",
+   "awayScore": 7,
+   "homeScore": 8,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "12:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900004"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000825",
+   "sequenceNumber": "25",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Bram Oakhurst made Layup.",
+   "awayScore": 9,
+   "homeScore": 8,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "10:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 24,
+    "y": 3
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000826",
+   "sequenceNumber": "26",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Dario Elmsworth missed Jumper.",
+   "awayScore": 9,
+   "homeScore": 8,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "9:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 36,
+    "y": 19
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900006"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000827",
+   "sequenceNumber": "27",
+   "type": {
+    "id": "155",
+    "text": "Defensive Rebound"
+   },
+   "text": "Tobin Foxglove Defensive Rebound.",
+   "awayScore": 9,
+   "homeScore": 8,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "8:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900003"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000828",
+   "sequenceNumber": "28",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Ivo Nettlebrook made Three Point Jumper.",
+   "awayScore": 9,
+   "homeScore": 11,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "6:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 3,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 11,
+    "y": 18
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000829",
+   "sequenceNumber": "29",
+   "type": {
+    "id": "580",
+    "text": "OfficialTVTimeOut"
+   },
+   "text": "Official TV Timeout",
+   "awayScore": 9,
+   "homeScore": 11,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "5:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0
+  },
+  {
+   "id": "40000000830",
+   "sequenceNumber": "30",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Dario Elmsworth made Layup.",
+   "awayScore": 11,
+   "homeScore": 11,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "4:00"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 26,
+    "y": 2
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900006"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000831",
+   "sequenceNumber": "31",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Enzo Winterbourne made Three Point Jumper.",
+   "awayScore": 14,
+   "homeScore": 11,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "2:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 3,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 9,
+    "y": 21
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900007"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000832",
+   "sequenceNumber": "32",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Ivo Nettlebrook missed Jumper.",
+   "awayScore": 14,
+   "homeScore": 11,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "1:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 35,
+    "y": 19
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000833",
+   "sequenceNumber": "33",
+   "type": {
+    "id": "412",
+    "text": "End Period"
+   },
+   "text": "End of 3rd Quarter",
+   "awayScore": 14,
+   "homeScore": 11,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd Quarter"
+   },
+   "clock": {
+    "displayValue": "0:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0
+  },
+  {
+   "id": "40000000834",
+   "sequenceNumber": "34",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Oren Thornfield made Layup.",
+   "awayScore": 14,
+   "homeScore": 13,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "12:00"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 24,
+    "y": 2
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900002"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000835",
+   "sequenceNumber": "35",
+   "type": {
+    "id": "519",
+    "text": "PersonalFoul"
+   },
+   "text": "Foul on Enzo Winterbourne.",
+   "awayScore": 14,
+   "homeScore": 13,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "10:40"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900007"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000836",
+   "sequenceNumber": "36",
+   "type": {
+    "id": "540",
+    "text": "MadeFreeThrow"
+   },
+   "text": "Ivo Nettlebrook made Free Throw.",
+   "awayScore": 14,
+   "homeScore": 14,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "9:20"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000837",
+   "sequenceNumber": "37",
+   "type": {
+    "id": "598",
+    "text": "Lost Ball Turnover"
+   },
+   "text": "Bram Oakhurst Turnover.",
+   "awayScore": 14,
+   "homeScore": 14,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "8:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900005"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000838",
+   "sequenceNumber": "38",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Dario Elmsworth made Layup.",
+   "awayScore": 16,
+   "homeScore": 14,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "6:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 2
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900006"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000839",
+   "sequenceNumber": "39",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Enzo Winterbourne missed Jumper.",
+   "awayScore": 16,
+   "homeScore": 14,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "5:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 38,
+    "y": 20
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "906"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900007"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000840",
+   "sequenceNumber": "40",
+   "type": {
+    "id": "155",
+    "text": "Defensive Rebound"
+   },
+   "text": "Ivo Nettlebrook Defensive Rebound.",
+   "awayScore": 16,
+   "homeScore": 14,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "4:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000841",
+   "sequenceNumber": "41",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Wyatt Fernhollow made Three Point Jumper.",
+   "awayScore": 16,
+   "homeScore": 17,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "2:40"
+   },
+   "scoringPlay": true,
+   "scoreValue": 3,
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 9,
+    "y": 19
+   },
+   "pointsAttempted": 0,
+   "team": {
+    "id": "905"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "900001"
+     }
+    }
+   ]
+  },
+  {
+   "id": "40000000842",
+   "sequenceNumber": "42",
+   "type": {
+    "id": "580",
+    "text": "OfficialTVTimeOut"
+   },
+   "text": "Official TV Timeout",
+   "awayScore": 16,
+   "homeScore": 17,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "1:20"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0
+  },
+  {
+   "id": "40000000843",
+   "sequenceNumber": "43",
+   "type": {
+    "id": "402",
+    "text": "End Game"
+   },
+   "text": "End of Game",
+   "awayScore": 16,
+   "homeScore": 17,
+   "period": {
+    "number": 4,
+    "displayValue": "4th Quarter"
+   },
+   "clock": {
+    "displayValue": "0:00"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "shootingPlay": false,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 0
+  }
+ ],
+ "winprobability": [
+  {
+   "homeWinPercentage": 0.607,
+   "tiePercentage": 0.0,
+   "playId": "4000000084"
+  },
+  {
+   "homeWinPercentage": 0.56,
+   "tiePercentage": 0.0,
+   "playId": "4000000085"
+  },
+  {
+   "homeWinPercentage": 0.58,
+   "tiePercentage": 0.0,
+   "playId": "4000000086"
+  },
+  {
+   "homeWinPercentage": 0.6,
+   "tiePercentage": 0.0,
+   "playId": "4000000087"
+  },
+  {
+   "homeWinPercentage": 0.62,
+   "tiePercentage": 0.0,
+   "playId": "4000000088"
+  },
+  {
+   "homeWinPercentage": 0.64,
+   "tiePercentage": 0.0,
+   "playId": "4000000089"
+  },
+  {
+   "homeWinPercentage": 0.66,
+   "tiePercentage": 0.0,
+   "playId": "40000000810"
+  },
+  {
+   "homeWinPercentage": 0.54,
+   "tiePercentage": 0.0,
+   "playId": "40000000811"
+  },
+  {
+   "homeWinPercentage": 0.56,
+   "tiePercentage": 0.0,
+   "playId": "40000000812"
+  },
+  {
+   "homeWinPercentage": 0.58,
+   "tiePercentage": 0.0,
+   "playId": "40000000813"
+  },
+  {
+   "homeWinPercentage": 0.6,
+   "tiePercentage": 0.0,
+   "playId": "40000000814"
+  },
+  {
+   "homeWinPercentage": 0.62,
+   "tiePercentage": 0.0,
+   "playId": "40000000815"
+  },
+  {
+   "homeWinPercentage": 0.64,
+   "tiePercentage": 0.0,
+   "playId": "40000000816"
+  },
+  {
+   "homeWinPercentage": 0.66,
+   "tiePercentage": 0.0,
+   "playId": "40000000817"
+  },
+  {
+   "homeWinPercentage": 0.54,
+   "tiePercentage": 0.0,
+   "playId": "40000000818"
+  },
+  {
+   "homeWinPercentage": 0.56,
+   "tiePercentage": 0.0,
+   "playId": "40000000819"
+  },
+  {
+   "homeWinPercentage": 0.58,
+   "tiePercentage": 0.0,
+   "playId": "40000000820"
+  },
+  {
+   "homeWinPercentage": 0.6,
+   "tiePercentage": 0.0,
+   "playId": "40000000821"
+  },
+  {
+   "homeWinPercentage": 0.62,
+   "tiePercentage": 0.0,
+   "playId": "40000000822"
+  },
+  {
+   "homeWinPercentage": 0.64,
+   "tiePercentage": 0.0,
+   "playId": "40000000823"
+  },
+  {
+   "homeWinPercentage": 0.66,
+   "tiePercentage": 0.0,
+   "playId": "40000000824"
+  },
+  {
+   "homeWinPercentage": 0.54,
+   "tiePercentage": 0.0,
+   "playId": "40000000825"
+  },
+  {
+   "homeWinPercentage": 0.56,
+   "tiePercentage": 0.0,
+   "playId": "40000000826"
+  },
+  {
+   "homeWinPercentage": 0.58,
+   "tiePercentage": 0.0,
+   "playId": "40000000827"
+  },
+  {
+   "homeWinPercentage": 0.6,
+   "tiePercentage": 0.0,
+   "playId": "40000000828"
+  },
+  {
+   "homeWinPercentage": 0.62,
+   "tiePercentage": 0.0,
+   "playId": "40000000829"
+  },
+  {
+   "homeWinPercentage": 0.64,
+   "tiePercentage": 0.0,
+   "playId": "40000000830"
+  },
+  {
+   "homeWinPercentage": 0.66,
+   "tiePercentage": 0.0,
+   "playId": "40000000831"
+  },
+  {
+   "homeWinPercentage": 0.54,
+   "tiePercentage": 0.0,
+   "playId": "40000000832"
+  },
+  {
+   "homeWinPercentage": 0.56,
+   "tiePercentage": 0.0,
+   "playId": "40000000833"
+  },
+  {
+   "homeWinPercentage": 0.58,
+   "tiePercentage": 0.0,
+   "playId": "40000000834"
+  },
+  {
+   "homeWinPercentage": 0.6,
+   "tiePercentage": 0.0,
+   "playId": "40000000835"
+  },
+  {
+   "homeWinPercentage": 0.62,
+   "tiePercentage": 0.0,
+   "playId": "40000000836"
+  },
+  {
+   "homeWinPercentage": 0.64,
+   "tiePercentage": 0.0,
+   "playId": "40000000837"
+  },
+  {
+   "homeWinPercentage": 0.66,
+   "tiePercentage": 0.0,
+   "playId": "40000000838"
+  },
+  {
+   "homeWinPercentage": 0.54,
+   "tiePercentage": 0.0,
+   "playId": "40000000839"
+  },
+  {
+   "homeWinPercentage": 0.56,
+   "tiePercentage": 0.0,
+   "playId": "40000000840"
+  },
+  {
+   "homeWinPercentage": 0.58,
+   "tiePercentage": 0.0,
+   "playId": "40000000841"
+  },
+  {
+   "homeWinPercentage": 0.6,
+   "tiePercentage": 0.0,
+   "playId": "40000000842"
+  },
+  {
+   "homeWinPercentage": 0.62,
+   "tiePercentage": 0.0,
+   "playId": "40000000843"
+  }
+ ],
+ "boxscore": {
+  "players": [
+   {
+    "team": {
+     "id": "906",
+     "location": "Ridgeway",
+     "name": "Pikes",
+     "abbreviation": "RWP",
+     "displayName": "Ridgeway Pikes",
+     "color": "860038",
+     "alternateColor": "ffffff"
+    },
+    "statistics": [
+     {
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "keys": [
+       "minutes",
+       "points",
+       "fieldGoalsMade-fieldGoalsAttempted",
+       "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+       "freeThrowsMade-freeThrowsAttempted",
+       "rebounds",
+       "assists",
+       "turnovers",
+       "steals",
+       "blocks",
+       "offensiveRebounds",
+       "defensiveRebounds",
+       "fouls",
+       "plusMinus"
+      ],
+      "labels": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900004",
+         "displayName": "Calix Larkmoor",
+         "position": {
+          "abbreviation": "C"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "7",
+         "0",
+         "0-1",
+         "0-0",
+         "0-0",
+         "1",
+         "0",
+         "0",
+         "0",
+         "0",
+         "0",
+         "1",
+         "0",
+         "-8"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "900005",
+         "displayName": "Bram Oakhurst",
+         "position": {
+          "abbreviation": "G"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "31",
+         "12",
+         "5-11",
+         "2-6",
+         "0-0",
+         "3",
+         "6",
+         "1",
+         "2",
+         "0",
+         "0",
+         "3",
+         "2",
+         "+4"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "900008",
+         "displayName": "Florin Pinecrest",
+         "position": {
+          "abbreviation": "F"
+         }
+        },
+        "starter": false,
+        "didNotPlay": true,
+        "stats": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "905",
+     "location": "Harbor City",
+     "name": "Cranes",
+     "abbreviation": "HCC",
+     "displayName": "Harbor City Cranes",
+     "color": "007ac1",
+     "alternateColor": "ffffff"
+    },
+    "statistics": [
+     {
+      "names": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "keys": [
+       "minutes",
+       "points",
+       "fieldGoalsMade-fieldGoalsAttempted",
+       "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+       "freeThrowsMade-freeThrowsAttempted",
+       "rebounds",
+       "assists",
+       "turnovers",
+       "steals",
+       "blocks",
+       "offensiveRebounds",
+       "defensiveRebounds",
+       "fouls",
+       "plusMinus"
+      ],
+      "labels": [
+       "MIN",
+       "PTS",
+       "FG",
+       "3PT",
+       "FT",
+       "REB",
+       "AST",
+       "TO",
+       "STL",
+       "BLK",
+       "OREB",
+       "DREB",
+       "PF",
+       "+/-"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900000",
+         "displayName": "Ivo Nettlebrook",
+         "position": {
+          "abbreviation": "F"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "28",
+         "15",
+         "6-12",
+         "1-4",
+         "2-2",
+         "8",
+         "2",
+         "0",
+         "1",
+         "1",
+         "2",
+         "6",
+         "3",
+         "+8"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "900001",
+         "displayName": "Wyatt Fernhollow",
+         "position": {
+          "abbreviation": "G"
+         }
+        },
+        "starter": false,
+        "didNotPlay": false,
+        "stats": [
+         "12",
+         "4",
+         "2-5",
+         "0-1",
+         "0-0",
+         "2",
+         "1",
+         "1",
+         "0",
+         "0",
+         "1",
+         "1",
+         "1",
+         "-3"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "gameInfo": {
+  "venue": {
+   "fullName": "Harbor City Arena"
+  }
+ }
+}

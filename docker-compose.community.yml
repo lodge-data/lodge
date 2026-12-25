@@ -1,0 +1,65 @@
+# Community Edition (Apache-2.0) override for the full 19-service Compose stack.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.community.yml up -d
+#
+# Switches every backend, worker, scheduler, frontend-sync, database, and
+# sandbox-runner service to the pure Apache-2.0 Community targets (with
+# backend/enterprise/ absent from all image layers) and sets
+# LODGE_EDITION=community while preserving the full interactive platform
+# (App IDE, Collabora, OpenSearch, realtime, snapshotter, nginx).
+
+x-community-backend: &community-backend
+  build:
+    context: .
+    dockerfile: Dockerfile
+    target: community
+  image: ${LODGE_CORE_IMAGE:-ghcr.io/lodge-data/lodge-core:latest}
+  pull_policy: missing
+  environment:
+    - LODGE_EDITION=community
+
+services:
+  api:
+    <<: *community-backend
+
+  worker:
+    <<: *community-backend
+
+  agent-worker:
+    <<: *community-backend
+
+  branch-worker:
+    <<: *community-backend
+
+  general-worker:
+    <<: *community-backend
+
+  summary-worker:
+    <<: *community-backend
+
+  resolution-worker:
+    <<: *community-backend
+
+  scheduler:
+    <<: *community-backend
+
+  machine-intake:
+    <<: *community-backend
+
+  frontend-sync:
+    <<: *community-backend
+
+  sandbox-runner:
+    build:
+      context: .
+      dockerfile: docker/sandbox-runner/Dockerfile
+      target: community
+    image: ${LODGE_SANDBOX_RUNNER_IMAGE:-ghcr.io/lodge-data/lodge-sandbox-runner:latest}
+    pull_policy: missing
+    environment:
+      - LODGE_EDITION=community
+
+  db:
+    image: ${LODGE_DB_IMAGE:-ghcr.io/lodge-data/lodge-db:latest}
+    pull_policy: missing

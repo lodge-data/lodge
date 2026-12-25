@@ -1,0 +1,211 @@
+[tool.mypy]
+ignore_missing_imports = true
+explicit_package_bases = true
+namespace_packages = true
+mypy_path = ".:services"
+
+# -----------------------------------------------------------------------------
+# Mypy ratchet
+# -----------------------------------------------------------------------------
+# Files below are temporarily excluded from strict checking because they
+# trigger SQLAlchemy/SQLModel descriptor noise (`.in_`, `.ilike`, `.desc`,
+# where-bool) or OpenAI SDK TypedDict variance that mypy cannot resolve
+# without intrusive refactors. New code in these files is NOT type-checked.
+# Pay down the ratchet incrementally by fixing a file, then removing it
+# from this list.
+#
+# Everything else in backend/ is strictly checked.
+[[tool.mypy.overrides]]
+module = [
+    "backend.api.admin",
+    "backend.api.admin.broadcast",
+    "backend.api.admin_backups",
+    "backend.api.admin.deidentify",
+    "backend.api.admin_owners",
+    "backend.api.admin.storage",
+    "backend.api.auth",
+    "backend.api.broadcast",
+    "backend.api.connectors",
+    "backend.api.documents",
+    "backend.api.jobs",
+    "backend.api.network",
+    "backend.api.network_mapping",
+    "backend.api.pipelines",
+    "backend.api.research",
+    "backend.api.search",
+    "backend.api.tables",
+    "backend.api.tags",
+    "backend.api.webhook_subscriptions",
+    "backend.core.agent.loop",
+    "backend.core.connectors.dispatch",
+    "backend.core.ingestion.pipeline",
+    "backend.core.network.analysis",
+    "backend.core.observability.openapi",
+    "backend.core.ontology.registry",
+    "backend.core.ontology.resolution_agent",
+    "backend.core.ontology.resolve",
+    "backend.core.ops.audit",
+    "backend.core.ops.audit_chain",
+    "backend.core.ops.backup",
+    "backend.core.ops.checkpoint",
+    "backend.core.ops.scheduled_tasks",
+    "backend.core.ops.token_usage",
+    "backend.core.publishing.service",
+    "backend.core.storage.local_fs",
+    "backend.enterprise.compliance.evidence",
+    "backend.migrations.versions.*",
+    "backend.modules.activity.service",
+    "backend.modules.alerting.service",
+    "backend.modules.api_keys.service",
+    "backend.modules.archive.bagit",
+    "backend.modules.assets.workspace_service",
+    "backend.modules.bookmarks.service",
+    "backend.modules.comments.mentions",
+    "backend.modules.comments.service",
+    "backend.modules.compliance.consent",
+    "backend.modules.compliance.tenant_export",
+    "backend.modules.compliance.user_erasure",
+    "backend.modules.compliance.user_export",
+    "backend.modules.dmp.context",
+    "backend.modules.embeds.service",
+    "backend.modules.glossary.usage",
+    "backend.modules.health.orphans",
+    "backend.modules.health.summary",
+    "backend.modules.lineage.service",
+    "backend.modules.notifications.dispatch",
+    "backend.modules.notifications.subscriptions",
+    "backend.modules.permissions.asset_overrides",
+    "backend.modules.permissions.groups",
+    "backend.modules.permissions.members",
+    "backend.modules.presence.service",
+    "backend.modules.publishing.datacite",
+    "backend.modules.reports.export",
+    "backend.modules.reports.service",
+    "backend.modules.retention.policies",
+    "backend.modules.service_accounts.service",
+    "backend.modules.share_links.service",
+    "backend.modules.transforms.filter_spec",
+    "backend.modules.transforms.metering",
+    "backend.modules.webhooks.dispatcher",
+    "backend.modules.webhooks.service",
+    "backend.tests.*",
+    "backend.workers.audit.streaming",
+    "backend.workers.ingest",
+    "backend.workers.scheduler",
+]
+ignore_errors = true
+
+# `make mutation-gate`: mutate the guard lines a change adds (lodge-mutation-gate,
+# built from oss/lodge-mutation-gate). Test files are never mutated.
+[tool.mutation-gate]
+max-mutants = 12
+exclude = '(\.test\.[jt]sx?$|(^|/)tests?/|_test\.py$|^backend/tests/)'
+
+[[tool.mutation-gate.suites]]
+name = "frontend"
+source = '^frontend/src/.*\.(ts|tsx)$'
+strategy = "stem"
+tests-dir = "frontend/src"
+test-file = '\.test\.tsx?$'
+cwd = "frontend"
+command = "npx vitest run {tests}"
+max-test-files = 6
+
+[[tool.mutation-gate.suites]]
+name = "backend"
+source = '^backend/.*\.py$'
+strategy = "python"
+tests-dir = "backend/tests"
+command = "./scripts/dev-local-env.sh -- uv run --no-project --python 3.12 --with-requirements backend/requirements.lock --with-requirements backend/requirements-dev.txt python -m pytest -q {tests}"
+max-test-files = 3
+
+[[tool.mutation-gate.suites]]
+name = "lodge-egress"
+source = '^oss/lodge-egress/src/.*\.py$'
+strategy = "python"
+tests-dir = "oss/lodge-egress/tests"
+cwd = "oss/lodge-egress"
+# -x: a mutant fails on its first broken test instead of running the rest
+# into the timeout. Every test file is selected: the suite takes seconds.
+command = "uv run --no-project --with-editable . --with pytest python -m pytest -q -x {tests}"
+max-test-files = 8
+
+[[tool.mutation-gate.suites]]
+name = "lodge-linkage"
+source = '^oss/lodge-linkage/src/.*\.py$'
+strategy = "python"
+tests-dir = "oss/lodge-linkage/tests"
+cwd = "oss/lodge-linkage"
+command = "uv run --no-project --with-editable . --with pytest python -m pytest -q {tests}"
+max-test-files = 3
+
+[[tool.mutation-gate.suites]]
+name = "lodge-verbatim"
+source = '^oss/lodge-verbatim/src/.*\.py$'
+strategy = "python"
+tests-dir = "oss/lodge-verbatim/tests"
+cwd = "oss/lodge-verbatim"
+# -x: a mutant fails on its first broken test instead of running the rest
+# into the timeout. Every test file is selected: the suite takes seconds.
+command = "uv run --no-project --with-editable . --with pytest python -m pytest -q -x {tests}"
+max-test-files = 8
+
+[[tool.mutation-gate.suites]]
+name = "lodge-mutation-gate"
+source = '^oss/lodge-mutation-gate/src/.*\.py$'
+strategy = "python"
+tests-dir = "oss/lodge-mutation-gate/tests"
+cwd = "oss/lodge-mutation-gate"
+command = "uv run --no-project --with-editable . --with pytest python -m pytest -q -x {tests}"
+max-test-files = 8
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E712"]
+
+[tool.bandit]
+exclude_dirs = ["backend/tests", "backend/scripts"]
+skips = ["B105", "B106", "B110", "B608"]  # token_uri is not a password; try/except/pass is intentional; pgvector SQL is validated
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["backend/tests"]
+pythonpath = [".", "services"]
+filterwarnings = [
+    # SQLAlchemy + Pydantic spam a lot of deprecations that aren't ours.
+    "ignore::DeprecationWarning:sqlalchemy.*",
+    "ignore::DeprecationWarning:pydantic.*",
+]
+markers = [
+    "integration: tests that touch the real database via testcontainers",
+    "unit: pure-function tests with no I/O",
+    # Area markers — orthogonal to integration/unit. Stack with
+    # @pytest.mark.integration to filter the integration suite by area.
+    "tenant_isolation: enforces multi-tenant isolation (X-Tenant-Id, parent-derived tenant_id, admin bypass)",
+    "asset_graph: asset registry, materialization, dispatch, sensors, edges, lineage",
+    "quality: data-quality evaluators, rule registry, run history",
+    "dr: disaster recovery — backups, PITR, replication readiness, restore drills, tenant exports",
+    "api_contract: API endpoint shape, OpenAPI surface, versioning, error envelopes",
+    "contract: architecture drift guards for registries, lineage, agent tools, connectors, pipelines, and ontology",
+    "sacred: branch/merge release gate (backend/tests/acceptance/branches); never skipped, only strict xfail for a named open bug",
+]
+
+[tool.coverage.run]
+source = ["backend"]
+omit = [
+    "backend/tests/*",
+    "backend/migrations/*",
+    "backend/main.py",  # app entrypoint, covered by integration tests
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

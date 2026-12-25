@@ -1,0 +1,13 @@
+ticket_id,account_id,contact_id,severity,status,opened_at,closed_at,summary
+T700,A100,C201,high,open,2026-05-01T09:00:00Z,,Dashboard latency above SLA
+T701,A100,C200,medium,closed,2026-04-27T10:30:00Z,2026-04-28T14:15:00Z,CSV upload validation warning
+T702,A101,C202,low,closed,2026-05-02T08:20:00Z,2026-05-02T11:00:00Z,Connector help request
+T703,A102,C203,critical,open,2026-05-03T07:45:00Z,,Pipeline materialization failed
+T704,A102,C203,high,open,2026-05-04T12:15:00Z,,Missing energy meter rows
+T705,A103,C204,medium,open,2026-05-02T15:00:00Z,,Renewal report mismatch
+T706,A104,C205,high,closed,2026-05-01T17:30:00Z,2026-05-03T18:20:00Z,Ontology mapping needs review
+T707,A105,C206,critical,open,2026-05-04T09:10:00Z,,Audit evidence export timeout
+T708,A105,C209,medium,open,2026-05-05T14:25:00Z,,Data warehouse sync delayed
+T709,A106,C207,low,closed,2026-05-03T13:00:00Z,2026-05-03T15:15:00Z,Trial invite bounced
+T710,A107,C208,high,open,2026-05-06T10:40:00Z,,Plant stream gap detected
+T711,A107,C208,medium,closed,2026-05-01T16:10:00Z,2026-05-02T12:50:00Z,Alert channel configuration

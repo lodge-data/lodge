@@ -1,0 +1,6 @@
+[Unit]
+Description=Disk read limits for Lodge thumbnail captures
+
+[Slice]
+IOReadBandwidthMax=/var/lib/docker 8M
+IOReadIOPSMax=/var/lib/docker 256

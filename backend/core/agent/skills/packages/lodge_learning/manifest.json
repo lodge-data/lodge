@@ -1,0 +1,16 @@
+{
+  "name": "lodge_learning",
+  "title": "Learning Lodge: the course lessons and how-to videos, with their pages",
+  "deliverable_kinds": [
+    "where do i start",
+    "how do i",
+    "how to",
+    "tutorial",
+    "training",
+    "show me how",
+    "is there a video"
+  ],
+  "when_to_use": "the person asks where to start with Lodge, how to do a task in Lodge, or for a tutorial, training or video, so they get the one lesson or how-to that answers them",
+  "tools": [],
+  "docs": []
+}

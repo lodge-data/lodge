@@ -1,0 +1,238 @@
+{
+ "header": {
+  "id": "400000011",
+  "season": {
+   "year": 2026,
+   "type": 14308
+  },
+  "competitions": [
+   {
+    "id": "400000011",
+    "date": "2026-11-01T16:30Z",
+    "competitors": [
+     {
+      "id": "913",
+      "order": 0,
+      "homeAway": "home",
+      "team": {
+       "id": "913",
+       "location": "Quayside Rovers",
+       "name": "Rovers",
+       "abbreviation": "QSR",
+       "displayName": "Quayside Rovers",
+       "color": "d11317",
+       "alternateColor": "ffffff"
+      },
+      "score": "1"
+     },
+     {
+      "id": "914",
+      "order": 1,
+      "homeAway": "away",
+      "team": {
+       "id": "914",
+       "location": "Rivermouth Town",
+       "name": "Town",
+       "abbreviation": "RMT",
+       "displayName": "Rivermouth Town",
+       "color": "e20520",
+       "alternateColor": "ffffff"
+      },
+      "score": "1"
+     }
+    ],
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final"
+     }
+    }
+   }
+  ],
+  "league": {
+   "slug": "eng.1"
+  }
+ },
+ "gameInfo": {
+  "venue": {
+   "fullName": "Quayside Ground"
+  }
+ },
+ "rosters": [
+  {
+   "homeAway": "home",
+   "team": {
+    "id": "913",
+    "location": "Quayside Rovers",
+    "name": "Rovers",
+    "abbreviation": "QSR",
+    "displayName": "Quayside Rovers",
+    "color": "d11317",
+    "alternateColor": "ffffff"
+   },
+   "roster": [
+    {
+     "athlete": {
+      "id": "900000",
+      "displayName": "Ivo Nettlebrook"
+     },
+     "position": {
+      "abbreviation": "G"
+     },
+     "starter": true,
+     "stats": [
+      {
+       "name": "appearances",
+       "abbreviation": "APP",
+       "value": 1.0,
+       "displayValue": "1"
+      },
+      {
+       "name": "totalGoals",
+       "abbreviation": "G",
+       "value": 0.0,
+       "displayValue": "0"
+      }
+     ]
+    },
+    {
+     "athlete": {
+      "id": "900001",
+      "displayName": "Wyatt Fernhollow"
+     },
+     "position": {
+      "abbreviation": "F"
+     },
+     "starter": true,
+     "stats": [
+      {
+       "name": "appearances",
+       "abbreviation": "APP",
+       "value": 1.0,
+       "displayValue": "1"
+      },
+      {
+       "name": "totalGoals",
+       "abbreviation": "G",
+       "value": 1.0,
+       "displayValue": "1"
+      }
+     ]
+    },
+    {
+     "athlete": {
+      "id": "900002",
+      "displayName": "Oren Thornfield"
+     },
+     "position": {
+      "abbreviation": "M"
+     },
+     "starter": false,
+     "stats": [
+      {
+       "name": "appearances",
+       "abbreviation": "APP",
+       "value": 1.0,
+       "displayValue": "1"
+      },
+      {
+       "name": "totalGoals",
+       "abbreviation": "G",
+       "value": 0.0,
+       "displayValue": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "homeAway": "away",
+   "team": {
+    "id": "914",
+    "location": "Rivermouth Town",
+    "name": "Town",
+    "abbreviation": "RMT",
+    "displayName": "Rivermouth Town",
+    "color": "e20520",
+    "alternateColor": "ffffff"
+   },
+   "roster": [
+    {
+     "athlete": {
+      "id": "900006",
+      "displayName": "Dario Elmsworth"
+     },
+     "position": {
+      "abbreviation": "G"
+     },
+     "starter": true,
+     "stats": [
+      {
+       "name": "appearances",
+       "abbreviation": "APP",
+       "value": 1.0,
+       "displayValue": "1"
+      },
+      {
+       "name": "totalGoals",
+       "abbreviation": "G",
+       "value": 0.0,
+       "displayValue": "0"
+      }
+     ]
+    },
+    {
+     "athlete": {
+      "id": "900007",
+      "displayName": "Enzo Winterbourne"
+     },
+     "position": {
+      "abbreviation": "F"
+     },
+     "starter": true,
+     "stats": [
+      {
+       "name": "appearances",
+       "abbreviation": "APP",
+       "value": 1.0,
+       "displayValue": "1"
+      },
+      {
+       "name": "totalGoals",
+       "abbreviation": "G",
+       "value": 1.0,
+       "displayValue": "1"
+      }
+     ]
+    },
+    {
+     "athlete": {
+      "id": "900008",
+      "displayName": "Florin Pinecrest"
+     },
+     "position": {
+      "abbreviation": "D"
+     },
+     "starter": true,
+     "stats": [
+      {
+       "name": "appearances",
+       "abbreviation": "APP",
+       "value": 1.0,
+       "displayValue": "1"
+      },
+      {
+       "name": "totalGoals",
+       "abbreviation": "G",
+       "value": 0.0,
+       "displayValue": "0"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+fastapi>=0.111.0,<1.0.0
+uvicorn[standard]>=0.51.0,<1.0.0
+sqlmodel>=0.0.19,<1.0.0
+asyncpg>=0.30.0,<1.0.0
+# Build psycopg2 from source in the runtime image so it links against the
+# distro libpq stack instead of shipping psycopg2-binary's bundled native
+# libraries. The binary wheel currently carries an old pcre2 chain that trips
+# the blocking Trivy image gate.
+psycopg2>=2.9.9,<3.0.0
+pgvector>=0.3.0,<1.0.0
+alembic>=1.13.0,<2.0.0
+pydantic>=2.7.0,<3.0.0
+pydantic-settings>=2.3.0,<3.0.0
+openai>=1.35.0,<2.0.0
+# Persistent Responses transport for incremental, ZDR-compatible agent turns.
+websockets>=15.0,<17.0
+bcrypt>=4.1.0,<5.0.0
+# RFC 6238 TOTP for native MFA on local-auth users. Pure-
+# python, vendored algorithm, single dep — used by
+# backend/core/auth/totp.py to generate per-user secrets and verify
+# 6-digit codes during login.
+pyotp>=2.9.0,<3.0.0
+# QR codes for TOTP setup on a hosted app's guest sign-in page. Pure Python,
+# no dependencies; backend/modules/guests/passwords.py renders the otpauth URL
+# as an inline SVG so the page loads no outside image.
+segno>=1.6.6,<2.0.0
+# WebAuthn / FIDO2 passkey ceremony helpers. Generates the
+# registration + authentication options the browser hands to
+# navigator.credentials.{create,get}, and verifies the responses
+# (attestation + assertion). Pure-python wrapper around cryptography.
+webauthn>=2.7.0,<3.0.0
+# GraphQL gateway for authenticated, tenant-scoped reads.
+# 0.327.2 fixes awaitable permission decisions and completed subscription cleanup.
+# 0.315.4 carries the fix for CVE-2026-45739.
+strawberry-graphql[fastapi]>=0.327.2,<1.0.0
+# 3.2.12 fixes validation complexity and parser comment-token limit bypasses.
+graphql-core==3.2.12
+PyJWT>=2.15.1,<3.0.0
+# 50.0.0 fixes CVE-2026-69247, CVE-2026-69248, and CVE-2026-69249.
+cryptography>=50.0.0,<51.0.0
+# DNS TXT-record resolver for the per-tenant OIDC domain verification
+# flow. Used by backend/modules/tenants/oidc_domain_verification.py
+# to confirm an operator owns a domain before that domain's email
+# allowlist entry is honored at sign-in time.
+dnspython>=2.9.2,<3.0.0
+python-multipart>=0.0.9,<1.0.0
+httpx>=0.27.0,<1.0.0
+# Self-serve card storage and charging (backend/modules/billing).
+stripe>=16.0.0,<17.0.0
+# Security floor for Brotli decoder memory corruption (CVE-2026-111497).
+brotli>=1.2.1,<2.0.0
+# Direct floor for CVE-2026-63374. AnyIO is pulled by HTTPX, OpenAI,
+# Starlette, and Watchfiles.
+anyio>=4.14.2,<5.0.0
+curl-cffi>=0.14.0,<1.0.0
+# Lodge's open-source packages, built from this repository. Lodge runs on the
+# same code it publishes: the SSRF-safe egress client every server-side fetch
+# goes through, and the verbatim quote matcher behind citation checks.
+./oss/lodge-egress
+./oss/lodge-linkage
+./oss/lodge-verbatim
+requests>=2.32.0,<3.0.0
+# Exclude the compromised emSign CA intermediates (GHSA-6q48-6c7w-9gw2).
+certifi>=2026.10.19
+# Hive's production bridge uses durable MQTT sessions and manual PUBACKs.
+paho-mqtt>=2.1.0,<3.0.0
+# No-key metasearch used by the provider-neutral web_search agent tool and
+# managed web-enrichment node. SearXNG remains an optional HTTP provider.
+ddgs>=9.14.4,<10.0.0
+# Direct floor for CVE-2026-45409. idna is pulled by anyio/httpx/requests.
+idna>=3.15,<4.0.0
+# Security floor for CVE-2026-97687 / CVE-2026-97689. urllib3 is pulled by
+# requests, botocore, opensearch, and sentry-sdk; keep the floor patched.
+urllib3>=2.8.0,<3.0.0
+aiofiles>=24.1.0,<25.0.0
+redis[hiredis]>=5.0.0,<6.0.0
+tiktoken>=0.7.0,<1.0.0
+python-docx>=1.1.0,<2.0.0
+# PowerPoint (.pptx) authoring for the run_python deliverable sandbox (pptx
+# skill). Pure-Python; pulls lxml/Pillow (already present) + XlsxWriter.
+python-pptx>=1.0.2,<2.0.0
+# PDF parser denial-of-service fixes.
+pypdf>=7.2.0,<8.0.0
+# Document partition + structural chunking. Replaces the hand-rolled
+# extract_text + chunk_text in backend/core/ingestion/extractor.py +
+# chunker.py. Base install (no extras) keeps image size reasonable
+# — uses pypdf/python-docx under the hood, but adds proper element-
+# typed partition output (Title / NarrativeText / ListItem / Table)
+# and chunk_by_title that respects document hierarchy.
+#
+# We pin pdfminer.six + pikepdf + pdf2image directly below rather
+# than via ``unstructured[pdf]`` extras: in unstructured 0.18+ the
+# ``[pdf]`` extras pull in unstructured-inference, which transitively
+# pulls torch / transformers / detectron2 / cuda libs (~3GB image
+# bloat + every prod build hits No space left on device). The three
+# direct deps are what partition_pdf() actually needs at import-time
+# for the fast (text-PDF) strategy — confirmed by the import-guarded
+# checks in unstructured.partition.pdf. The hi_res / ocr_only
+# strategies that need inference are NEVER selected by our pipeline,
+# so the inference deps are dead weight.
+#
+# Lower bound 0.24.0 closes CVE-2025-64712 (attachment path traversal)
+# and CVE-2026-71428 (SSRF in URL-based partitioning). Lodge does not
+# enable either vulnerable path, but the fixed floor keeps every image
+# and future caller on the audited implementation.
+# The vendored wheel is upstream 0.27.5 with only its filelock constraint
+# widened. See backend/vendor/README.md for provenance and verification.
+./backend/vendor/unstructured-0.27.5-py3-none-any.whl
+filelock>=4.3.0,<5.0.0
+# Unstructured's text sentence splitter calls spacy.load("en_core_web_sm")
+# for text/plain and similar inputs. If the model is absent, unstructured
+# tries to download/install it into site-packages at runtime; Lodge workers
+# run as a non-root user, so that becomes an extraction failure in production.
+./backend/vendor/en_core_web_sm-3.8.0-py3-none-any.whl
+# Direct PDF runtime deps — see the note above ``unstructured`` for
+# why these are pinned individually rather than via the ``[pdf]``
+# extras. Pillow 13 closes the JPEG/TIFF/GIF/PDF vulnerabilities found by
+# the production image scan.
+pillow>=13.0.0,<14.0.0
+# Video storyboard generation decodes keyframes in-process. The manylinux
+# wheels bundle an LGPL build of FFmpeg (no GPL encoders), linked dynamically.
+av>=19.0.2,<20.0.0
+pdfminer.six>=20221105
+pikepdf>=10.10.0,<11.0
+pdf2image>=1.16,<2.0
+reportlab>=4.0,<5.0
+beautifulsoup4>=4.12.0,<5.0.0
+pandas>=2.2.0,<3.0.0
+# Load-bearing for typed property-value date parsing (was transitive via pandas).
+python-dateutil>=2.9.0
+# PR 13.3 — pyarrow drives DataFrame.to_parquet / read_parquet for
+# the datatable parquet-archive path. Pandas's parquet integration
+# requires pyarrow (or fastparquet) to be explicitly available;
+# pinning here so the archive helper isn't a runtime ImportError.
+# Lower bound 14.0.1 closes CVE-2023-47248 (arbitrary code execution
+# via crafted IPC buffer in versions <14.0.1). The Python transform
+# executor (PR 14.3) reads attacker-controlled parquet via
+# pd.read_parquet in the parent process — must stay above the
+# patched version regardless of unrelated callers.
+pyarrow>=14.0.1,<25.0.0
+# PR-D0a: in-process SQL engine that reads Parquet snapshots
+# without a Postgres projection round-trip. Every consumer that
+# historically queried `pg_table_name` is migrating to query the
+# transaction blob via DuckDB; this is the engine that runs that
+# SQL. DuckDB pushes filters + projections into the Parquet scan
+# so partial reads of multi-GB transaction blobs don't require
+# materialising the full table into memory.
+duckdb>=1.0.0,<2.0.0
+# Apache Iceberg table format for the scalable DataTable storage engine.
+# Replaces the hand-rolled Parquet-snapshot + position-delete + compaction
+# machinery (DataTableFile / DataTableStats) with the standard open table
+# format so DuckDB scans data files with manifest-level pruning + row-group
+# skipping instead of decoding whole blobs into RAM (the ~500K-row ceiling).
+# PyIceberg drives the SqlCatalog (on the existing Postgres) + the Arrow
+# read/write path. The ``[pyarrow]`` extra is intentional and the ``[sql-*]``
+# extras are intentionally OMITTED: sql-postgres would pull psycopg2-binary,
+# reintroducing the bundled native libs the source-built ``psycopg2`` above
+# exists to avoid (Trivy image gate). SQLAlchemy + psycopg2 are already in the
+# runtime set, so SqlCatalog works without the extra. Floor 0.9.0 is the first
+# release with Table.upsert (merge-on-read equality deletes) which the upsert
+# commit path relies on.
+pyiceberg[pyarrow]>=0.9.0,<1.0.0
+# Direct floor for CVE-2026-104851 (fixed in 2026.6.0). fsspec is pulled by
+# pyiceberg; keep the floor patched so a re-lock cannot regress.
+fsspec>=2026.6.0,<2027.0.0
+# Splink is intentionally not in the default runtime set because current 4.x
+# releases pull python-igraph/igraph, whose GPL license is not allowed by
+# Lodge's redistribution policy. Entity resolution still uses the SQL blocking
+# and heuristic scoring path when Splink is absent.
+openpyxl>=3.1.0,<4.0.0
+authlib>=1.9.1,<2.0.0
+python3-saml>=1.16.0,<2.0.0
+isodate>=0.6.1,<1.0.0
+google-api-python-client>=2.198.0,<3.0.0
+google-auth>=2.25.0,<3.0.0
+google-auth-oauthlib>=1.2.0,<2.0.0
+# Security floor for CVE-2026-49272, pulled in by requests-oauthlib.
+oauthlib>=4.0.1,<5.0.0
+itsdangerous>=2.1.0,<3.0.0
+dramatiq[redis]>=1.17.0,<2.0.0
+networkx>=3.2,<4.0
+scipy>=1.12,<2.0
+prometheus-fastapi-instrumentator>=8.0.0,<9.0.0
+sentry-sdk[fastapi]>=2.18.0,<3.0.0
+# Product analytics and error tracking (off unless LODGE_POSTHOG_API_KEY is set).
+posthog>=7.73.0,<8.0.0
+starlette>=1.3.1,<2.0.0
+croniter>=3.0.0,<4.0.0
+lxml>=5.1.0,<7.0.0
+# Hardened XML parser for upstream CardDAV / WebDAV XML responses.
+defusedxml>=0.7.1,<1.0.0
+sqlparse>=0.5.0,<1.0.0
+altair>=5.4.0,<7.0.0
+opensearch-py>=2.7.0,<3.0.0
+opentelemetry-api>=1.45.1,<2.0.0
+opentelemetry-sdk>=1.45.1,<2.0.0
+opentelemetry-exporter-otlp-proto-http>=1.45.1,<2.0.0
+opentelemetry-instrumentation-fastapi>=0.66b1,<1.0.0
+opentelemetry-instrumentation-sqlalchemy>=0.66b1,<1.0.0
+opentelemetry-instrumentation-redis>=0.66b1,<1.0.0
+opentelemetry-instrumentation-httpx>=0.66b1,<1.0.0
+# PR 23.6 — OWL/RDF import/export for the tenant ontology library.
+# Researchers import existing OBO/BioPortal ontologies + export to
+# Protégé/Stardog. rdflib handles the parsing + serialization
+# across Turtle / RDF/XML / JSON-LD; hand-rolling these formats
+# would miss escape rules and IRI normalization that real-world
+# downstream consumers rely on.
+rdflib>=7.0,<8.0
+
+# Keep vulnerable transitive pins out of the production image:
+# simple REST sources are implemented with Lodge's native
+# HttpJsonSource helper instead of the former manifest adapter.
+nltk>=3.10.4,<4.0.0
+pyOpenSSL>=26.2.0,<27.0.0
+
+# AWS SDK for the native S3 connector
+# (backend/core/storage/s3.py + backend/core/connectors/sources/s3.py).
+# boto3 is the canonical AWS SDK for Python; pinned to a recent
+# stable minor with conservative upper bound. Sync-only API — Lodge's
+# async wrappers bridge synchronous cloud SDKs via asyncio.to_thread,
+# the same pattern Drive uses for googleapiclient.
+boto3>=1.43.51,<2.0.0
+azure-identity>=1.17.0,<2.0.0
+azure-storage-blob>=12.23.0,<13.0.0
+
+# Geometry validation + WKT/GeoJSON parsing for DataTable GEOMETRY columns.
+# ``shapely`` is the canonical Python geometry library; PostGIS,
+# GeoPandas, and ``duckdb-spatial`` all interop via WKT/WKB which
+# shapely emits. Used at ingest time to validate each cell +
+# normalise WKT/GeoJSON inputs to a single WKT representation
+# before Parquet storage. Pinned to 2.x — 2.0 introduced the
+# vectorised array interface and the 1.x → 2.x boundary stabilised
+# the public API.
+shapely>=2.0.0,<3.0.0
+
+# ``pyproj`` projects WGS84 coordinates to metric systems (UTM, state
+# plane) so function code can measure areas, setbacks and distances in
+# metres. Default-approved for functions with shapely and scipy.
+pyproj>=3.7.0,<4.0.0
+
+# RSS 2.0 / Atom 1.0 / RSS 0.9-1.0 feed parser for the rss_atom
+# connector (backend/core/connectors/sources/rss_atom.py). feedparser
+# is the de-facto Python feed library — handles the dialect zoo (Atom
+# vs. RSS, namespace variants, malformed XML in the wild) and parses
+# date formats consistently. Pure-python wrapper around sgmllib/lxml
+# with no compiled deps, so no image-size impact.
+feedparser>=6.0.0,<7.0.0
+
+# Per-stage current RSS sampling for durable materialization telemetry.
+psutil>=7.2.2,<8.0.0
+
+# Patched floor for spaCy/thinc's runtime setuptools dependency.
+setuptools>=84.1.0
+
+# Native warehouse sessions and bound SQL parameters.
+snowflake-connector-python>=5.2,<6
+databricks-sql-connector>=4.10,<5
+python-tds>=1.16,<2
+PyMySQL>=1.1,<2
+google-cloud-bigquery>=3.25,<4
+azure-cosmos>=4.9,<5

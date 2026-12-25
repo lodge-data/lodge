@@ -1,0 +1,39 @@
+# Test-only dependencies. Installed separately in CI so the production
+# image stays lean.
+# Pinned >=8.4.3 (8.4.2 carries CVE-2025-71176);
+# 9.0.3+ has the fix. pytest-asyncio + pytest-cov bumped in
+# lockstep to keep their pytest peers compatible.
+pytest>=9.0.3,<10.0.0
+pytest-asyncio>=1.0.0,<2.0.0
+pytest-cov>=6.0.0,<7.0.0
+testcontainers[postgres]>=4.9.0,<5.0.0
+respx>=0.21.1,<1.0.0
+# Mocks the `requests` library used by native HTTP connector tests.
+# Lodge also uses httpx in other integration paths, so both respx and
+# responses stay in the dev set.
+responses>=0.25.0,<1.0.0
+# Type stubs for connector modules imported by mypy-checked backend paths.
+types-requests>=2.32.0,<3.0.0
+fakeredis>=2.36.2,<3.0.0
+freezegun>=1.5.1,<2.0.0
+# Sync Postgres driver used by the test fixtures (the prod code uses
+# asyncpg, but SQLModel's session fixture wants a sync connection).
+# Keep this source-built like production so test environments do not mask
+# binary-wheel native-library issues.
+psycopg2>=2.9.9,<3.0.0
+# Security scanning in local CI. Operators / CI run
+# `make security-scan` which invokes:
+# - pip-audit       → CVEs in Python deps
+# - bandit          → Python static security scan
+# - pip-licenses    → flag non-allowlisted licenses
+# Frontend uses the npm-bundled `npm audit` (no requirements entry).
+pip-audit>=2.7.0,<3.0.0
+bandit>=1.7.0,<2.0.0
+pip-licenses>=5.0.0,<6.0.0
+
+# Property-based testing of tenant isolation invariants.
+# Hypothesis generates random UUIDs / header values to probe
+# anti-enumeration + cross-tenant access defense.
+hypothesis>=6.100.0,<7.0.0
+# Diff-scoped mutation gate (`make mutation-gate`), built from this repository.
+./oss/lodge-mutation-gate

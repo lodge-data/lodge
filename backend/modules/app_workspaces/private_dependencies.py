@@ -1,0 +1,62 @@
+"""Assets an app's source names that sit in the caller's own My files.
+
+App code names the project assets it reads by id. An item in a person's My
+files is private to that person, so everyone else who opens the app gets a
+not-found error wherever the app reads it. Only the owner is told, matching
+``lodge_library_item_owner``, and only the owner can move the item out.
+"""
+
+from __future__ import annotations
+
+import re
+import uuid
+
+from sqlmodel import Session
+
+from backend.core.auth.base import AuthUser
+from backend.models.workspaces.app import AppPrivateDependency, AppWorkspace, AppWorkspaceRead
+from backend.modules.app_workspaces.writeback import warnings_of, workspace_review
+from backend.modules.library.items import asset_names
+from backend.modules.library.my_files import items_in_my_files, person_id
+
+_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+
+def referenced_ids(source_files: dict[str, str]) -> list[str]:
+    """Every UUID literal in the app source, lowercased and deduplicated."""
+    found = {match.lower() for body in source_files.values() for match in _UUID.findall(body)}
+    return sorted(found)
+
+
+def private_dependencies(
+    session: Session,
+    workspace: AppWorkspace,
+    addressed_id: uuid.UUID,
+    user: AuthUser,
+) -> list[AppPrivateDependency]:
+    """The assets the app names that only the caller can open, from their My files."""
+    person = person_id(user)
+    if person is None:
+        return []
+    ids = [value for value in referenced_ids(workspace.source_files) if value != str(addressed_id)]
+    refs = items_in_my_files(session, workspace.project_id, person, ids)
+    names = asset_names(session, refs)
+    return [
+        AppPrivateDependency(asset_kind=kind, asset_id=asset_id, name=names.get((kind, asset_id)))
+        for kind, asset_id in refs
+    ]
+
+
+def workspace_read(
+    session: Session, row: AppWorkspace, addressed_id: uuid.UUID, user: AuthUser
+) -> AppWorkspaceRead:
+    """The workspace as addressed (never a branch copy's own id), with its private dependencies."""
+    review = workspace_review(session, row, user)
+    return AppWorkspaceRead.model_validate(row, from_attributes=True).model_copy(
+        update={
+            "id": addressed_id,
+            "writeback_warnings": warnings_of(review),
+            "writeback_review": review,
+            "private_dependencies": private_dependencies(session, row, addressed_id, user),
+        }
+    )

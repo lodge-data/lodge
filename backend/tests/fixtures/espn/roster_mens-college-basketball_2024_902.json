@@ -1,0 +1,145 @@
+{
+ "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2024/teams/902/athletes?limit=1000",
+ "athletes": [
+  {
+   "id": "900000",
+   "displayName": "Ivo Nettlebrook",
+   "firstName": "Ivo",
+   "lastName": "Nettlebrook",
+   "jersey": "1",
+   "height": 77.0,
+   "displayHeight": "6' 5\"",
+   "weight": 205.0,
+   "displayWeight": "205 lbs",
+   "birthPlace": {
+    "city": "Fairhollow",
+    "state": "MI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Senior",
+    "abbreviation": "SR",
+    "years": 4
+   },
+   "position": {
+    "abbreviation": "G",
+    "displayName": "Guard"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900000.png"
+   }
+  },
+  {
+   "id": "900001",
+   "displayName": "Wyatt Fernhollow",
+   "firstName": "Wyatt",
+   "lastName": "Fernhollow",
+   "jersey": "2",
+   "height": 78.0,
+   "displayHeight": "6' 6\"",
+   "weight": 200.0,
+   "displayWeight": "200 lbs",
+   "birthPlace": {
+    "city": "Millbrook",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Junior",
+    "abbreviation": "JR",
+    "years": 3
+   },
+   "position": {
+    "abbreviation": "G",
+    "displayName": "Guard"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900001.png"
+   }
+  },
+  {
+   "id": "900002",
+   "displayName": "Oren Thornfield",
+   "firstName": "Oren",
+   "lastName": "Thornfield",
+   "jersey": "3",
+   "height": 79.0,
+   "displayHeight": "6' 7\"",
+   "weight": 195.0,
+   "displayWeight": "195 lbs",
+   "birthPlace": {
+    "city": "Lakemont",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Freshman",
+    "abbreviation": "FR",
+    "years": 1
+   },
+   "position": {
+    "abbreviation": "G",
+    "displayName": "Guard"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900002.png"
+   }
+  },
+  {
+   "id": "900003",
+   "displayName": "Tobin Foxglove",
+   "firstName": "Tobin",
+   "lastName": "Foxglove",
+   "jersey": "4",
+   "height": 80.0,
+   "displayHeight": "6' 8\"",
+   "weight": 190.0,
+   "displayWeight": "190 lbs",
+   "birthPlace": {
+    "city": "Westvale",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Graduate",
+    "abbreviation": "GR",
+    "years": 5
+   },
+   "position": {
+    "abbreviation": "F",
+    "displayName": "Forward"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900003.png"
+   }
+  },
+  {
+   "id": "900004",
+   "displayName": "Calix Larkmoor",
+   "firstName": "Calix",
+   "lastName": "Larkmoor",
+   "jersey": "5",
+   "height": 81.0,
+   "displayHeight": "6' 9\"",
+   "weight": 185.0,
+   "displayWeight": "185 lbs",
+   "birthPlace": {
+    "city": "Stonehaven",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Sophomore",
+    "abbreviation": "SO",
+    "years": 2
+   },
+   "position": {
+    "abbreviation": "F",
+    "displayName": "Forward"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900004.png"
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "about": "Drift lists and how many changes each groups into. driftGroups.test.ts and backend/tests/unit/misc/test_drift_grouping_parity.py both read this file, so the screen's count and the Setup count stay the same rule.",
+  "cases": [
+    {
+      "name": "personas that moved the same way on the same records are one change",
+      "drift": [
+        { "group": "entity:athlete", "gained": ["b", "a"], "lost": [], "persona_id": "p1", "persona": "p1" },
+        { "group": "entity:athlete", "gained": ["a", "b"], "lost": [], "persona_id": "p2", "persona": "p2" }
+      ],
+      "changes": 1
+    },
+    {
+      "name": "different records, groups or losses are different changes",
+      "drift": [
+        { "group": "entity:athlete", "gained": ["a"], "lost": [], "persona_id": "p1", "persona": "p1" },
+        { "group": "entity:athlete", "gained": ["c"], "lost": [], "persona_id": "p2", "persona": "p2" },
+        { "group": "entity:coach", "gained": ["a"], "lost": [], "persona_id": "p3", "persona": "p3" },
+        { "group": "entity:athlete", "gained": ["a"], "lost": ["d"], "persona_id": "p4", "persona": "p4" }
+      ],
+      "changes": 4
+    },
+    {
+      "name": "no drift is no change",
+      "drift": [],
+      "changes": 0
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg role="img" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <title>OpenAlex</title>
+  <path d="M9 22 16 9l7 13M9 22h14" fill="none" stroke="#1F2937" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="16" cy="9" r="5.2" fill="#7C3AED" />
+  <circle cx="9" cy="22" r="5.2" fill="#10B981" />
+  <circle cx="23" cy="22" r="5.2" fill="#0EA5E9" />
+</svg>

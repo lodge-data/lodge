@@ -1,0 +1,329 @@
+# Lodge Open-Core Infrastructure Stack (Community Edition)
+#
+# Lean 6-service runtime (+ one-shot migrate/bootstrap) for running Lodge as
+# governed data and AI infrastructure (API, MCP, connectors, ontology,
+# Python and SQL transforms, copy-on-write branches, actions, access control,
+# and the web UI) with zero private container registries, zero TLS cert
+# plumbing, and zero enterprise add-ons.
+#
+# Quick start:
+#   docker compose -f docker-compose.core.yml up -d
+#   docker compose -f docker-compose.core.yml logs api | grep "First-run setup"
+#   Open the link it prints to create the administrator account.
+#
+# Secret key: the first boot generates one and keeps it on the `secrets` volume,
+# where only the migrate, api, worker and scheduler services can read it. It signs
+# logins and encrypts connector credentials, so back it up with the database:
+#   docker compose -f docker-compose.core.yml exec api cat /var/lib/lodge-secrets/secret_key
+# LODGE_SECRET_KEY, LODGE_SECRET_KEY_FILE (a path inside the containers) or
+# LODGE_SECRET_KEY_REF replaces it.
+#
+# Production hardening:
+#   - Set POSTGRES_PASSWORD and LODGE_APP_DB_PASSWORD in `.env` before the first
+#     boot of a stack you expose beyond localhost.
+#   - Set LODGE_COOKIE_SECURE=true behind a TLS-terminating reverse proxy.
+#   - For the full platform stack (App IDE, Collabora Office, Yjs realtime
+#     collaboration, OpenSearch, snapshotter, edge telemetry, nginx), see
+#     `docker-compose.yml`.
+
+name: lodge-core
+
+x-core-logging: &core-logging
+  driver: json-file
+  options:
+    max-size: "25m"
+    max-file: "3"
+    compress: "true"
+
+x-core-env: &core-env
+  LODGE_EDITION: community
+  LODGE_SECRET_KEY: ${LODGE_SECRET_KEY:-}
+  LODGE_SECRET_KEY_FILE: ${LODGE_SECRET_KEY_FILE:-}
+  LODGE_SECRET_KEY_REF: ${LODGE_SECRET_KEY_REF:-}
+  # Read only when all three above are blank; `migrate` creates it on first boot.
+  LODGE_SECRET_KEY_DEFAULT_FILE: /var/lib/lodge-secrets/secret_key
+  LODGE_DATABASE_URL: ${LODGE_DATABASE_URL:-postgresql://lodge_app:${LODGE_APP_DB_PASSWORD:-lodge_app}@db:5432/${POSTGRES_DB:-lodge}}
+  LODGE_DATABASE_MIGRATION_URL: ${LODGE_DATABASE_MIGRATION_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+  LODGE_PGVECTOR_CONNECTION_STRING: ${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://lodge_app:${LODGE_APP_DB_PASSWORD:-lodge_app}@db:5432/${POSTGRES_DB:-lodge}}
+  LODGE_APP_DB_PASSWORD: ${LODGE_APP_DB_PASSWORD:-lodge_app}
+  LODGE_REDIS_URL: ${LODGE_REDIS_URL:-redis://redis:6379/0}
+  LODGE_DATABASE_POOL_SIZE: ${LODGE_DATABASE_POOL_SIZE:-5}
+  LODGE_DATABASE_MAX_OVERFLOW: ${LODGE_DATABASE_MAX_OVERFLOW:-5}
+  LODGE_COOKIE_SECURE: ${LODGE_COOKIE_SECURE:-false}
+  # /metrics has no authentication; turn it on only behind a private network.
+  LODGE_METRICS_ENABLED: ${LODGE_METRICS_ENABLED:-false}
+  LODGE_OPENSEARCH_ENABLED: "false"
+  LODGE_SANDBOX_RUNNER_SOCKET: /run/lodge-sandbox/sandbox.sock
+  LODGE_SANDBOX_RUNNER_JOBS_DIR: /sandbox-jobs
+  LODGE_OPENAI_API_KEY: ${LODGE_OPENAI_API_KEY:-}
+  LODGE_AGENT_API_KEY: ${LODGE_AGENT_API_KEY:-}
+  LODGE_AGENT_API_BASE: ${LODGE_AGENT_API_BASE:-}
+  LODGE_AGENT_MODEL: ${LODGE_AGENT_MODEL:-}
+
+services:
+  db:
+    logging: *core-logging
+    build:
+      context: .
+      dockerfile: docker/postgres/Dockerfile
+    image: ${LODGE_DB_IMAGE:-ghcr.io/lodge-data/lodge-db:latest}
+    pull_policy: missing
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lodge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lodge}
+      POSTGRES_DB: ${POSTGRES_DB:-lodge}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lodge} -d ${POSTGRES_DB:-lodge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    logging: *core-logging
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    networks:
+      - internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    logging: *core-logging
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: community
+    image: ${LODGE_BACKEND_IMAGE:-ghcr.io/lodge-data/lodge-core:latest}
+    pull_policy: missing
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *core-env
+      LODGE_DATABASE_URL: ${LODGE_DATABASE_MIGRATION_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      LODGE_PGVECTOR_CONNECTION_STRING: ${LODGE_DATABASE_MIGRATION_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      LODGE_INITIAL_ADMIN_EMAIL: ${LODGE_INITIAL_ADMIN_EMAIL:-}
+      LODGE_INITIAL_ADMIN_PASSWORD: ${LODGE_INITIAL_ADMIN_PASSWORD:-}
+      LODGE_INITIAL_ADMIN_NAME: ${LODGE_INITIAL_ADMIN_NAME:-}
+      LODGE_INITIAL_ORG_NAME: ${LODGE_INITIAL_ORG_NAME:-}
+      LODGE_INITIAL_PROJECT_NAME: ${LODGE_INITIAL_PROJECT_NAME:-}
+      LODGE_CORE_SEED: ${LODGE_CORE_SEED:-false}
+      # Generated and printed in this service's log when blank.
+      LODGE_SEED_ADMIN_PASSWORD: ${LODGE_SEED_ADMIN_PASSWORD:-}
+      LODGE_SEED_USER_PASSWORD: ${LODGE_SEED_USER_PASSWORD:-}
+    volumes:
+      - secrets:/var/lib/lodge-secrets
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        python -m backend.scripts.ops.ensure_secret_key
+        alembic -c backend/alembic.ini upgrade head
+        python -c "import os; from sqlmodel import create_engine; from backend.core.db.app_role import provision_app_role; provision_app_role(create_engine(os.environ['LODGE_DATABASE_URL']), password=os.environ.get('LODGE_APP_DB_PASSWORD', 'lodge_app'))"
+        if [ "${LODGE_CORE_SEED:-false}" = "true" ]; then
+          python -m backend.scripts.seeds.seed
+        else
+          python -m backend.scripts.ops.bootstrap_initial_admin
+        fi
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    restart: "no"
+
+  api:
+    logging: *core-logging
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: community
+    image: ${LODGE_BACKEND_IMAGE:-ghcr.io/lodge-data/lodge-core:latest}
+    pull_policy: missing
+    command:
+      [
+        "uvicorn",
+        "backend.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--workers",
+        "${LODGE_API_WORKERS_PER_REPLICA:-1}",
+        "--no-access-log",
+      ]
+    ports:
+      - "127.0.0.1:${LODGE_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *core-env
+      # The published port, for the setup link in the log. uvicorn listens on 8000.
+      LODGE_PORT: ${LODGE_PORT:-8000}
+    volumes:
+      - secrets:/var/lib/lodge-secrets:ro
+      - documentdata:/app/data
+      - backupdata:/backups
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - internal
+    mem_limit: ${LODGE_API_MEM_LIMIT:-2g}
+    memswap_limit: ${LODGE_API_MEM_LIMIT:-2g}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  worker:
+    logging: *core-logging
+    image: ${LODGE_BACKEND_IMAGE:-ghcr.io/lodge-data/lodge-core:latest}
+    pull_policy: missing
+    command: ["python", "-m", "backend.worker_supervisor"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *core-env
+      LODGE_WORKER_PROCESSES: ${LODGE_WORKER_PROCESSES:-1}
+      LODGE_WORKER_THREADS: ${LODGE_WORKER_THREADS:-4}
+      LODGE_WORKER_RECOVERY_LOCK_DIR: /worker-owners
+      LODGE_WORKER_DATABASE_POOL_SIZE: ${LODGE_WORKER_DATABASE_POOL_SIZE:-4}
+      LODGE_WORKER_DATABASE_MAX_OVERFLOW: ${LODGE_WORKER_DATABASE_MAX_OVERFLOW:-2}
+    volumes:
+      - secrets:/var/lib/lodge-secrets:ro
+      - documentdata:/app/data
+      - backupdata:/backups
+      - worker_owners:/worker-owners
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - internal
+    mem_limit: ${LODGE_WORKER_MEM_LIMIT:-2g}
+    memswap_limit: ${LODGE_WORKER_MEM_LIMIT:-2g}
+    restart: unless-stopped
+
+  scheduler:
+    logging: *core-logging
+    image: ${LODGE_BACKEND_IMAGE:-ghcr.io/lodge-data/lodge-core:latest}
+    pull_policy: missing
+    command: ["python", "-m", "backend.workers.scheduler"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *core-env
+      LODGE_WORKER_RECOVERY_LOCK_DIR: /worker-owners
+    volumes:
+      - secrets:/var/lib/lodge-secrets:ro
+      - documentdata:/app/data
+      - backupdata:/backups
+      - worker_owners:/worker-owners
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - internal
+    mem_limit: ${LODGE_SCHEDULER_MEM_LIMIT:-1g}
+    memswap_limit: ${LODGE_SCHEDULER_MEM_LIMIT:-1g}
+    restart: unless-stopped
+
+  sandbox-runner:
+    logging: *core-logging
+    build:
+      context: .
+      dockerfile: docker/sandbox-runner/Dockerfile
+      target: community
+    image: ${LODGE_SANDBOX_RUNNER_IMAGE:-ghcr.io/lodge-data/lodge-sandbox-runner:latest}
+    pull_policy: missing
+    command: ["python", "-m", "backend.core.sandbox.runner_service"]
+    stop_grace_period: 60s
+    user: root
+    environment:
+      - LODGE_SANDBOX_RUNNER_SOCKET=/run/lodge-sandbox/sandbox.sock
+      - LODGE_SANDBOX_RUNNER_JOBS_DIR=/sandbox-jobs
+      - LODGE_SANDBOX_RUNNER_DRAIN_SECONDS=50
+      - LODGE_SANDBOX_SHARE_CONTAINER_NET=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+    network_mode: "none"
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - no-new-privileges:true
+    mem_limit: ${LODGE_SANDBOX_MEM_LIMIT:-2g}
+    memswap_limit: ${LODGE_SANDBOX_MEM_LIMIT:-2g}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,os,socket,sys; p=os.environ.get('LODGE_SANDBOX_RUNNER_SOCKET','/run/lodge-sandbox/sandbox.sock'); b=json.dumps({'ping':True}).encode(); s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect(p); s.sendall(len(b).to_bytes(8,'big')+b); h=s.recv(8); sys.exit(0 if h else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  secrets:
+  pgdata:
+  redisdata:
+  documentdata:
+  backupdata:
+  worker_owners:
+  sandbox_socket:
+  sandbox_jobs:
+
+networks:
+  internal:
+    driver: bridge

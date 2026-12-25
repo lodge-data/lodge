@@ -1,0 +1,30 @@
+{
+  "config": {
+    "fanout": 4,
+    "rows": 100000,
+    "source_columns": 32
+  },
+  "result": {
+    "cached_checksum": "97159bda6220533bedcd1c08d3465e7e582f499e902b74c21b745ac09bf47ef3",
+    "cached_peak_traced_bytes": 5343,
+    "cached_process_cpu_seconds": 7.315321000000001,
+    "cached_to_legacy_cpu_ratio": 0.844991958778677,
+    "cached_to_legacy_peak_ratio": 0.9232763089683774,
+    "cached_to_legacy_wall_ratio": 0.8446601824312768,
+    "cached_wall_seconds": 7.366398542002571,
+    "checksum_equal": true,
+    "fanout": 4,
+    "legacy_checksum": "97159bda6220533bedcd1c08d3465e7e582f499e902b74c21b745ac09bf47ef3",
+    "legacy_peak_traced_bytes": 5787,
+    "legacy_process_cpu_seconds": 8.657267,
+    "legacy_wall_seconds": 8.721138625001913,
+    "peak_rss_mb": 596.953125,
+    "rows": 100000,
+    "source_columns": 32
+  },
+  "thresholds": {
+    "max_cpu_ratio": 0.95,
+    "max_peak_ratio": 1.0,
+    "max_wall_ratio": 0.95
+  }
+}

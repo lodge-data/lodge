@@ -1,0 +1,120 @@
+"""What a hosted app's publication looks like to the people who may see it.
+
+Managers read its link, sources, released evidence and theme; anyone who may
+read the app sees the same answer without the link and the manager-only lists.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any, Optional
+
+from pydantic import BaseModel, Field
+
+from backend.api.public_apps.publication_evidence import (
+    PublicAppEvidenceDocumentRead,
+    evidence_reads,
+)
+from backend.api.public_apps.publication_sources import (
+    PublicAppSourceRead,
+    source_reads,
+    viewer_source_project_ids,
+)
+from backend.core.auth.base import AuthUser
+from backend.models.tables.source_writeback_review import WritebackReview
+from backend.models.workspaces.app_publications import PublicAppPublication
+from backend.modules.public_apps import publication_link_token
+from backend.modules.public_apps.badge import badge_view
+from backend.modules.public_apps.content import (
+    ThemeMode,
+    stored_default_appearance,
+    stored_logo,
+    stored_theme_mode,
+)
+from backend.modules.public_apps.sources import hosted_owner
+
+
+class PublicAppPublicationRead(BaseModel):
+    id: uuid.UUID
+    revision: int
+    published_at: datetime
+    published_by: Optional[uuid.UUID]
+    #: The link token, for callers who may manage the publication. ``None`` for
+    #: anyone else, and when the deployment secret it was derived from changed
+    #: (revoke and publish again for a new link).
+    token: Optional[str]
+    #: The source projects and where each approval stands. Empty for anyone who may
+    #: not manage the publication.
+    sources: list[PublicAppSourceRead] = Field(default_factory=list)
+    #: The approved sources the app reads right now that the caller reads too: what
+    #: the App Workspace preview lets the app read as the caller.
+    viewer_source_project_ids: list[uuid.UUID] = Field(default_factory=list)
+    #: The documents the app releases to its viewers as evidence. Empty for anyone
+    #: who may not manage the publication.
+    evidence_documents: list[PublicAppEvidenceDocumentRead] = Field(default_factory=list)
+    theme_mode: ThemeMode = Field(
+        description=(
+            "'system' when each viewer chooses light or dark in Lodge's colors; 'light' or "
+            "'dark' when the publisher pinned the app to that mode and its colors."
+        )
+    )
+    default_appearance: ThemeMode = Field(
+        description=(
+            "What a viewer who has not switched sees first when theme_mode is 'system': "
+            "'system' follows their device, 'light' or 'dark' opens in that mode. Always "
+            "'system' for a pinned theme."
+        )
+    )
+    logo: Optional[str] = Field(
+        default=None,
+        description="The brand logo on the sign-in page, as a data: URL, or null for none.",
+    )
+    badge_shown: bool = Field(
+        default=True,
+        description=(
+            "Whether the app shows the Built with Lodge badge and, on its sign-in screen, "
+            "the line inviting visitors to build their own app with Lodge."
+        ),
+    )
+    badge_utm_source: Optional[str] = Field(
+        default=None,
+        description="The utm_source the badge link carries, or null for 'built_with_lodge'.",
+    )
+    badge_utm_campaign: Optional[str] = Field(
+        default=None,
+        description="The utm_campaign the badge link carries, or null for the app's id.",
+    )
+
+
+class PublicAppPublicationState(BaseModel):
+    writeback_warnings: list[str] = Field(default_factory=list)
+    writeback_review: Optional[WritebackReview] = None
+    publication: Optional[PublicAppPublicationRead]
+    #: Whether the caller may publish, republish and revoke this app.
+    can_manage: bool
+
+
+def publication_read(
+    session: Any, row: PublicAppPublication, user: AuthUser, *, with_token: bool
+) -> PublicAppPublicationRead:
+    badge = badge_view(session, row.app_workspace_id)
+    return PublicAppPublicationRead(
+        id=row.id,
+        revision=row.revision,
+        published_at=row.published_at,
+        published_by=row.published_by,
+        token=publication_link_token(row) if with_token else None,
+        sources=source_reads(session, hosted_owner(row), user) if with_token else [],
+        viewer_source_project_ids=viewer_source_project_ids(session, hosted_owner(row), user),
+        evidence_documents=(evidence_reads(session, hosted_owner(row), user) if with_token else []),
+        theme_mode=stored_theme_mode(row.theme),
+        default_appearance=stored_default_appearance(row.theme),
+        logo=stored_logo(row.theme),
+        badge_shown=badge.shown,
+        badge_utm_source=badge.utm_source,
+        badge_utm_campaign=badge.utm_campaign,
+    )
+
+
+__all__ = ["PublicAppPublicationRead", "PublicAppPublicationState", "publication_read"]

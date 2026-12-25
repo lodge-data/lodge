@@ -1,0 +1,47 @@
+name: Platform Guide
+
+# Every Lodge agent is told what the interface looks like and how to use it
+# from backend/core/agent/platform_guide. This fails when that guide no longer
+# matches the routes, navigation and code it describes.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "frontend/src/**"
+      - "backend/core/agent/**"
+      - "backend/api/mcp/**"
+      - "docs/getting-started/orientation.md"
+      - "scripts/check-platform-guide.py"
+      - "scripts/run-platform-guide-evals.py"
+      - "scripts/platform-guide-signals.py"
+      - ".github/workflows/platform-guide.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  platform-guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+
+      - name: Check the guide against the product
+        run: python scripts/check-platform-guide.py
+
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "25"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Check navigation facts match the rendered navigation
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx vitest run src/components/layout/platformGuideFacts.test.ts

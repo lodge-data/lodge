@@ -1,0 +1,146 @@
+{
+  "measuredAt": "2026-11-29T02:51:35.625Z",
+  "runs": [
+    {
+      "graph": "g100k",
+      "nodeCount": 100000,
+      "edgeCount": 207506,
+      "decodeMs": 1.1000000014901161,
+      "indexMs": 12.299999997019768,
+      "firstWindowMs": 101.89999999850988,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "devicePixelRatio": 2,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "modes": [
+        {
+          "mode": "stream",
+          "seconds": 8.0083,
+          "frames": 961,
+          "deckRenders": 960,
+          "fps": 120.00049948178764,
+          "frameMsP50": 8.300000000000182,
+          "frameMsP95": 10,
+          "frameMsP99": 10.300000000000182,
+          "frameMsMax": 10.399999999999864,
+          "drawnNodes": 100000,
+          "drawnEdges": 3000,
+          "zoomedWindowMs": 84.80000000074506,
+          "zoomedWindowNodes": 151
+        },
+        {
+          "mode": "all",
+          "seconds": 8.000499999999999,
+          "frames": 869,
+          "deckRenders": 868,
+          "fps": 108.61821136178992,
+          "frameMsP50": 8.300000000001091,
+          "frameMsP95": 16.700000000000728,
+          "frameMsP99": 25,
+          "frameMsMax": 26.899999999999636,
+          "drawnNodes": 100000,
+          "drawnEdges": 207292,
+          "zoomedWindowMs": 81.30000000074506,
+          "zoomedWindowNodes": 100000
+        }
+      ]
+    },
+    {
+      "graph": "g100k",
+      "nodeCount": 100000,
+      "edgeCount": 207506,
+      "decodeMs": 1.199999999254942,
+      "indexMs": 10.899999998509884,
+      "firstWindowMs": 99.20000000298023,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "devicePixelRatio": 2,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "modes": [
+        {
+          "mode": "stream",
+          "seconds": 8.0082,
+          "frames": 961,
+          "deckRenders": 960,
+          "fps": 120.0019979520991,
+          "frameMsP50": 8.300000000000182,
+          "frameMsP95": 9.699999999999818,
+          "frameMsP99": 10.299999999999955,
+          "frameMsMax": 10.400000000000546,
+          "drawnNodes": 100000,
+          "drawnEdges": 3000,
+          "zoomedWindowMs": 84.09999999776483,
+          "zoomedWindowNodes": 151
+        },
+        {
+          "mode": "all",
+          "seconds": 8.000399999999997,
+          "frames": 868,
+          "deckRenders": 867,
+          "fps": 108.49457527123647,
+          "frameMsP50": 8.300000000001091,
+          "frameMsP95": 16.700000000000728,
+          "frameMsP99": 25,
+          "frameMsMax": 25.400000000001455,
+          "drawnNodes": 100000,
+          "drawnEdges": 207292,
+          "zoomedWindowMs": 80.30000000074506,
+          "zoomedWindowNodes": 100000
+        }
+      ]
+    },
+    {
+      "graph": "g100k",
+      "nodeCount": 100000,
+      "edgeCount": 207506,
+      "decodeMs": 1,
+      "indexMs": 14.199999999254942,
+      "firstWindowMs": 100.09999999776483,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "devicePixelRatio": 2,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "modes": [
+        {
+          "mode": "stream",
+          "seconds": 8.008199999999999,
+          "frames": 961,
+          "deckRenders": 960,
+          "fps": 120.00199795209912,
+          "frameMsP50": 8.300000000000182,
+          "frameMsP95": 9.799999999999955,
+          "frameMsP99": 10.300000000000182,
+          "frameMsMax": 10.400000000000091,
+          "drawnNodes": 100000,
+          "drawnEdges": 3000,
+          "zoomedWindowMs": 83.69999999925494,
+          "zoomedWindowNodes": 151
+        },
+        {
+          "mode": "all",
+          "seconds": 8,
+          "frames": 869,
+          "deckRenders": 868,
+          "fps": 108.625,
+          "frameMsP50": 8.300000000001091,
+          "frameMsP95": 16.700000000000728,
+          "frameMsP99": 25,
+          "frameMsMax": 26.700000000000728,
+          "drawnNodes": 100000,
+          "drawnEdges": 207292,
+          "zoomedWindowMs": 81.40000000223517,
+          "zoomedWindowNodes": 100000
+        }
+      ]
+    }
+  ]
+}

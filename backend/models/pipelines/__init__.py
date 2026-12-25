@@ -1,0 +1,81 @@
+"""Stable import surface for managed pipeline models."""
+
+from backend.models.pipelines.definitions import (
+    ManagedPipelineDefinition,
+    ManagedPipelineDefinitionVersion,
+    ManagedPipelineNode,
+    ManagedPipelineTrigger,
+)
+from backend.models.pipelines.enums import (  # noqa: F401
+    PIPELINE_BACKFILL_STATUSES,
+    PIPELINE_NODE_TYPES,
+    PIPELINE_RUN_STATUSES,
+    PIPELINE_TRIGGER_TYPES,
+    PIPELINE_WRITEBACK_STATUSES,
+    ManagedPipelineBackfillStatus,
+    ManagedPipelineNodeType,
+    ManagedPipelineRunEventKind,
+    ManagedPipelineRunStatus,
+    ManagedPipelineTriggerType,
+    ManagedPipelineWritebackStatus,
+)
+from backend.models.pipelines.external_triggers import (
+    ManagedPipelineExternalTriggerCredential,
+    ManagedPipelineExternalTriggerDelivery,
+)
+from backend.models.pipelines.runs import (  # noqa: F401
+    ManagedPipelineBackfill,
+    ManagedPipelineRun,
+    ManagedPipelineRunEvent,
+    ManagedPipelineRunNode,
+    ManagedPipelineWritebackEffect,
+)
+from backend.models.pipelines.schemas import (  # noqa: F401
+    ManagedPipelineBackfillRead,
+    ManagedPipelineDefinitionCreate,
+    ManagedPipelineDefinitionRead,
+    ManagedPipelineDefinitionUpdate,
+    ManagedPipelineDefinitionVersionRead,
+    ManagedPipelineDependencySpec,
+    ManagedPipelineNodeRead,
+    ManagedPipelineNodeSpec,
+    ManagedPipelineRunEventRead,
+    ManagedPipelineRunNodeRead,
+    ManagedPipelineRunRead,
+    ManagedPipelineTriggerRead,
+    ManagedPipelineTriggerSpec,
+)
+
+__all__ = [
+    "ManagedPipelineBackfill",
+    "ManagedPipelineBackfillRead",
+    "ManagedPipelineBackfillStatus",
+    "ManagedPipelineDefinition",
+    "ManagedPipelineDefinitionCreate",
+    "ManagedPipelineDefinitionRead",
+    "ManagedPipelineDefinitionUpdate",
+    "ManagedPipelineDefinitionVersion",
+    "ManagedPipelineDefinitionVersionRead",
+    "ManagedPipelineExternalTriggerCredential",
+    "ManagedPipelineExternalTriggerDelivery",
+    "ManagedPipelineNode",
+    "ManagedPipelineNodeRead",
+    "ManagedPipelineNodeSpec",
+    "ManagedPipelineNodeType",
+    "ManagedPipelineRun",
+    "ManagedPipelineRunNode",
+    "ManagedPipelineRunNodeRead",
+    "ManagedPipelineRunRead",
+    "ManagedPipelineRunStatus",
+    "ManagedPipelineTrigger",
+    "ManagedPipelineTriggerRead",
+    "ManagedPipelineTriggerSpec",
+    "ManagedPipelineTriggerType",
+    "ManagedPipelineWritebackEffect",
+    "ManagedPipelineWritebackStatus",
+    "PIPELINE_BACKFILL_STATUSES",
+    "PIPELINE_NODE_TYPES",
+    "PIPELINE_RUN_STATUSES",
+    "PIPELINE_TRIGGER_TYPES",
+    "PIPELINE_WRITEBACK_STATUSES",
+]

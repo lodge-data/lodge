@@ -1,0 +1,64 @@
+# Existing modules allowed to open table storage outside the governed readers.
+# Stale entries fail the boundary contract. New canonical storage boundaries need
+# an explicit entry-point guard and runtime-proof review in that contract.
+
+# Table engine: the governed readers and the writers beside them
+backend/core/tables/access/iceberg.py
+backend/core/tables/duckdb/__init__.py
+backend/core/tables/duckdb/arrow_acquisition.py
+backend/core/tables/duckdb/arrow_stream.py
+backend/core/tables/duckdb/delete_positions.py
+backend/core/tables/duckdb/export.py
+backend/core/tables/duckdb/merge.py
+backend/core/tables/duckdb/session.py
+backend/core/tables/duckdb/single.py
+backend/core/tables/duckdb/storage.py
+backend/core/tables/iceberg/__init__.py
+backend/core/tables/iceberg/catalog.py
+backend/core/tables/iceberg/maintenance.py
+backend/core/tables/iceberg/metered_fileio.py
+backend/core/tables/iceberg/reader.py
+backend/core/tables/iceberg/writer.py
+backend/core/tables/ingestion/core.py
+backend/core/tables/storage/archive.py
+backend/core/tables/storage/archive_stream.py
+backend/core/tables/storage/parquet_projection.py
+backend/core/tables/storage/row_read.py
+backend/core/tables/storage/row_scan.py
+backend/core/tables/storage/tiered_read.py
+backend/core/tables/transactions/change_rows.py
+backend/core/tables/transactions/changes.py
+backend/core/tables/transactions/commits.py
+backend/core/tables/transactions/common.py
+backend/core/tables/transactions/compaction.py
+backend/core/tables/transactions/compaction_groups.py
+backend/core/tables/transactions/count_repair.py
+backend/core/tables/transactions/governed_changes.py
+backend/core/tables/transactions/iceberg_commits.py
+backend/core/tables/transactions/position_batches.py
+backend/core/tables/transactions/reads.py
+backend/core/tables/transactions/staging.py
+backend/core/tables/transactions/upserts.py
+
+# Reviewed system jobs that read every row (materialization, recovery, deletion, branch purge)
+backend/core/ops/project_artifact_recovery.py
+backend/core/ops/project_artifact_recovery_native.py
+backend/modules/asset_graph/assets/tabular_agent_entities_projection.py
+backend/modules/ontology/e2e_scale/project_cleanup.py
+backend/modules/ontology/tabular_mapping/materialization/identity_file_index.py
+backend/modules/ontology/tabular_mapping/materialization/indexed_source.py
+backend/modules/ontology/tabular_mapping/materialization/input_plan.py
+backend/modules/ontology/tabular_mapping/materialization/join_match_context.py
+backend/modules/ontology/tabular_mapping/materialization/recovery_source.py
+backend/modules/ontology/tabular_mapping/materialization/recovery_timeline_source.py
+backend/modules/ontology/tabular_mapping/materialization/target_schema.py
+backend/modules/ontology/tabular_mapping/sources/health.py
+backend/modules/ontology/tabular_mapping/sources/recovery.py
+backend/workers/operations/project_artifact_recoveries.py
+backend/workers/operations/project_deletions.py
+
+# Metadata only: storage keys, health checks and cleanup, no row content
+backend/api/foundry_web_corpus/storage.py
+backend/api/tables/basic.py
+backend/modules/modeling/run_inputs.py
+backend/modules/object_storage/legacy_tenant_references.py

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hardened LibreOffice registry settings, seeded into the user profile
+  at image build time. Defense-in-depth against malicious docx uploads:
+  even though headless mode disables most interactive surfaces, these
+  registry entries ensure LibreOffice's macro engine and external-link
+  fetcher stay off regardless of what the document requests.
+
+  All entries use ``oor:op="fuse"`` so the values overwrite any defaults
+  inherited from the LibreOffice base profile. ``oor:finalized="true"``
+  is NOT set — admins can still override on a case-by-case basis if a
+  future use case needs macros (e.g. trusted templating). Today nothing
+  in Lodge needs macros, and an upload from a hostile docx must never
+  execute one.
+-->
+<oor:items
+    xmlns:oor="http://openoffice.org/2001/registry"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+  <!-- MacroSecurityLevel=3 = "Very high" = run only macros from
+       trusted file locations. Combined with the empty trusted-locations
+       set this means: never execute macros. -->
+  <item oor:path="/org.openoffice.Office.Common/Security/Scripting">
+    <prop oor:name="MacroSecurityLevel" oor:op="fuse">
+      <value>3</value>
+    </prop>
+  </item>
+
+  <!-- Explicit kill switch on top of the security level above. -->
+  <item oor:path="/org.openoffice.Office.Common/Security/Scripting">
+    <prop oor:name="DisableMacrosExecution" oor:op="fuse">
+      <value>true</value>
+    </prop>
+  </item>
+
+  <!-- Never prompt to update external links / cross-document references
+       at load time. UpdateMode 0 = Never. Without this, a malicious
+       docx with a remote ``includeText`` reference could trigger an
+       outbound fetch on open. -->
+  <item oor:path="/org.openoffice.Office.Writer/Content/Update">
+    <prop oor:name="Link" oor:op="fuse">
+      <value>2</value>
+    </prop>
+  </item>
+
+  <!-- Disable LibreOffice's automatic update check; the container is
+       managed by the operator, not by LibreOffice's updater. -->
+  <item oor:path="/org.openoffice.Office.Jobs/Jobs/org.openoffice.Office.Jobs:Job['UpdateCheck']/Arguments">
+    <prop oor:name="AutoCheckEnabled" oor:op="fuse">
+      <value>false</value>
+    </prop>
+  </item>
+
+  <!-- Disable submission of usage telemetry. -->
+  <item oor:path="/org.openoffice.Office.Common/Misc">
+    <prop oor:name="CollectUsageInformation" oor:op="fuse">
+      <value>false</value>
+    </prop>
+  </item>
+
+  <!-- Disable "first start" wizard. Already implied by --nofirststartwizard
+       on the soffice command line, but belt-and-suspenders. -->
+  <item oor:path="/org.openoffice.Setup/Office">
+    <prop oor:name="FirstStartWizardCompleted" oor:op="fuse">
+      <value>true</value>
+    </prop>
+  </item>
+</oor:items>

@@ -1,0 +1,40 @@
+{% macro literal(value) -%}
+{% if value is string %}"{{ value | in_double_quote_literal }}"{% else %}{{ value }}{% endif %}
+{%- endmacro %}
+
+{% macro check(property, source) -%}
+{% if property.template == "model_property.py.jinja" and property.data.additionalProperties is sameas false %}
+if not isinstance({{ source }}, dict) or set({{ source }}) - {
+{% for name in (property.data.properties or {}) %}    "{{ name | in_double_quote_literal }}",
+{% endfor %}}:
+    raise TypeError("Unexpected fields in closed response")
+{% for name, schema in (property.data.properties or {}).items() %}
+{% if name in (property.data.required or []) %}
+if "{{ name | in_double_quote_literal }}" not in {{ source }}:
+    raise TypeError("Missing required response field")
+{% endif %}
+if "{{ name | in_double_quote_literal }}" in {{ source }}:
+    field_value = {{ source }}["{{ name | in_double_quote_literal }}"]
+{% if schema.const is defined and schema.const is not none %}
+    if type(field_value) is not type({{ literal(schema.const) }}) or field_value != {{ literal(schema.const) }}:
+        raise ValueError("Response field does not match its literal")
+{% else %}
+{% set types = {"string": ["str"], "boolean": ["bool"], "integer": ["int"], "number": ["int", "float"], "array": ["list"], "object": ["dict"], "null": ["type(None)"]} %}
+{% set declared = namespace(types=[], complete=true) %}
+{% for choice in (schema.anyOf or schema.oneOf or [schema]) %}
+{% if choice.type and choice.type.value in types %}
+{% set declared.types = declared.types + types[choice.type.value] %}
+{% else %}
+{% set declared.complete = false %}
+{% endif %}
+{% endfor %}
+{% if declared.complete %}
+    if type(field_value) not in [{{ declared.types | join(", ") }}]:
+        raise TypeError("Invalid response field type")
+{% else %}
+    pass
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endif %}
+{%- endmacro %}

@@ -1,0 +1,183 @@
+{
+  "items": [
+    {
+      "item_id": "NF-P100",
+      "recommended_safety_stock_units": 385,
+      "current_safety_stock_units": 1900,
+      "trapped_cash_usd": 103020.0,
+      "shortfall_units": 0,
+      "days_of_supply": 37.5
+    },
+    {
+      "item_id": "NF-P150",
+      "recommended_safety_stock_units": 374,
+      "current_safety_stock_units": 1500,
+      "trapped_cash_usd": 94584.0,
+      "shortfall_units": 0,
+      "days_of_supply": 40.3
+    },
+    {
+      "item_id": "NF-P300",
+      "recommended_safety_stock_units": 284,
+      "current_safety_stock_units": 700,
+      "trapped_cash_usd": 46592.0,
+      "shortfall_units": 0,
+      "days_of_supply": 46.8
+    },
+    {
+      "item_id": "NF-P420",
+      "recommended_safety_stock_units": 224,
+      "current_safety_stock_units": 480,
+      "trapped_cash_usd": 67840.0,
+      "shortfall_units": 0,
+      "days_of_supply": 56.9
+    },
+    {
+      "item_id": "NF-V210",
+      "recommended_safety_stock_units": 829,
+      "current_safety_stock_units": 4200,
+      "trapped_cash_usd": 48879.5,
+      "shortfall_units": 0,
+      "days_of_supply": 40.2
+    },
+    {
+      "item_id": "NF-V215",
+      "recommended_safety_stock_units": 342,
+      "current_safety_stock_units": 2300,
+      "trapped_cash_usd": 60698.0,
+      "shortfall_units": 0,
+      "days_of_supply": 41.1
+    },
+    {
+      "item_id": "NF-V340",
+      "recommended_safety_stock_units": 197,
+      "current_safety_stock_units": 950,
+      "trapped_cash_usd": 31626.0,
+      "shortfall_units": 0,
+      "days_of_supply": 50.3
+    },
+    {
+      "item_id": "NF-V480",
+      "recommended_safety_stock_units": 125,
+      "current_safety_stock_units": 260,
+      "trapped_cash_usd": 24030.0,
+      "shortfall_units": 0,
+      "days_of_supply": 77.4
+    },
+    {
+      "item_id": "NF-C050",
+      "recommended_safety_stock_units": 487,
+      "current_safety_stock_units": 2600,
+      "trapped_cash_usd": 46486.0,
+      "shortfall_units": 0,
+      "days_of_supply": 36.9
+    },
+    {
+      "item_id": "NF-C120",
+      "recommended_safety_stock_units": 108,
+      "current_safety_stock_units": 190,
+      "trapped_cash_usd": 25420.0,
+      "shortfall_units": 0,
+      "days_of_supply": 70.8
+    },
+    {
+      "item_id": "NF-C200",
+      "recommended_safety_stock_units": 273,
+      "current_safety_stock_units": 1100,
+      "trapped_cash_usd": 32253.0,
+      "shortfall_units": 0,
+      "days_of_supply": 42.4
+    },
+    {
+      "item_id": "NF-C310",
+      "recommended_safety_stock_units": 564,
+      "current_safety_stock_units": 260,
+      "trapped_cash_usd": 0.0,
+      "shortfall_units": 304,
+      "days_of_supply": 30.5
+    }
+  ],
+  "total_trapped_cash_usd": 581428.5,
+  "items_under_protected": [
+    "NF-C310"
+  ],
+  "plan_lines_out_of_agreement": [
+    "PL-2027-01-NF-C120",
+    "PL-2027-01-NF-C310",
+    "PL-2027-01-NF-P100",
+    "PL-2027-01-NF-V480",
+    "PL-2027-02-NF-C120",
+    "PL-2027-02-NF-C310",
+    "PL-2027-02-NF-P100",
+    "PL-2027-02-NF-V480",
+    "PL-2027-03-NF-C120",
+    "PL-2027-03-NF-C310",
+    "PL-2027-03-NF-P100",
+    "PL-2027-03-NF-V480"
+  ],
+  "family_month_totals": [
+    {
+      "product_family": "Controls",
+      "plan_month": "2027-01",
+      "sales_forecast_units": 5124,
+      "finance_budget_units": 5315,
+      "plant_build_plan_units": 5026
+    },
+    {
+      "product_family": "Controls",
+      "plan_month": "2027-02",
+      "sales_forecast_units": 5017,
+      "finance_budget_units": 5201,
+      "plant_build_plan_units": 4918
+    },
+    {
+      "product_family": "Controls",
+      "plan_month": "2027-03",
+      "sales_forecast_units": 5051,
+      "finance_budget_units": 5237,
+      "plant_build_plan_units": 4953
+    },
+    {
+      "product_family": "Pumps",
+      "plan_month": "2027-01",
+      "sales_forecast_units": 5405,
+      "finance_budget_units": 5765,
+      "plant_build_plan_units": 5209
+    },
+    {
+      "product_family": "Pumps",
+      "plan_month": "2027-02",
+      "sales_forecast_units": 5316,
+      "finance_budget_units": 5670,
+      "plant_build_plan_units": 5127
+    },
+    {
+      "product_family": "Pumps",
+      "plan_month": "2027-03",
+      "sales_forecast_units": 5353,
+      "finance_budget_units": 5707,
+      "plant_build_plan_units": 5160
+    },
+    {
+      "product_family": "Valves",
+      "plan_month": "2027-01",
+      "sales_forecast_units": 8861,
+      "finance_budget_units": 9178,
+      "plant_build_plan_units": 8817
+    },
+    {
+      "product_family": "Valves",
+      "plan_month": "2027-02",
+      "sales_forecast_units": 9165,
+      "finance_budget_units": 9491,
+      "plant_build_plan_units": 9118
+    },
+    {
+      "product_family": "Valves",
+      "plan_month": "2027-03",
+      "sales_forecast_units": 8779,
+      "finance_budget_units": 9092,
+      "plant_build_plan_units": 8734
+    }
+  ]
+}

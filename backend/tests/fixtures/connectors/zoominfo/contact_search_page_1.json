@@ -1,0 +1,43 @@
+{
+  "maxResults": 3,
+  "totalResults": 2,
+  "currentPage": 1,
+  "data": [
+    {
+      "id": 100000001,
+      "firstName": "Person",
+      "middleName": "",
+      "lastName": "One",
+      "validDate": "6/19/2026 1:41 PM",
+      "lastUpdatedDate": "",
+      "jobTitle": "Director of Athletics",
+      "contactAccuracyScore": 96,
+      "hasEmail": true,
+      "hasSupplementalEmail": false,
+      "hasDirectPhone": true,
+      "hasMobilePhone": true,
+      "company": {
+        "id": 200001,
+        "name": "Otters Athletics"
+      }
+    },
+    {
+      "id": 100000002,
+      "firstName": "Person",
+      "middleName": "",
+      "lastName": "Two",
+      "validDate": "6/19/2026 1:41 PM",
+      "lastUpdatedDate": "",
+      "jobTitle": "Director, Operations",
+      "contactAccuracyScore": 96,
+      "hasEmail": true,
+      "hasSupplementalEmail": false,
+      "hasDirectPhone": true,
+      "hasMobilePhone": true,
+      "company": {
+        "id": 200002,
+        "name": "Lantern Group"
+      }
+    }
+  ]
+}

@@ -1,0 +1,492 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+[data-network-renderer].deck-widget-container > canvas:not([style]) {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans:
+    var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Shared surface fills (docs/architecture/ui-design-system.md). Solid, never
+     translucent: hover actions float over a row's edge and must match the
+     row beneath them exactly. They follow every theme and tone because they
+     mix the theme's own tokens. */
+  --color-surface-hover: color-mix(in oklab, var(--muted) 70%, var(--background));
+  --color-surface-selected: color-mix(in oklab, var(--foreground) 6%, var(--background));
+  --color-surface-active: color-mix(in oklab, var(--foreground) 9%, var(--background));
+  --color-surface-raised: color-mix(in oklab, var(--muted) 50%, var(--background));
+  --color-surface-sunken: color-mix(in oklab, var(--muted) 25%, var(--background));
+
+  /* Subtle glass selection tokens (replaces harsh border-primary / bg-primary/10). */
+  --color-selection-fill: var(--selection-fill);
+  --color-selection-surface: var(--selection-surface);
+  --color-selection-border: var(--selection-border);
+  --color-selection-border-strong: var(--selection-border-strong);
+
+  /* Named type scale, replacing arbitrary text-[Npx] sizes. */
+  --text-title: 22px;
+  --text-title--line-height: 28px;
+  --text-heading: 16px;
+  --text-heading--line-height: 24px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  --text-caption: 11px;
+  --text-caption--line-height: 14px;
+}
+
+/* Neutral is the built-in fallback before React writes data-tone.
+   Tenant branding can override these tokens independently at runtime. */
+:root {
+  --radius: 0.375rem;
+  --background: oklch(0.985 0.002 247.858);
+  --foreground: oklch(0.145 0.014 285.823);
+  --card: oklch(0.985 0.002 247.858);
+  --card-foreground: oklch(0.145 0.014 285.823);
+  --popover: oklch(0.985 0.002 247.858);
+  --popover-foreground: oklch(0.145 0.014 285.823);
+  --primary: oklch(0.205 0.014 285.823);
+  --primary-foreground: oklch(0.985 0.002 247.858);
+  --secondary: oklch(0.926 0.006 264.531);
+  --secondary-foreground: oklch(0.205 0.014 285.823);
+  --muted: oklch(0.926 0.006 264.531);
+  --muted-foreground: oklch(0.556 0.012 264.531);
+  --accent: oklch(0.926 0.006 264.531);
+  --accent-foreground: oklch(0.205 0.014 285.823);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.87 0.006 264.531);
+  --input: oklch(0.87 0.006 264.531);
+  --ring: oklch(0.55 0.015 264);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.714);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.926 0.006 264.531);
+  --sidebar-foreground: oklch(0.145 0.014 285.823);
+  --sidebar-primary: oklch(0.205 0.014 285.823);
+  --sidebar-primary-foreground: oklch(0.985 0.002 247.858);
+  --sidebar-accent: oklch(0.87 0.006 264.531);
+  --sidebar-accent-foreground: oklch(0.205 0.014 285.823);
+  --sidebar-border: oklch(0.87 0.006 264.531);
+  --sidebar-ring: oklch(0.55 0.015 264);
+  --selection-fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  --selection-surface: color-mix(in oklab, var(--background) 88%, var(--card));
+  --selection-border: color-mix(in oklab, var(--foreground) 17%, transparent);
+  --selection-border-strong: color-mix(in oklab, var(--foreground) 25%, transparent);
+  --selection-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+/* Neutral dark fallback. */
+.dark {
+  color-scheme: dark;
+  --background: #282828;
+  --foreground: #ededed;
+  --card: #2d2d2d;
+  --card-foreground: #ededed;
+  --popover: #333333;
+  --popover-foreground: #ededed;
+  --primary: #e0e0e0;
+  --primary-foreground: #282828;
+  --secondary: #393939;
+  --secondary-foreground: #ededed;
+  --muted: #393939;
+  --muted-foreground: #bcbcbc;
+  --accent: #404040;
+  --accent-foreground: #ededed;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #494949;
+  --input: #686868;
+  --ring: #81baff;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #252525;
+  --sidebar-foreground: #ededed;
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #404040;
+  --sidebar-accent-foreground: #ededed;
+  --sidebar-border: #494949;
+  --sidebar-ring: #81baff;
+  --selection-fill: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --selection-surface: color-mix(in oklab, var(--foreground) 6%, var(--card));
+  --selection-border: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --selection-border-strong: color-mix(in oklab, var(--foreground) 30%, transparent);
+  --selection-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 3px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+/* Warm: original neutral theme with surface tokens shifted to a warm
+   hue (~80). Semantic colors — primary, destructive, charts — stay
+   tone-agnostic so data colors mean the same thing across tones. */
+html[data-tone="warm"] {
+  --radius: 0.375rem;
+  --background: oklch(0.985 0.008 80);
+  --foreground: oklch(0.145 0.014 285.823);
+  --card: oklch(0.99 0.008 80);
+  --card-foreground: oklch(0.145 0.014 285.823);
+  --popover: oklch(0.99 0.008 80);
+  --popover-foreground: oklch(0.145 0.014 285.823);
+  --primary: oklch(0.205 0.014 285.823);
+  --primary-foreground: oklch(0.985 0.002 247.858);
+  --secondary: oklch(0.926 0.006 264.531);
+  --secondary-foreground: oklch(0.205 0.014 285.823);
+  --muted: oklch(0.94 0.012 80);
+  --muted-foreground: oklch(0.556 0.012 264.531);
+  --accent: oklch(0.94 0.012 80);
+  --accent-foreground: oklch(0.205 0.014 285.823);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.88 0.01 80);
+  --input: oklch(0.88 0.01 80);
+  --ring: oklch(0.55 0.015 264);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.714);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.94 0.012 80);
+  --sidebar-foreground: oklch(0.145 0.014 285.823);
+  --sidebar-primary: oklch(0.205 0.014 285.823);
+  --sidebar-primary-foreground: oklch(0.985 0.002 247.858);
+  --sidebar-accent: oklch(0.88 0.01 80);
+  --sidebar-accent-foreground: oklch(0.205 0.014 285.823);
+  --sidebar-border: oklch(0.88 0.01 80);
+  --sidebar-ring: oklch(0.55 0.015 264);
+}
+
+html[data-tone="warm"].dark {
+  --background: #2b2825;
+  --foreground: #ededeb;
+  --card: #302d29;
+  --card-foreground: #ededeb;
+  --popover: #36332f;
+  --popover-foreground: #ededeb;
+  --primary: #e0e0e0;
+  --primary-foreground: #2b2825;
+  --secondary: #3c3935;
+  --secondary-foreground: #ededeb;
+  --muted: #3c3935;
+  --muted-foreground: #bcb8b3;
+  --accent: #43403b;
+  --accent-foreground: #ededeb;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #4c4944;
+  --input: #6c6760;
+  --ring: #81baff;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #282522;
+  --sidebar-foreground: #ededeb;
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #43403b;
+  --sidebar-accent-foreground: #ededeb;
+  --sidebar-border: #4c4944;
+  --sidebar-ring: #81baff;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+  }
+  dt,
+  dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  [data-separator] {
+    touch-action: none;
+  }
+
+  /* Standard scrollbars (Firefox + Chromium 121+). Inherited, so set
+     once at the root. Chromium honors these over the ::-webkit-scrollbar
+     block below when scrollbar-width is set, which is fine — both paths
+     converge on a thin themed rail. */
+  html {
+    /* Keep horizontal gestures inside Lodge. Without this viewport-level
+       boundary, a trackpad swipe that reaches any pane's left edge can be
+       promoted to the browser's back-navigation gesture. */
+    overscroll-behavior-x: none;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent)
+      transparent;
+  }
+
+  /* Safari (and older Chromium) path. `*` rather than `html` so nested
+     scroll containers pick up the styling too. */
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklch, var(--foreground) 18%, transparent);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--foreground) 32%, transparent);
+  }
+  *::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in oklch, var(--foreground) 44%, transparent);
+  }
+  *::-webkit-scrollbar-button {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+
+/* Native single-choice selects share an inset caret and reserve room for it.
+   Unlayered so local padding utilities cannot put text under the caret.
+   Controls that already draw their own caret opt out with appearance-none. */
+select:not([multiple]):not(.appearance-none):is(
+    :not([size]),
+    [size="0"],
+    [size="1"]
+  ) {
+  appearance: none;
+  padding-inline-end: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 1rem;
+}
+
+select:not([multiple]):not(.appearance-none):is(
+    :not([size]),
+    [size="0"],
+    [size="1"]
+  ):dir(rtl) {
+  background-position: left 0.5rem center;
+}
+
+@media (forced-colors: active) {
+  select:not([multiple]):not(.appearance-none):is(
+      :not([size]),
+      [size="0"],
+      [size="1"]
+    ) {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
+/* Smooth programmatic expand/collapse for workspace panel.
+   Scoped to .workspace-panel-animating so manual drag-resize stays instant. */
+.workspace-panel-animating:not(:has(> [data-separator="active"])) > [data-panel] {
+  transition: flex-grow 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-panel-animating:not(:has(> [data-separator="active"])) {
+    > #chat { --sliding-content-width: var(--sliding-chat-width); }
+    > #workspace { --sliding-content-width: var(--sliding-workspace-width); }
+    > [data-panel] > div {
+      overflow: clip !important;
+    }
+    > [data-panel] > div > :first-child {
+      min-width: var(--sliding-content-width, 0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Locator deep-link flash highlight (lineage redesign PR 37).
+ *
+ * Applied transiently to an element by ``useLocatorTarget`` consumers
+ * after they scroll the target into view, then removed on a setTimeout.
+ * Soft pulse with a ring + background tint so the user sees the
+ * destination clearly without it appearing permanently styled. The
+ * prefers-reduced-motion rule above already disables keyframe
+ * animation for accessibility — those users will see the tint
+ * appear and fade without the pulse. */
+@keyframes lineage-flash-pulse {
+  0% {
+    background-color: color-mix(in oklch, var(--primary) 0%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent);
+  }
+  15% {
+    background-color: color-mix(in oklch, var(--primary) 18%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 35%, transparent);
+  }
+  100% {
+    background-color: color-mix(in oklch, var(--primary) 0%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent);
+  }
+}
+
+/* Source trail: the line a value travels from its spreadsheet cell to where
+ * it is used, drawn as full lineage draws an edge. Short dashes ride the line
+ * toward the arrowhead, the way the value moves. The reduced-motion rule
+ * above holds them still; the arrowheads still give the direction. */
+.source-trail-flow {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--primary) 0 3px,
+    transparent 3px 18px
+  );
+  opacity: 0.75;
+  animation: source-trail-flow 1.2s linear infinite;
+}
+
+@keyframes source-trail-flow {
+  to {
+    background-position-y: 18px;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes lodge-thinking-shimmer {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: -200% 50%;
+  }
+}
+
+.lodge-thinking-shimmer {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    var(--muted-foreground) 30%,
+    var(--foreground) 48%,
+    var(--muted-foreground) 66%
+  );
+  background-position: 200% 50%;
+  background-size: 250% 100%;
+  background-clip: text;
+  animation: lodge-thinking-shimmer 2.2s linear infinite;
+  -webkit-background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lodge-thinking-shimmer {
+    color: var(--muted-foreground);
+    animation: none;
+  }
+}
+
+.lineage-flash {
+  animation: lineage-flash-pulse 1.6s ease-out forwards;
+  border-radius: 0.25rem;
+}
+
+@utility selection-marquee {
+  border-radius: var(--radius);
+  border: 1px solid var(--selection-border-strong);
+  background-color: var(--selection-fill);
+  box-shadow: var(--selection-shadow);
+  backdrop-filter: blur(2px);
+}
+
+@utility selection-glass {
+  border-color: var(--selection-border-strong);
+  background-color: var(--selection-surface);
+  box-shadow: var(--selection-shadow);
+}
+
+@utility selection-tint {
+  border-color: var(--selection-border);
+  background-color: var(--selection-fill);
+}
+
+@utility selection-drop {
+  background-color: var(--selection-fill);
+  box-shadow: inset 0 0 0 1px var(--selection-border-strong), var(--selection-shadow);
+}

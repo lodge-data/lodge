@@ -1,0 +1,874 @@
+{
+  "access-change-review": {
+    "src": "/img/course/access-change-review.png?v=357d6d4ca84b",
+    "alt": "Access control on Who sees what: the change an AI drafted, Let Rosa Diaz edit Supply operations, waiting for approval with who it affects and Approve or Reject.",
+    "callouts": [
+      {
+        "label": "Drafted by an AI",
+        "x": 17.298,
+        "y": 39.923,
+        "width": 16.471,
+        "height": 3.571
+      },
+      {
+        "label": "Approve",
+        "x": 17.298,
+        "y": 64.031,
+        "width": 5.49,
+        "height": 4.592
+      },
+      {
+        "label": "Reject",
+        "x": 22.788,
+        "y": 64.031,
+        "width": 4.718,
+        "height": 4.592
+      }
+    ]
+  },
+  "access-check": {
+    "src": "/img/course/access-check.png?v=7ecb9b7befb4",
+    "alt": "Access control on Check access: pick a person and a record to see whether they can open it, and why.",
+    "callouts": [
+      {
+        "label": "Who",
+        "x": 57.164,
+        "y": 37.5,
+        "width": 26.979,
+        "height": 5.102
+      },
+      {
+        "label": "Which record",
+        "x": 57.164,
+        "y": 45.918,
+        "width": 26.979,
+        "height": 5.102
+      }
+    ]
+  },
+  "actions-list": {
+    "src": "/img/course/actions-list.png?v=5c514400a384",
+    "alt": "The Data Map Actions list: each action names the kind it acts on and the state change it makes, including Expedite by air freight.",
+    "callouts": [
+      {
+        "label": "New: needs approval",
+        "x": 24.07,
+        "y": 25.638,
+        "width": 19.592,
+        "height": 3.125
+      },
+      {
+        "label": "Its state change",
+        "x": 59.015,
+        "y": 26.563,
+        "width": 19.592,
+        "height": 3.061
+      },
+      {
+        "label": "The app's reroute",
+        "x": 24.07,
+        "y": 37.755,
+        "width": 19.592,
+        "height": 3.125
+      }
+    ]
+  },
+  "add-member": {
+    "src": "/img/course/add-member.png?v=15ca1cad82e4",
+    "alt": "The Add member dialog with a search box for a name or email and a Role choice.",
+    "callouts": [
+      {
+        "label": "Name or email",
+        "x": 34.499,
+        "y": 42.028,
+        "width": 31.003,
+        "height": 5.612
+      }
+    ]
+  },
+  "admin-guests": {
+    "src": "/img/course/admin-guests.png?v=94b6a636f8bc",
+    "alt": "Admin, Guests, listing Jordan Lee from an outside carrier as an invited guest.",
+    "callouts": [
+      {
+        "label": "Invite guest",
+        "x": 96.042,
+        "y": 7.653,
+        "width": 2.375,
+        "height": 4.592
+      }
+    ]
+  },
+  "api-keys": {
+    "src": "/img/course/api-keys.png?v=33d0554228e0",
+    "alt": "Admin, API Keys, listing the Setup agent key limited to the Supply operations project.",
+    "callouts": [
+      {
+        "label": "The AI's key",
+        "x": 15.649,
+        "y": 18.048,
+        "width": 82.768,
+        "height": 6.76
+      }
+    ]
+  },
+  "app-rerouted": {
+    "src": "/img/course/app-rerouted.png?v=2cd560637c06",
+    "alt": "The app after Reroute via El Paso: EXC-1042 is Investigating, the recovery route is drawn, and exposure dropped to 2,400 units.",
+    "callouts": []
+  },
+  "app-restored": {
+    "src": "/img/course/app-restored.png?v=68edd1074600",
+    "alt": "The app after Restore disrupted route: EXC-1042 is back to Needs review on its original route, with Reroute via El Paso offered again.",
+    "callouts": []
+  },
+  "app-workbench": {
+    "src": "/img/course/app-workbench.png?v=601b051bc254",
+    "alt": "The Logistics Control app in its workbench: the running preview with the route alert queue and map, and Edit and Run in the toolbar.",
+    "callouts": [
+      {
+        "label": "Edit the source",
+        "x": 88.497,
+        "y": 9.758,
+        "width": 3.856,
+        "height": 4.082
+      },
+      {
+        "label": "Run",
+        "x": 95.255,
+        "y": 9.758,
+        "width": 4.613,
+        "height": 4.082
+      }
+    ]
+  },
+  "approvals-queue": {
+    "src": "/img/course/approvals-queue.png?v=2a5b479ecfab",
+    "alt": "The Approvals page with Theo's proposal to expedite EXC-1064 by air freight, waiting for Approve & run or Reject.",
+    "callouts": [
+      {
+        "label": "Approve & run",
+        "x": 65.863,
+        "y": 18.112,
+        "width": 9.264,
+        "height": 4.592
+      },
+      {
+        "label": "Reject",
+        "x": 75.127,
+        "y": 18.112,
+        "width": 5.906,
+        "height": 4.592
+      }
+    ]
+  },
+  "automations-list": {
+    "src": "/img/course/automations-list.png?v=4cdc58ce619f",
+    "alt": "The Data Map Automations list with Expedite exceptions stuck for a day, which is off until someone arms it.",
+    "callouts": [
+      {
+        "label": "Off until armed",
+        "x": 95.552,
+        "y": 20.536,
+        "width": 3.657,
+        "height": 4.592
+      }
+    ]
+  },
+  "branch-changes": {
+    "src": "/img/course/branch-changes.png?v=32dc9b8065c1",
+    "alt": "The Branches page inspecting Reroute El Paso shipments, with the committed EXC-1042 change and the open EXC-1064 change.",
+    "callouts": [
+      {
+        "label": "Committed",
+        "x": 26.115,
+        "y": 24.235,
+        "width": 69.428,
+        "height": 6.888
+      },
+      {
+        "label": "Not committed yet",
+        "x": 26.115,
+        "y": 30.23,
+        "width": 69.428,
+        "height": 6.888
+      },
+      {
+        "label": "Check & merge",
+        "x": 91.212,
+        "y": 94.898,
+        "width": 8.524,
+        "height": 4.592
+      }
+    ]
+  },
+  "branch-switcher": {
+    "src": "/img/course/branch-switcher.png?v=0d23909ddf25",
+    "alt": "The Project version menu open on Main, listing Theo's branch Reroute El Paso shipments and Review branches.",
+    "callouts": [
+      {
+        "label": "Main",
+        "x": 77.507,
+        "y": 8.737,
+        "width": 15.435,
+        "height": 5.102
+      },
+      {
+        "label": "Theo's branch",
+        "x": 77.507,
+        "y": 14.477,
+        "width": 15.435,
+        "height": 5.102
+      }
+    ]
+  },
+  "data-map-kinds": {
+    "src": "/img/course/data-map-kinds.png?v=d74364588abd",
+    "alt": "The Data Map Blueprint listing the kinds of record in Supply operations: Supplier, Facility and Shipment as real-world kinds, Delivery exception as a work kind.",
+    "callouts": [
+      {
+        "label": "Real-world kinds",
+        "x": 22.421,
+        "y": 20.408,
+        "width": 77.579,
+        "height": 4.082
+      },
+      {
+        "label": "Work kinds",
+        "x": 22.421,
+        "y": 34.184,
+        "width": 77.579,
+        "height": 4.082
+      },
+      {
+        "label": "New kind",
+        "x": 92.652,
+        "y": 14.796,
+        "width": 6.82,
+        "height": 4.592
+      }
+    ]
+  },
+  "data-map-overview": {
+    "src": "/img/course/data-map-overview.png?v=4780947a0ce5",
+    "alt": "The Data Map overview for Supply operations: the pipeline from tables to records, the record kinds, and anything that needs attention.",
+    "callouts": [
+      {
+        "label": "Pipeline",
+        "x": 23.477,
+        "y": 15.944,
+        "width": 75.732,
+        "height": 15.561
+      },
+      {
+        "label": "Needs attention",
+        "x": 23.477,
+        "y": 33.546,
+        "width": 75.732,
+        "height": 9.949
+      }
+    ]
+  },
+  "decision-card": {
+    "src": "/img/course/decision-card.png?v=155938274870",
+    "alt": "Waiting on you on the Setup page, with a decision card the AI posted asking which delivery exceptions to watch first.",
+    "callouts": [
+      {
+        "label": "Asked by your AI",
+        "x": 53.827,
+        "y": 54.719,
+        "width": 9.63,
+        "height": 2.806
+      },
+      {
+        "label": "Send answer",
+        "x": 32.912,
+        "y": 77.679,
+        "width": 7.439,
+        "height": 4.592
+      }
+    ]
+  },
+  "document-activity": {
+    "src": "/img/course/document-activity.png?v=3d8d54fb1b8b",
+    "alt": "The Ridgeline Freight agreement's Activity, listing that Maya tagged it contract and Ridgeline Freight.",
+    "callouts": [
+      {
+        "label": "Activity",
+        "x": 55.34,
+        "y": 47.194,
+        "width": 24.142,
+        "height": 10.714
+      }
+    ]
+  },
+  "document-tags": {
+    "src": "/img/course/document-tags.png?v=f5e218297d9d",
+    "alt": "The Tags and note dialog for the Ridgeline Freight agreement, with the tags contract and Ridgeline Freight.",
+    "callouts": [
+      {
+        "label": "Tags",
+        "x": 34.499,
+        "y": 43.304,
+        "width": 8.36,
+        "height": 3.571
+      },
+      {
+        "label": "Add a tag",
+        "x": 47.689,
+        "y": 43.304,
+        "width": 3.642,
+        "height": 3.571
+      }
+    ]
+  },
+  "guest-inspector": {
+    "src": "/img/course/guest-inspector.png?v=e3b979f6fdf7",
+    "alt": "Jordan Lee opened from Admin, Guests: invited and never signed in, with buttons to send a sign-in link or suspend the guest.",
+    "callouts": [
+      {
+        "label": "Send sign-in link",
+        "x": 87.863,
+        "y": 11.735,
+        "width": 2.375,
+        "height": 4.592
+      },
+      {
+        "label": "Suspend guest",
+        "x": 94.195,
+        "y": 11.735,
+        "width": 2.375,
+        "height": 4.592
+      }
+    ]
+  },
+  "guest-sign-in": {
+    "src": "/img/course/guest-sign-in.png?v=f862bfbba541",
+    "alt": "The published app opened by someone outside the organization, asking them to sign in before it shows any data.",
+    "callouts": []
+  },
+  "invite-guest": {
+    "src": "/img/course/invite-guest.png?v=31cc29fa50dc",
+    "alt": "The Invite guest form with Email, Name, and the app to email a sign-in link for.",
+    "callouts": [
+      {
+        "label": "Email",
+        "x": 34.499,
+        "y": 39.413,
+        "width": 31.003,
+        "height": 5.612
+      },
+      {
+        "label": "Email a sign-in link for",
+        "x": 34.499,
+        "y": 57.781,
+        "width": 31.003,
+        "height": 7.653
+      }
+    ]
+  },
+  "kind-details": {
+    "src": "/img/course/kind-details.png?v=67f64effaa2f",
+    "alt": "The Delivery exception kind open in the Blueprint, listing its details, each with a type and marked static or changes over time.",
+    "callouts": [
+      {
+        "label": "Details",
+        "x": 25.528,
+        "y": 70.511,
+        "width": 3.159,
+        "height": 3.061
+      },
+      {
+        "label": "Static or dated",
+        "x": 67.084,
+        "y": 73.827,
+        "width": 6.069,
+        "height": 3.571
+      }
+    ]
+  },
+  "library-by-tag": {
+    "src": "/img/course/library-by-tag.png?v=a3dcb7b29a44",
+    "alt": "All assets and filters grouped by Tag, with the contract group holding the Ridgeline Freight agreement.",
+    "callouts": [
+      {
+        "label": "Group by Tag",
+        "x": 89.132,
+        "y": 10.332,
+        "width": 3.876,
+        "height": 4.082
+      },
+      {
+        "label": "One group per tag",
+        "x": 27.698,
+        "y": 21.301,
+        "width": 72.302,
+        "height": 5.23
+      }
+    ]
+  },
+  "merge-confirm": {
+    "src": "/img/course/merge-confirm.png?v=34c4c323299d",
+    "alt": "The confirmation before merging: Lodge checks the branch's latest commit and merges it into Main, keeping the branch for inspection.",
+    "callouts": [
+      {
+        "label": "Check & merge",
+        "x": 56.714,
+        "y": 52.679,
+        "width": 8.788,
+        "height": 5.102
+      }
+    ]
+  },
+  "oauth-consent": {
+    "src": "/img/course/oauth-consent.png?v=3e9dc3619a09",
+    "alt": "The Allow Claude to use Lodge? consent page, with the Permissions checklist and Advanced opened to Limit this connection to one project.",
+    "callouts": [
+      {
+        "label": "Permissions",
+        "x": 36.346,
+        "y": 29.719,
+        "width": 5.807,
+        "height": 3.571
+      },
+      {
+        "label": "One project only",
+        "x": 36.346,
+        "y": 71.301,
+        "width": 1.385,
+        "height": 2.679
+      },
+      {
+        "label": "Approve",
+        "x": 57.9,
+        "y": 89.923,
+        "width": 5.754,
+        "height": 5.102
+      }
+    ]
+  },
+  "operation-history": {
+    "src": "/img/course/operation-history.png?v=fc6325789306",
+    "alt": "EXC-1042 opened from the Data Map's work items: back to Needs review, with its history of the reroute to Investigating and the restore.",
+    "callouts": [
+      {
+        "label": "Lifecycle",
+        "x": 25.264,
+        "y": 18.087,
+        "width": 49.472,
+        "height": 2.806
+      },
+      {
+        "label": "History",
+        "x": 25.264,
+        "y": 41.557,
+        "width": 49.472,
+        "height": 2.806
+      }
+    ]
+  },
+  "pipeline-canvas": {
+    "src": "/img/course/pipeline-canvas.png?v=b486d06948c5",
+    "alt": "The Morning exception digest pipeline: a step that finds open delivery exceptions feeding a step that sends the digest in Lodge.",
+    "callouts": [
+      {
+        "label": "Find records",
+        "x": 51.257,
+        "y": 48.604,
+        "width": 18.345,
+        "height": 3.303
+      },
+      {
+        "label": "Notify",
+        "x": 73.616,
+        "y": 48.604,
+        "width": 18.345,
+        "height": 3.303
+      },
+      {
+        "label": "Add step",
+        "x": 70.209,
+        "y": 10.523,
+        "width": 6.44,
+        "height": 4.592
+      }
+    ]
+  },
+  "project-library": {
+    "src": "/img/course/project-library.png?v=96e7a449cf6a",
+    "alt": "The Supply operations project open on its Library, with the project navigation on the left and the four tutorial tables and the Logistics Control app in the file list.",
+    "callouts": [
+      {
+        "label": "Project navigation",
+        "x": 0,
+        "y": 10.714,
+        "width": 12.263,
+        "height": 29.592
+      },
+      {
+        "label": "Search Library",
+        "x": 61.412,
+        "y": 11.607,
+        "width": 21.636,
+        "height": 6.122
+      }
+    ]
+  },
+  "project-members": {
+    "src": "/img/course/project-members.png?v=e93f22823940",
+    "alt": "The Project members page listing Maya Chen as owner, Theo Park as editor and Rosa Diaz as viewer.",
+    "callouts": [
+      {
+        "label": "Add member",
+        "x": 89.793,
+        "y": 11.352,
+        "width": 8.887,
+        "height": 4.592
+      }
+    ]
+  },
+  "public-link": {
+    "src": "/img/course/public-link.png?v=2c40c70e1452",
+    "alt": "The Public link dialog after publishing, with the link, its revision, and the Change access, Revoke and Republish buttons.",
+    "callouts": [
+      {
+        "label": "Copy link",
+        "x": 63.391,
+        "y": 20.638,
+        "width": 2.111,
+        "height": 4.082
+      },
+      {
+        "label": "Change access",
+        "x": 43.534,
+        "y": 84.719,
+        "width": 10.056,
+        "height": 5.102
+      },
+      {
+        "label": "Revoke",
+        "x": 36.955,
+        "y": 84.719,
+        "width": 6.579,
+        "height": 5.102
+      }
+    ]
+  },
+  "public-link-stale": {
+    "src": "/img/course/public-link-stale.png?v=c1abfe23279a",
+    "alt": "The Public link dialog after the app was saved again: it says the saved app is at a newer revision and offers to republish it.",
+    "callouts": [
+      {
+        "label": "Newer saved revision",
+        "x": 34.499,
+        "y": 32.118,
+        "width": 31.003,
+        "height": 3.061
+      },
+      {
+        "label": "Republish",
+        "x": 53.463,
+        "y": 84.719,
+        "width": 12.038,
+        "height": 5.102
+      }
+    ]
+  },
+  "publish-control": {
+    "src": "/img/course/publish-control.png?v=601b051bc254",
+    "alt": "The Logistics Control app workbench with the Publish publicly button in its toolbar.",
+    "callouts": [
+      {
+        "label": "Publish publicly",
+        "x": 93.408,
+        "y": 9.758,
+        "width": 2.111,
+        "height": 4.082
+      }
+    ]
+  },
+  "publish-review": {
+    "src": "/img/course/publish-review.png?v=b0de1123b68a",
+    "alt": "The Review step of the publish walkthrough, which names the saved revision that will be published.",
+    "callouts": [
+      {
+        "label": "Publish",
+        "x": 64.544,
+        "y": 86.607,
+        "width": 6.498,
+        "height": 5.102
+      }
+    ]
+  },
+  "publish-source-projects": {
+    "src": "/img/course/publish-source-projects.png?v=7c68c1ef818f",
+    "alt": "The Source projects step, offering Carrier contracts as another project the app may read once that project approves it.",
+    "callouts": [
+      {
+        "label": "Another project",
+        "x": 29.815,
+        "y": 28.444,
+        "width": 1.583,
+        "height": 3.061
+      }
+    ]
+  },
+  "publish-visitors-can-see": {
+    "src": "/img/course/publish-visitors-can-see.png?v=de81784e07bd",
+    "alt": "The What visitors can see step: guests read the project as a viewer with no clearances, cannot see restricted data, and visits count toward the allowance.",
+    "callouts": [
+      {
+        "label": "As a viewer with no clearances",
+        "x": 28.958,
+        "y": 19.898,
+        "width": 42.084,
+        "height": 3.571
+      }
+    ]
+  },
+  "publish-who-can-use-it": {
+    "src": "/img/course/publish-who-can-use-it.png?v=a60a31d9cbd2",
+    "alt": "The Publish Logistics Control walkthrough on its first step, Who can use it, with Guests you invite selected.",
+    "callouts": [
+      {
+        "label": "Guests you invite",
+        "x": 29.815,
+        "y": 42.474,
+        "width": 1.385,
+        "height": 2.679
+      },
+      {
+        "label": "Continue",
+        "x": 63.815,
+        "y": 86.607,
+        "width": 7.227,
+        "height": 5.102
+      }
+    ]
+  },
+  "record-facts": {
+    "src": "/img/course/record-facts.png?v=afd576f65c97",
+    "alt": "The EXC-1042 record on its Facts tab, each value with a chip naming where it came from.",
+    "callouts": [
+      {
+        "label": "A value",
+        "x": 2.704,
+        "y": 51.989,
+        "width": 94.591,
+        "height": 6.25
+      },
+      {
+        "label": "Where it came from",
+        "x": 86.776,
+        "y": 53.52,
+        "width": 7.287,
+        "height": 3.061
+      }
+    ]
+  },
+  "record-relationships": {
+    "src": "/img/course/record-relationships.png?v=a50602471a66",
+    "alt": "The record for delivery exception EXC-1042, Battery housing, on its Relationships tab, linked to its supplier, facility and shipment.",
+    "callouts": [
+      {
+        "label": "Relationships",
+        "x": 8.477,
+        "y": 15.509,
+        "width": 8.622,
+        "height": 4.847
+      },
+      {
+        "label": "Linked supplier",
+        "x": 18.799,
+        "y": 30.305,
+        "width": 10.271,
+        "height": 3.189
+      }
+    ]
+  },
+  "running-tasks": {
+    "src": "/img/course/running-tasks.png?v=5c0dd62c6610",
+    "alt": "Running tasks on Run health, with a blocked Data Map processing task first and the project's recent runs below.",
+    "callouts": [
+      {
+        "label": "Needs attention",
+        "x": 33.971,
+        "y": 21.773,
+        "width": 31.794,
+        "height": 19.77
+      },
+      {
+        "label": "Tabs",
+        "x": 33.971,
+        "y": 16.034,
+        "width": 32.058,
+        "height": 5.23
+      }
+    ]
+  },
+  "setup-coding-agent": {
+    "src": "/img/course/setup-coding-agent.png?v=d5d352b2e8fb",
+    "alt": "Setup, Pick your AI, with A coding agent such as Claude Code selected and the Create key and instructions button.",
+    "callouts": [
+      {
+        "label": "Create key and instructions",
+        "x": 34.166,
+        "y": 71.046,
+        "width": 13.777,
+        "height": 4.592
+      }
+    ]
+  },
+  "setup-pick-your-ai": {
+    "src": "/img/course/setup-pick-your-ai.png?v=6fdd6624471d",
+    "alt": "Setup, Pick your AI, with Claude.ai, ChatGPT or Gemini selected and the Lodge server address to paste into the assistant.",
+    "callouts": [
+      {
+        "label": "Pick your AI",
+        "x": 34.166,
+        "y": 30.867,
+        "width": 45.646,
+        "height": 4.847
+      },
+      {
+        "label": "Lodge server address",
+        "x": 35.485,
+        "y": 52.184,
+        "width": 44.327,
+        "height": 7.143
+      }
+    ]
+  },
+  "source-trail": {
+    "src": "/img/course/source-trail.png?v=35d78f36156b",
+    "alt": "The source trail for the severity of EXC-1042: the value, then the table row it was read from, where the value starts.",
+    "callouts": [
+      {
+        "label": "The table row",
+        "x": 8.905,
+        "y": 38.399,
+        "width": 82.19,
+        "height": 17.092
+      }
+    ]
+  },
+  "table-info": {
+    "src": "/img/course/table-info.png?v=1e5a17b15d3a",
+    "alt": "The Delivery exceptions table page scrolled to Versions, where each version lists its row count and can be previewed.",
+    "callouts": [
+      {
+        "label": "Versions",
+        "x": 4.288,
+        "y": 83.634,
+        "width": 4.273,
+        "height": 3.571
+      },
+      {
+        "label": "Preview this version",
+        "x": 93.338,
+        "y": 92.754,
+        "width": 2.111,
+        "height": 4.082
+      }
+    ]
+  },
+  "table-mapping": {
+    "src": "/img/course/table-mapping.png?v=b2f0bcc0bf92",
+    "alt": "The Suppliers table page: 4 rows, its active mapping to the Supplier kind, and the lineage from the table to the four Supplier records it produces.",
+    "callouts": [
+      {
+        "label": "Active mapping",
+        "x": 79.354,
+        "y": 35.077,
+        "width": 18.074,
+        "height": 9.439
+      },
+      {
+        "label": "Lineage",
+        "x": 64.018,
+        "y": 39.286,
+        "width": 4.314,
+        "height": 4.082
+      }
+    ]
+  },
+  "upload-choose": {
+    "src": "/img/course/upload-choose.png?v=f687d83cc33e",
+    "alt": "The Upload files dialog on its first step, Choose files.",
+    "callouts": [
+      {
+        "label": "Choose or drop files",
+        "x": 28.958,
+        "y": 26.531,
+        "width": 42.084,
+        "height": 17.347
+      }
+    ]
+  },
+  "upload-document-review": {
+    "src": "/img/course/upload-document-review.png?v=a5f93f67ecf3",
+    "alt": "The Review destinations step, showing ridgeline-freight-agreement.pdf becoming a Searchable document.",
+    "callouts": [
+      {
+        "label": "Becomes a searchable document",
+        "x": 29.815,
+        "y": 37.117,
+        "width": 35.658,
+        "height": 3.061
+      },
+      {
+        "label": "Upload",
+        "x": 62.388,
+        "y": 86.607,
+        "width": 8.655,
+        "height": 5.102
+      }
+    ]
+  },
+  "upload-review": {
+    "src": "/img/course/upload-review.png?v=4f5cc9ca90d5",
+    "alt": "The Review destinations step, showing carrier-rates.csv becoming a Data table in the chosen Library folder.",
+    "callouts": [
+      {
+        "label": "Becomes a Data table",
+        "x": 65.752,
+        "y": 34.566,
+        "width": 4.433,
+        "height": 5.612
+      },
+      {
+        "label": "Upload",
+        "x": 62.388,
+        "y": 86.607,
+        "width": 8.655,
+        "height": 5.102
+      }
+    ]
+  },
+  "value-menu": {
+    "src": "/img/course/value-menu.png?v=da5da1955d03",
+    "alt": "Right-clicking a value opens Where this value came from, with View source row, Show lineage and Why this value.",
+    "callouts": [
+      {
+        "label": "Show lineage",
+        "x": 50.594,
+        "y": 65.944,
+        "width": 5.468,
+        "height": 3.061
+      }
+    ]
+  },
+  "view-as": {
+    "src": "/img/course/view-as.png?v=7880201890ae",
+    "alt": "Access control on View as, with Rosa Diaz saved as a persona and View as to open the project read only with exactly her access.",
+    "callouts": [
+      {
+        "label": "View as",
+        "x": 84.847,
+        "y": 57.526,
+        "width": 4.249,
+        "height": 4.082
+      }
+    ]
+  }
+}

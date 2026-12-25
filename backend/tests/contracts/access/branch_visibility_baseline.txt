@@ -1,0 +1,31 @@
+# Files that still decide branch ownership by hand instead of calling
+# backend/core/ontology/branch_visibility.py.
+#
+# This file is a ratchet: test_branch_visibility_contract.py fails if any count
+# rises or any new file appears. Migrating a site means lowering the number here;
+# migrating the last one means deleting the entry. See
+# docs/project-branch-membership-merge.md.
+1 backend/api/managed_pipelines/agent_tasks.py
+1 backend/api/realtime/internal.py
+2 backend/api/research/stream.py
+1 backend/core/agent/workflow_automation/generation_agent_tasks.py
+2 backend/core/ontology/branch_scope_sql.py
+1 backend/core/ontology/branch_scope_dml.py
+1 backend/core/tables/transactions/changes.py
+1 backend/modules/app_workspaces/ide_runtime.py
+1 backend/modules/managed_pipelines/ontology/readiness.py
+2 backend/modules/ontology/entity_branch_scope.py
+3 backend/modules/ontology/identity_resolution/claims/warm_coverage.py
+2 backend/modules/ontology/identity_resolution/hard_ids/single_hard_id.py
+1 backend/modules/ontology/projection/contract.py
+2 backend/modules/ontology/read_models/branch_entity_identity.py
+1 backend/modules/ontology/spatial/geometry.py
+1 backend/modules/ontology/spatial/snapshots.py
+1 backend/modules/ontology/tabular_mapping/materialization/identity_file_index.py
+2 backend/modules/ontology/tabular_mapping/materialization/join_match_context.py
+1 backend/modules/ontology/tabular_mapping/materialization/receipt_correction.py
+1 backend/modules/ontology/timeseries/cohort.py
+1 backend/modules/project_branches/copy_on_write_bulk.py
+1 backend/modules/project_branches/merge_layered_main_rows.py
+1 backend/modules/project_branches/purge.py
+1 backend/workers/scheduler.py

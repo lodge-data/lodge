@@ -1,0 +1,2414 @@
+[
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:15.570+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   103.9,
+   609.1
+  ],
+  "confidence": 0.824,
+  "area": 68799.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:15.570+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1178.7,
+   805.3
+  ],
+  "confidence": 0.626,
+  "area": 648240.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:15.570+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1428.9,
+   1000.0
+  ],
+  "confidence": 0.393,
+  "area": 102783.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:15.978+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.0,
+   304.6
+  ],
+  "confidence": 0.477,
+  "area": 1515.1
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:15.978+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   387.0,
+   426.0
+  ],
+  "confidence": 0.379,
+  "area": 21155.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:16.205+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   106.4,
+   610.3
+  ],
+  "confidence": 0.837,
+  "area": 69332.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:16.205+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1155.9,
+   810.0
+  ],
+  "confidence": 0.829,
+  "area": 623260.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:16.318+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   397.3,
+   304.4
+  ],
+  "confidence": 0.375,
+  "area": 1490.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:16.318+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.0,
+   423.4
+  ],
+  "confidence": 0.441,
+  "area": 23215.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:16.591+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   107.3,
+   609.9
+  ],
+  "confidence": 0.847,
+  "area": 69111.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:16.591+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1156.9,
+   810.7
+  ],
+  "confidence": 0.892,
+  "area": 612338.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:16.687+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   397.5,
+   304.5
+  ],
+  "confidence": 0.459,
+  "area": 1504.1
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:16.687+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.7,
+   423.9
+  ],
+  "confidence": 0.476,
+  "area": 22846.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:16.998+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   107.8,
+   609.6
+  ],
+  "confidence": 0.796,
+  "area": 69263.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:16.998+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1157.0,
+   812.5
+  ],
+  "confidence": 0.878,
+  "area": 605694.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:17.055+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.6,
+   304.7
+  ],
+  "confidence": 0.433,
+  "area": 1525.7
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:17.055+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.5,
+   423.7
+  ],
+  "confidence": 0.469,
+  "area": 23006.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:17.397+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.8,
+   305.0
+  ],
+  "confidence": 0.469,
+  "area": 1582.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:17.397+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.2,
+   424.0
+  ],
+  "confidence": 0.386,
+  "area": 22670.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:17.394+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.5,
+   608.5
+  ],
+  "confidence": 0.807,
+  "area": 69224.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:17.394+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   981.9,
+   812.1
+  ],
+  "confidence": 0.858,
+  "area": 604838.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:17.394+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1498.8,
+   1019.0
+  ],
+  "confidence": 0.617,
+  "area": 58363.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:17.747+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.8,
+   304.7
+  ],
+  "confidence": 0.479,
+  "area": 1571.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:17.747+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   384.9,
+   422.4
+  ],
+  "confidence": 0.429,
+  "area": 23926.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:17.796+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.6,
+   609.3
+  ],
+  "confidence": 0.74,
+  "area": 68991.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:17.796+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1089.4,
+   813.6
+  ],
+  "confidence": 0.779,
+  "area": 609087.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:17.796+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1440.8,
+   1015.8
+  ],
+  "confidence": 0.322,
+  "area": 62296.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:18.102+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.8,
+   304.5
+  ],
+  "confidence": 0.464,
+  "area": 1509.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:18.102+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.9,
+   421.0
+  ],
+  "confidence": 0.476,
+  "area": 25020.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.177+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.3,
+   609.7
+  ],
+  "confidence": 0.767,
+  "area": 68814.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.177+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1131.4,
+   814.0
+  ],
+  "confidence": 0.747,
+  "area": 605579.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.177+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1434.6,
+   1017.0
+  ],
+  "confidence": 0.519,
+  "area": 61116.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:18.442+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.5,
+   304.5
+  ],
+  "confidence": 0.491,
+  "area": 1518.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:18.442+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.3,
+   421.7
+  ],
+  "confidence": 0.495,
+  "area": 24346.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.565+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.1,
+   610.6
+  ],
+  "confidence": 0.784,
+  "area": 68535.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.565+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1145.9,
+   814.6
+  ],
+  "confidence": 0.75,
+  "area": 590850.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.565+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1445.3,
+   1019.0
+  ],
+  "confidence": 0.605,
+  "area": 58669.7
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:18.813+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   397.2,
+   304.7
+  ],
+  "confidence": 0.491,
+  "area": 1520.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:18.813+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.3,
+   421.3
+  ],
+  "confidence": 0.393,
+  "area": 24582.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.963+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.8,
+   610.5
+  ],
+  "confidence": 0.78,
+  "area": 68836.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.963+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1149.2,
+   814.3
+  ],
+  "confidence": 0.823,
+  "area": 604648.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:18.963+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1440.2,
+   1018.3
+  ],
+  "confidence": 0.334,
+  "area": 59155.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:19.166+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.6,
+   304.5
+  ],
+  "confidence": 0.458,
+  "area": 1514.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:19.166+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.5,
+   421.2
+  ],
+  "confidence": 0.422,
+  "area": 24536.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:19.360+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.7,
+   610.4
+  ],
+  "confidence": 0.766,
+  "area": 69094.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:19.360+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1153.3,
+   814.3
+  ],
+  "confidence": 0.741,
+  "area": 605323.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:19.360+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1439.1,
+   1017.9
+  ],
+  "confidence": 0.506,
+  "area": 59805.1
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:19.528+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.9,
+   304.5
+  ],
+  "confidence": 0.402,
+  "area": 1528.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:19.528+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.2,
+   422.7
+  ],
+  "confidence": 0.379,
+  "area": 23347.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:19.764+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.6,
+   610.3
+  ],
+  "confidence": 0.77,
+  "area": 69232.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:19.764+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1155.1,
+   813.7
+  ],
+  "confidence": 0.745,
+  "area": 607981.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:19.764+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1430.5,
+   1016.6
+  ],
+  "confidence": 0.403,
+  "area": 63176.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:19.868+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   395.7,
+   304.6
+  ],
+  "confidence": 0.419,
+  "area": 1572.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:19.868+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   384.0,
+   421.6
+  ],
+  "confidence": 0.411,
+  "area": 24102.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.155+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.5,
+   609.8
+  ],
+  "confidence": 0.795,
+  "area": 69571.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.155+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1155.4,
+   813.1
+  ],
+  "confidence": 0.822,
+  "area": 601858.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.155+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1435.7,
+   1017.3
+  ],
+  "confidence": 0.339,
+  "area": 61684.1
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:20.238+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.9,
+   304.7
+  ],
+  "confidence": 0.389,
+  "area": 1551.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:20.238+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   384.9,
+   421.6
+  ],
+  "confidence": 0.417,
+  "area": 24098.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.512+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.5,
+   609.5
+  ],
+  "confidence": 0.778,
+  "area": 69974.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.512+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   984.6,
+   815.1
+  ],
+  "confidence": 0.845,
+  "area": 571754.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.512+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1445.9,
+   1018.6
+  ],
+  "confidence": 0.691,
+  "area": 61801.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:20.579+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.8,
+   304.5
+  ],
+  "confidence": 0.43,
+  "area": 1515.1
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:20.579+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.9,
+   421.4
+  ],
+  "confidence": 0.444,
+  "area": 24150.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.897+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.8,
+   609.1
+  ],
+  "confidence": 0.796,
+  "area": 70370.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.897+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   928.7,
+   816.9
+  ],
+  "confidence": 0.801,
+  "area": 547021.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:20.897+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1452.4,
+   1018.7
+  ],
+  "confidence": 0.64,
+  "area": 61913.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:20.938+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.8,
+   304.5
+  ],
+  "confidence": 0.502,
+  "area": 1503.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:20.938+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.2,
+   420.4
+  ],
+  "confidence": 0.488,
+  "area": 24824.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:21.284+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.7,
+   304.5
+  ],
+  "confidence": 0.455,
+  "area": 1519.1
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:21.284+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.8,
+   422.4
+  ],
+  "confidence": 0.41,
+  "area": 23211.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:21.281+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.8,
+   609.4
+  ],
+  "confidence": 0.773,
+  "area": 70365.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:21.281+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1072.1,
+   815.4
+  ],
+  "confidence": 0.78,
+  "area": 552765.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:21.281+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1440.9,
+   1017.9
+  ],
+  "confidence": 0.339,
+  "area": 62374.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:21.656+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   397.1,
+   304.5
+  ],
+  "confidence": 0.445,
+  "area": 1542.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:21.656+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.5,
+   421.8
+  ],
+  "confidence": 0.494,
+  "area": 23630.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:21.659+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.0,
+   609.3
+  ],
+  "confidence": 0.799,
+  "area": 70586.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:21.659+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1128.3,
+   815.9
+  ],
+  "confidence": 0.651,
+  "area": 566825.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:21.659+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1443.3,
+   1017.6
+  ],
+  "confidence": 0.355,
+  "area": 62660.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:22.021+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.9,
+   304.7
+  ],
+  "confidence": 0.513,
+  "area": 1570.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:22.021+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.2,
+   422.9
+  ],
+  "confidence": 0.416,
+  "area": 22755.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.058+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.2,
+   610.0
+  ],
+  "confidence": 0.786,
+  "area": 70268.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.058+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1147.3,
+   815.5
+  ],
+  "confidence": 0.749,
+  "area": 574213.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.058+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1435.7,
+   1017.9
+  ],
+  "confidence": 0.429,
+  "area": 62918.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:22.389+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.6,
+   304.8
+  ],
+  "confidence": 0.469,
+  "area": 1545.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:22.389+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.6,
+   423.1
+  ],
+  "confidence": 0.451,
+  "area": 22623.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.461+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.9,
+   610.0
+  ],
+  "confidence": 0.82,
+  "area": 70349.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.461+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1155.2,
+   814.9
+  ],
+  "confidence": 0.727,
+  "area": 583210.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.461+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1439.0,
+   1017.7
+  ],
+  "confidence": 0.504,
+  "area": 63426.7
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:22.742+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.6,
+   304.6
+  ],
+  "confidence": 0.442,
+  "area": 1552.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:22.742+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.9,
+   423.7
+  ],
+  "confidence": 0.443,
+  "area": 22200.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.865+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.9,
+   609.9
+  ],
+  "confidence": 0.773,
+  "area": 70676.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.865+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1157.1,
+   814.1
+  ],
+  "confidence": 0.761,
+  "area": 590199.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:22.865+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1431.2,
+   1015.2
+  ],
+  "confidence": 0.349,
+  "area": 68783.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:23.088+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.1,
+   304.6
+  ],
+  "confidence": 0.455,
+  "area": 1595.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:23.088+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.0,
+   422.8
+  ],
+  "confidence": 0.455,
+  "area": 22836.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:23.264+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.8,
+   609.6
+  ],
+  "confidence": 0.778,
+  "area": 70750.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:23.264+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1157.5,
+   814.4
+  ],
+  "confidence": 0.786,
+  "area": 591197.3
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:23.437+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.5,
+   304.7
+  ],
+  "confidence": 0.367,
+  "area": 1563.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:23.437+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.5,
+   423.5
+  ],
+  "confidence": 0.405,
+  "area": 22269.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:23.648+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.8,
+   609.4
+  ],
+  "confidence": 0.776,
+  "area": 70970.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:23.648+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1157.6,
+   814.3
+  ],
+  "confidence": 0.749,
+  "area": 587345.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:23.648+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1427.8,
+   1015.8
+  ],
+  "confidence": 0.336,
+  "area": 67560.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:23.783+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.5,
+   304.7
+  ],
+  "confidence": 0.504,
+  "area": 1569.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:23.783+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.0,
+   423.7
+  ],
+  "confidence": 0.429,
+  "area": 22147.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.014+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.8,
+   609.4
+  ],
+  "confidence": 0.786,
+  "area": 71061.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.014+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1158.1,
+   814.5
+  ],
+  "confidence": 0.728,
+  "area": 587511.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.014+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1425.9,
+   1014.6
+  ],
+  "confidence": 0.337,
+  "area": 70543.7
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:24.123+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   397.1,
+   304.6
+  ],
+  "confidence": 0.39,
+  "area": 1538.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:24.123+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.2,
+   422.5
+  ],
+  "confidence": 0.452,
+  "area": 23070.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.396+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.3,
+   609.3
+  ],
+  "confidence": 0.794,
+  "area": 71357.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.396+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1153.7,
+   814.9
+  ],
+  "confidence": 0.785,
+  "area": 592744.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.396+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1430.7,
+   1016.2
+  ],
+  "confidence": 0.258,
+  "area": 66687.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:24.491+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.9,
+   304.9
+  ],
+  "confidence": 0.453,
+  "area": 1583.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:24.491+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.7,
+   423.4
+  ],
+  "confidence": 0.446,
+  "area": 22397.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.800+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.5,
+   609.0
+  ],
+  "confidence": 0.813,
+  "area": 71572.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.800+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   1156.8,
+   813.9
+  ],
+  "confidence": 0.812,
+  "area": 583346.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:24.800+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1434.4,
+   1016.9
+  ],
+  "confidence": 0.27,
+  "area": 65316.7
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:24.859+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.9,
+   304.6
+  ],
+  "confidence": 0.487,
+  "area": 1553.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:24.859+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   384.1,
+   423.1
+  ],
+  "confidence": 0.354,
+  "area": 22594.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.199+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.3,
+   608.8
+  ],
+  "confidence": 0.814,
+  "area": 71698.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.199+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   988.1,
+   814.5
+  ],
+  "confidence": 0.768,
+  "area": 562132.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.199+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1445.7,
+   1018.4
+  ],
+  "confidence": 0.634,
+  "area": 64178.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:25.225+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   397.3,
+   304.5
+  ],
+  "confidence": 0.361,
+  "area": 1553.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:25.225+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.0,
+   421.5
+  ],
+  "confidence": 0.494,
+  "area": 23838.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:25.598+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.6,
+   304.5
+  ],
+  "confidence": 0.488,
+  "area": 1547.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:25.598+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.7,
+   421.3
+  ],
+  "confidence": 0.461,
+  "area": 23971.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.584+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.7,
+   608.8
+  ],
+  "confidence": 0.84,
+  "area": 71920.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.584+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   925.9,
+   814.8
+  ],
+  "confidence": 0.839,
+  "area": 540465.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.584+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1443.8,
+   1019.6
+  ],
+  "confidence": 0.648,
+  "area": 63484.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.584+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1156.6,
+   814.7
+  ],
+  "confidence": 0.363,
+  "area": 602975.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:25.965+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.5,
+   304.5
+  ],
+  "confidence": 0.389,
+  "area": 1541.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:25.965+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.2,
+   422.0
+  ],
+  "confidence": 0.563,
+  "area": 23407.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.966+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.6,
+   608.5
+  ],
+  "confidence": 0.818,
+  "area": 71883.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.966+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   903.6,
+   814.9
+  ],
+  "confidence": 0.83,
+  "area": 523702.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.966+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1444.4,
+   1019.7
+  ],
+  "confidence": 0.635,
+  "area": 63771.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:25.966+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1151.6,
+   816.0
+  ],
+  "confidence": 0.323,
+  "area": 602986.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:26.334+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   397.1,
+   304.6
+  ],
+  "confidence": 0.407,
+  "area": 1573.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:26.334+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.8,
+   422.6
+  ],
+  "confidence": 0.46,
+  "area": 22929.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:26.348+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.7,
+   608.9
+  ],
+  "confidence": 0.814,
+  "area": 71871.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:26.348+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1442.7,
+   1019.0
+  ],
+  "confidence": 0.445,
+  "area": 63113.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:26.348+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1155.1,
+   814.5
+  ],
+  "confidence": 0.716,
+  "area": 602448.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:26.678+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.0,
+   304.6
+  ],
+  "confidence": 0.402,
+  "area": 1537.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:26.678+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.5,
+   422.8
+  ],
+  "confidence": 0.515,
+  "area": 22687.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:26.728+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.3,
+   609.1
+  ],
+  "confidence": 0.784,
+  "area": 71851.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:26.728+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1440.2,
+   1018.7
+  ],
+  "confidence": 0.458,
+  "area": 63367.7
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:26.728+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1155.9,
+   813.2
+  ],
+  "confidence": 0.789,
+  "area": 600199.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:27.023+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.3,
+   304.6
+  ],
+  "confidence": 0.443,
+  "area": 1550.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:27.023+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.9,
+   423.9
+  ],
+  "confidence": 0.462,
+  "area": 21899.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.095+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.5,
+   609.1
+  ],
+  "confidence": 0.794,
+  "area": 71695.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.095+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1439.1,
+   1019.3
+  ],
+  "confidence": 0.546,
+  "area": 64447.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.095+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1156.6,
+   813.7
+  ],
+  "confidence": 0.566,
+  "area": 607799.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.095+00:00",
+  "local_id": "mac-builtin/t/2",
+  "class": "person",
+  "center": [
+   882.4,
+   817.5
+  ],
+  "confidence": 0.374,
+  "area": 502171.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:27.364+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   395.9,
+   304.7
+  ],
+  "confidence": 0.487,
+  "area": 1539.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:27.364+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.6,
+   423.4
+  ],
+  "confidence": 0.503,
+  "area": 22241.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.486+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.3,
+   611.1
+  ],
+  "confidence": 0.771,
+  "area": 71697.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.486+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1433.1,
+   1018.1
+  ],
+  "confidence": 0.41,
+  "area": 65827.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.486+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1155.8,
+   815.2
+  ],
+  "confidence": 0.676,
+  "area": 605114.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:27.721+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.2,
+   304.6
+  ],
+  "confidence": 0.39,
+  "area": 1529.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:27.721+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.4,
+   422.3
+  ],
+  "confidence": 0.482,
+  "area": 23076.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.864+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.3,
+   610.1
+  ],
+  "confidence": 0.775,
+  "area": 71802.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.864+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1430.2,
+   1016.9
+  ],
+  "confidence": 0.434,
+  "area": 67753.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:27.864+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1157.0,
+   815.3
+  ],
+  "confidence": 0.601,
+  "area": 607008.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:28.093+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.4,
+   304.6
+  ],
+  "confidence": 0.434,
+  "area": 1535.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:28.093+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.9,
+   423.2
+  ],
+  "confidence": 0.445,
+  "area": 22417.9
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.243+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.4,
+   610.0
+  ],
+  "confidence": 0.778,
+  "area": 71776.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.243+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1156.7,
+   815.2
+  ],
+  "confidence": 0.778,
+  "area": 603700.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:28.465+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.3,
+   304.8
+  ],
+  "confidence": 0.419,
+  "area": 1538.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:28.465+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.7,
+   422.4
+  ],
+  "confidence": 0.484,
+  "area": 22991.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.609+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.7,
+   609.6
+  ],
+  "confidence": 0.809,
+  "area": 71979.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.609+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1156.6,
+   815.0
+  ],
+  "confidence": 0.724,
+  "area": 606848.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.609+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1429.8,
+   1016.2
+  ],
+  "confidence": 0.396,
+  "area": 69125.9
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:28.807+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.3,
+   304.6
+  ],
+  "confidence": 0.374,
+  "area": 1523.6
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:28.807+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.1,
+   421.4
+  ],
+  "confidence": 0.422,
+  "area": 23707.8
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.995+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.9,
+   609.2
+  ],
+  "confidence": 0.812,
+  "area": 72087.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.995+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1156.8,
+   814.4
+  ],
+  "confidence": 0.707,
+  "area": 609053.1
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:28.995+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1431.2,
+   1016.2
+  ],
+  "confidence": 0.434,
+  "area": 69360.1
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:29.155+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.6,
+   304.6
+  ],
+  "confidence": 0.442,
+  "area": 1544.7
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:29.155+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.2,
+   422.0
+  ],
+  "confidence": 0.415,
+  "area": 23228.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:29.397+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.6,
+   609.7
+  ],
+  "confidence": 0.788,
+  "area": 71889.5
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:29.397+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1156.9,
+   815.1
+  ],
+  "confidence": 0.816,
+  "area": 606774.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:29.521+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   395.8,
+   304.6
+  ],
+  "confidence": 0.489,
+  "area": 1604.0
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:29.521+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.4,
+   422.0
+  ],
+  "confidence": 0.46,
+  "area": 23241.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:29.794+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.5,
+   609.6
+  ],
+  "confidence": 0.804,
+  "area": 71947.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:29.794+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1150.5,
+   815.5
+  ],
+  "confidence": 0.838,
+  "area": 608670.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:29.889+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   395.9,
+   304.7
+  ],
+  "confidence": 0.405,
+  "area": 1639.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:29.889+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   385.3,
+   422.3
+  ],
+  "confidence": 0.444,
+  "area": 23051.4
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.184+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.3,
+   609.6
+  ],
+  "confidence": 0.807,
+  "area": 71935.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.184+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1152.9,
+   814.9
+  ],
+  "confidence": 0.775,
+  "area": 604164.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.184+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1417.6,
+   1013.0
+  ],
+  "confidence": 0.296,
+  "area": 77165.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:30.259+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   396.5,
+   304.7
+  ],
+  "confidence": 0.456,
+  "area": 1598.2
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:30.259+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.1,
+   423.4
+  ],
+  "confidence": 0.471,
+  "area": 22220.0
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.549+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   109.1,
+   609.6
+  ],
+  "confidence": 0.812,
+  "area": 71917.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.549+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1153.8,
+   815.1
+  ],
+  "confidence": 0.79,
+  "area": 601616.8
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:30.617+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   395.5,
+   304.7
+  ],
+  "confidence": 0.466,
+  "area": 1610.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:30.617+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.1,
+   422.3
+  ],
+  "confidence": 0.46,
+  "area": 22996.6
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.923+00:00",
+  "local_id": "mac-builtin/t/1",
+  "class": "bottle",
+  "center": [
+   108.1,
+   610.8
+  ],
+  "confidence": 0.887,
+  "area": 71559.2
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.923+00:00",
+  "local_id": "mac-builtin/t/7",
+  "class": "person",
+  "center": [
+   1154.4,
+   815.7
+  ],
+  "confidence": 0.749,
+  "area": 601292.3
+ },
+ {
+  "observer": "mac-builtin",
+  "captured_at": "2026-08-19T21:26:30.923+00:00",
+  "local_id": "mac-builtin/t/3",
+  "class": "chair",
+  "center": [
+   1412.8,
+   1012.4
+  ],
+  "confidence": 0.272,
+  "area": 78665.4
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:30.982+00:00",
+  "local_id": "linux-webcam/t/1",
+  "class": "cup",
+  "center": [
+   395.3,
+   304.7
+  ],
+  "confidence": 0.416,
+  "area": 1628.5
+ },
+ {
+  "observer": "linux-webcam",
+  "captured_at": "2026-08-19T21:26:30.982+00:00",
+  "local_id": "linux-webcam/t/2",
+  "class": "chair",
+  "center": [
+   386.0,
+   422.5
+  ],
+  "confidence": 0.453,
+  "area": 22795.8
+ }
+]

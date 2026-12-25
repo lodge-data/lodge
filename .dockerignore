@@ -1,0 +1,36 @@
+# Test code and test-only dependencies must never end up in the runtime image.
+# They add attack surface and bloat the layer without serving production.
+backend/tests/
+backend/requirements-dev.txt
+
+# Version control, caches, local-only artifacts
+.git
+.github/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# IDE + OS cruft
+.vscode/
+.idea/
+.DS_Store
+
+# Local env files must never ship; the image reads env at runtime
+.env
+.env.*
+!.env.example
+
+# Frontend node_modules are rebuilt in the build stage
+frontend/node_modules/
+frontend/dist/
+
+# Realtime sidecar dependencies are rebuilt in its image
+services/realtime/node_modules/

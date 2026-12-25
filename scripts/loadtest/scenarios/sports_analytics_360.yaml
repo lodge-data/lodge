@@ -1,0 +1,400 @@
+name: sports-analytics-360
+description: >
+  The reads a sports analytics App Workspace app makes: startup catalog, position
+  cohorts, program rosters, and player drill-down. The seed block
+  describes synthetic data of the same shape for a LOCAL stack; against any
+  other target the ids in vars must come from that target's data.
+
+# Environment: LODGE_LOADTEST_PROJECT_ID (project to read), then either
+# LODGE_LOADTEST_TOKEN (API key or access token, comma-separated for several
+# identities) or LODGE_LOADTEST_EMAIL + LODGE_LOADTEST_PASSWORD.
+auth:
+  mode: auto
+  token_env: LODGE_LOADTEST_TOKEN
+  login_path: /api/auth/login
+  email_env: LODGE_LOADTEST_EMAIL
+  password_env: LODGE_LOADTEST_PASSWORD
+
+# A system admin has no home tenant; set LODGE_LOADTEST_TENANT_ID to read as one.
+headers:
+  X-Tenant-Id: ${tenant_id}
+
+vars:
+  project_id: {env: LODGE_LOADTEST_PROJECT_ID}
+  tenant_id: {env: LODGE_LOADTEST_TENANT_ID, default: "00000000-0000-4000-8000-000000000001"}
+  positions: [G, F, C]
+  # current season first, previous second
+  seasons:
+    - {key: "2025-26", start: "2025-08-01T00:00:00Z", end: "2026-07-31T23:59:59.999Z"}
+    - {key: "2024-25", start: "2024-08-01T00:00:00Z", end: "2025-07-31T23:59:59.999Z"}
+  history_window: {start: "2025-08-01T00:00:00Z", end: "2026-07-31T23:59:59.999Z"}
+  program_windows:
+    - {key: "2018-19", start: "2018-08-01T00:00:00Z", end: "2019-07-31T23:59:59.999Z"}
+    - {key: "2019-20", start: "2019-08-01T00:00:00Z", end: "2020-07-31T23:59:59.999Z"}
+    - {key: "2020-21", start: "2020-08-01T00:00:00Z", end: "2021-07-31T23:59:59.999Z"}
+    - {key: "2021-22", start: "2021-08-01T00:00:00Z", end: "2022-07-31T23:59:59.999Z"}
+    - {key: "2022-23", start: "2022-08-01T00:00:00Z", end: "2023-07-31T23:59:59.999Z"}
+    - {key: "2023-24", start: "2023-08-01T00:00:00Z", end: "2024-07-31T23:59:59.999Z"}
+    - {key: "2024-25", start: "2024-08-01T00:00:00Z", end: "2025-07-31T23:59:59.999Z"}
+    - {key: "2025-26", start: "2025-08-01T00:00:00Z", end: "2026-07-31T23:59:59.999Z"}
+    - {key: "2026-27", start: "2026-08-01T00:00:00Z", end: "2027-07-31T23:59:59.999Z"}
+  as_of_now: "2026-10-09T17:00:00Z"
+  # Programs that have players in the local seed (the seed links 12 players to each).
+  team_ids: {range: [103000, 103250]}
+  search_terms: ["Isaac Gardner", "Marcus Hale", "Devin Brooks", "Jalen Moore", "Cole Bennett"]
+  program_fields: [team_name, market, conference_name, conference_code, division, gender, vendor_team_id, team_key]
+  player_fields: [vendor_player_id, player_key, full_name, position, gender, class_label, class_number]
+  player_snapshot_fields: [sp_team_id, sp_season, sp_position]
+  props_1: [sp_team_id, sp_position, sp_class_year, sp_gender, sp_division_id, sp_season_start, sp_season, sp_competition_id, sp_first_game, sp_last_game, sp_games, sp_minutes, sp_points, sp_possible_games, sp_minutes_share, sp_pts_per_game, sp_ts_pct, sp_efg_pct, sp_three_par, sp_ftr, sp_tov_pct, sp_usage_pct, sp_orb_pct, sp_drb_pct, sp_rate_unit, sp_rating, sp_percentile, sp_position_size, sp_ts_low, sp_ts_high, sp_efg_low, sp_efg_high]
+  props_2: [sp_three_low, sp_three_high, sp_ftr_low, sp_ftr_high, sp_tov_low, sp_tov_high, sp_usage_low, sp_usage_high, sp_orb_low, sp_orb_high, sp_drb_low, sp_drb_high, sp_unit_rating, sp_unit_players, sp_unit_minutes, sp_unit_percentile, sp_team_size, sp_team_level_p10, sp_team_level_p50, sp_team_level_p90]
+  props_all: {concat: [props_1, props_2]}
+  roster_group_by: [sp_team_id, sp_team_season, sp_team_gender]
+  roster_props: [sp_team_id, sp_team_season, sp_team_gender, sp_team_games, sp_team_guards, sp_team_forwards, sp_team_centers]
+
+# A visit: the startup catalog once, then one to three drill-downs.
+think_ms: [500, 3000]
+session:
+  - flow: startup
+  - choose:
+      - {flow: player_lookup, weight: 3}
+      - {flow: program_view, weight: 2}
+    times: [1, 3]
+
+flows:
+  startup:
+    steps:
+      - parallel:
+          - name: programs_page
+            path: /api/ontology/entities/page
+            query:
+              project_id: ${project_id}
+              entity_type: basketball_team
+              prop: ["gender:in:MALE,men"]
+              limit: 1000
+              fields: ${program_fields}
+              relationship_limit: 0
+            pager:
+              kind: offset
+              offset_query: offset
+              step: 1000
+              max_pages: 3
+              more: [has_more, hasMore]
+            nonempty: [items]
+          - name: coverage_projection
+            method: POST
+            path: /api/ontology/entities/timeseries-snapshot/batch
+            query: {project_id: "${project_id}"}
+            json:
+              entity_ids: []
+              cohort:
+                entity_type: basketball_team
+                prop: []
+                group_filters: {sp_team_gender: ["MALE"]}
+                fields: []
+                view: summary
+                limit: 10000
+                cursor: null
+              as_of: "2027-07-31T23:59:59.999Z"
+              include_snapshot: false
+              property_names: [sp_team_season, sp_team_gender]
+              history_summary:
+                start: "2018-08-01T00:00:00Z"
+                end: "2027-07-31T23:59:59.999Z"
+                anchor_property: sp_team_season
+                group_by: [sp_team_season, sp_team_gender]
+                timestamp_mode: none
+                include_source_refs: false
+                wire_format: compact
+                value_fields: [count]
+                windows: ${program_windows}
+                projection:
+                  measures: [entity_count, window_entity_count, group_count, observation_count, group_change_count]
+          - name: position_cohort
+            method: POST
+            path: /api/ontology/entities/timeseries-snapshot/batch
+            query: {project_id: "${project_id}"}
+            foreach: {position: "${positions}", season: "${seasons}"}
+            json:
+              entity_ids: []
+              cohort:
+                entity_type: person
+                prop: []
+                group_filters:
+                  sp_gender: ["MALE"]
+                  sp_season: ["${season.key}"]
+                  sp_position: ["${position}"]
+                fields: []
+                view: summary
+                limit: 10000
+                cursor: null
+              as_of: ${season.end}
+              include_snapshot: false
+              property_names: ${props_all}
+              history_summary:
+                start: ${season.start}
+                end: ${season.end}
+                anchor_property: sp_season
+                group_by: [sp_team_id, sp_season, sp_gender, sp_position]
+                timestamp_mode: bounds
+                include_source_refs: false
+                wire_format: columnar
+                value_fields: [numeric_count, sum, first, last]
+                windows:
+                  - {key: "${season.key}", start: "${season.start}", end: "${season.end}"}
+            pager:
+              kind: cursor
+              max_pages: 10
+              more: [has_more, hasMore]
+              cursor_response: [next_cursor, nextCursor]
+              cursor_request: cohort.cursor
+          - name: team_roster_counts
+            method: POST
+            path: /api/ontology/entities/timeseries-snapshot/batch
+            query: {project_id: "${project_id}"}
+            foreach: {season: "${seasons}"}
+            json:
+              entity_ids: []
+              cohort:
+                entity_type: basketball_team
+                prop: []
+                group_filters:
+                  sp_team_gender: ["MALE"]
+                  sp_team_season: ["${season.key}"]
+                fields: []
+                view: summary
+                limit: 10000
+                cursor: null
+              as_of: ${season.end}
+              include_snapshot: false
+              property_names: ${roster_props}
+              history_summary:
+                start: ${season.start}
+                end: ${season.end}
+                anchor_property: sp_team_season
+                group_by: ${roster_group_by}
+                timestamp_mode: bounds
+                include_source_refs: false
+                wire_format: columnar
+                value_fields: [numeric_count, sum, first, last]
+                windows:
+                  - {key: "${season.key}", start: "${season.start}", end: "${season.end}"}
+
+  player_lookup:
+    bind:
+      term: {choice: search_terms}
+    steps:
+      - request:
+          name: player_search
+          path: /api/ontology/entities/page
+          query:
+            project_id: ${project_id}
+            entity_type: person
+            prop: ["gender:in:MALE,men"]
+            limit: 50
+            offset: 0
+            fields: ${player_fields}
+            relationship_limit: 0
+            snapshot_as_of: ${as_of_now}
+            snapshot_fields: ${player_snapshot_fields}
+            search: ${term}
+          nonempty: [items]
+          extract: {player_id: items.0.id}
+      - parallel:
+          - name: player_history_batch_1
+            method: POST
+            path: /api/ontology/entities/timeseries-snapshot/batch
+            query: {project_id: "${project_id}"}
+            json:
+              entity_ids: ["${player_id}"]
+              as_of: ${as_of_now}
+              property_names: ${props_1}
+              include_history: true
+          - name: player_history_batch_2
+            method: POST
+            path: /api/ontology/entities/timeseries-snapshot/batch
+            query: {project_id: "${project_id}"}
+            json:
+              entity_ids: ["${player_id}"]
+              as_of: ${as_of_now}
+              property_names: ${props_2}
+              include_history: true
+          - name: game_log_series
+            path: /api/ontology/entities/${player_id}/timeseries/${prop}
+            foreach: {prop: [played, minutes_played, points_scored]}
+            query:
+              project_id: ${project_id}
+              start: ${history_window.start}
+              end: ${history_window.end}
+              granularity: raw
+              limit: 20000
+
+  program_view:
+    bind:
+      team_id: {choice: team_ids}
+    steps:
+      - parallel:
+          - name: program_seasons
+            method: POST
+            path: /api/ontology/entities/timeseries-snapshot/batch
+            query: {project_id: "${project_id}"}
+            json:
+              entity_ids: []
+              cohort:
+                entity_type: person
+                prop: []
+                group_filters: {sp_team_id: ["${team_id}"]}
+                fields: []
+                view: summary
+                limit: 10000
+                cursor: null
+              as_of: "2027-07-31T23:59:59.999Z"
+              include_snapshot: false
+              property_names: [sp_team_id, sp_season]
+              history_summary:
+                start: "2018-08-01T00:00:00Z"
+                end: "2027-07-31T23:59:59.999Z"
+                anchor_property: sp_season
+                group_by: [sp_team_id, sp_season]
+                timestamp_mode: none
+                include_source_refs: false
+                wire_format: columnar
+                value_fields: [count]
+                windows: ${program_windows}
+          - name: program_season_roster
+            method: POST
+            path: /api/ontology/entities/timeseries-snapshot/batch
+            query: {project_id: "${project_id}"}
+            json:
+              entity_ids: []
+              cohort:
+                entity_type: person
+                prop: []
+                group_filters: {sp_team_id: ["${team_id}"], sp_season: ["2025-26"]}
+                fields: []
+                view: summary
+                limit: 10000
+                cursor: null
+              as_of: "2026-07-31T23:59:59.999Z"
+              include_snapshot: false
+              property_names: ${props_all}
+              history_summary:
+                start: "2025-08-01T00:00:00Z"
+                end: "2026-07-31T23:59:59.999Z"
+                anchor_property: sp_season
+                group_by: [sp_team_id, sp_season]
+                timestamp_mode: bounds
+                include_source_refs: true
+                wire_format: columnar
+                value_fields: [count, numeric_count, sum, first, last, source_ref_ids]
+                windows:
+                  - {key: "2025-26", start: "2025-08-01T00:00:00Z", end: "2026-07-31T23:59:59.999Z"}
+
+# Synthetic data of the same shape, for a LOCAL stack only
+# (python -m scripts.loadtest.seed). Counts scale with --scale.
+seed:
+  project: Default Project
+  entity_types:
+    - type: basketball_team
+      count: 4200
+      canonical_name: team_name
+      static:
+        team_key: {sequence: 103000}
+        vendor_team_id: {sequence: 50000}
+        team_name: {template: "Program {i}"}
+        market: {template: "Market {i}"}
+        gender: {cycle: [MALE, FEMALE]}
+        conference_name: {cycle: [Alpha Conference, Beta Conference, Gamma Conference]}
+        conference_code: {cycle: [ALP, BET, GAM]}
+        division: {int_range: [1, 3]}
+      series:
+        mapping_name: Team seasons
+        identity_property: team_key
+        timestamp_column: observed_at
+        periods:
+          - {key: "2024-25", start: "2024-08-01T00:00:00Z", end: "2025-07-31T23:59:59Z", rows: 1}
+          - {key: "2025-26", start: "2025-08-01T00:00:00Z", end: "2026-07-31T23:59:59Z", rows: 1}
+        properties:
+          - {name: sp_team_id, type: string, value: {copy: team_key}}
+          - {name: sp_team_season, type: string, value: {period: key}}
+          - {name: sp_team_gender, type: string, value: {copy: gender}}
+          - {name: sp_team_games, type: number, value: {uniform: [20, 35]}}
+          - {name: sp_team_guards, type: number, value: {uniform: [3, 7]}}
+          - {name: sp_team_forwards, type: number, value: {uniform: [3, 7]}}
+          - {name: sp_team_centers, type: number, value: {uniform: [1, 4]}}
+    - type: person
+      count: 3000
+      canonical_name: full_name
+      static:
+        player_key: {sequence: 700000}
+        vendor_player_id: {sequence: 900000}
+        full_name:
+          name_from:
+            first: [Isaac, Marcus, Devin, Jalen, Cole, Tyler, Noah, Eli, Owen, Mason, Caleb, Jaxon, Miles, Reid, Gavin, Ryan, Dylan, Brett, Kyle, Troy]
+            last: [Gardner, Hale, Brooks, Moore, Bennett, Foster, Reyes, Hughes, Price, Ward, Cole, Boyd, Dean, Fox, Gray, Hart, Kane, Lowe, Marsh, Nash, Page, Quinn, Rowe, Shaw, Todd, Vance, West, Young, Zane, Archer, Blake, Cross, Drake, Ellis, Flynn, Grant, Holt, Irwin, Jarvis, Knox, Lane, Mercer, Neal, Orr, Pike, Rhodes, Stone, Tate, Voss, Wilde]
+        position: {cycle: [G, F, C]}
+        gender: {cycle: [MALE, MALE, FEMALE]}
+        class_label: {cycle: [FR, SO, JR, SR]}
+        class_number: {int_range: [1, 4]}
+      series:
+        mapping_name: Player game log
+        identity_property: player_key
+        timestamp_column: played_at
+        periods:
+          - {key: "2024-25", start: "2024-08-01T00:00:00Z", end: "2025-07-31T23:59:59Z", rows: 20}
+          - {key: "2025-26", start: "2025-08-01T00:00:00Z", end: "2026-07-31T23:59:59Z", rows: 20}
+        properties:
+          - {name: sp_team_id, type: string, value: {link: {entity_type: basketball_team, property: team_key, group_size: 12}}}
+          - {name: sp_position, type: string, value: {copy: position}}
+          - {name: sp_class_year, type: string, value: {copy: class_label}}
+          - {name: sp_gender, type: string, value: {copy: gender}}
+          - {name: sp_division_id, type: string, value: {choice: ["1", "2", "3"]}}
+          - {name: sp_season_start, type: string, value: {period: start}}
+          - {name: sp_season, type: string, value: {period: key}}
+          - {name: sp_competition_id, type: string, value: {choice: ["1001", "1002"]}}
+          - {name: sp_first_game, type: string, value: {period: start}}
+          - {name: sp_last_game, type: string, value: {period: end}}
+          - {name: sp_rate_unit, type: string, value: {choice: [per_game, per_play]}}
+          - {name: played, type: number, value: {uniform: [0, 1]}}
+          - {name: minutes_played, type: number, value: {uniform: [0, 40]}}
+          - {name: points_scored, type: number, value: {uniform: [0, 35]}}
+          - {name: sp_games, type: number, value: {uniform: [1, 35]}}
+          - {name: sp_minutes, type: number, value: {uniform: [0, 40]}}
+          - {name: sp_points, type: number, value: {uniform: [0, 35]}}
+          - {name: sp_possible_games, type: number, value: {uniform: [20, 35]}}
+          - {name: sp_minutes_share, type: number, value: {uniform: [0, 1]}}
+          - {name: sp_pts_per_game, type: number, value: {uniform: [0, 25]}}
+          - {name: sp_ts_pct, type: number, value: {uniform: [0.3, 0.7]}}
+          - {name: sp_efg_pct, type: number, value: {uniform: [0.3, 0.7]}}
+          - {name: sp_three_par, type: number, value: {uniform: [0, 0.8]}}
+          - {name: sp_ftr, type: number, value: {uniform: [0, 0.8]}}
+          - {name: sp_tov_pct, type: number, value: {uniform: [5, 30]}}
+          - {name: sp_usage_pct, type: number, value: {uniform: [10, 35]}}
+          - {name: sp_orb_pct, type: number, value: {uniform: [0, 15]}}
+          - {name: sp_drb_pct, type: number, value: {uniform: [0, 30]}}
+          - {name: sp_rating, type: number, value: {uniform: [0, 100]}}
+          - {name: sp_percentile, type: number, value: {uniform: [0, 100]}}
+          - {name: sp_position_size, type: number, value: {uniform: [50, 400]}}
+          - {name: sp_ts_low, type: number, value: {uniform: [0.2, 0.4]}}
+          - {name: sp_ts_high, type: number, value: {uniform: [0.5, 0.8]}}
+          - {name: sp_efg_low, type: number, value: {uniform: [0.2, 0.4]}}
+          - {name: sp_efg_high, type: number, value: {uniform: [0.5, 0.8]}}
+          - {name: sp_three_low, type: number, value: {uniform: [0, 0.2]}}
+          - {name: sp_three_high, type: number, value: {uniform: [0.5, 0.9]}}
+          - {name: sp_ftr_low, type: number, value: {uniform: [0, 0.2]}}
+          - {name: sp_ftr_high, type: number, value: {uniform: [0.5, 0.9]}}
+          - {name: sp_tov_low, type: number, value: {uniform: [3, 10]}}
+          - {name: sp_tov_high, type: number, value: {uniform: [20, 35]}}
+          - {name: sp_usage_low, type: number, value: {uniform: [5, 15]}}
+          - {name: sp_usage_high, type: number, value: {uniform: [28, 40]}}
+          - {name: sp_orb_low, type: number, value: {uniform: [0, 3]}}
+          - {name: sp_orb_high, type: number, value: {uniform: [10, 20]}}
+          - {name: sp_drb_low, type: number, value: {uniform: [5, 12]}}
+          - {name: sp_drb_high, type: number, value: {uniform: [22, 35]}}
+          - {name: sp_unit_rating, type: number, value: {uniform: [0, 100]}}
+          - {name: sp_unit_players, type: number, value: {uniform: [2, 8]}}
+          - {name: sp_unit_minutes, type: number, value: {uniform: [100, 1500]}}
+          - {name: sp_unit_percentile, type: number, value: {uniform: [0, 100]}}
+          - {name: sp_team_size, type: number, value: {uniform: [2, 15]}}
+          - {name: sp_team_level_p10, type: number, value: {uniform: [0, 30]}}
+          - {name: sp_team_level_p50, type: number, value: {uniform: [30, 60]}}
+          - {name: sp_team_level_p90, type: number, value: {uniform: [60, 100]}}

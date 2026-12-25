@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/lodge-data/lodge/security/policy
+    about: Read the policy and report privately. Do not open a public issue for a vulnerability.

@@ -1,0 +1,11 @@
+row_id,acct_id,company,contact_email,contact_name,owner_email,stage,arr,region_text,last_touch_at,notes
+M900,A100,ACME medical devices,maya.patel@acmemed.example,Maya Patel,avery.chen@lodge.example,Proposal,540000,mid west,2026-05-07T09:30:00Z,Duplicate account with casing drift
+M901,A100,Acme Medical Devices,jon.bell@acmemed.example,Jon Bell,avery.chen@lodge.example,proposal,540000,Midwest,2026-05-02T18:20:00Z,Same opportunity repeated from export
+M902,A999,Unknown Robotics,ops@unknownrobotics.example,Ops Desk,brianna.cole@lodge.example,Discovery,42000,West,2026-05-04T08:00:00Z,Missing account FK target
+M903,,Nameless Renewal,renewals@example.invalid,Renewal Queue,diego.martin@lodge.example,Negotiation,70000,South,2026-05-05T12:10:00Z,Null account id should fail identity rule
+M904,A102,blue ridge energy,samir.rao@blueridgeenergy.example,Samir Rao,diego.martin@lodge.example,NEGOTIATION,890000,south,2026-05-06T20:00:00Z,Uppercase stage drift
+M905,A105,Harbor City Bank,nadia.simmons@harborcitybank.example,Nadia Simmons,brianna.cole@lodge.example,Negotiation,960000,Midwest,2026-05-04T21:00:00Z,Healthy relationship row
+M906,A105,Harbor City Bank,marco.ivers@harborcitybank.example,Marco Ivers,brianna.cole@lodge.example,Negotiation,960000,midwest,2026-05-06T11:25:00Z,Second contact on same account
+M907,A107,Greenline Mfg,owen.hughes@greenlinemfg.example,Owen Hughes,fatima.noor@lodge.example,Proposal,310000,North East,2026-05-05T17:40:00Z,Renamed company variant
+M908,A104,Atlas BioSystems,peter.novak@atlasbio.example,Peter Novak,fatima.noor@lodge.example,Proposal,410000,West,2026-05-04T12:05:00Z,Standard row
+M909,A106,Summit Learning Network,grace.kim@summitlearning.example,Grace Kim,diego.martin@lodge.example,Discovery,70000,South,2026-05-05T13:10:00Z,Low usage account

@@ -1,0 +1,18 @@
+/* Shared public-site palette and typography. The colours are the Lodge platform's dark theme
+   (frontend/src/index.css, .dark), so the site and the product read as one surface. */
+:root {
+  --ds-paper:#282828;     /* platform --background */
+  --ds-paper-lo:#252525;  /* platform --sidebar: wells and image beds below the page */
+  --ds-paper-hi:#2d2d2d;  /* platform --card */
+  --ds-raise:#333333;     /* platform --popover */
+  --ds-hover:#393939;     /* platform --muted: hovered surfaces */
+  --ds-ink:#EDEDED;       /* platform --foreground */
+  --ds-ink-2:#BCBCBC;     /* platform --muted-foreground */
+  --ds-paper-rgb:40,40,40; --ds-ink-rgb:237,237,237;
+  --ds-hair:#494949;      /* platform --border */
+  --ds-hair-2:#686868;    /* platform --input */
+  --ds-ring:#81BAFF;      /* platform --ring */
+  --ds-f-sans:"Archivo",ui-sans-serif,system-ui,sans-serif;
+  --ds-f-mono:"Azeret Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}

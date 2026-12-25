@@ -1,0 +1,4 @@
+{
+  "success": false,
+  "message": "Total record pagination is over max allowed value (1000)"
+}

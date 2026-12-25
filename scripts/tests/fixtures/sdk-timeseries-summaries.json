@@ -1,0 +1,48 @@
+{
+  "TimeseriesSummary": {
+    "group": {
+      "plant": "Wisconsin"
+    },
+    "observation_count": 3,
+    "timestamps": [
+      "2026-10-25T12:00:00.000Z"
+    ],
+    "values": {
+      "flow": {
+        "count": 3,
+        "first": null,
+        "last": null,
+        "max": null,
+        "mean": 0.75,
+        "min": null,
+        "numeric_count": 3,
+        "source_ref_ids": [],
+        "sum": 0.75
+      }
+    },
+    "window": "complete value"
+  },
+  "compact_summary": [
+    {
+      "plant": "Wisconsin"
+    },
+    3,
+    [
+      "2026-10-25T12:00:00.000Z"
+    ],
+    {
+      "flow": {
+        "count": 3,
+        "first": null,
+        "last": null,
+        "max": null,
+        "mean": 0.75,
+        "min": null,
+        "numeric_count": 3,
+        "source_ref_ids": [],
+        "sum": 0.75
+      }
+    },
+    null
+  ]
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light dark; font: 13px system-ui, sans-serif; }
+    body { margin: 0; color: var(--color-text-primary, CanvasText); background: transparent; }
+    main { padding: 12px; }
+    header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    h1 { margin: 0; font-size: 14px; font-weight: 600; }
+    #updated { color: var(--color-text-secondary, GrayText); font-size: 11px; }
+    ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 280px; overflow-y: auto; }
+    li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--color-border-secondary, #8885); }
+    .name { overflow-wrap: anywhere; }
+    .status { flex: 0 0 auto; color: var(--color-text-secondary, GrayText); }
+    .attention { color: var(--color-text-danger, #b42318); }
+    #error { margin: 8px 0 0; color: var(--color-text-danger, #b42318); }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Work in progress</h1><span id="updated" aria-live="polite">Loading</span></header>
+    <ul id="items" aria-label="Work status"></ul>
+    <p id="error" role="status" hidden></p>
+  </main>
+  <!-- SCRIPT -->
+</body>
+</html>

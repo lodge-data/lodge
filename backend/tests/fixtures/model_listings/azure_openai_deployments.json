@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "scale_settings": {"scale_type": "standard"},
+      "model": "gpt-6.1-terra",
+      "owner": "organization-owner",
+      "id": "gpt-6.1-terra",
+      "status": "succeeded",
+      "created_at": 1793980800,
+      "updated_at": 1793980800,
+      "object": "deployment"
+    },
+    {
+      "scale_settings": {"scale_type": "standard"},
+      "model": "text-embedding-3-large",
+      "owner": "organization-owner",
+      "id": "embeddings-large",
+      "status": "succeeded",
+      "created_at": 1793980800,
+      "updated_at": 1793980800,
+      "object": "deployment"
+    },
+    {
+      "scale_settings": {"scale_type": "standard"},
+      "model": "gpt-6.2-sol",
+      "owner": "organization-owner",
+      "id": "gpt-6.2-sol-canary",
+      "status": "creating",
+      "created_at": 1796572800,
+      "updated_at": 1796572800,
+      "object": "deployment"
+    }
+  ],
+  "object": "list"
+}

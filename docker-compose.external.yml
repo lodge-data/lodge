@@ -1,0 +1,84 @@
+x-external-data-plane-environment: &external-data-plane-environment
+  LODGE_MATERIALIZATION_DISPATCH_ROLLOUT_FENCE: ${LODGE_MATERIALIZATION_DISPATCH_ROLLOUT_FENCE:-lodge-materialization-job}
+  LODGE_DATABASE_URL: ${LODGE_DATABASE_URL:?Set LODGE_DATABASE_URL to external PostgreSQL}
+  LODGE_PGVECTOR_CONNECTION_STRING: ${LODGE_PGVECTOR_CONNECTION_STRING:?Set LODGE_PGVECTOR_CONNECTION_STRING to PostgreSQL with pgvector}
+  LODGE_REDIS_URL: ${LODGE_REDIS_URL:?Set LODGE_REDIS_URL to external Redis}
+  LODGE_OBJECT_STORAGE_BACKEND: ${LODGE_OBJECT_STORAGE_BACKEND:?Set LODGE_OBJECT_STORAGE_BACKEND to azure or s3}
+  LODGE_OBJECT_STORAGE_AZURE_ACCOUNT_URL: ${LODGE_OBJECT_STORAGE_AZURE_ACCOUNT_URL:-}
+  LODGE_OBJECT_STORAGE_AZURE_CONTAINER: ${LODGE_OBJECT_STORAGE_AZURE_CONTAINER:-}
+  LODGE_OBJECT_STORAGE_AZURE_CONNECTION_STRING: ${LODGE_OBJECT_STORAGE_AZURE_CONNECTION_STRING:-}
+  LODGE_OBJECT_STORAGE_S3_BUCKET: ${LODGE_OBJECT_STORAGE_S3_BUCKET:-}
+  LODGE_OBJECT_STORAGE_S3_REGION: ${LODGE_OBJECT_STORAGE_S3_REGION:-}
+  LODGE_OBJECT_STORAGE_S3_ENDPOINT_URL: ${LODGE_OBJECT_STORAGE_S3_ENDPOINT_URL:-}
+
+x-host-runtime-memory: &host-runtime-memory
+  cgroup_parent: lodge-runtime.slice
+
+services:
+  api:
+    <<: *host-runtime-memory
+    environment: *external-data-plane-environment
+    depends_on: !override
+      sandbox-runner:
+        condition: service_healthy
+
+  worker:
+    <<: *host-runtime-memory
+    environment:
+      <<: *external-data-plane-environment
+      # The Container Apps Jobs consume every other queue. These need the
+      # host's sandbox socket, UNO sidecar, agent sessions or backup volume
+      # (VM_WORKER_QUEUES in scripts/deploy/containerapp_worker_topology.py). Pinned
+      # here, not in .env, so the VM worker cannot drift onto fleet queues.
+      LODGE_WORKER_QUEUES: default,agent_goals,managed_pipelines,maintenance,access_interactive
+    depends_on: !override
+      sandbox-runner:
+        condition: service_healthy
+      uno:
+        condition: service_healthy
+
+  agent-worker:
+    <<: *host-runtime-memory
+    environment: *external-data-plane-environment
+    depends_on: !override
+      sandbox-runner:
+        condition: service_healthy
+      uno:
+        condition: service_healthy
+
+  branch-worker:
+    <<: *host-runtime-memory
+    environment: *external-data-plane-environment
+    depends_on: !override {}
+
+  general-worker:
+    <<: *host-runtime-memory
+    environment: *external-data-plane-environment
+    depends_on: !override {}
+
+  summary-worker:
+    <<: *host-runtime-memory
+    environment: *external-data-plane-environment
+    depends_on: !override {}
+
+  resolution-worker:
+    <<: *host-runtime-memory
+    environment: *external-data-plane-environment
+    depends_on: !override {}
+
+  scheduler:
+    <<: *host-runtime-memory
+    environment: *external-data-plane-environment
+    depends_on: !override {}
+
+  sandbox-runner: *host-runtime-memory
+  machine-intake: *host-runtime-memory
+  uno: *host-runtime-memory
+  collabora: *host-runtime-memory
+  app-ide: *host-runtime-memory
+  app-ide-runtime: *host-runtime-memory
+  realtime: *host-runtime-memory
+  snapshotter:
+    cgroup_parent: lodge-runtime-snapshotter.slice
+  storage-init: *host-runtime-memory
+  frontend-sync: *host-runtime-memory

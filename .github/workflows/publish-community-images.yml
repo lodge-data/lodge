@@ -1,0 +1,261 @@
+name: Publish Community Images
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Extra image tag (in addition to latest and commit SHA)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-community-images-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    name: Build ${{ matrix.image }} (${{ matrix.arch }})
+    # Each architecture builds on its own hardware. Under emulation the arm64
+    # frontend install hung until GitHub's six-hour limit.
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: lodge-db
+            file: docker/postgres/Dockerfile
+            target: ""
+            arch: amd64
+            platform: linux/amd64
+          - image: lodge-db
+            file: docker/postgres/Dockerfile
+            target: ""
+            arch: arm64
+            platform: linux/arm64
+          - image: lodge-sandbox-runner
+            file: docker/sandbox-runner/Dockerfile
+            target: community
+            arch: amd64
+            platform: linux/amd64
+          - image: lodge-sandbox-runner
+            file: docker/sandbox-runner/Dockerfile
+            target: community
+            arch: arm64
+            platform: linux/arm64
+          - image: lodge-core
+            file: Dockerfile
+            target: community
+            arch: amd64
+            platform: linux/amd64
+          - image: lodge-core
+            file: Dockerfile
+            target: community
+            arch: arm64
+            platform: linux/arm64
+    steps:
+      - name: Free disk space on runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compute image coordinates
+        id: meta
+        run: |
+          OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=$(git rev-parse --short=12 HEAD)
+          echo "owner=${OWNER}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.image }} (${{ matrix.arch }})
+        uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f # v7.1.0
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: ${{ matrix.platform }}
+          push: true
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ steps.meta.outputs.owner }}/${{ matrix.image }}:sha-${{ steps.meta.outputs.short_sha }}-${{ matrix.arch }}
+          cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }}
+          cache-to: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }},mode=max
+
+  merge-manifests:
+    name: Assemble multi-arch manifests & verify Apache-2.0 boundary
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space on runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compute release tags
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          OWNER=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=$(git rev-parse --short=12 HEAD)
+          EXTRA_TAG="${INPUT_TAG}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            EXTRA_TAG="${GITHUB_REF_NAME}"
+          fi
+          if [[ -n "$EXTRA_TAG" && ! "$EXTRA_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo "Error: '${EXTRA_TAG}' is not a valid image tag." >&2
+            exit 1
+          fi
+          echo "owner=${OWNER}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "extra_tag=${EXTRA_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify both amd64 and arm64 images contain zero enterprise code in every OCI layer
+        env:
+          OWNER: ${{ steps.meta.outputs.owner }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+        run: |
+          for name in lodge-core lodge-sandbox-runner; do
+            for arch in amd64 arm64; do
+              IMAGE="${REGISTRY}/${OWNER}/${name}:sha-${SHORT_SHA}-${arch}"
+              docker pull --platform "linux/${arch}" "$IMAGE"
+              if [[ "$arch" == "amd64" ]]; then
+                docker run --rm "$IMAGE" python -c "import pathlib, sys; p = pathlib.Path('/app/backend/enterprise'); sys.exit(1 if p.exists() else 0)"
+                docker run --rm "$IMAGE" test -s /licenses/LICENSE
+              fi
+              TAR_FILE="/tmp/${name}-${arch}.tar"
+              docker save "$IMAGE" -o "$TAR_FILE"
+              python3 - "$TAR_FILE" "${name}:${arch}" <<'PY'
+          import io, sys, tarfile
+
+          tar_path, image_label = sys.argv[1], sys.argv[2]
+          layers_scanned = 0
+          offenders = []
+          with tarfile.open(tar_path, "r") as outer:
+              for m in outer.getmembers():
+                  if not m.isfile():
+                      continue
+                  if not (m.name.endswith(".tar") or m.name.startswith("blobs/sha256/")):
+                      continue
+                  raw = outer.extractfile(m)
+                  if raw is None:
+                      continue
+                  data = raw.read()
+                  try:
+                      with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as layer:
+                          names = layer.getnames()
+                          layers_scanned += 1
+                          for entry in names:
+                              norm = entry.lstrip("./")
+                              if "backend/enterprise" in norm:
+                                  offenders.append(f"{m.name}:{norm}")
+                  except tarfile.TarError:
+                      continue
+          if layers_scanned == 0:
+              print(f"ERROR: {image_label} scanned 0 OCI layers from {tar_path}; refusing to pass.", file=sys.stderr)
+              sys.exit(1)
+          if offenders:
+              print(f"ERROR: {image_label} leaks enterprise paths in OCI layers: {offenders[:10]}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified {image_label}: scanned {layers_scanned} OCI layers, zero backend/enterprise entries.")
+          PY
+              rm -f "$TAR_FILE"
+              docker rmi -f "$IMAGE" || true
+            done
+          done
+
+      - name: Create multi-arch manifests
+        env:
+          OWNER: ${{ steps.meta.outputs.owner }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          EXTRA_TAG: ${{ steps.meta.outputs.extra_tag }}
+        run: |
+          for name in lodge-db lodge-sandbox-runner lodge-core; do
+            BASE="${REGISTRY}/${OWNER}/${name}"
+            TAGS=(-t "${BASE}:latest" -t "${BASE}:sha-${SHORT_SHA}")
+            if [[ -n "$EXTRA_TAG" ]]; then
+              TAGS+=(-t "${BASE}:${EXTRA_TAG}")
+            fi
+            docker buildx imagetools create "${TAGS[@]}" \
+              "${BASE}:sha-${SHORT_SHA}-amd64" \
+              "${BASE}:sha-${SHORT_SHA}-arm64"
+          done
+
+  readme-install:
+    name: Install from the README (${{ matrix.arch }})
+    needs: merge-manifests
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # --no-build makes a missing image an error. The README command would
+      # quietly build it from source instead.
+      - name: Start the stack
+        run: docker compose -f docker-compose.core.yml up -d --no-build
+
+      - name: Wait until the API is ready
+        run: |
+          for _ in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8000/healthz/ready; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+
+      - name: Check the setup link and the web app
+        run: |
+          docker compose -f docker-compose.core.yml logs api | grep -q "First-run setup"
+          curl -fsS http://127.0.0.1:8000/ | grep -qi "<!doctype html"
+          docker compose -f docker-compose.core.yml ps
+
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          docker compose -f docker-compose.core.yml ps -a
+          docker compose -f docker-compose.core.yml logs --tail 150

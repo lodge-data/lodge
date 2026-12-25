@@ -1,0 +1,9 @@
+{
+  "chunks": 100,
+  "entities": 100000,
+  "fused_source_queries": 100,
+  "legacy_source_queries": 400,
+  "peak_rss_bytes": 326615040,
+  "sql_statements": 402,
+  "wall_seconds": 4.127039749997493
+}

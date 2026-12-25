@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "data": {
+    "outputFields": [
+      [
+        "id",
+        "firstname",
+        "lastname",
+        "email",
+        "phone"
+      ]
+    ],
+    "result": [
+      {
+        "input": {
+          "personid": 100000001
+        },
+        "data": [
+          {
+            "id": 100000001,
+            "firstName": "Person",
+            "lastName": "One",
+            "email": "person.one@example.com",
+            "phone": "(608) 555-0101",
+            "mobilePhone": "(608) 555-0102",
+            "jobTitle": "Director",
+            "companyId": 200001,
+            "companyName": "Otters Athletics"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "@lodge-labs/api-client",
+  "version": "5.0.0",
+  "description": "Generated TypeScript client for the reviewed Lodge customer API.",
+  "keywords": [
+    "lodge",
+    "api-client",
+    "openapi",
+    "typescript",
+    "sdk",
+    "data-platform",
+    "entity-resolution",
+    "ontology",
+    "ai-agents",
+    "governed-data"
+  ],
+  "homepage": "https://docs.lodgelabs.ai/api/sdks",
+  "author": "Lodge Labs, Inc. (https://lodgelabs.ai)",
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build",
+    "test:types": "tsc --noEmit --strict --lib es2020,dom --target es2020 --module commonjs tests/review-response-types.ts"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

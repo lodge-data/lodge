@@ -1,0 +1,80 @@
+{
+  "dataset": "FEBRL4 (recordlinkage.datasets.load_febrl4), 5,000 + 5,000 records",
+  "true_pairs": 5000,
+  "blocking": [
+    "exact given_name",
+    "exact surname",
+    "exact date_of_birth",
+    "exact postcode"
+  ],
+  "thresholds": {
+    "match": 0.99,
+    "non_match": 0.01
+  },
+  "environment": {
+    "python": "3.12.13",
+    "machine": "x86_64",
+    "lodge_linkage": "0.1.0",
+    "splink": "4.0.17"
+  },
+  "results": {
+    "lodge_linkage": {
+      "seconds": 2.6,
+      "candidate_pairs": 185046,
+      "true_pairs_in_candidates": 4991,
+      "match_tail": {
+        "predicted": 4980,
+        "true_positives": 4980,
+        "false_positives": 0,
+        "precision": 1.0,
+        "recall": 0.996,
+        "f1": 0.998
+      },
+      "non_match_tail": {
+        "decided": 179858,
+        "true_matches_wrongly_rejected": 0
+      },
+      "undecided": {
+        "pairs": 208,
+        "true_matches": 11
+      },
+      "single_threshold_0_5": {
+        "predicted": 4992,
+        "true_positives": 4990,
+        "false_positives": 2,
+        "precision": 0.9996,
+        "recall": 0.998,
+        "f1": 0.9988
+      }
+    },
+    "splink": {
+      "seconds": 3.5,
+      "candidate_pairs": 185046,
+      "true_pairs_in_candidates": 4991,
+      "match_tail": {
+        "predicted": 4990,
+        "true_positives": 4990,
+        "false_positives": 0,
+        "precision": 1.0,
+        "recall": 0.998,
+        "f1": 0.999
+      },
+      "non_match_tail": {
+        "decided": 180052,
+        "true_matches_wrongly_rejected": 0
+      },
+      "undecided": {
+        "pairs": 4,
+        "true_matches": 1
+      },
+      "single_threshold_0_5": {
+        "predicted": 4992,
+        "true_positives": 4991,
+        "false_positives": 1,
+        "precision": 0.9998,
+        "recall": 0.9982,
+        "f1": 0.999
+      }
+    }
+  }
+}

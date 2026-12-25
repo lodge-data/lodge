@@ -1,0 +1,5 @@
+{"results": [
+  {"id": "101", "properties": {"createdate": "2026-09-01T12:00:00.000Z", "email": "jordan@example.com", "hs_object_id": "101", "lastmodifieddate": "2026-10-01T09:30:00.000Z"}, "createdAt": "2026-09-01T12:00:00.000Z", "updatedAt": "2026-10-01T09:30:00.000Z", "archived": false,
+   "associations": {"companies": {"results": [{"id": "501", "type": "contact_to_company"}, {"id": "501", "type": "contact_to_company_unlabeled"}], "paging": {"next": {"after": "MTAx", "link": "https://api.hubapi.com/crm/v4/objects/contacts/101/associations/companies?after=MTAx"}}}}},
+  {"id": "102", "properties": {"createdate": "2026-09-02T12:00:00.000Z", "email": "casey@example.com", "hs_object_id": "102", "lastmodifieddate": "2026-10-02T09:30:00.000Z"}, "createdAt": "2026-09-02T12:00:00.000Z", "updatedAt": "2026-10-02T09:30:00.000Z", "archived": false}
+], "paging": {"next": {"after": "103", "link": "https://api.hubapi.com/crm/v3/objects/contacts?after=103"}}}

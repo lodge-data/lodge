@@ -1,0 +1,1256 @@
+# Explicit project name so the compose-managed network and volumes are
+# named `lodge_*` regardless of what the on-disk repo directory is
+# called. The default project name is the directory name, which is
+# still `expiscor` for now — pinning it here decouples the runtime
+# topology from the filesystem layout.
+name: lodge
+
+# Container logs. Every service declares a `logging` block, because without
+# one the app VM keeps a json-file log that never rotates (nginx reached 1 GB
+# in a month); backend/tests/unit/admin/test_compose_runtime_env.py enforces it.
+#
+# Rotated only: kept on the VM, bounded, rotated files gzipped. Not shipped.
+x-rotated-logging: &rotated-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "4"
+    compress: "true"
+
+# Shipped: Azure Monitor Agent on the app VM tails every container's json-file
+# log into the lodge-logs workspace (infra/azure/container-logs). Docker names
+# log files by container ID, which changes on every deploy, so the `tag`
+# attribute carries the container name into each line; the DCR keeps only
+# tagged lines, so a `tag` anywhere else starts billed ingestion. Uncompressed,
+# so a lagging agent can still read a just-rotated file.
+x-shipped-logging: &shipped-logging
+  driver: json-file
+  options:
+    tag: "{{.Name}}"
+    max-size: "50m"
+    max-file: "4"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+      args:
+        VITE_LODGE_DOCS_URL: ${VITE_LODGE_DOCS_URL:-https://docs.lodgelabs.ai}
+        POSTHOG_PUBLIC_PROJECT: ${VITE_POSTHOG_KEY:-}
+    image: ${LODGE_BACKEND_IMAGE:-lodge-api}
+    logging: *shipped-logging
+    # No container_name: the api runs as MULTIPLE replicas (below), so address
+    # it as `docker compose exec api ...` (docs/operations/zero-downtime-deploys.md §5).
+    # SIGTERM drains in-flight work; Docker's 10s default SIGKILLs
+    # mid-request/mid-job. See docs/zero-downtime-deploys.md.
+    stop_grace_period: 120s
+    # SINGLE-process uvicorn per replica, scaled horizontally. This is a
+    # zero-downtime requirement, not a tuning choice: with --workers >1 the
+    # supervisor keeps the listening socket bound while children drain, so
+    # during a deploy's 120s drain the kernel accepts new connections into a
+    # backlog nobody serves — clients hang instead of failing over (observed
+    # live as 8s+ request stalls on every merge). A single-process server
+    # closes its listener at shutdown start, giving nginx an instant RST to
+    # retry against the other replica. Scale capacity with
+    # LODGE_API_REPLICAS, never with workers-per-replica.
+    # (LODGE_API_WORKERS_PER_REPLICA deliberately replaces the old
+    # LODGE_API_WORKERS variable so stale .env values cannot re-multiply
+    # capacity per replica.)
+    command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "${LODGE_API_WORKERS_PER_REPLICA:-1}", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]
+    deploy:
+      replicas: ${LODGE_API_REPLICAS:-2}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_REALTIME_SERVICE_TOKEN=${LODGE_REALTIME_SERVICE_TOKEN:-}
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      # Populated only during the one-time broker cutover. Keeping the value in
+      # Compose avoids exposing the managed Redis credential in process args.
+      - LODGE_REDIS_MIGRATION_TARGET_URL=${LODGE_REDIS_MIGRATION_TARGET_URL:-}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      # Bearer shared with the UNO sidecar (the api + worker call it
+      # for surgical docx edits via the agent tool). Same value the
+      # uno container itself reads; the api echoes it as
+      # ``Authorization: Bearer <token>`` on every request.
+      - LODGE_UNO_TOKEN=${LODGE_UNO_TOKEN:-localdev-uno-token}
+      - LODGE_UNO_URL=${LODGE_UNO_URL:-http://uno:9100}
+      - LODGE_OPENSEARCH_URL=${LODGE_OPENSEARCH_URL:-http://opensearch:9200}
+      - LODGE_OPENSEARCH_ENABLED=${LODGE_OPENSEARCH_ENABLED:-false}
+      - LODGE_SANDBOX_RUNNER_SOCKET=/run/lodge-sandbox/sandbox.sock
+      - LODGE_SANDBOX_RUNNER_JOBS_DIR=/sandbox-jobs
+      - LODGE_AGENT_SESSION_ROOT=/agent-sessions
+      - LODGE_REALTIME_HOCUSPOCUS_WS_URL=${LODGE_REALTIME_HOCUSPOCUS_WS_URL:-ws://localhost:1234}
+      - LODGE_REALTIME_HOCUSPOCUS_HEALTH_URL=${LODGE_REALTIME_HOCUSPOCUS_HEALTH_URL:-http://realtime:1234/health}
+      - LODGE_APP_IDE_SHARED_ROOT=/app-ide-sessions
+      - LODGE_APP_IDE_PUBLIC_ORIGIN=${LODGE_APP_IDE_PUBLIC_ORIGIN:-}
+    volumes:
+      - backupdata:/backups
+      # Original document blobs (PDFs, uploaded files) the worker
+      # writes during ingest and the api streams back via
+      # GET /documents/{id}/original. MUST be a named volume that's
+      # ALSO mounted on the worker — without sharing, the worker
+      # writes blobs the api can never read, and every "original"
+      # download 404s. The default object_storage_local_root resolves
+      # to /app/data via Settings.storage_root.
+      - documentdata:/app/data
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+      - agent_sessions:/agent-sessions
+      - app_ide_sessions:/app-ide-sessions
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+    networks:
+      - edge
+      - internal
+      - metrics
+    # A runaway request is contained to this replica. Nginx does not replay
+    # an interrupted request to the rest of the serving generation.
+    mem_limit: 2g
+    memswap_limit: 2g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  app-ide:
+    logging: *rotated-logging
+    build:
+      context: .
+      dockerfile: docker/app-ide/Dockerfile
+    image: ${LODGE_APP_IDE_IMAGE:-lodge-app-ide}
+    container_name: lodge-app-ide
+    environment:
+      - LODGE_APP_IDE_SHARED_ROOT=/app-ide-sessions
+      - LODGE_APP_IDE_PUBLIC_ORIGIN=${LODGE_APP_IDE_PUBLIC_ORIGIN:-}
+      - LODGE_APP_IDE_PARENT_ORIGIN=${LODGE_FRONTEND_URL:-}
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - app_ide_sessions:/app-ide-sessions
+    networks:
+      - app_ide_gateway
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    cpus: 1.0
+    depends_on:
+      app-ide-runtime:
+        condition: service_healthy
+
+  app-ide-runtime:
+    logging: *rotated-logging
+    build:
+      context: .
+      dockerfile: docker/app-ide/Dockerfile
+    image: ${LODGE_APP_IDE_IMAGE:-lodge-app-ide}
+    container_name: lodge-app-ide-runtime
+    command: ["python", "-m", "backend.app_ide_runtime.runtime_service"]
+    environment:
+      - LODGE_APP_IDE_SHARED_ROOT=/app-ide-sessions
+      - LODGE_APP_IDE_MAX_SESSIONS=${LODGE_APP_IDE_MAX_SESSIONS:-8}
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - app_ide_sessions:/app-ide-sessions
+    network_mode: "none"
+    restart: unless-stopped
+    read_only: true
+    user: "0:0"
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    cap_add: [SYS_ADMIN, NET_ADMIN, CHOWN, FOWNER, DAC_OVERRIDE, SETUID, SETGID, SETPCAP]
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - no-new-privileges:true
+    pids_limit: 256
+    # memswap_limit matches mem_limit so the cap fails fast instead of
+    # paging onto the host swapfile; see the worker service for why.
+    mem_limit: 3g
+    memswap_limit: 3g
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,socket; s=socket.socket(socket.AF_UNIX); s.connect('/app-ide-sessions/.runtime-control.sock'); s.sendall(b'{\"action\":\"health\"}\\n'); assert json.loads(s.recv(4096))['ok']"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+  storage-init:
+    logging: *rotated-logging
+    image: alpine:3.20
+    container_name: lodge-storage-init
+    user: root
+    command: ["sh", "-c", "chown -R 1000:1000 /app/data && chown 1000:1000 /agent-sessions"]
+    volumes:
+      - documentdata:/app/data
+      - agent_sessions:/agent-sessions
+    restart: "no"
+
+  uno:
+    logging: *rotated-logging
+    # Sibling container running headless LibreOffice behind a tiny
+    # FastAPI app on :9100. Called only by the api + worker over the
+    # internal Docker network — never reachable from the browser. Holds
+    # no Lodge credentials; bearer-token auth via LODGE_UNO_TOKEN proves
+    # "this request came from our own infrastructure". Powers docx
+    # format conversion, plaintext extraction (for the search-indexing
+    # pipeline), and the agent's surgical document edits (find/replace,
+    # append-paragraph, insert-comment). Single soffice process per
+    # container; scale by adding replicas, not by relaxing the bridge
+    # lock — UNO's service manager is not thread-safe for concurrent
+    # document opens.
+    build:
+      context: .
+      dockerfile: docker/uno/Dockerfile
+    image: ${LODGE_UNO_IMAGE:-lodge-uno}
+    container_name: lodge-uno
+    # NO env_file — the UNO
+    # sidecar must not see LODGE_DATABASE_URL, OIDC secrets, LLM API
+    # keys, or any other api-container credential.
+    environment:
+      - LODGE_UNO_TOKEN=${LODGE_UNO_TOKEN:-localdev-uno-token}
+      - LODGE_UNO_ALLOW_DEV_TOKEN=${LODGE_UNO_ALLOW_DEV_TOKEN:-1}
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    networks:
+      - internal
+    restart: unless-stopped
+    # Defense-in-depth hardening: drop all Linux capabilities the
+    # sidecar doesn't need (uvicorn + soffice only need to listen on
+    # TCP and read/write tempfiles, both unprivileged) and disallow
+    # setuid/setgid escalation. A LibreOffice RCE landing here still
+    # can't `mount`, change kernel params, or escalate.
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # soffice spawns short-lived subprocesses during document
+    # operations; the default 64 MB shm is enough for typical docx
+    # but larger documents (embedded images, many tables) can hit
+    # the cap and surface as opaque "I/O error" responses.
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9100/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Longer start_period than other services: cold soffice first-
+      # boot initializes a user profile, which can take 10-20s before
+      # the UNO socket accepts connections.
+      start_period: 60s
+
+  collabora:
+    logging: *rotated-logging
+    # Collabora Online Development Edition: the upstream LibreOffice-
+    # powered WOPI client that renders the document-editing iframe.
+    # Browser ↔ Collabora over WebSocket via nginx /collabora/*; Collabora
+    # ↔ Lodge (file fetch + save callbacks) via WOPI over HTTP to /wopi/*.
+    # Image is pinned to a specific tag (never :latest) per Collabora's
+    # own recommendation — minor versions periodically break the WOPI
+    # client/host contract and we want upgrades to be deliberate.
+    build:
+      context: ./docker/collabora
+    image: ${LODGE_COLLABORA_IMAGE:-lodge-collabora:local}
+    container_name: lodge-collabora
+    # NO env_file — same secret-isolation posture as the UNO sidecar.
+    # Collabora does not need DB credentials, OIDC secrets, or LLM keys.
+    environment:
+      # The host(s) Collabora will accept WOPI source URLs from. Set
+      # to your public Lodge URL in production (e.g. https://lodge.example.com).
+      # Localhost default works for the in-container hosting/discovery
+      # smoke test; integration with a real WOPI host comes in iter 3.
+      - aliasgroup1=${LODGE_COLLABORA_HOST_ALIAS:-https://localhost:443}
+      # Server-to-server JWT shared with Lodge (iter 3 will mint these
+      # tokens). Required for Collabora to validate incoming WOPI
+      # session links signed by the Lodge api.
+      - JWT_SECRET=${LODGE_COLLABORA_JWT_SECRET:-localdev-collabora-jwt-secret-not-for-production}
+      # extra_params: passed through to coolwsd as command-line --o:
+      # overrides.
+      #   - ssl.enable=false / ssl.termination=true: TLS is terminated
+      #     at nginx; Collabora trusts the X-Forwarded-Proto header
+      #     for its https-vs-http link generation.
+      #   - net.frame_ancestors='self': only Lodge's own origin can
+      #     iframe Collabora (clickjacking defense, layered on top
+      #     of nginx's X-Frame-Options).
+      #   - admin_console.enable=false: critical — Collabora's admin
+      #     console (at /browser/dist/admin/...) ships enabled by
+      #     default with a random password. Because nginx proxies the
+      #     full /collabora/* tree we'd otherwise expose the console
+      #     publicly. Disabling at coolwsd makes the route 404 even
+      #     if a future nginx config change accidentally widens reach.
+      #   - logging.level=warning: silence trace-level chatter; this
+      #     image's default is verbose.
+      #   - net.service_root=/collabora: tells coolwsd it's mounted at
+      #     the ``/collabora`` path prefix. coolwsd then both expects
+      #     incoming requests at ``/collabora/...`` and generates all
+      #     client-facing URLs in cool.html with the prefix
+      #     (``/collabora/browser/.../bundle.css``). Without this,
+      #     cool.html's asset requests went to the SPA fallback and
+      #     returned ``index.html`` with a ``text/html`` MIME, blanking
+      #     the editor.
+      #     An alternative pattern uses the per-request
+      #     ``net.proxy_prefix=true`` + ``ProxyPrefix`` header pattern,
+      #     but coolwsd hardcodes that ProxyPrefix is only honored from
+      #     loopback (``ProxyPrefix request from non-local socket`` 400).
+      #     nginx → coolwsd traffic crosses the docker bridge from
+      #     172.18.x.x, so the header was always rejected. service_root
+      #     is the static-config equivalent that doesn't trip that check.
+      #     Required nginx companion change: drop the ``rewrite ^/collabora/``
+      #     in the /collabora/ location so the prefix reaches coolwsd.
+      - extra_params=--o:ssl.enable=false --o:ssl.termination=true --o:net.frame_ancestors='self' --o:admin_console.enable=false --o:logging.level=warning --o:net.service_root=/collabora
+      # Disable Collabora's anonymous telemetry. Operators on closed
+      # networks can't reach it anyway, but this prevents log noise.
+      - DONT_GEN_SSL_CERT=true
+    # Hardening notes — these are subtler than the uno sidecar because
+    # Collabora's coolforkit-caps sandbox uses setuid escalation to set
+    # up per-document chroots before dropping privs into them:
+    #
+    # - cap_drop: ALL would strip CAP_SYS_CHROOT/SETUID/FOWNER that
+    #   coolforkit needs. Docker's default cap set already drops the
+    #   dangerous ones (SYS_ADMIN, NET_ADMIN, SYS_MODULE) while keeping
+    #   what coolforkit needs, so we leave the default intact.
+    # - cap_add: [MKNOD] matches the upstream Collabora docker
+    #   recommendation; the per-doc chroots need to create /dev/null.
+    # - security_opt: no-new-privileges:true BREAKS coolforkit-caps
+    #   because the setuid binary can no longer briefly escalate to
+    #   set up the sandbox. We accept this trade — the brief setuid
+    #   is the foundation of the per-doc isolation that follows.
+    #
+    # The threat model that survives:
+    #   * the lodge_internal Docker network blocks external reach
+    #   * nginx /collabora/* CSP locks down what the iframe can do
+    #   * Collabora's own per-doc chroots isolate render workers
+    #     from each other and from the host
+    cap_add: [MKNOD]
+    networks:
+      edge:
+        aliases: [collabora-edge]
+      internal: {}
+    # Renders arbitrary user documents, so its ceiling is set by whatever a
+    # member uploads. Idles at ~1.15GB; 3g leaves room for a large document
+    # without letting one render claim the host's page cache. See the
+    # worker's mem_limit for why memswap_limit must match.
+    mem_limit: ${LODGE_COLLABORA_MEM_LIMIT:-3g}
+    memswap_limit: ${LODGE_COLLABORA_MEM_LIMIT:-3g}
+    restart: unless-stopped
+    healthcheck:
+      # /hosting/discovery is the standard WOPI client discovery endpoint
+      # — it returns the XML that a WOPI host (Lodge) parses to learn
+      # which file extensions Collabora can edit. If this responds, the
+      # whole stack is up.
+      # The upstream collabora/code image ships curl but not wget, so the
+      # earlier wget-based check failed silently with "wget: not found"
+      # and reported the container unhealthy even when CODE was serving.
+      # Path includes the ``/collabora/`` prefix because coolwsd is
+      # configured with ``--o:net.service_root=/collabora`` (see extra_params
+      # above) and rejects requests without it as
+      # ``The request does not start with prefix: /collabora``.
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9980/collabora/hosting/discovery >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Collabora boots a bunch of LibreOffice core services on first
+      # start (font cache, language pack init, etc.). Give it room.
+      start_period: 60s
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-worker}
+    logging: *shipped-logging
+    container_name: lodge-worker
+    # SIGTERM drains in-flight work; Docker's 10s default SIGKILLs
+    # mid-request/mid-job. See docs/zero-downtime-deploys.md.
+    stop_grace_period: 300s
+    command: ["python", "-m", "backend.worker_supervisor"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_WORKER_PROCESSES=${LODGE_WORKER_PROCESSES:-2}
+      - LODGE_WORKER_THREADS=${LODGE_WORKER_THREADS:-4}
+      - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
+      - LODGE_WORKER_QUEUES=${LODGE_WORKER_QUEUES:-}
+      - LODGE_WORKER_DATABASE_POOL_SIZE=${LODGE_WORKER_DATABASE_POOL_SIZE:-4}
+      - LODGE_WORKER_DATABASE_MAX_OVERFLOW=${LODGE_WORKER_DATABASE_MAX_OVERFLOW:-2}
+      - LODGE_WORKER_VECTOR_POOL_MIN_SIZE=${LODGE_WORKER_VECTOR_POOL_MIN_SIZE:-1}
+      - LODGE_WORKER_VECTOR_POOL_MAX_SIZE=${LODGE_WORKER_VECTOR_POOL_MAX_SIZE:-1}
+      - LODGE_WORKER_HEARTBEAT_POOL_SIZE=${LODGE_WORKER_HEARTBEAT_POOL_SIZE:-1}
+      - LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW=${LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW:-1}
+      - LODGE_WORKER_PROGRESS_POOL_SIZE=${LODGE_WORKER_PROGRESS_POOL_SIZE:-1}
+      - LODGE_WORKER_PROGRESS_MAX_OVERFLOW=${LODGE_WORKER_PROGRESS_MAX_OVERFLOW:-1}
+      - LODGE_WORKER_DATABASE_CONNECTION_BUDGET=${LODGE_WORKER_DATABASE_CONNECTION_BUDGET:-50}
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_OPENSEARCH_URL=${LODGE_OPENSEARCH_URL:-http://opensearch:9200}
+      - LODGE_OPENSEARCH_ENABLED=${LODGE_OPENSEARCH_ENABLED:-false}
+      - LODGE_SANDBOX_RUNNER_SOCKET=/run/lodge-sandbox/sandbox.sock
+      - LODGE_SANDBOX_RUNNER_JOBS_DIR=/sandbox-jobs
+      - LODGE_AGENT_SESSION_ROOT=/agent-sessions
+      # UNO sidecar credentials so worker-side tasks (e.g. the reextract
+      # job that runs after WOPI saves to refresh materialized_text)
+      # can call the sidecar from the same shared internal Docker
+      # network the api uses.
+      - LODGE_UNO_TOKEN=${LODGE_UNO_TOKEN:-localdev-uno-token}
+      - LODGE_UNO_URL=${LODGE_UNO_URL:-http://uno:9100}
+    volumes:
+      # Scheduled backup tasks run in the worker. Share the durable backup
+      # volume with the api so completed dumps appear in the admin UI and
+      # survive worker replacement.
+      - backupdata:/backups
+      - worker_owners:/worker-owners
+      # Shared blob store with the api — see the api service's
+      # documentdata mount for the rationale. Worker writes
+      # original PDFs / uploads here during ingest, api reads
+      # them on GET /documents/{id}/original.
+      - documentdata:/app/data
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+      - agent_sessions:/agent-sessions
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+    networks:
+      - internal
+    # Blast-radius bound, not a tuning knob. A single very large
+    # materialization can allocate its way through the host's RAM. The kernel
+    # then evicts the page cache, every process re-reads its code from disk,
+    # and the whole host stalls on disk bandwidth.
+    #
+    # An unbounded worker turns one oversized job into a whole-box outage.
+    # With a cap, the cgroup OOM-killer takes the offending worker PROCESS
+    # and the host keeps its page cache. Dramatiq does not respawn a dead
+    # worker process: backend.worker_supervisor stops the whole group and the
+    # container restarts, interrupting every in-flight job in it.
+    # 4G leaves headroom over an idle worker, but note
+    # LODGE_WORKER_PROCESSES=2 x LODGE_WORKER_THREADS=4 share it: up to 8
+    # concurrent jobs, ~512MB each on average. The OOM killer takes the
+    # largest-RSS process.
+    #
+    # memswap_limit MUST equal mem_limit. Docker defaults memory-swap to 2x
+    # memory, i.e. an equal swap allowance, and swap usually shares a disk
+    # with everything else. Without this line the cap does not fail fast; it
+    # pages anon memory onto that disk and stalls the host. Equal
+    # values disable swap for the cgroup.
+    mem_limit: ${LODGE_WORKER_MEM_LIMIT:-4g}
+    memswap_limit: ${LODGE_WORKER_MEM_LIMIT:-4g}
+    restart: unless-stopped
+
+  # Dedicated consumer for the ``agent_tasks`` queue (managed-pipeline
+  # agent-run nodes). Separate from ``worker`` because one agent loop
+  # legitimately runs for hours: on a shared thread pool a burst of parallel
+  # agent nodes would park every short message (pipeline advances, goals,
+  # maintenance) behind hours-long generations. One process with many
+  # threads, because agent loops spend nearly all their time awaiting the
+  # LLM provider; raise LODGE_AGENT_WORKER_THREADS for wider fan-out. The
+  # main worker's explicit LODGE_WORKER_QUEUES list must NOT gain
+  # ``agent_tasks``; this service is its only intended consumer in prod.
+  agent-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-worker}
+    logging: *shipped-logging
+    container_name: lodge-agent-worker
+    # SIGTERM triggers the actor's Shutdown handler, which re-queues each
+    # in-flight node without consuming retry budget; give those handlers
+    # room to commit before SIGKILL.
+    stop_grace_period: 300s
+    command: ["python", "-m", "backend.worker_supervisor"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_WORKER_PROCESSES=${LODGE_AGENT_WORKER_PROCESSES:-1}
+      - LODGE_WORKER_THREADS=${LODGE_AGENT_WORKER_THREADS:-8}
+      - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
+      # Hardcoded on purpose: a .env LODGE_WORKER_QUEUES override targets the
+      # main worker and must not repoint this service away from its queue.
+      - LODGE_WORKER_QUEUES=agent_tasks
+      # Every concurrent agent loop holds a session for its whole run, so the
+      # pool is sized to the thread count (not the main worker's short-job
+      # sizing).
+      - LODGE_WORKER_DATABASE_POOL_SIZE=${LODGE_AGENT_WORKER_DATABASE_POOL_SIZE:-8}
+      - LODGE_WORKER_DATABASE_MAX_OVERFLOW=${LODGE_AGENT_WORKER_DATABASE_MAX_OVERFLOW:-4}
+      - LODGE_WORKER_VECTOR_POOL_MIN_SIZE=${LODGE_WORKER_VECTOR_POOL_MIN_SIZE:-1}
+      - LODGE_WORKER_VECTOR_POOL_MAX_SIZE=${LODGE_WORKER_VECTOR_POOL_MAX_SIZE:-1}
+      - LODGE_WORKER_HEARTBEAT_POOL_SIZE=${LODGE_WORKER_HEARTBEAT_POOL_SIZE:-1}
+      - LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW=${LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW:-1}
+      - LODGE_WORKER_PROGRESS_POOL_SIZE=${LODGE_WORKER_PROGRESS_POOL_SIZE:-1}
+      - LODGE_WORKER_PROGRESS_MAX_OVERFLOW=${LODGE_WORKER_PROGRESS_MAX_OVERFLOW:-1}
+      - LODGE_WORKER_DATABASE_CONNECTION_BUDGET=${LODGE_WORKER_DATABASE_CONNECTION_BUDGET:-50}
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_OPENSEARCH_URL=${LODGE_OPENSEARCH_URL:-http://opensearch:9200}
+      - LODGE_OPENSEARCH_ENABLED=${LODGE_OPENSEARCH_ENABLED:-false}
+      - LODGE_SANDBOX_RUNNER_SOCKET=/run/lodge-sandbox/sandbox.sock
+      - LODGE_SANDBOX_RUNNER_JOBS_DIR=/sandbox-jobs
+      - LODGE_AGENT_SESSION_ROOT=/agent-sessions
+      # Agent loops render docx deliverables through the UNO sidecar and
+      # run_python through the shared sandbox runner, same as the api/worker.
+      - LODGE_UNO_TOKEN=${LODGE_UNO_TOKEN:-localdev-uno-token}
+      - LODGE_UNO_URL=${LODGE_UNO_URL:-http://uno:9100}
+    volumes:
+      # Same shared blob store as api/worker: agent deliverables written here
+      # must be readable by GET /documents/{id}/original.
+      - documentdata:/app/data
+      - worker_owners:/worker-owners
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+      - agent_sessions:/agent-sessions
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+    networks:
+      - internal
+    # Same blast-radius bound and swap rule as ``worker`` (see that service's
+    # comment): agent loops are provider-bound and light on memory, but a
+    # runaway run_python or export must OOM the worker process, not the host.
+    mem_limit: ${LODGE_AGENT_WORKER_MEM_LIMIT:-4g}
+    memswap_limit: ${LODGE_AGENT_WORKER_MEM_LIMIT:-4g}
+    restart: unless-stopped
+
+  # Dedicated consumer for the ``branch_runs`` queue: branch stage, commit,
+  # merge, delete and readiness refresh. An operator waits on each one, so it
+  # runs on the always-on VM instead of the scale-to-zero general Jobs, whose
+  # container start alone took 45-90 s. Separate from ``worker`` because a
+  # merge can run for hours: on the shared pool a few would park pipeline
+  # advances behind them, and a deploy holds a service with a non-resumable
+  # merge on its previous release, which must never be the pipeline worker.
+  branch-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-worker}
+    logging: *shipped-logging
+    container_name: lodge-branch-worker
+    # A merge's Shutdown handler hands its run back; give it room to commit.
+    stop_grace_period: 300s
+    command: ["python", "-m", "backend.worker_supervisor"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_WORKER_PROCESSES=1
+      - LODGE_WORKER_THREADS=${LODGE_BRANCH_WORKER_THREADS:-4}
+      - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
+      # Hardcoded on purpose: a .env LODGE_WORKER_QUEUES override targets the
+      # main worker and must not repoint this service away from its queue.
+      - LODGE_WORKER_QUEUES=branch_runs
+      - LODGE_WORKER_DATABASE_POOL_SIZE=${LODGE_BRANCH_WORKER_DATABASE_POOL_SIZE:-4}
+      - LODGE_WORKER_DATABASE_MAX_OVERFLOW=${LODGE_BRANCH_WORKER_DATABASE_MAX_OVERFLOW:-2}
+      - LODGE_WORKER_VECTOR_POOL_MIN_SIZE=${LODGE_WORKER_VECTOR_POOL_MIN_SIZE:-1}
+      - LODGE_WORKER_VECTOR_POOL_MAX_SIZE=${LODGE_WORKER_VECTOR_POOL_MAX_SIZE:-1}
+      - LODGE_WORKER_HEARTBEAT_POOL_SIZE=${LODGE_WORKER_HEARTBEAT_POOL_SIZE:-1}
+      - LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW=${LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW:-1}
+      - LODGE_WORKER_PROGRESS_POOL_SIZE=${LODGE_WORKER_PROGRESS_POOL_SIZE:-1}
+      - LODGE_WORKER_PROGRESS_MAX_OVERFLOW=${LODGE_WORKER_PROGRESS_MAX_OVERFLOW:-1}
+      - LODGE_WORKER_DATABASE_CONNECTION_BUDGET=${LODGE_WORKER_DATABASE_CONNECTION_BUDGET:-50}
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_OPENSEARCH_URL=${LODGE_OPENSEARCH_URL:-http://opensearch:9200}
+      - LODGE_OPENSEARCH_ENABLED=${LODGE_OPENSEARCH_ENABLED:-false}
+    volumes:
+      # Same shared blob store as api/worker for local object storage.
+      - documentdata:/app/data
+      - worker_owners:/worker-owners
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    # Same blast-radius bound and swap rule as ``worker`` (see that service's
+    # comment): one oversized merge must OOM this process, not the host.
+    mem_limit: ${LODGE_BRANCH_WORKER_MEM_LIMIT:-4g}
+    memswap_limit: ${LODGE_BRANCH_WORKER_MEM_LIMIT:-4g}
+    restart: unless-stopped
+
+  # Standing consumer for the general background queues on the production VM so
+  # frequent/steady deliveries run without ACA Job cold starts or active-rate
+  # idle tails. ``lodge-general-jobs`` remains as a burst Job when backlog
+  # exceeds this consumer's eight threads.
+  general-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-worker}
+    logging: *shipped-logging
+    container_name: lodge-general-worker
+    stop_grace_period: 300s
+    command: ["python", "-m", "backend.worker_supervisor"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_WORKER_PROCESSES=1
+      - LODGE_WORKER_THREADS=${LODGE_GENERAL_WORKER_THREADS:-8}
+      - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
+      - LODGE_WORKER_QUEUES=asset_graph,background,connectors,modeling,ontology_extraction,ontology_facets
+      - LODGE_WORKER_DATABASE_POOL_SIZE=${LODGE_GENERAL_WORKER_DATABASE_POOL_SIZE:-9}
+      - LODGE_WORKER_DATABASE_MAX_OVERFLOW=0
+      - LODGE_WORKER_CONTROL_POOL_SIZE=${LODGE_GENERAL_WORKER_CONTROL_POOL_SIZE:-4}
+      - LODGE_WORKER_CONTROL_MAX_OVERFLOW=0
+      - LODGE_WORKER_VECTOR_POOL_MIN_SIZE=0
+      - LODGE_WORKER_VECTOR_POOL_MAX_SIZE=1
+      - LODGE_WORKER_HEARTBEAT_POOL_SIZE=1
+      - LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW=0
+      - LODGE_WORKER_PROGRESS_POOL_SIZE=1
+      - LODGE_WORKER_PROGRESS_MAX_OVERFLOW=0
+      - LODGE_WORKER_DATABASE_CONNECTION_BUDGET=35
+      - LODGE_WORKER_VCPUS=0.5
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_OPENSEARCH_URL=${LODGE_OPENSEARCH_URL:-http://opensearch:9200}
+      - LODGE_OPENSEARCH_ENABLED=${LODGE_OPENSEARCH_ENABLED:-false}
+    volumes:
+      - documentdata:/app/data
+      - worker_owners:/worker-owners
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    mem_limit: ${LODGE_GENERAL_WORKER_MEM_LIMIT:-6g}
+    memswap_limit: ${LODGE_GENERAL_WORKER_MEM_LIMIT:-6g}
+    restart: unless-stopped
+
+  # Standing consumer for ``ontology_summary`` on the VM, replacing the mostly
+  # idle always-on ACA summary container.
+  summary-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-worker}
+    logging: *shipped-logging
+    container_name: lodge-summary-worker
+    stop_grace_period: 300s
+    command: ["python", "-m", "backend.worker_supervisor"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_WORKER_PROCESSES=1
+      - LODGE_WORKER_THREADS=1
+      - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
+      - LODGE_WORKER_QUEUES=ontology_summary
+      - LODGE_WORKER_DATABASE_POOL_SIZE=2
+      - LODGE_WORKER_DATABASE_MAX_OVERFLOW=0
+      - LODGE_WORKER_SYSTEM_DATABASE_POOL_SIZE=2
+      - LODGE_WORKER_CONTROL_POOL_SIZE=1
+      - LODGE_WORKER_CONTROL_MAX_OVERFLOW=0
+      - LODGE_WORKER_VECTOR_POOL_MIN_SIZE=0
+      - LODGE_WORKER_VECTOR_POOL_MAX_SIZE=1
+      - LODGE_WORKER_HEARTBEAT_POOL_SIZE=1
+      - LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW=0
+      - LODGE_WORKER_PROGRESS_POOL_SIZE=1
+      - LODGE_WORKER_PROGRESS_MAX_OVERFLOW=0
+      - LODGE_WORKER_DATABASE_CONNECTION_BUDGET=11
+      - LODGE_WORKER_VCPUS=1
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_OPENSEARCH_URL=${LODGE_OPENSEARCH_URL:-http://opensearch:9200}
+      - LODGE_OPENSEARCH_ENABLED=${LODGE_OPENSEARCH_ENABLED:-false}
+    volumes:
+      - documentdata:/app/data
+      - worker_owners:/worker-owners
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    mem_limit: ${LODGE_SUMMARY_WORKER_MEM_LIMIT:-2g}
+    memswap_limit: ${LODGE_SUMMARY_WORKER_MEM_LIMIT:-2g}
+    restart: unless-stopped
+
+  # Standing consumer for ``entity_resolution`` on the VM, picking up runs in
+  # under a second while ``lodge-resolution-jobs`` absorbs a concurrent second.
+  resolution-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-worker}
+    logging: *shipped-logging
+    container_name: lodge-resolution-worker
+    stop_grace_period: 300s
+    command: ["python", "-m", "backend.worker_supervisor"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_WORKER_PROCESSES=1
+      - LODGE_WORKER_THREADS=1
+      - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
+      - LODGE_WORKER_QUEUES=entity_resolution
+      - LODGE_WORKER_DATABASE_POOL_SIZE=3
+      - LODGE_WORKER_DATABASE_MAX_OVERFLOW=0
+      - LODGE_WORKER_CONTROL_POOL_SIZE=1
+      - LODGE_WORKER_CONTROL_MAX_OVERFLOW=0
+      - LODGE_WORKER_VECTOR_POOL_MIN_SIZE=0
+      - LODGE_WORKER_VECTOR_POOL_MAX_SIZE=1
+      - LODGE_WORKER_HEARTBEAT_POOL_SIZE=1
+      - LODGE_WORKER_HEARTBEAT_MAX_OVERFLOW=0
+      - LODGE_WORKER_PROGRESS_POOL_SIZE=1
+      - LODGE_WORKER_PROGRESS_MAX_OVERFLOW=0
+      - LODGE_WORKER_DATABASE_CONNECTION_BUDGET=13
+      - LODGE_WORKER_VCPUS=1
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_OPENSEARCH_URL=${LODGE_OPENSEARCH_URL:-http://opensearch:9200}
+      - LODGE_OPENSEARCH_ENABLED=${LODGE_OPENSEARCH_ENABLED:-false}
+    volumes:
+      - documentdata:/app/data
+      - worker_owners:/worker-owners
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    mem_limit: ${LODGE_RESOLUTION_WORKER_MEM_LIMIT:-2g}
+    memswap_limit: ${LODGE_RESOLUTION_WORKER_MEM_LIMIT:-2g}
+    restart: unless-stopped
+
+  snapshotter:
+    logging: *rotated-logging
+    build:
+      context: docker/snapshotter
+      dockerfile: Dockerfile
+    image: ${LODGE_SNAPSHOTTER_IMAGE:-lodge-snapshotter}
+    container_name: lodge-snapshotter
+    environment:
+      # The public URL, so pages and their API calls resolve exactly as
+      # a member's browser would (nginx redirects internal http to TLS,
+      # which an internal hostname cannot satisfy).
+      - LODGE_SNAPSHOT_WEB_URL=${LODGE_SNAPSHOT_WEB_URL:-}
+      - LODGE_SNAPSHOT_EMAIL=${LODGE_SNAPSHOT_EMAIL:-}
+      - LODGE_SNAPSHOT_PASSWORD=${LODGE_SNAPSHOT_PASSWORD:-}
+      - LODGE_SNAPSHOT_INTERVAL_SECONDS=${LODGE_SNAPSHOT_INTERVAL_SECONDS:-300}
+    depends_on:
+      nginx:
+        condition: service_started
+    networks:
+      - edge
+      - internal
+    # memswap_limit matches mem_limit; see the worker service.
+    mem_limit: 1500m
+    memswap_limit: 1500m
+    shm_size: 512m
+    restart: unless-stopped
+
+  sandbox-runner:
+    logging: *rotated-logging
+    build:
+      context: .
+      dockerfile: docker/sandbox-runner/Dockerfile
+      target: runtime
+    image: ${LODGE_SANDBOX_RUNNER_IMAGE:-lodge-sandbox-runner}
+    # No container_name: rolling deploys run two replicas briefly, the new
+    # runner taking over the socket path (docs/operations/zero-downtime-deploys.md §5).
+    command: ["python", "-m", "backend.core.sandbox.runner_service"]
+    # The runner drains in-flight sandbox jobs on SIGTERM (runner_service.py).
+    # The drain window is set below, next to this grace period, because the
+    # two are one invariant: drain must finish before Docker escalates
+    # SIGTERM to SIGKILL mid-job.
+    stop_grace_period: 300s
+    user: root
+    environment:
+      - LODGE_SANDBOX_RUNNER_SOCKET=/run/lodge-sandbox/sandbox.sock
+      - LODGE_SANDBOX_RUNNER_JOBS_DIR=/sandbox-jobs
+      # Paired with stop_grace_period above: drain < grace, or SIGKILL.
+      - LODGE_SANDBOX_RUNNER_DRAIN_SECONDS=280
+      # The container itself has network_mode:none. Sharing that empty
+      # container network namespace avoids Docker loopback setup failures
+      # while preserving the no-egress boundary outside bubblewrap.
+      - LODGE_SANDBOX_SHARE_CONTAINER_NET=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+    network_mode: "none"
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - no-new-privileges:true
+    mem_limit: 3g
+    memswap_limit: 3g
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,os,socket,sys; p=os.environ.get('LODGE_SANDBOX_RUNNER_SOCKET','/run/lodge-sandbox/sandbox.sock'); b=json.dumps({'ping':True}).encode(); s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect(p); s.sendall(len(b).to_bytes(8,'big')+b); h=s.recv(8); sys.exit(0 if h else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-scheduler}
+    logging: *shipped-logging
+    container_name: lodge-scheduler
+    # SIGTERM drains in-flight work; Docker's 10s default SIGKILLs
+    # mid-request/mid-job. See docs/zero-downtime-deploys.md.
+    stop_grace_period: 60s
+    command: ["python", "-m", "backend.workers.scheduler"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      # The periodic task registry runs managed-pipeline dispatch in this
+      # process, which executes agent-task nodes (run_python sessions)
+      # in-process. Those sessions need the same sandbox-runner socket the
+      # api and worker use; without it os_launch falls back to local
+      # namespace probes, which fail in an unprivileged container and the
+      # sandbox correctly refuses to run agent code (SandboxUnavailable).
+      - LODGE_SANDBOX_RUNNER_SOCKET=/run/lodge-sandbox/sandbox.sock
+      - LODGE_SANDBOX_RUNNER_JOBS_DIR=/sandbox-jobs
+      - LODGE_AGENT_SESSION_ROOT=/agent-sessions
+      # The run-lifecycle recovery sweep runs here, so its lodge_runs_by_phase
+      # and lodge_run_recovery_dispatches_total series are served on this
+      # port (internal network only; scraped as job lodge-scheduler).
+      - LODGE_SCHEDULER_METRICS_PORT=9194
+    volumes:
+      # Periodic managed-pipeline dispatch executes agent-task nodes in this
+      # process. Share the application data volume so Codex authentication at
+      # /app/data/.codex/auth.json is available exactly as it is to api/worker.
+      - documentdata:/app/data
+      # The nightly pg_dump runs on the worker (backup_daily is runs_on_worker),
+      # but backup_verify_daily still probes local dumps in this process and
+      # operators run backup_fetch here, so the scheduler keeps the volume.
+      - backupdata:/backups
+      - worker_owners:/worker-owners
+      - sandbox_socket:/run/lodge-sandbox
+      - sandbox_jobs:/sandbox-jobs
+      - agent_sessions:/agent-sessions
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+    networks:
+      - internal
+    # The scheduler executes agent-task nodes in-process, so it can allocate
+    # like the worker does -- it dispatches transform, function, agent-task,
+    # and stream-analytics nodes for up to 100 running pipelines per tick,
+    # several of which read a whole DataTable (function_inputs.py uses the
+    # same unbounded read_rows). Same code, same ceiling as the worker:
+    # a tighter cap here would fire in normal operation, and it is a single
+    # replica holding SELECT ... FOR UPDATE on pipeline rows while it works.
+    # See the worker's mem_limit for the memswap_limit rationale.
+    mem_limit: ${LODGE_SCHEDULER_MEM_LIMIT:-4g}
+    memswap_limit: ${LODGE_SCHEDULER_MEM_LIMIT:-4g}
+    restart: unless-stopped
+
+  # Holds the broker connections for MQTT-fed machine telemetry sources
+  # (backend/workers/machine_intake.py). It reads the machine_intake_sources
+  # table, so it idles with no connections until a source names a broker. It
+  # runs the same backend image as worker, so the deploy tags it and does not
+  # rebuild it. A source's broker password never reaches this file: it is read
+  # from the database and decrypted in the process.
+  machine-intake:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: ${LODGE_BACKEND_IMAGE:-lodge-worker}
+    logging: *shipped-logging
+    container_name: lodge-machine-intake
+    # SIGTERM applies what is already queued, then disconnects; messages not yet
+    # stored stay unacknowledged and the broker redelivers them.
+    stop_grace_period: 60s
+    command: ["python", "-m", "backend.workers.machine_intake"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
+      - LODGE_DATABASE_MAX_OVERFLOW=${LODGE_DATABASE_MAX_OVERFLOW:-5}
+      - LODGE_REDIS_URL=${LODGE_REDIS_URL:-redis://redis:6379/0}
+      - LODGE_PGVECTOR_CONNECTION_STRING=${LODGE_PGVECTOR_CONNECTION_STRING:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
+      - LODGE_MACHINE_INTAKE_METRICS_PORT=${LODGE_MACHINE_INTAKE_METRICS_PORT:-9195}
+    volumes:
+      # Interpreted rows are written as table snapshots to the shared blob store.
+      - documentdata:/app/data
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    # Table commits and inline materialization are the heavy part; the broker
+    # connections themselves are small. memswap_limit equals mem_limit so a
+    # runaway batch fails fast instead of paging onto the capped cached disk
+    # (see the worker's mem_limit comment).
+    mem_limit: ${LODGE_MACHINE_INTAKE_MEM_LIMIT:-2g}
+    memswap_limit: ${LODGE_MACHINE_INTAKE_MEM_LIMIT:-2g}
+    restart: unless-stopped
+
+  realtime:
+    logging: *rotated-logging
+    build:
+      context: .
+      dockerfile: docker/realtime/Dockerfile
+    image: ${LODGE_REALTIME_IMAGE:-lodge-realtime}
+    container_name: lodge-realtime
+    # SIGTERM drains in-flight work; Docker's 10s default SIGKILLs
+    # mid-request/mid-job. See docs/zero-downtime-deploys.md.
+    stop_grace_period: 60s
+    environment:
+      - REALTIME_API_BASE_URL=http://nginx:8080
+      - REALTIME_SERVICE_TOKEN=${LODGE_REALTIME_SERVICE_TOKEN:-}
+      - REALTIME_PORT=1234
+      - REALTIME_ADDRESS=0.0.0.0
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      edge:
+        aliases: [realtime-edge]
+      internal: {}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:1234/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  db:
+    logging: *rotated-logging
+    # Custom image combining PostGIS (spatial data) + pgvector
+    # (embedding search). See ``docker/postgres/Dockerfile`` for the
+    # rationale — no upstream ships both. Same Postgres 16 major
+    # version so existing ``pgdata`` volumes continue to work.
+    build:
+      context: .
+      dockerfile: docker/postgres/Dockerfile
+    image: lodge-db
+    container_name: lodge-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lodge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lodge}
+      POSTGRES_DB: ${POSTGRES_DB:-lodge}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lodge} -d ${POSTGRES_DB:-lodge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    logging: *rotated-logging
+    image: redis:7-alpine
+    container_name: lodge-redis
+    # The broker holds queued work and coordination keys, not disposable cache.
+    # Exhaustion must refuse new writes instead of deleting accepted work.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    networks:
+      - internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Full-text + facet search backing store. Phase 9 of the data-mgmt
+  # plan: indexers and search endpoints arrive in subsequent PRs; this
+  # PR ships only the service + a lazy client so deployments can spin
+  # OpenSearch up ahead of the indexer rollout.
+  #
+  # Security plugin is DISABLED here because Lodge is self-hosted
+  # per-org behind the operator's own reverse proxy (see the internal
+  # docker network — the app containers, plus the read-only Prometheus
+  # scraper from infra/monitoring/ when the bundled monitoring stack is
+  # deployed, are the only network tenants). Operators who expose
+  # OpenSearch on the network should
+  # remove plugins.security.disabled=true, set
+  # OPENSEARCH_INITIAL_ADMIN_PASSWORD, and wire LODGE_OPENSEARCH_USER
+  # / LODGE_OPENSEARCH_PASSWORD.
+  opensearch:
+    logging: *rotated-logging
+    image: opensearchproject/opensearch:2.17.0
+    container_name: lodge-opensearch
+    environment:
+      - cluster.name=lodge-cluster
+      - node.name=opensearch
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - plugins.security.disabled=true
+      # The docker entrypoint runs install_demo_configuration.sh unless
+      # this is set, and that script aborts when
+      # OPENSEARCH_INITIAL_ADMIN_PASSWORD is unset — which crash-loops
+      # the container even though plugins.security.disabled=true means
+      # we never USE the demo config. Disable the install step so the
+      # security-off path is actually a clean boot.
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      # Bound heap keeps the container predictable on dev boxes. Tune
+      # up for larger deployments; rule of thumb is half of available
+      # container memory with a hard cap at ~31 GB (compressed oops).
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearchdata:/usr/share/opensearch/data
+    networks:
+      - internal
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://localhost:9200/_cluster/health || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # One-shot that rewrites the frontend volume nginx serves from the backend
+  # image's /app/static on every deploy, so a frontend change never recreates
+  # the nginx container (docs/operations/zero-downtime-deploys.md §6). Atomicity and
+  # pruning rules live in backend/core/ops/sync_frontend_dist.py.
+  frontend-sync:
+    logging: *rotated-logging
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+      args:
+        VITE_LODGE_DOCS_URL: ${VITE_LODGE_DOCS_URL:-https://docs.lodgelabs.ai}
+        POSTHOG_PUBLIC_PROJECT: ${VITE_POSTHOG_KEY:-}
+    image: ${LODGE_BACKEND_IMAGE:-lodge-frontend-sync}
+    # Root so it can write a fresh named volume regardless of who created it;
+    # the copied files keep their world-readable build permissions for nginx.
+    user: root
+    command: ["python", "-m", "backend.core.ops.sync_frontend_dist", "/app/static", "/frontend-dist"]
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - frontend_dist:/frontend-dist
+    network_mode: "none"
+    restart: "no"
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: nginx
+    image: ${LODGE_NGINX_IMAGE:-lodge-nginx}
+    command: ["nginx", "-c", "/etc/lodge-nginx/nginx.conf", "-g", "daemon off;"]
+    container_name: lodge-nginx
+    # The access log is the only per-request record on the box and
+    # is not shipped. 100 MB x 10, gzipped once rotated, bounds its disk use
+    # while keeping several weeks of a normal load. Deploys never
+    # recreate nginx; apply a change here with scripts/nginx-replace.sh.
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "10"
+        compress: "true"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # TLS certs stay host-mounted because Let's Encrypt rotates them
+      # on the host independently of image rebuilds. nginx.conf stays baked
+      # into the image, so a (rare) config change still means a rebuild +
+      # recreate; frontend changes land in the volume below instead.
+      - ${TLS_CERT_DIR:-./nginx/certs}:/etc/nginx/certs:ro
+      # Mount the configuration directory, not the individual file: git
+      # replaces files by inode during fast-forward, while a directory bind
+      # continues to expose the new file. Config changes become a graceful
+      # reload instead of replacing the container that owns ports 80/443.
+      - ${LODGE_NGINX_CONFIG_DIR:-./nginx}:/etc/lodge-nginx:ro
+      # Frontend assets, rewritten by the frontend-sync one-shot each deploy
+      # (docs/operations/zero-downtime-deploys.md §6). nginx picks up new files per
+      # request; no reload needed.
+      - frontend_dist:/usr/share/nginx/html:ro
+      # Production points this at /var/lib/lodge/api-upstream.conf. The deploy
+      # replaces that file atomically, validates nginx, and gracefully reloads
+      # only after an isolated candidate slot passes readiness and soak.
+      - ${LODGE_NGINX_RUNTIME_DIR:-./nginx/runtime}:/etc/nginx/runtime:ro
+      # ACME webroot: nginx.conf serves /.well-known/acme-challenge/
+      # from /var/www/certbot, so certbot's webroot issuance/renewal on
+      # the host must be visible inside the container. Docker creates
+      # the host dir on first up if it does not exist.
+      - /var/www/certbot:/var/www/certbot:ro
+    # Deliberately NO depends_on frontend-sync: compose cascade-recreates a
+    # dependent when its dependency's container is recreated, and the
+    # one-shot's image changes every deploy — the dependency would bounce
+    # nginx on every merge, which is exactly the outage this design removes.
+    # Ordering is owned by the deploy script (`docker compose run --rm
+    # frontend-sync` before the stack converge); a first boot without the
+    # script must run that same command once before `up` (docs/operations/deploying.md).
+    depends_on:
+      api:
+        condition: service_healthy
+      app-ide:
+        condition: service_healthy
+      app-ide-runtime:
+        condition: service_healthy
+    networks:
+      - edge
+      - app_ide_gateway
+    # The public edge must return after every Docker daemon restart. Under
+    # unless-stopped dockerd skips a container it once signalled outside
+    # daemon shutdown (any `docker kill`/`stop`, even SIGHUP), which would
+    # keep lodge-nginx Exited after a daemon restart.
+    restart: always
+
+volumes:
+  worker_owners:
+    driver: local
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
+  backupdata:
+    driver: local
+  # Original document blobs written by the worker during ingest
+  # and read by the api when serving GET /documents/{id}/original.
+  # MUST stay shared between the api and worker services.
+  documentdata:
+    driver: local
+  sandbox_socket:
+    driver: local
+  sandbox_jobs:
+    driver: local
+  # Persistent per-conversation agent files shared by API replicas and
+  # backend workers. Sessions are isolated by conversation/branch and expire
+  # through the runtime's bounded TTL cleanup.
+  agent_sessions:
+    driver: local
+  opensearchdata:
+    driver: local
+  app_ide_sessions:
+    driver: local
+  # Built frontend served by nginx; rewritten by frontend-sync every deploy.
+  frontend_dist:
+    driver: local
+
+networks:
+  edge:
+    driver: bridge
+  internal:
+    driver: bridge
+  metrics:
+    name: ${COMPOSE_PROJECT_NAME:-lodge}_metrics
+    driver: bridge
+    internal: true
+  app_ide_gateway:
+    driver: bridge
+    internal: true

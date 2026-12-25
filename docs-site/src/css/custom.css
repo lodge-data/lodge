@@ -1,0 +1,416 @@
+@import "../../../landing/brand-tokens.css";
+
+/* Documentation chrome uses the landing site's shared brand tokens. */
+
+:root,
+html[data-theme] {
+  color-scheme: dark;
+
+  --lodge-bg: var(--ds-paper);
+  --lodge-panel: var(--ds-paper-hi);
+  --lodge-panel-2: #211e1b;
+  --lodge-ink: var(--ds-ink);
+  --lodge-ink-2: var(--ds-ink-2);
+  --lodge-muted: var(--ds-ink-2);
+  --lodge-faint: var(--ds-ink-2);
+  --lodge-line: var(--ds-hair-2);
+  --lodge-line-2: var(--ds-hair);
+  --lodge-signal: #9caf90;
+  --lodge-danger: #f08a74;
+  --lodge-mono: var(--ds-f-mono);
+  --lodge-sans: var(--ds-f-sans);
+  --lodge-col: 58rem;
+  --lodge-pad: clamp(1.25rem, 5vw, 3rem);
+
+  --ifm-color-primary: var(--lodge-ink);
+  --ifm-color-primary-dark: var(--ds-ink);
+  --ifm-color-primary-darker: var(--ds-ink);
+  --ifm-color-primary-darkest: var(--ds-ink);
+  --ifm-color-primary-light: var(--lodge-ink-2);
+  --ifm-color-primary-lighter: var(--lodge-muted);
+  --ifm-color-primary-lightest: var(--lodge-faint);
+  --ifm-background-color: var(--lodge-bg);
+  --ifm-background-surface-color: var(--lodge-panel);
+  --ifm-color-content: var(--lodge-ink);
+  --ifm-color-content-secondary: var(--lodge-ink-2);
+  --ifm-font-family-base: var(--lodge-sans);
+  --ifm-font-family-monospace: var(--lodge-mono);
+  --ifm-heading-font-family: var(--lodge-sans);
+  --ifm-heading-font-weight: 400;
+  --ifm-heading-color: var(--lodge-ink);
+  --ifm-h1-font-size: 2rem;
+  --ifm-code-font-size: 88%;
+  --ifm-link-color: var(--lodge-ink);
+  --ifm-link-hover-color: var(--lodge-ink);
+  --ifm-link-decoration: none;
+  --ifm-menu-color: var(--lodge-ink-2);
+  --ifm-menu-color-active: var(--lodge-ink);
+  --ifm-menu-color-background-active: var(--lodge-line-2);
+  --ifm-menu-color-background-hover: var(--lodge-line-2);
+  --ifm-navbar-background-color: var(--lodge-bg);
+  --ifm-navbar-shadow: none;
+  --ifm-toc-border-color: var(--lodge-line);
+  --ifm-footer-background-color: var(--lodge-panel);
+  --ifm-color-emphasis-200: var(--lodge-line);
+  --ifm-color-emphasis-300: var(--lodge-line);
+  --ifm-color-emphasis-600: var(--lodge-muted);
+  --ifm-color-emphasis-700: var(--lodge-ink-2);
+  --ifm-color-emphasis-800: var(--lodge-ink);
+  --ifm-hr-background-color: var(--lodge-line);
+  --ifm-global-radius: 0;
+  --ifm-button-border-radius: 0;
+  --ifm-card-border-radius: 0;
+}
+
+html,
+body {
+  background: var(--lodge-bg);
+}
+
+body {
+  color: var(--lodge-ink);
+  font-family: var(--lodge-sans);
+  font-size: 15px;
+  line-height: 1.62;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--lodge-ink);
+  color: var(--lodge-bg);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--lodge-ink) !important;
+  outline-offset: 2px !important;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  height: auto;
+  min-height: var(--ifm-navbar-height);
+  padding: 0.65rem var(--lodge-pad);
+  background: var(--lodge-bg) !important;
+  border-bottom: 1px solid var(--lodge-line);
+}
+
+.navbar__inner {
+  max-width: 112rem;
+  margin: 0 auto;
+}
+
+.navbar__logo { height: auto; }
+.navbar__logo img, .footer__logo {
+  width: 6.6rem;
+  height: auto;
+  filter: grayscale(1) brightness(0) invert(1);
+}
+
+.navbar__title {
+  display: none;
+}
+
+.navbar__link,
+.navbar__brand {
+  color: var(--lodge-muted) !important;
+  font-family: var(--lodge-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.navbar__link--active {
+  color: var(--lodge-ink) !important;
+}
+
+.navbar__link:hover,
+.navbar__link:focus-visible {
+  color: var(--lodge-ink) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--lodge-ink);
+  text-underline-offset: 3px;
+}
+
+.navbar-sidebar {
+  background: var(--lodge-bg);
+}
+
+.theme-doc-sidebar-container {
+  background: var(--lodge-bg) !important;
+  border-right: 1px solid var(--lodge-line) !important;
+}
+
+.theme-doc-sidebar-menu {
+  padding: 1rem 0.75rem !important;
+}
+
+.menu__link,
+.menu__list-item-collapsible {
+  border-radius: 0 !important;
+}
+
+.menu__link {
+  color: var(--lodge-ink-2) !important;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  padding: 0.38rem 0.5rem !important;
+}
+
+.menu__link:hover {
+  color: var(--lodge-ink) !important;
+  background: var(--lodge-line-2) !important;
+}
+
+.menu__link--active {
+  color: var(--lodge-ink) !important;
+  background: var(--lodge-panel) !important;
+  border-left: 2px solid var(--lodge-ink);
+  font-weight: 600;
+}
+
+.theme-doc-sidebar-item-category > .menu__list-item-collapsible > .menu__link {
+  color: var(--lodge-muted) !important;
+  font-family: var(--lodge-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.breadcrumbs {
+  font-family: var(--lodge-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+
+.breadcrumbs__link {
+  border-radius: 0;
+}
+
+.theme-doc-markdown {
+  max-width: var(--lodge-col);
+  margin: 0 auto;
+  padding: 2.5rem var(--lodge-pad) 4rem !important;
+  color: var(--lodge-ink);
+}
+
+main[class*="docMainContainer"] {
+  background: var(--lodge-bg);
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+  color: var(--lodge-ink);
+  font-family: var(--lodge-sans);
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+.markdown h1 {
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--lodge-line);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.2;
+}
+
+.markdown h2 {
+  margin-top: 2.6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--lodge-line-2);
+  font-size: 1.65rem;
+}
+
+.markdown h3 {
+  margin-top: 2rem;
+  font-size: 1.2rem;
+}
+
+.markdown p,
+.markdown li {
+  color: var(--lodge-ink);
+  line-height: 1.68;
+}
+
+.markdown a {
+  color: var(--lodge-signal);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+.markdown a:hover,
+.markdown a:focus-visible {
+  color: var(--lodge-signal);
+  text-decoration: underline;
+}
+
+code {
+  background: var(--lodge-panel) !important;
+  border: 1px solid var(--lodge-line-2);
+  border-radius: 0 !important;
+  color: var(--lodge-ink) !important;
+  font-family: var(--lodge-mono);
+  padding: 0.05em 0.25em !important;
+}
+
+.theme-code-block,
+.prism-code {
+  background: var(--lodge-panel) !important;
+  border-radius: 0 !important;
+}
+
+.theme-code-block {
+  border: 1px solid var(--lodge-line) !important;
+  box-shadow: none !important;
+}
+
+.theme-code-block pre,
+.theme-code-block code {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+[class*="codeBlockTitle"] {
+  color: var(--lodge-muted) !important;
+  background: var(--lodge-bg) !important;
+  border-bottom: 1px solid var(--lodge-line) !important;
+  font-family: var(--lodge-mono) !important;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+button.clean-btn {
+  border-radius: 0 !important;
+}
+
+.markdown table {
+  width: 100%;
+  border: 1px solid var(--lodge-line);
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.markdown table th,
+.markdown table td {
+  border: 1px solid var(--lodge-line);
+  padding: 0.55rem 0.65rem;
+}
+
+.markdown table th {
+  color: var(--lodge-muted);
+  background: var(--lodge-panel);
+  font-family: var(--lodge-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.markdown table tr:nth-child(even) td {
+  background: var(--lodge-panel);
+}
+
+.markdown blockquote,
+.alert,
+.theme-admonition {
+  border: 1px solid var(--lodge-line) !important;
+  border-left: 3px solid var(--lodge-ink) !important;
+  border-radius: 0 !important;
+  background: var(--lodge-panel) !important;
+  color: var(--lodge-ink) !important;
+  box-shadow: none !important;
+}
+
+.table-of-contents {
+  font-size: 0.82rem;
+}
+
+.table-of-contents__link {
+  color: var(--lodge-muted);
+}
+
+.table-of-contents__link--active,
+.table-of-contents__link:hover {
+  color: var(--lodge-ink);
+}
+
+.pagination-nav__link {
+  border: 1px solid var(--lodge-line);
+  border-radius: 0;
+  background: var(--lodge-panel);
+}
+
+.pagination-nav__label {
+  color: var(--lodge-ink);
+  font-family: var(--lodge-mono);
+  font-weight: 500;
+}
+
+.theme-last-updated {
+  color: var(--lodge-faint);
+  font-family: var(--lodge-mono);
+  font-size: 0.72rem;
+}
+
+.footer {
+  border-top: 1px solid var(--lodge-line);
+  color: var(--lodge-ink-2);
+}
+
+.footer,
+.footer--dark {
+  background: var(--lodge-panel) !important;
+}
+
+.footer__title,
+.footer__link-item,
+.footer__copyright {
+  color: var(--lodge-ink-2) !important;
+}
+
+.footer__title {
+  font-family: var(--lodge-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 996px) {
+  .theme-doc-markdown {
+    padding-top: 1.75rem !important;
+  }
+}
+
+.navbar__link.docs-start-link {
+  color: var(--lodge-bg) !important;
+  background: var(--lodge-ink);
+  border: 1px solid var(--lodge-ink);
+  border-radius: 7px;
+  padding: .65rem 1rem;
+  font-size: .66rem;
+  letter-spacing: .08em;
+}
+
+.apiReferenceShell { padding: 2rem var(--lodge-pad); }
+
+/* Redoc's small section headings have a hardcoded light-theme color. */
+.redoc-wrap h5 {
+  color: var(--lodge-muted);
+  border-color: var(--lodge-line);
+}
+
+.redoc-wrap [role="tab"] { border-color: var(--lodge-line); }
+.redoc-wrap [role="tab"][aria-selected="true"] {
+  background: var(--lodge-ink);
+  color: var(--lodge-bg);
+}

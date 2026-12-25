@@ -1,0 +1,11 @@
+{
+  "name": "pptx",
+  "title": "PowerPoint (.pptx) deck authoring",
+  "deliverable_kinds": ["pptx", "powerpoint", "presentation", "deck", "slides", "slide deck"],
+  "when_to_use": "creating or editing a PowerPoint (.pptx) presentation or slide deck",
+  "scripts_module": "lodge_skills.pptx",
+  "docs": [
+    "tasks/create_edit.md",
+    "tasks/verify_render.md"
+  ]
+}

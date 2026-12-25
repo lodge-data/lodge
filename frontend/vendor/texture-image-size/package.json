@@ -1,0 +1,10 @@
+{
+  "name": "@lodge/texture-image-size",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Patched image-size adapter for texture-compressor's synchronous file API",
+  "main": "index.cjs",
+  "dependencies": {
+    "image-size-parser": "npm:image-size@2.0.4"
+  }
+}

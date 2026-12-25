@@ -1,0 +1,33 @@
+{
+  "config": {
+    "iterations": 3,
+    "rows": 100000
+  },
+  "contract": {
+    "cached_identity": "one normalization and one SHA-256 row key per row",
+    "checksum": "sha256(canonical-json-row-keys)",
+    "legacy_identity": "prefetch normalization+hash plus compiler normalization+hash"
+  },
+  "result": {
+    "cached_checksum": "4c1c25347f921c49910b3fe83ccd68fdcb9a95483e1d86c1ae20872e81c856ec",
+    "cached_hash_operations": 100000,
+    "cached_peak_traced_bytes": 11302745,
+    "cached_process_cpu_seconds": 1.1043390000000013,
+    "cached_to_legacy_cpu_ratio": 0.40484959175533514,
+    "cached_to_legacy_peak_ratio": 0.9999368334949505,
+    "cached_to_legacy_wall_ratio": 0.4006894553266182,
+    "cached_wall_seconds": 1.1103507500010892,
+    "checksum_equal": true,
+    "legacy_checksum": "4c1c25347f921c49910b3fe83ccd68fdcb9a95483e1d86c1ae20872e81c856ec",
+    "legacy_hash_operations": 200000,
+    "legacy_peak_traced_bytes": 11303459,
+    "legacy_process_cpu_seconds": 2.7277760000000004,
+    "legacy_wall_seconds": 2.7711005000019213,
+    "peak_rss_mb": 255.296875
+  },
+  "thresholds": {
+    "max_cpu_ratio": 0.8,
+    "max_peak_ratio": 1.1,
+    "max_wall_ratio": 0.8
+  }
+}

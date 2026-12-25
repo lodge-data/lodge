@@ -1,0 +1,10 @@
+{
+  "name": "@lodge/sprintf-js",
+  "version": "1.0.3-lodge.1",
+  "main": "sprintf.js",
+  "license": "BSD-3-Clause",
+  "files": [
+    "sprintf.js",
+    "LICENSE"
+  ]
+}

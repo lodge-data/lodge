@@ -1,0 +1,392 @@
+{
+  "shell": [
+    {
+      "id": "left-sidebar",
+      "name": "Left sidebar",
+      "where": "Left edge of every signed-in Lodge page; the toggle at its top collapses it to icons.",
+      "purpose": "New chat starts a conversation with the project agent. Below it is the project navigation (each item appears only for people with the capability it needs), then the person's chats with the project agent. Home appears here only outside a project. In an organization on the Free plan or the Growth trial, people who can change the plan see it at the bottom with Upgrade or Choose a plan, which opens the plan picker in place.",
+      "sources": [
+        "frontend/src/components/layout/Sidebar.tsx",
+        "frontend/src/components/layout/ProjectNavigation.tsx",
+        "frontend/src/components/layout/projectNavigationDestinations.ts",
+        "frontend/src/components/layout/SidebarConversationPanel.tsx",
+        "frontend/src/components/layout/SidebarConversations.tsx"
+      ],
+      "review": {
+        "sha256": "449f089eda1843987ef3342c5f3f7793769a452dce4e1c32c7d2532b3f5a9cb9",
+        "reason": "The sidebar renders New chat, project navigation, conversations and the plan control."
+      }
+    },
+    {
+      "id": "top-bar",
+      "name": "Top bar",
+      "where": "Across the top of every signed-in Lodge page.",
+      "purpose": "Left: the project switcher and, for members who can manage project versions, the Project version control, which shows Main or the branch being viewed and switches between them. Right: Apps (the grid icon, which opens the Apps page at /apps), Search (Cmd K on Mac, Ctrl K elsewhere), the notifications bell, and the account menu. People in multiple organizations can switch between them here. The menu also includes Account, where the person changes their login email, then Appearance, Take the tour, Contact support.",
+      "sources": [
+        "frontend/src/components/layout/TopBar.tsx",
+        "frontend/src/components/layout/TopBarUserMenu.tsx",
+        "frontend/src/modules/branches/ProjectBranchControl.tsx"
+      ],
+      "review": {
+        "sha256": "6a47f3b95b2401da031083e79e555b1a7f81c73e4c929c805c9bbe70703579c3",
+        "reason": "Verified organization choices appear in the account menu for multiple memberships. Switching returns to /research, with existing app workspace chat and standalone run routes unchanged."
+      }
+    },
+    {
+      "id": "chat-and-workspaces",
+      "name": "Chat beside workspace tabs",
+      "where": "/projects/{project_id}/research, the main working view of a project.",
+      "purpose": "The chat with the project agent sits beside a row of workspace tabs. Opening an app, table, document, map or other workspace opens it as a tab next to the chat, and the agent can see which tab is active. With the agent capability, project navigation items open as page tabs here too. The new-tab picker can open separate Library and Data Map tabs, each keeping its own location while switching. Link parameters: conversation={id} reopens a chat, new=1 starts one, page={url-encoded project path} opens that page as a tab, and agent=closed opens the workspace with the chat collapsed. Reloading or reopening the project restores the chat's tabs and the tab that was last selected, with the chat closed until the person opens it; only new=1 opens on the chat. A conversation link that no longer exists for the person resumes their latest chat instead. Library name and source-picker creates close their dialog on submission and continue in the bottom-right activity tray, including folder creates. The tray shows pending, created and failed items, can be minimized, and offers Open for saved workspaces. A late completion opens automatically only before further interaction or a page or request-identity change.",
+      "sources": [
+        "frontend/src/modules/research-agent/ResearchView.tsx",
+        "frontend/src/modules/library-tabs/WorkspaceTabSet.tsx",
+        "frontend/src/modules/research-agent/WorkspaceLauncher.tsx",
+        "frontend/src/modules/research-agent/useResearchWorkspaceRoute.ts",
+        "frontend/src/modules/research-agent/useResearchViewDomEffects.ts",
+        "frontend/src/modules/library/LibraryCreateActivity.tsx",
+        "frontend/src/modules/library/LibraryCreateTray.tsx"
+      ],
+      "review": {
+        "sha256": "6b84937711cd7c591b826eb8bb2936c7cdbb616fac382784bdc925892cb0bbd4",
+        "reason": "ResearchView now queues prompts through composer.queuePrompt so a message can join a running agent; where chat sits, its tabs and link parameters are unchanged"
+      }
+    },
+    {
+      "id": "fullscreen-workspace",
+      "name": "Fullscreen workspace",
+      "where": "A control at the right of the workspace tab bar.",
+      "purpose": "Hides the project navigation and chat so the workspace fills the window. Moving the pointer to the top edge reveals the tabs and an exit button; Escape or Exit fullscreen restores the layout.",
+      "sources": [
+        "frontend/src/modules/research-agent/WorkspaceFullscreen.tsx"
+      ],
+      "review": {
+        "sha256": "0ac0a377f0d91be1db0b26ed5fa9e9cd6ab8c9156e61eaac1b6d126d095e43b1",
+        "reason": "The fullscreen control sits at the right of the tab strip. The top edge reveals the controls. Escape and Exit fullscreen restore the layout."
+      }
+    },
+    {
+      "id": "needs-your-ok",
+      "name": "Needs your OK",
+      "where": "A checklist button with a count badge in workspace toolbars such as Ontology Studio and automations; the full list is at /projects/{project_id}/approvals.",
+      "purpose": "Governed operations waiting for a person's approval. Apps that submit operations present their approval state in their own screens; Lodge opens this approval dialog for any run an app created without handling its approval.",
+      "sources": [
+        "frontend/src/modules/approvals/ApprovalsToolbarButton.tsx",
+        "frontend/src/modules/app-workspace/AppPreview.tsx"
+      ],
+      "review": {
+        "sha256": "3f3e816d657a94c24c3574f71270baf217be76c3dfaca431a799b8263cd97177",
+        "reason": "Verified the toolbar still opens approvals and App Preview keeps its dialog-only trigger."
+      }
+    }
+  ],
+  "navigation_purposes": {
+    "workspace": "Library: everything durable in the project (tables, files, documents, apps, transforms, networks and other workspaces) with folders and filters. The plus button creates or uploads assets.",
+    "store": "App store: ready-made apps published as templates. Search them or filter by category, open a listing to see what it connects and what it adds, then Install matches it to the project's own types and opens the app for the agent to fit. Shown to people who can create apps.",
+    "studio": "Data Map: opens Ontology Studio for the project, showing its object types, relationships and how sources map into them.",
+    "connections": "Connections: connect sources and accounts. People sign in to providers here and Lodge stores the credentials.",
+    "branches": "Branches: project versions. Create a branch, inspect its changes, merge it, or restore a deleted one.",
+    "members": "Members: who is in the project and their role. Add member gives one person a role; the Group access section grants a whole group.",
+    "app-access": "Apps & API access: register outside apps, their allowed origins and who can use them, and revoke them.",
+    "setup": "Setup: the project's goal, its setup checklist and the questions waiting for the person (decision cards). Shows Finish setup or Review questions when something needs attention."
+  },
+  "route_review": {
+    "sources": [
+      "frontend/src/App.tsx",
+      "frontend/src/AdminRouteEntries.tsx",
+      "frontend/src/modules/enterprise/adminRoutes.tsx",
+      "frontend/src/appRouteComponents.ts"
+    ],
+    "review": {
+      "sha256": "0139f0e623f4af88a923ed979abe3c37555303eed9b4307c4056d4f6f7de211f",
+      "reason": "Added public /setup route for first-run administrator creation on uninitialized instances"
+    }
+  },
+  "routes": [
+    {"path": "/login", "name": "Sign in", "audience": "public", "purpose": "Lodge sign-in page."},
+    {"path": "/setup", "name": "Initial setup", "audience": "public", "purpose": "First-run administrator setup page for an uninitialized instance. Locks permanently once the first user account exists."},
+    {"path": "/set-password", "name": "Set password", "audience": "public", "purpose": "Sets a password from an invitation or reset link."},
+    {"path": "/confirm-email", "name": "Confirm new login email", "audience": "public", "purpose": "Opens from the link emailed to a new login email address. Confirms the change and signs the account out everywhere, or says why it could not: the link expired, was already used, was cancelled, or the address belongs to another account."},
+    {"path": "/change-password", "name": "Change password", "audience": "member", "purpose": "Changes the signed-in person's password."},
+    {"path": "/status", "name": "Status", "audience": "public", "purpose": "Service status page."},
+    {"path": "/marketplace/microsoft", "name": "Microsoft Marketplace sign-up", "audience": "public", "purpose": "Where a Microsoft Marketplace purchase lands: the buyer signs in with Microsoft and Lodge creates their organization on the plan bought, billed through Azure. It works only once the Marketplace offer is set up."},
+    {"path": "/oauth/authorize", "name": "Connect an app", "audience": "member", "purpose": "Consent screen where a person approves an outside app or agent connecting to Lodge as them."},
+    {"path": "/connections/:connectorType/connect/:projectId?", "name": "Connect a provider", "audience": "member", "purpose": "Starts signing in to a provider for a connection; reached from Connections or a connection link."},
+    {"path": "/connections/:connectorType/disconnect/:projectId?", "name": "Disconnect a provider", "audience": "member", "purpose": "Disconnects a provider account from a connection."},
+    {"path": "/embed/:token", "name": "Embedded publication", "audience": "public", "purpose": "A publication embedded on another site through an embed token."},
+    {"path": "/share/:token", "name": "Shared dataset", "audience": "public", "purpose": "Read-only, citable landing page for a published dataset opened from a share link; no sign-in."},
+    {"path": "/a/:token", "name": "Published app", "audience": "public", "purpose": "A published app opened from its public or signed-in link. Shows only the app, with no Lodge chat or navigation."},
+    {"path": "/apps", "name": "Apps", "audience": "public", "purpose": "Every app the person can open, across the organization, each with its thumbnail: for a member the apps their own access admits, for a guest the apps they were given. Outside the Lodge shell. Signed out it asks the person to sign in; ?org={slug}, or the organization's custom domain, shows that organization's guest sign-in. Members who use only apps land here after sign-in."},
+    {"path": "/research", "name": "Chat (redirect)", "audience": "member", "purpose": "Redirects to the active project's chat view."},
+    {"path": "/artifacts", "name": "Assets (redirect)", "audience": "member", "purpose": "Redirects to the active project's Library."},
+    {"path": "/search", "name": "Search results", "audience": "member", "purpose": "Full results for the top bar search."},
+    {"path": "/settings/notifications", "name": "Notification settings", "audience": "member", "purpose": "The signed-in person's notification preferences."},
+    {"path": "/settings/email-sender", "name": "Email sender", "audience": "member", "purpose": "The signed-in person's own email sending provider and credentials."},
+    {"path": "/settings/account", "name": "Account", "audience": "member", "purpose": "The signed-in person's login email. Changing it asks for their password, or a fresh Google or Microsoft sign-in, and takes effect when the new address opens the link sent to it. A pending change shows here and can be cancelled."},
+    {"path": "/projects/:projectId", "name": "Project (redirect)", "audience": "member", "purpose": "Reopens the project's chat view with the tabs it was left with, or the Library when there are none. Members without the agent workspace go to the Library."},
+    {"path": "/projects/:projectId/home", "name": "Project home (redirect)", "audience": "member", "purpose": "Redirects to the project Library."},
+    {"path": "/projects/:projectId/research", "name": "Project chat and workspaces", "audience": "member", "purpose": "The chat with the project agent beside workspace tabs. See the Chat beside workspace tabs region for link parameters."},
+    {"path": "/projects/:projectId/workspace", "name": "Library", "audience": "member", "purpose": "The project Library: every durable asset, with folders, filters and the plus button to create or upload."},
+    {"path": "/projects/:projectId/setup", "name": "Setup", "audience": "member", "purpose": "The project's goal, setup checklist and open decision cards."},
+    {"path": "/projects/:projectId/store", "name": "App store", "audience": "member", "purpose": "App templates the project can install, with search, a category filter, each template's listing and Install. Needs app.write."},
+    {"path": "/projects/:projectId/start", "name": "Start from an app", "audience": "member", "purpose": "Where a new self-serve organization's first login lands: the featured app templates to install, with links to the App store, the Library and the setup checklist."},
+    {"path": "/projects/:projectId/data", "name": "Data (redirect)", "audience": "member", "purpose": "Older Data links; opens the project's Ontology Studio."},
+    {"path": "/projects/:projectId/transforms", "name": "Transforms", "audience": "member", "purpose": "The project's SQL and Python transforms."},
+    {"path": "/projects/:projectId/transforms/new-filter", "name": "New filter transform", "audience": "member", "purpose": "Creates a transform from a filter."},
+    {"path": "/projects/:projectId/transforms/graph", "name": "Transform dependencies", "audience": "member", "purpose": "Graph of how transforms and their inputs and outputs depend on each other."},
+    {"path": "/projects/:projectId/transforms/:workspaceId", "name": "Transform", "audience": "member", "purpose": "One transform workspace."},
+    {"path": "/projects/:projectId/transforms/:workspaceId/edit", "name": "Edit transform", "audience": "member", "purpose": "Editor for one transform."},
+    {"path": "/projects/:projectId/models", "name": "Models", "audience": "member", "purpose": "The project's models."},
+    {"path": "/projects/:projectId/models/:modelId", "name": "Model", "audience": "member", "purpose": "One model's card, versions and runs."},
+    {"path": "/projects/:projectId/members", "name": "Members", "audience": "member", "purpose": "Project members and roles: Add member, and Group access to grant a group."},
+    {"path": "/projects/:projectId/approvals", "name": "Approvals", "audience": "member", "purpose": "Every governed operation waiting for approval in the project."},
+    {"path": "/projects/:projectId/app-access", "name": "Apps & API access", "audience": "member", "purpose": "Registered outside apps, their allowed origins and who can use them."},
+    {"path": "/projects/:projectId/connections", "name": "Connections", "audience": "member", "purpose": "The project's connections; ?type={connector_type} opens one provider."},
+    {"path": "/projects/:projectId/branches", "name": "Branches", "audience": "member", "purpose": "Project branches: create, inspect changes, merge and restore."},
+    {"path": "/projects/:projectId/documents/:assetId", "name": "Document", "audience": "member", "purpose": "A document's information page: profile, history and evidence."},
+    {"path": "/projects/:projectId/documents/:assetId/open", "name": "Open document", "audience": "member", "purpose": "Opens the document itself."},
+    {"path": "/projects/:projectId/files/:assetId", "name": "File", "audience": "member", "purpose": "A file's information page."},
+    {"path": "/projects/:projectId/videos/:assetId", "name": "Video", "audience": "member", "purpose": "A video's information page."},
+    {"path": "/projects/:projectId/videos/:assetId/open", "name": "Open video", "audience": "member", "purpose": "Opens the video player."},
+    {"path": "/projects/:projectId/video-workspaces/:workspaceId", "name": "Video workspace", "audience": "member", "purpose": "A video workspace."},
+    {"path": "/projects/:projectId/document-workspaces/:workspaceId", "name": "Document workspace", "audience": "member", "purpose": "A document workspace."},
+    {"path": "/projects/:projectId/document-workspaces/:workspaceId/edit", "name": "Edit document workspace", "audience": "member", "purpose": "Editor for a document workspace."},
+    {"path": "/projects/:projectId/entities/:assetId", "name": "Record", "audience": "member", "purpose": "One ontology record: properties, relationships, history and sources."},
+    {"path": "/projects/:projectId/tables/:assetId", "name": "Table", "audience": "member", "purpose": "A data table's information page."},
+    {"path": "/projects/:projectId/tables/:assetId/pick", "name": "Pick from table", "audience": "member", "purpose": "Opens a table in pick mode for choosing rows."},
+    {"path": "/projects/:projectId/tables/:assetId/open", "name": "Open table", "audience": "member", "purpose": "Opens the table itself."},
+    {"path": "/projects/:projectId/network", "name": "Network", "audience": "member", "purpose": "The project's network view of records and relationships."},
+    {"path": "/projects/:projectId/network/workspaces/:workspaceId", "name": "Network workspace", "audience": "member", "purpose": "A saved network workspace."},
+    {"path": "/projects/:projectId/publications/:workspaceId", "name": "Published dataset", "audience": "member", "purpose": "A published dataset workspace."},
+    {"path": "/projects/:projectId/publications/:publicationId/standalone", "name": "Published dataset (standalone)", "audience": "member", "purpose": "A published dataset without the project shell."},
+    {"path": "/projects/:projectId/spreadsheet/:workspaceId", "name": "Spreadsheet", "audience": "member", "purpose": "A spreadsheet workspace."},
+    {"path": "/projects/:projectId/operations-workspaces/:workspaceId", "name": "Operations (redirect)", "audience": "member", "purpose": "Older Operations links; opens the same workspace in Ontology Studio."},
+    {"path": "/projects/:projectId/ontology-studio/:workspaceId", "name": "Ontology Studio", "audience": "member", "purpose": "Ontology Studio: object types, relationships, operations and source mappings."},
+    {"path": "/projects/:projectId/apps/:workspaceId", "name": "App", "audience": "member", "purpose": "An app inside Lodge, opened as a workspace beside the project chat."},
+    {"path": "/projects/:projectId/apps/:workspaceId/data", "name": "App data", "audience": "member", "purpose": "For project admins: every record and link type an app reads, in its project and approved source projects, with the tables, connections and sheets they come from, last refresh and open alerts."},
+    {"path": "/projects/:projectId/apps/:workspaceId/run", "name": "Run app", "audience": "member", "purpose": "Opens only the app for a member with app.read, below a thin Apps bar that leads back to the Apps page, with no chat or navigation. ?branch={id} opens a test version."},
+    {"path": "/projects/:projectId/automations/:workspaceId", "name": "Automation", "audience": "member", "purpose": "An automation workspace."},
+    {"path": "/projects/:projectId/workspaces/:type/:workspaceId/standalone", "name": "Workspace (standalone)", "audience": "member", "purpose": "Older standalone workspace links."},
+    {"path": "/foundry/corpus", "name": "Corpus foundry", "audience": "system", "purpose": "Internal control-plane page for Lodge's own operators; system administrators only and only where the internal control plane is enabled."},
+    {"path": "/foundry/managed-deployments", "name": "Managed deployments", "audience": "system", "purpose": "Internal control-plane page for Lodge's own operators; system administrators only and only where the internal control plane is enabled."},
+    {"path": "*", "name": "Not found", "audience": "system", "purpose": "Any unknown address."}
+  ],
+  "rules": [
+    {
+      "id": "apps.chat-is-built-in",
+      "area": "apps",
+      "when": "The person asks for a chat, assistant, copilot, 'ask AI' box or question-and-answer feature inside an app, or you are deciding whether an app needs one.",
+      "do": "Explain that Lodge already shows the project chat beside every app opened inside Lodge: apps open as workspace tabs next to the chat, and the chat sees the open app. To make the chat aware of what the person selected, call publishContext from @lodge/sdk with the active and selected records. Point them to New chat in the left sidebar.",
+      "never": "Build a chat panel, message thread, prompt box or model call into app source. The run link (/projects/{project_id}/apps/{app_id}/run) and published links show only the app with no chat; if that audience needs the agent, say so and ask the person how to proceed instead of building one.",
+      "why": "A chat inside an app duplicates the project agent without its tools, permissions, audit trail or conversation history.",
+      "ui": [
+        "/projects/:projectId/research",
+        "/projects/:projectId/apps/:workspaceId",
+        "/projects/:projectId/apps/:workspaceId/run"
+      ],
+      "sources": [
+        "frontend/src/components/layout/Sidebar.tsx",
+        "frontend/src/modules/research-agent/ResearchView.tsx",
+        "frontend/src/modules/app-workspace/useAppWorkspaceAgentBridge.ts",
+        "backend/core/agent/app_workspace/sdk_reference.py"
+      ],
+      "detect": {
+        "tool_input_patterns": [
+          "(?i)\\b(chat|assistant|copilot|askai)[-_]?(panel|box|window|widget|input|thread)\\b",
+          "(?i)(api\\.openai\\.com|api\\.anthropic\\.com|/v1/chat/completions)"
+        ],
+        "examples": {
+          "violating": [
+            "export function ChatPanel() { return <div /> }",
+            "const chat_input = document.querySelector('textarea')",
+            "await fetch('https://api.openai.com/v1/chat/completions', options)"
+          ],
+          "compliant": [
+            "publishContext({ activeEntityId: selected.id })",
+            "Use New chat in the left sidebar; the chat sees this app.",
+            "const chatter = rows.filter((row) => row.kind === 'note')"
+          ]
+        }
+      },
+      "review": {
+        "sha256": "c13d373832a9f49af6219999cff39f4835582e48fdcee54d613a68b03aac738a",
+        "reason": "ResearchView now queues prompts through composer.queuePrompt so a message can join a running agent; where chat sits, its tabs and link parameters are unchanged"
+      }
+    },
+    {
+      "id": "apps.use-lodge-styling",
+      "area": "apps",
+      "when": "You create or restyle an app, or the person asks for a polished, branded, dark or custom look.",
+      "do": "Keep Lodge's default styling. Lodge loads its theme into every app, so plain buttons, inputs, text and borders already match Lodge and the app follows the person's light or dark mode. A button or input with a className is styled only by its classes, so give it the border, background and padding it needs. Style everything else with the theme variables (var(--background), var(--card), var(--foreground), var(--muted-foreground), var(--primary), var(--border), var(--radius), and var(--chart-1) to var(--chart-5) for data series) or the matching utilities (bg-background, bg-card, text-foreground, text-muted-foreground, border-border). Ask before replacing the palette or typography because overrides can break light and dark mode and tenant branding. After each source write, review the style findings (source_findings over the API and MCP) and fix unintended departures. Check the rendered app in both light and dark mode at the width the operator will use. Verify contrast, control states and overflow on the saved revision before calling it done. If you cannot open the rendered app, share its preview link and say the visual review is pending.",
+      "never": "Pick your own palette: hex, rgb or named colors, gradients, font families, a forced dark mode, fixed Tailwind colors such as bg-slate-900 or text-blue-500, or new values for Lodge theme variables such as --background.",
+      "why": "Lodge's theme follows each person's light or dark mode and the organization's tone. A hand-picked palette clashes with the Lodge shell around the app, breaks in the other mode, and must be restyled by hand whenever the theme changes.",
+      "ui": [
+        "/projects/:projectId/apps/:workspaceId",
+        "/projects/:projectId/apps/:workspaceId/run"
+      ],
+      "sources": [
+        "frontend/public/app-preview-host.html",
+        "frontend/public/app-preview-theme.css",
+        "frontend/src/modules/app-workspace/appTheme.ts",
+        "frontend/src/modules/app-workspace/appTailwind.ts",
+        "frontend/src/modules/app-workspace/appControlBaseline.ts",
+        "backend/modules/app_workspaces/static_analysis.py",
+        "backend/modules/app_workspaces/class_usage.py",
+        "backend/modules/app_workspaces/tailwind_vocabulary.py"
+      ],
+      "detect": {
+        "tool_input_patterns": [
+          "(?i)--(?:background|foreground|card|card-foreground|popover|popover-foreground|primary|primary-foreground|secondary|secondary-foreground|muted|muted-foreground|accent|accent-foreground|destructive|border|input|ring)\\s*:",
+          "(?i)\\bfont-family\\s*:(?!\\s*(?:inherit\\b|var\\(\\s*--font-geist-(?:sans|mono)\\b))",
+          "(?i)\\b(?:linear|radial|conic)-gradient\\s*\\(",
+          "\\b(?:bg|text|border|ring|outline|divide|placeholder|from|via|to|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d{2,3}\\b|\\b(?:bg|text|border)-(?:black|white)\\b",
+          "(?i)\\b(?:background(?:-color)?|color|border(?:-[\\w-]+)?-color)\\s*:\\s*(?:['\"](?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\\([^)]*\\))['\"]|(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\\([^)]*\\))\\s*[;}!])"
+        ],
+        "examples": {
+          "violating": [
+            ".board { background: #0b1220; }",
+            ".card { border-color: rgba(255, 255, 255, 0.08); }",
+            "const panel = { background: \"#111827\" }",
+            ":root { --background: oklch(0.2 0.03 260); }",
+            "h1 { font-family: 'Inter Tight', sans-serif; }",
+            ".hero { background: linear-gradient(180deg, var(--card), var(--muted)); }",
+            "<section className=\"bg-slate-900 text-white\">"
+          ],
+          "compliant": [
+            ".board { background: var(--card); color: var(--foreground); }",
+            "<section className=\"bg-card text-muted-foreground border-border\">",
+            "body { font-family: var(--font-geist-sans); }",
+            "<rect fill=\"var(--chart-1)\" />",
+            "color: #ff0000",
+            "Lodge keeps the app in the person's light or dark mode."
+          ]
+        }
+      },
+      "review": {
+        "reason": "Wired performance_findings into static_analysis; Lodge styling and theme guidance unchanged.",
+        "sha256": "c80b629c00b1b33942262921c53c0f79fd72383896994f42185777831c66e23c"
+      }
+    },
+    {
+      "id": "ui.link-to-the-page",
+      "area": "interface",
+      "when": "You tell the person where to find, open, review or configure something in Lodge.",
+      "do": "Give the Lodge link for the exact page, filled in with real ids from the route map, and name the label they will see, such as Members in the left sidebar or Needs your OK in a workspace toolbar. Use get_app_preview_link for apps and get_connection_link for connections when those tools are available.",
+      "never": "Describe menus, tabs or buttons from memory or invent labels. Lodge has no row of project tabs across the top: project navigation is in the left sidebar.",
+      "why": "A link the person can click cannot be misread, and invented labels send people hunting for controls that do not exist.",
+      "ui": [
+        "/projects/:projectId/research",
+        "/projects/:projectId/workspace"
+      ],
+      "sources": [
+        "frontend/src/components/layout/ProjectNavigation.tsx",
+        "frontend/src/components/layout/projectNavigationDestinations.ts",
+        "frontend/src/components/layout/Sidebar.tsx",
+        "frontend/src/components/layout/TopBar.tsx"
+      ],
+      "review": {
+        "sha256": "bb4908b0b44f1ac645f2a9e9b6a0c0b89f35748a59968765b4d89547b43e506c",
+        "reason": "TopBar only added the Apps link to /apps; project navigation is still in the left sidebar and no project tab row exists, so the rule holds."
+      }
+    },
+    {
+      "id": "access.share-through-members",
+      "area": "access",
+      "when": "The person wants a coworker, team or group to see or work in the project, or to change someone's role.",
+      "do": "Send them to Members (left sidebar, /projects/{project_id}/members): Add member gives one person a role, and Group access grants a whole group defined by an administrator. Members appears only to people who can manage membership; if they cannot see it, tell them a project owner or administrator must do it. For an outside app or API key, use Apps & API access (/projects/{project_id}/app-access). A published app that asks to read this project appears on Members under Published apps that read this project, where a person who manages membership approves, refuses or revokes it.",
+      "never": "Build a sharing, sign-in or permission screen into an app, store access lists as record properties, or share your own credential.",
+      "why": "Membership, roles and group grants are enforced by Lodge on every read and write; a parallel list in app data is not.",
+      "ui": [
+        "/projects/:projectId/members",
+        "/projects/:projectId/app-access"
+      ],
+      "sources": [
+        "frontend/src/pages/ProjectMembersPage.tsx",
+        "frontend/src/modules/members/ProjectGroupGrantsSection.tsx",
+        "frontend/src/pages/ProjectAppsAccessPage.tsx",
+        "frontend/src/components/layout/ProjectNavigation.tsx",
+        "frontend/src/components/layout/projectNavigationDestinations.ts"
+      ],
+      "review": {
+        "sha256": "2cd8f152cc7915e3fd99756659113c94037dd305c4e9d5f7ed7e27272d008305",
+        "reason": "Apps access page only swaps the write-back warnings for the per-source write-back review button; member sharing steps unchanged"
+      }
+    },
+    {
+      "id": "connections.connect-through-connections",
+      "area": "connections",
+      "when": "A source needs an account, password, API key, OAuth sign-in or other credential.",
+      "do": "Send the person to Connections (left sidebar, /projects/{project_id}/connections?type={connector_type}) or the provider link from get_connection_link, where they sign in themselves and Lodge stores the credential. After they connect, check the required grants. On a saved connection, its owner can open Manage permissions to edit sharing and unattended use. For Gmail, enabling Send email asks Google to grant sending on the existing login. When a login stops working or cannot see what its connections read, its owner presses Sign in again on that login or its connection: Lodge updates the same login in place and syncs every connection on it. Never send them to connect a new login to fix an existing one. If a reconnect or a new key names a different account than the login had, Lodge keeps the old sign-in and asks the person to try again as that account or confirm the switch; tell them which account the login uses rather than retrying.",
+      "never": "Ask for a password, API key or token in chat, or put one in app source, transforms, record properties, pipeline settings or messages, even when the person pastes it to you.",
+      "why": "Credentials entered in Connections are stored and rotated by Lodge; anywhere else they leak into history, code and audit logs.",
+      "ui": [
+        "/projects/:projectId/connections",
+        "/connections/:connectorType/connect/:projectId?"
+      ],
+      "sources": [
+        "frontend/src/pages/ProjectConnectionsPage.tsx",
+        "frontend/src/components/layout/ProjectNavigation.tsx",
+        "frontend/src/components/layout/projectNavigationDestinations.ts"
+      ],
+      "detect": {
+        "tool_input_patterns": [
+          "(?i)\\b(api[_-]?key|secret|password|passwd|access[_-]?token)\\b[\"']?\\s*[:=]\\s*[\"']?[A-Za-z0-9_\\-]{16,}",
+          "\\b(sk-[A-Za-z0-9_\\-]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|xox[bp]-[A-Za-z0-9-]{10,})"
+        ],
+        "examples": {
+          "violating": [
+            "password: Sf-Pass-2026-Ocean-Delta",
+            "api_key = \"abcd1234efgh5678ijkl\"",
+            "headers = {'Authorization': 'Bearer sk-live-0123456789abcdefghijk'}"
+          ],
+          "compliant": [
+            "connector_type: salesforce",
+            "password: ",
+            "password_hint: ask the account owner"
+          ]
+        }
+      },
+      "review": {
+        "sha256": "ea63a026a860e2fbaa97fe63c5f7ed539f291ff530a7624fe844630bfd55e075",
+        "reason": "Simplified Connections to a single sync-list view with + Connect guided wizard, removed redundant In this project and Browse all tabs, folded unnamed legacy logins in Switch account, and aligned Connections styling with the design system"
+      }
+    },
+    {
+      "id": "changes.review-on-branches",
+      "area": "branches",
+      "when": "Changes to project data or the ontology should be reviewed before they reach everyone, or the person asks what changed, to review changes, or to merge.",
+      "do": "Make the changes on a project branch and send the person to Branches (left sidebar, /projects/{project_id}/branches) to inspect and merge them. The Project version control in the top bar shows whether they are looking at Main or a branch.",
+      "never": "Copy tables, types or whole projects to stage changes, or tell the person changes are live before the branch is merged.",
+      "why": "Branches keep Main untouched until a person merges, with an integrity-checked merge and history.",
+      "ui": [
+        "/projects/:projectId/branches"
+      ],
+      "sources": [
+        "frontend/src/modules/branches/BranchesPage.tsx",
+        "frontend/src/modules/branches/ProjectBranchControl.tsx"
+      ],
+      "review": {
+        "sha256": "7b094cb0705e84845f17a55626a2544ab78ea8ec69d38c23a0b40f1c3d926dd2",
+        "reason": "Compacted BranchesPage header and ProjectBranchChanges chrome (combined toolbar, collapsible overlap banner and review checks strip) while keeping all branch review, staging, commit, and merge workflows intact"
+      }
+    },
+    {
+      "id": "approvals.needs-your-ok",
+      "area": "approvals",
+      "when": "A governed operation is waiting for someone's approval, or the person asks what needs their approval.",
+      "do": "Point them to Needs your OK in the workspace toolbar or the approvals page (/projects/{project_id}/approvals). Apps that submit operations show approval state in their own screens; Lodge opens its approval dialog for any run an app did not handle.",
+      "never": "Record approvals as record properties, table columns or chat messages instead of the governed operation's own approval.",
+      "why": "Only the operation's approval carries the approver's identity, policy and audit trail.",
+      "ui": [
+        "/projects/:projectId/approvals"
+      ],
+      "sources": [
+        "frontend/src/modules/approvals/ApprovalsToolbarButton.tsx",
+        "frontend/src/pages/ProjectApprovalsPage.tsx"
+      ],
+      "review": {
+        "sha256": "88da4bdd812c26128bcdc1f10e4c87ddd2ba1114a297549a06e6d8d88c5cfd5c",
+        "reason": "Verified the inline pending count opens the existing project approval queue."
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "lodge-save-bridge",
+  "displayName": "Lodge Save Bridge",
+  "description": "Flushes OpenVSCode editor buffers for the Lodge runtime gateway.",
+  "version": "1.0.0",
+  "publisher": "lodge",
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": ["Other"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "activationEvents": ["*"],
+  "main": "./extension.js"
+}

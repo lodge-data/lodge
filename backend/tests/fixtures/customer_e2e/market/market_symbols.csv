@@ -1,0 +1,6 @@
+symbol,display_name,asset_class,exchange,sector,currency
+BTC-USD,Bitcoin USD,Crypto,Coinbase,Digital Assets,USD
+ETH-USD,Ethereum USD,Crypto,Coinbase,Digital Assets,USD
+AAPL,Apple Inc,Equity,NASDAQ,Technology,USD
+PLTR,Palantir Technologies,Equity,NYSE,Technology,USD
+NVDA,NVIDIA Corporation,Equity,NASDAQ,Technology,USD

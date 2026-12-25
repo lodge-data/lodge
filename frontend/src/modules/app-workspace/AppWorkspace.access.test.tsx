@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { AppWorkspace } from "./AppWorkspace";
+
+const mocks = vi.hoisted(() => ({
+  fetch: vi.fn(),
+  run: vi.fn(),
+  runLatest: vi.fn(),
+  invalidate: vi.fn(),
+}));
+vi.mock("./api", () => ({
+  fetchAppWorkspace: mocks.fetch,
+  createAppIdeSession: vi.fn(), closeAppIdeSession: vi.fn(),
+  fetchAppIdeSessionStatus: vi.fn(), saveAppIdeSession: vi.fn(),
+}));
+vi.mock("@/providers/ThemeProvider", () => ({ useTheme: () => ({ resolved: "light", tone: "neutral" }) }));
+vi.mock("@/hooks/useProjectEntitlements", () => ({ useProjectEntitlements: () => ({ has: () => false }) }));
+vi.mock("./useAppWorkspacePreviewBuild", () => ({
+  useAppWorkspacePreviewBuild: () => ({
+    build: { status: "idle" }, runId: 0, runRevision: null, previewErrors: [],
+    previewStatus: "not_run", runtimeContext: {}, invalidateBuild: mocks.invalidate,
+    runLoadedWorkspace: mocks.run,
+    runLatestRevision: mocks.runLatest,
+  }),
+}));
+vi.mock("./useAppWorkspaceAgentBridge", () => ({ useAppWorkspaceAgentBridge: () => {} }));
+vi.mock("./AppWorkspaceWorkbench", () => ({
+  AppWorkspaceWorkbench: ({ workspace, canEdit, onRun }: { workspace: { name: string }; canEdit: boolean; onRun: () => void }) =>
+    <><output>{workspace.name}{canEdit ? " editor" : " viewer"}</output><button onClick={onRun}>Rerun</button></>,
+}));
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+const host = document.createElement("div");
+const root = createRoot(host);
+const workspace = { id: "app", project_id: "project", name: "Review app" };
+beforeEach(() => { vi.clearAllMocks(); mocks.fetch.mockResolvedValue(workspace); });
+afterEach(async () => { await act(async () => root.render(null)); });
+
+async function mount(projectId = "project") {
+  await act(async () => root.render(
+    <AppWorkspace initialData={{ workspace_id: "app" }} expectedProjectId={projectId} />,
+  ));
+}
+
+it("runs the native preview without an agent provider or editing entitlements", async () => {
+  await mount();
+  expect(host.textContent).toContain("Review app viewer");
+  expect(mocks.run).toHaveBeenCalledWith(workspace);
+});
+
+it("reloads the latest saved source when rerunning the preview", async () => {
+  await mount();
+  await act(async () => host.querySelector("button")!.click());
+  expect(mocks.runLatest).toHaveBeenCalledWith();
+});
+
+it("does not compile an app returned for a different project", async () => {
+  await mount("other-project");
+  expect(host.textContent).toContain("App not found in this project.");
+  expect(mocks.run).not.toHaveBeenCalled();
+});
+
+it("retains server authorization failures without building a preview", async () => {
+  mocks.fetch.mockRejectedValue(new Error("App not found"));
+  await mount();
+  expect(host.textContent).toContain("App not found");
+  expect(mocks.run).not.toHaveBeenCalled();
+});

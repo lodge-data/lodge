@@ -1,0 +1,100 @@
+"""Project membership + role helpers.
+
+This module provides the storage foundation: one row per (project, user)
+plus a role string in ``('viewer', 'editor', 'admin')``. Endpoints and
+middleware consume these rows.
+"""
+
+from backend.modules.permissions.asset_overrides import (
+    effective_asset_role,
+    get_asset_override,
+    list_asset_overrides,
+    overrides_for_user,
+    remove_asset_override,
+    set_asset_override,
+)
+from backend.modules.permissions.groups import (
+    DuplicateGroupNameError,
+    GroupGrants,
+    add_group_member,
+    create_group,
+    delete_group,
+    grant_group_role,
+    grant_group_role_id,
+    group_grants_for_groups_on_project,
+    group_grants_for_user_on_project,
+    group_role_ids_for_user_on_project,
+    groups_for_user,
+    list_group_members,
+    list_groups,
+    list_project_group_grants,
+    remove_group_member,
+    revoke_group_role,
+)
+from backend.modules.permissions.members import (
+    PROJECT_ROLES,
+    MemberRoleMismatchError,
+    ProjectRole,
+    UnknownProjectRoleError,
+    add_member,
+    add_member_with_role_id,
+    get_role,
+    is_member,
+    list_members,
+    member_row,
+    projects_for_user,
+    remove_member,
+    set_role,
+    set_role_id,
+)
+from backend.modules.permissions.project_role_labels import (
+    PUBLIC_PROJECT_ROLES,
+    PublicProjectRole,
+    public_project_role,
+    storage_project_role,
+)
+from backend.modules.permissions.tenant_roles import resolve_tenant_capabilities
+
+__all__ = [
+    "PROJECT_ROLES",
+    "PUBLIC_PROJECT_ROLES",
+    "DuplicateGroupNameError",
+    "MemberRoleMismatchError",
+    "ProjectRole",
+    "PublicProjectRole",
+    "UnknownProjectRoleError",
+    "add_group_member",
+    "add_member",
+    "add_member_with_role_id",
+    "create_group",
+    "delete_group",
+    "effective_asset_role",
+    "get_asset_override",
+    "get_role",
+    "member_row",
+    "grant_group_role",
+    "grant_group_role_id",
+    "groups_for_user",
+    "GroupGrants",
+    "group_grants_for_groups_on_project",
+    "group_grants_for_user_on_project",
+    "group_role_ids_for_user_on_project",
+    "is_member",
+    "list_asset_overrides",
+    "list_group_members",
+    "list_groups",
+    "list_members",
+    "list_project_group_grants",
+    "overrides_for_user",
+    "projects_for_user",
+    "public_project_role",
+    "remove_asset_override",
+    "remove_group_member",
+    "remove_member",
+    "resolve_tenant_capabilities",
+    "revoke_group_role",
+    "set_asset_override",
+    "set_role",
+    "set_role_id",
+    "storage_project_role",
+]

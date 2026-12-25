@@ -1,0 +1,13 @@
+{
+  "name": "docx",
+  "title": "Word document (.docx) authoring",
+  "deliverable_kinds": ["docx", "document", "word", "report"],
+  "when_to_use": "creating, editing, redlining, or commenting on a Word (.docx) document or report",
+  "scripts_module": "lodge_skills.docx",
+  "docs": [
+    "tasks/create_edit.md",
+    "tasks/transform.md",
+    "tasks/verify_render.md",
+    "ooxml/comments.md"
+  ]
+}

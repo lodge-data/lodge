@@ -1,0 +1,10 @@
+extend = "../../../pyproject.toml"
+
+[lint.per-file-ignores]
+# Blender scripts share one helper namespace on purpose: `from mc_lib import *` inside Blender's Python.
+"blender/*.py" = ["F403", "F405", "E402"]
+# asset URLs are long single strings
+"scene/environment.py" = ["E501"]
+
+[lint.isort]
+known-first-party = ["cellsim", "scene", "dims", "cell_helpers", "mc_lib", "mc_parts"]

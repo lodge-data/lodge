@@ -1,0 +1,46 @@
+{
+  "name": "@lodge-labs/cli",
+  "version": "0.1.0",
+  "description": "Developer and coding-agent CLI for Lodge: typed ontology generation, local App Workspace sync/dev/check/push/publish, branch workflows, and canonical agent best practices.",
+  "keywords": [
+    "lodge",
+    "cli",
+    "sdk",
+    "ontology",
+    "operational-apps",
+    "ai-agents",
+    "mcp"
+  ],
+  "homepage": "https://docs.lodgelabs.ai/api/coding-agents",
+  "author": "Lodge Labs, Inc. (https://lodgelabs.ai)",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "bin": {
+    "lodge": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {}
+}

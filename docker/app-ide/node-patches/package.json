@@ -1,0 +1,11 @@
+{
+  "name": "@lodge/openvscode-security-patches",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@types/react": "19.3.0",
+    "ip-address": "10.7.6",
+    "picomatch": "4.0.4",
+    "undici": "7.30.1"
+  }
+}

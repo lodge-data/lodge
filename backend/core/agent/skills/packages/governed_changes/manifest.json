@@ -1,0 +1,24 @@
+{
+  "name": "governed_changes",
+  "title": "Governed record changes: propose, review, approve",
+  "deliverable_kinds": [
+    "propose a change",
+    "suggest a replacement",
+    "replace or retire a record",
+    "correct or invalidate a record",
+    "flag something for review",
+    "approve or cancel a proposal",
+    "change request"
+  ],
+  "when_to_use": "a user asks to propose, suggest, replace, correct, invalidate, retire, or flag a change to a project record (a case, task, request, decision, assumption, or similar), or to approve or cancel a pending proposal",
+  "tools": [
+    "query_ontology",
+    "propose_ontology_operation",
+    "control_ontology_operation",
+    "search_project_assets",
+    "search_documents",
+    "get_chunk_context",
+    "await_background_work"
+  ],
+  "docs": []
+}

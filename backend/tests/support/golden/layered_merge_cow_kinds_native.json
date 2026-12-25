@@ -1,0 +1,2237 @@
+{
+ "app_workspaces": [
+  {
+   "archived_at": null,
+   "created_by": null,
+   "dependencies": {},
+   "description": "branch",
+   "id": "app_workspace",
+   "name": "App",
+   "project_id": "project",
+   "revision": 1,
+   "source_directories": [],
+   "source_files": {},
+   "tenant_id": "tenant"
+  }
+ ],
+ "asset_materializations": [
+  {
+   "asset_id": "datatable",
+   "asset_kind": "datatable",
+   "emitted_at": "<time>",
+   "id": "<generated>",
+   "metadata_json": {
+    "label": "ingested",
+    "materialization_event_schema": "lodge.materialization.event.v1",
+    "materialization_role": "ingest_output",
+    "producer_kind": "ingestion_pipeline",
+    "provenance_envelope": {
+     "emitter": {
+      "kind": "system"
+     },
+     "input_assets": [],
+     "occurred_at": "<time>",
+     "output_assets": [
+      {
+       "id": "datatable",
+       "kind": "datatable"
+      }
+     ],
+     "project_id": "project",
+     "schema": "lodge.provenance.envelope.v1",
+     "status": "succeeded",
+     "tenant_id": "tenant"
+    },
+    "row_count": 2,
+    "target_asset_id": "datatable",
+    "target_asset_kind": "datatable",
+    "target_mode": "commit_existing",
+    "transaction_id": "datatable_head"
+   },
+   "project_id": "project",
+   "run_id": null,
+   "tenant_id": "tenant"
+  },
+  {
+   "asset_id": "datatable",
+   "asset_kind": "datatable",
+   "emitted_at": "<time>",
+   "id": "<generated>",
+   "metadata_json": {
+    "label": "ingested",
+    "materialization_event_schema": "lodge.materialization.event.v1",
+    "materialization_role": "ingest_output",
+    "producer_kind": "ingestion_pipeline",
+    "provenance_envelope": {
+     "emitter": {
+      "kind": "system"
+     },
+     "input_assets": [],
+     "occurred_at": "<time>",
+     "output_assets": [
+      {
+       "id": "datatable@working_copy",
+       "kind": "datatable"
+      }
+     ],
+     "project_id": "project",
+     "schema": "lodge.provenance.envelope.v1",
+     "status": "succeeded",
+     "tenant_id": "tenant"
+    },
+    "row_count": 3,
+    "target_asset_id": "datatable@working_copy",
+    "target_asset_kind": "datatable",
+    "target_mode": "commit_existing",
+    "transaction_id": "<generated>"
+   },
+   "project_id": "project",
+   "run_id": null,
+   "tenant_id": "tenant"
+  }
+ ],
+ "asset_provenance_operations": [
+  {
+   "actor_user_id": "user",
+   "asset_id": "app_workspace@working_copy",
+   "asset_kind": "app_workspace",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": "user",
+   "asset_id": "document_workspace@working_copy",
+   "asset_kind": "document_workspace",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": "user",
+   "asset_id": "network_workspace@working_copy",
+   "asset_kind": "network_workspace",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": "user",
+   "asset_id": "ontology_workspace@working_copy",
+   "asset_kind": "ontology_workspace",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": "user",
+   "asset_id": "spreadsheet_workspace@working_copy",
+   "asset_kind": "spreadsheet_workspace",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": "user",
+   "asset_id": "transform@working_copy",
+   "asset_kind": "transform",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": "user",
+   "asset_id": "video@working_copy",
+   "asset_kind": "video",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": "user",
+   "asset_id": "video_workspace@working_copy",
+   "asset_kind": "video_workspace",
+   "conversation_id": null,
+   "emitter_kind": "user_direct",
+   "id": "<generated>",
+   "metadata_json": {},
+   "model_id": null,
+   "operation_type": "asset.field.update",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "run_id": null,
+   "source_refs": [],
+   "tenant_id": "tenant",
+   "tool_name": "layered_merge_fixture"
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "agent_task",
+   "asset_kind": "agent_task",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "app_workspace",
+   "asset_kind": "app_workspace",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "branch_function",
+   "asset_kind": "function",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "connector",
+   "asset_kind": "connector",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "datatable",
+   "asset_kind": "datatable",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "document",
+   "asset_kind": "document",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "document_workspace",
+   "asset_kind": "document_workspace",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "entity_type",
+   "asset_kind": "entity_type",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "file",
+   "asset_kind": "file",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "function",
+   "asset_kind": "function",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "glossary_term",
+   "asset_kind": "glossary_term",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "model",
+   "asset_kind": "model",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "network_graph_projection",
+   "asset_kind": "network_graph_projection",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "network_mapping",
+   "asset_kind": "network_mapping",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "network_workspace",
+   "asset_kind": "network_workspace",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "ontology_operation",
+   "asset_kind": "ontology_operation",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "ontology_schema",
+   "asset_kind": "ontology_schema",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "ontology_workspace",
+   "asset_kind": "ontology_workspace",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "operational_rule",
+   "asset_kind": "operational_rule",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "published_dataset",
+   "asset_kind": "published_dataset",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "relationship_type",
+   "asset_kind": "relationship_type",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "report",
+   "asset_kind": "report",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "site_model",
+   "asset_kind": "site_model",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "spreadsheet_workspace",
+   "asset_kind": "spreadsheet_workspace",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "tabular_ontology_mapping",
+   "asset_kind": "tabular_ontology_mapping",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "transform",
+   "asset_kind": "transform",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "video",
+   "asset_kind": "video",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "video_workspace",
+   "asset_kind": "video_workspace",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "web_corpus",
+   "asset_kind": "web_corpus",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  },
+  {
+   "actor_user_id": null,
+   "asset_id": "workflow_automation",
+   "asset_kind": "workflow_automation",
+   "conversation_id": null,
+   "emitter_kind": "system",
+   "id": "<generated>",
+   "metadata_json": {
+    "branch_branch_id": "branch",
+    "branch_commit_id": "<generated>",
+    "branch_name": "Copy-on-write kinds",
+    "full_trace_retained": true
+   },
+   "model_id": null,
+   "operation_type": "branch_merge",
+   "origin_class": "deterministic_system",
+   "project_id": "project",
+   "run_id": "<generated>",
+   "source_refs": [
+    {
+     "commit_id": "<generated>",
+     "id": "branch",
+     "kind": "project_branch"
+    }
+   ],
+   "tenant_id": "tenant",
+   "tool_name": null
+  }
+ ],
+ "asset_unit_provenance": [
+  {
+   "asset_id": "app_workspace",
+   "asset_kind": "app_workspace",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "description"
+  },
+  {
+   "asset_id": "document_workspace",
+   "asset_kind": "document_workspace",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "description"
+  },
+  {
+   "asset_id": "network_workspace",
+   "asset_kind": "network_workspace",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "description"
+  },
+  {
+   "asset_id": "ontology_workspace",
+   "asset_kind": "ontology_workspace",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "description"
+  },
+  {
+   "asset_id": "spreadsheet_workspace",
+   "asset_kind": "spreadsheet_workspace",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "description"
+  },
+  {
+   "asset_id": "transform",
+   "asset_kind": "transform",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "description"
+  },
+  {
+   "asset_id": "video",
+   "asset_kind": "video",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "name"
+  },
+  {
+   "asset_id": "video_workspace",
+   "asset_kind": "video_workspace",
+   "edge_id": null,
+   "id": "<generated>",
+   "locator": {},
+   "operation_id": "<generated>",
+   "origin_class": "human_authored",
+   "project_id": "project",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_locator": null,
+   "tenant_id": "tenant",
+   "unit_key": "description"
+  }
+ ],
+ "asset_versions": [
+  {
+   "asset_id": "datatable",
+   "asset_kind": "datatable",
+   "created_by": null,
+   "id": "<generated>",
+   "label": "ingested",
+   "snapshot": {
+    "archived_at": null,
+    "columns": [
+     {
+      "name": "team",
+      "type": "TEXT"
+     },
+     {
+      "name": "height",
+      "type": "BIGINT"
+     },
+     {
+      "name": "__row_id",
+      "type": "TEXT"
+     }
+    ],
+    "datatable_id": "datatable",
+    "display_name": "Heights",
+    "expected_schema": null,
+    "pg_table_name": "data_<project>_heights",
+    "project_id": "project",
+    "row_count": 2,
+    "sample_limit": 1000,
+    "sample_rows": [
+     {
+      "height": 70,
+      "team": "a"
+     },
+     {
+      "height": 72,
+      "team": "b"
+     }
+    ],
+    "sample_truncated": false,
+    "source_filename": "heights.csv",
+    "status": "active"
+   },
+   "tenant_id": "tenant",
+   "version_number": 1
+  },
+  {
+   "asset_id": "datatable",
+   "asset_kind": "datatable",
+   "created_by": null,
+   "id": "<generated>",
+   "label": "ingested",
+   "snapshot": {
+    "archived_at": null,
+    "columns": [
+     {
+      "name": "team",
+      "type": "TEXT"
+     },
+     {
+      "name": "height",
+      "type": "BIGINT"
+     },
+     {
+      "name": "weight",
+      "type": "BIGINT"
+     },
+     {
+      "name": "__row_id",
+      "type": "TEXT"
+     }
+    ],
+    "datatable_id": "datatable@working_copy",
+    "display_name": "Heights",
+    "expected_schema": null,
+    "pg_table_name": "data_<project>_heights_<branch>",
+    "project_id": "project",
+    "row_count": 3,
+    "sample_limit": 1000,
+    "sample_rows": [
+     {
+      "height": 71,
+      "team": "a",
+      "weight": 180
+     },
+     {
+      "height": 72,
+      "team": "b",
+      "weight": 190
+     },
+     {
+      "height": 75,
+      "team": "c",
+      "weight": 200
+     }
+    ],
+    "sample_truncated": false,
+    "source_filename": "heights.csv",
+    "status": "active"
+   },
+   "tenant_id": "tenant",
+   "version_number": 2
+  }
+ ],
+ "connector_configs": [
+  {
+   "account_id": null,
+   "config_json": null,
+   "connector_type": "http",
+   "consecutive_failures": 0,
+   "credentials_encrypted": "<encrypted>",
+   "credentials_saved_by": null,
+   "display_name": "Branch connector",
+   "id": "connector",
+   "last_error_at": null,
+   "last_error_kind": null,
+   "last_sync_at": null,
+   "last_sync_summary": null,
+   "previous_provider_login": null,
+   "project_id": "project",
+   "provider_login": null,
+   "provider_subject": null,
+   "retry_not_before": null,
+   "status": "active",
+   "tenant_id": "tenant"
+  }
+ ],
+ "data_table_branches": [
+  {
+   "archived_at": null,
+   "created_by": null,
+   "datatable_id": "datatable",
+   "description": null,
+   "head_transaction_id": "<generated>",
+   "id": "<generated>",
+   "is_default": true,
+   "name": "main",
+   "tenant_id": "tenant"
+  },
+  {
+   "archived_at": null,
+   "created_by": null,
+   "datatable_id": "datatable",
+   "description": null,
+   "head_transaction_id": "<generated>",
+   "id": "table_pointer",
+   "is_default": false,
+   "name": "experiment",
+   "tenant_id": "tenant"
+  }
+ ],
+ "data_table_checkouts": [
+  {
+   "branch_id": "table_pointer",
+   "datatable_id": "datatable",
+   "id": "table_checkout",
+   "status": "clean",
+   "tenant_id": "tenant",
+   "transaction_id": null,
+   "user_id": "user"
+  }
+ ],
+ "data_table_files": [
+  {
+   "begin_transaction_id": "<generated>",
+   "content": "data",
+   "datatable_id": "datatable",
+   "end_transaction_id": "<generated>",
+   "equality_ids": null,
+   "file_order": 0,
+   "id": "<generated>",
+   "metadata_json": {
+    "access": {
+     "open_rows": true,
+     "tuples": []
+    },
+    "copy_sha256": "<sha256>"
+   },
+   "parquet_object_key": "datatables/project/datatable@working_copy/transactions/<generated>.parquet",
+   "row_count": 2,
+   "row_id_start": 0,
+   "size_bytes": 2407,
+   "tenant_id": "tenant"
+  },
+  {
+   "begin_transaction_id": "<generated>",
+   "content": "data",
+   "datatable_id": "datatable",
+   "end_transaction_id": null,
+   "equality_ids": null,
+   "file_order": 0,
+   "id": "<generated>",
+   "metadata_json": {
+    "access": {
+     "open_rows": true,
+     "tuples": []
+    }
+   },
+   "parquet_object_key": "datatables/project/datatable@working_copy/transactions/<generated>.parquet",
+   "row_count": 3,
+   "row_id_start": 2,
+   "size_bytes": 0,
+   "tenant_id": "tenant"
+  },
+  {
+   "begin_transaction_id": "datatable_head",
+   "content": "data",
+   "datatable_id": "datatable",
+   "end_transaction_id": "<generated>",
+   "equality_ids": null,
+   "file_order": 0,
+   "id": "<generated>",
+   "metadata_json": {
+    "access": {
+     "open_rows": true,
+     "tuples": []
+    }
+   },
+   "parquet_object_key": "datatables/project/datatable/transactions/datatable_head.parquet",
+   "row_count": 2,
+   "row_id_start": 0,
+   "size_bytes": 0,
+   "tenant_id": "tenant"
+  }
+ ],
+ "data_table_stats": [
+  {
+   "active_file_count": 1,
+   "datatable_id": "datatable",
+   "next_row_id": 5,
+   "record_count": 3,
+   "tenant_id": "tenant",
+   "total_size_bytes": 2407
+  }
+ ],
+ "data_table_transactions": [
+  {
+   "committed_at": "<time>",
+   "committed_by": "user",
+   "content_fingerprint": null,
+   "datatable_id": "datatable",
+   "delta_object_key": null,
+   "effective_row_count": 2,
+   "iceberg_snapshot_id": null,
+   "id": "<generated>",
+   "idempotency_key": "branch-copy:datatable@working_copy",
+   "message": "Branched table snapshot",
+   "parent_transaction_id": "datatable_head",
+   "parquet_object_key": "datatables/project/datatable@working_copy/transactions/<generated>.parquet",
+   "row_count": 2,
+   "schema_snapshot": [
+    {
+     "name": "team",
+     "type": "TEXT"
+    },
+    {
+     "name": "height",
+     "type": "BIGINT"
+    },
+    {
+     "name": "__row_id",
+     "type": "TEXT"
+    }
+   ],
+   "tenant_id": "tenant",
+   "transaction_type": "snapshot"
+  },
+  {
+   "committed_at": "<time>",
+   "committed_by": null,
+   "content_fingerprint": null,
+   "datatable_id": "datatable",
+   "delta_object_key": null,
+   "effective_row_count": 2,
+   "iceberg_snapshot_id": null,
+   "id": "datatable_head",
+   "idempotency_key": "tx:<generated>",
+   "message": "ingested",
+   "parent_transaction_id": null,
+   "parquet_object_key": "datatables/project/datatable/transactions/datatable_head.parquet",
+   "row_count": 2,
+   "schema_snapshot": [
+    {
+     "name": "team",
+     "type": "TEXT"
+    },
+    {
+     "name": "height",
+     "type": "BIGINT"
+    },
+    {
+     "name": "__row_id",
+     "type": "TEXT"
+    }
+   ],
+   "tenant_id": "tenant",
+   "transaction_type": "snapshot"
+  },
+  {
+   "committed_at": "<time>",
+   "committed_by": null,
+   "content_fingerprint": null,
+   "datatable_id": "datatable",
+   "delta_object_key": null,
+   "effective_row_count": 3,
+   "iceberg_snapshot_id": null,
+   "id": "<generated>",
+   "idempotency_key": "tx:<generated>",
+   "message": "ingested",
+   "parent_transaction_id": "<generated>",
+   "parquet_object_key": "datatables/project/datatable@working_copy/transactions/<generated>.parquet",
+   "row_count": 3,
+   "schema_snapshot": [
+    {
+     "name": "team",
+     "type": "TEXT"
+    },
+    {
+     "name": "height",
+     "type": "BIGINT"
+    },
+    {
+     "name": "weight",
+     "type": "BIGINT"
+    },
+    {
+     "name": "__row_id",
+     "type": "TEXT"
+    }
+   ],
+   "tenant_id": "tenant",
+   "transaction_type": "snapshot"
+  }
+ ],
+ "data_tables": [
+  {
+   "archived_at": null,
+   "archived_parquet_key": null,
+   "columns": [
+    {
+     "name": "team",
+     "type": "TEXT"
+    },
+    {
+     "name": "height",
+     "type": "BIGINT"
+    },
+    {
+     "name": "weight",
+     "type": "BIGINT"
+    },
+    {
+     "name": "__row_id",
+     "type": "TEXT"
+    }
+   ],
+   "connector_config_id": null,
+   "content_hash": null,
+   "display_name": "Heights",
+   "document_id": null,
+   "expected_schema": null,
+   "id": "datatable",
+   "live_transaction_id": "<generated>",
+   "pg_table_name": "data_<project>_heights",
+   "pk_columns": null,
+   "producer_kind": null,
+   "producer_ref": null,
+   "project_id": "project",
+   "row_count": 3,
+   "schema_overrides": null,
+   "source_filename": "heights.csv",
+   "source_path": null,
+   "status": "active",
+   "storage_format": "native",
+   "tenant_id": "tenant"
+  }
+ ],
+ "datatable_schema_snapshots": [
+  {
+   "captured_at": "<time>",
+   "datatable_id": "datatable",
+   "id": "<generated>",
+   "schema_snapshot": [
+    {
+     "name": "team",
+     "type": "TEXT"
+    },
+    {
+     "name": "height",
+     "type": "BIGINT"
+    },
+    {
+     "name": "__row_id",
+     "type": "TEXT"
+    }
+   ],
+   "tenant_id": "tenant"
+  },
+  {
+   "captured_at": "<time>",
+   "datatable_id": "datatable",
+   "id": "<generated>",
+   "schema_snapshot": [
+    {
+     "name": "team",
+     "type": "TEXT"
+    },
+    {
+     "name": "height",
+     "type": "BIGINT"
+    },
+    {
+     "name": "weight",
+     "type": "BIGINT"
+    },
+    {
+     "name": "__row_id",
+     "type": "TEXT"
+    }
+   ],
+   "tenant_id": "tenant"
+  }
+ ],
+ "document_workspaces": [
+  {
+   "archived_at": null,
+   "blob_etag": null,
+   "blob_key": null,
+   "content_format": "blocknote_json",
+   "created_by": null,
+   "description": "branch",
+   "format": null,
+   "id": "document_workspace",
+   "legacy_blocknote_json": {},
+   "materialized_text": "",
+   "materialized_text_hash": null,
+   "materialized_text_indexed_hash": null,
+   "name": "Notes",
+   "project_id": "project",
+   "settings_json": {},
+   "size_bytes": null,
+   "source_document_id": null,
+   "source_document_version_id": null,
+   "tenant_id": "tenant"
+  }
+ ],
+ "documents": [
+  {
+   "archived_at": null,
+   "chunk_count": 0,
+   "connector_config_id": null,
+   "content_hash": null,
+   "deleted_at": null,
+   "id": "document",
+   "kind": "text",
+   "metadata": {
+    "source": "main"
+   },
+   "mime_type": "text/plain",
+   "original_blob_key": null,
+   "processing_error": null,
+   "processing_status": "pending",
+   "project_id": "project",
+   "source_document_id": null,
+   "source_path": "doc.txt",
+   "tenant_id": "tenant",
+   "title": "Branch document"
+  }
+ ],
+ "entities": [
+  {
+   "aliases": [],
+   "archived_at": null,
+   "archived_reason": null,
+   "canonical_name": "facility",
+   "confidence": null,
+   "context_summary": "",
+   "entity_type": "player",
+   "fold_provenance": null,
+   "id": "facility",
+   "mention_count": 1,
+   "output_locator": null,
+   "project_id": "project",
+   "projection_run_id": null,
+   "projector_id": null,
+   "properties": {},
+   "review_status": "accepted",
+   "source_asset_id": null,
+   "source_asset_kind": null,
+   "source_documents": [],
+   "source_identity_key": null,
+   "source_locator": {
+    "url": "https://example.test/facility"
+   },
+   "source_mapping_id": null,
+   "source_materialization_id": null,
+   "tenant_id": "tenant",
+   "valid_from": null,
+   "valid_to": null,
+   "write_scope": null
+  }
+ ],
+ "entity_type_definitions": [
+  {
+   "avatar_property": null,
+   "color": null,
+   "created_by": null,
+   "deprecated_at": null,
+   "description": "branch",
+   "display_name": "Player",
+   "geo_binding": {},
+   "geo_track_binding": {},
+   "icon": null,
+   "id": "entity_type",
+   "name": "player",
+   "operational_config": {},
+   "parent_type": null,
+   "project_id": "project",
+   "properties": [],
+   "stratum": "world",
+   "summary_card": {},
+   "tenant_id": "tenant",
+   "time_binding": {},
+   "type_aliases": []
+  }
+ ],
+ "files": [
+  {
+   "archived_at": null,
+   "blob_key": "fixture/plan.bin",
+   "content_hash": null,
+   "content_type": "application/octet-stream",
+   "created_by": null,
+   "deleted_at": null,
+   "filename": "plan.bin",
+   "id": "file",
+   "metadata": {
+    "source": "main"
+   },
+   "name": "Plan",
+   "preview_text": "branch",
+   "project_id": "project",
+   "size_bytes": 0,
+   "tenant_id": "tenant"
+  }
+ ],
+ "functions": [
+  {
+   "ai_provenance": {},
+   "archived_at": null,
+   "created_by": null,
+   "description": "branch",
+   "id": "function",
+   "input_schema": [],
+   "name": "score",
+   "output_schema": [],
+   "package_requirements": [],
+   "project_id": "project",
+   "provenance_emitter": {},
+   "settings_schema": {},
+   "source_code": "def run(): pass",
+   "tenant_id": "tenant"
+  },
+  {
+   "ai_provenance": {},
+   "archived_at": null,
+   "created_by": null,
+   "description": null,
+   "id": "branch_function",
+   "input_schema": [],
+   "name": "rank",
+   "output_schema": [],
+   "package_requirements": [],
+   "project_id": "project",
+   "provenance_emitter": {},
+   "settings_schema": {},
+   "source_code": "x",
+   "tenant_id": "tenant"
+  }
+ ],
+ "glossary_terms": [
+  {
+   "definition": "branch",
+   "id": "glossary_term",
+   "owner_id": null,
+   "parent_id": null,
+   "project_id": "project",
+   "status": "approved",
+   "tenant_id": "tenant",
+   "term": "Height"
+  }
+ ],
+ "managed_pipeline_definition_versions": [
+  {
+   "change_reason": "branch_merge",
+   "created_by": null,
+   "definition_id": "workflow_automation",
+   "graph_fingerprint": "<sha256>",
+   "id": "<generated>",
+   "origin_api_key_ids": [],
+   "project_id": "project",
+   "snapshot": {
+    "definition_id": "workflow_automation",
+    "description": "branch",
+    "freshness_policy": {},
+    "name": "Nightly",
+    "nodes": [
+     {
+      "config": {
+       "function_id": "branch_function"
+      },
+      "definition_id": "workflow_automation",
+      "dependencies": [],
+      "display_name": "Rank",
+      "enabled": true,
+      "node_id": "<generated>",
+      "node_key": "rank",
+      "node_type": "function_run",
+      "position": {}
+     }
+    ],
+    "owner_id": null,
+    "project_id": "project",
+    "retry_policy": {},
+    "tenant_id": "tenant",
+    "test_scenarios": [],
+    "triggers": [],
+    "triggers_enabled": true,
+    "workspace_kind": null
+   },
+   "tenant_id": "tenant",
+   "version": 2
+  }
+ ],
+ "managed_pipeline_definitions": [
+  {
+   "active_version": 2,
+   "archived_at": null,
+   "created_by": null,
+   "description": "branch",
+   "freshness_policy": {},
+   "id": "workflow_automation",
+   "name": "Nightly",
+   "origin_api_key_ids": [],
+   "output_folder_id": null,
+   "owner_id": null,
+   "project_id": "project",
+   "retry_policy": {},
+   "tenant_id": "tenant",
+   "test_scenarios": [],
+   "triggers_enabled": true,
+   "updated_by": null,
+   "workspace_kind": null
+  }
+ ],
+ "managed_pipeline_nodes": [
+  {
+   "config": {
+    "function_id": "branch_function"
+   },
+   "definition_id": "workflow_automation",
+   "dependencies": [],
+   "display_name": "Rank",
+   "enabled": true,
+   "id": "<generated>",
+   "node_key": "rank",
+   "node_type": "function_run",
+   "origin_api_key_ids": [],
+   "position": {},
+   "project_id": "project",
+   "tenant_id": "tenant"
+  }
+ ],
+ "model_assets": [
+  {
+   "archived_at": null,
+   "config_version": 1,
+   "created_by": "user",
+   "description": "branch",
+   "entity_key_column": null,
+   "event_time_column": null,
+   "id": "model",
+   "input_schema": {},
+   "name": "Model",
+   "output_schema": {},
+   "project_id": "project",
+   "release_policy": {},
+   "source_revision": 0,
+   "source_sha256": null,
+   "target_column": "height",
+   "task_type": "regression",
+   "tenant_id": "tenant",
+   "training_spec": {},
+   "updated_by": "user"
+  }
+ ],
+ "network_graph_projections": [
+  {
+   "community_count": 0,
+   "edge_count": 0,
+   "geo_node_count": 0,
+   "geo_placement_signature": null,
+   "geo_placement_version": 0,
+   "geo_unplaceable_count": 0,
+   "graph_signature": "sig",
+   "id": "network_graph_projection",
+   "layout_algorithm": "force",
+   "metadata_json": {},
+   "node_count": 7,
+   "project_id": "project",
+   "tenant_id": "tenant"
+  }
+ ],
+ "network_mappings": [
+  {
+   "archived_at": null,
+   "color_by_col": null,
+   "display_name": "Mapping",
+   "edge_source_col": "team",
+   "edge_table_id": null,
+   "edge_target_col": "team",
+   "edge_weight_col": null,
+   "filters": [],
+   "id": "network_mapping",
+   "node_id_col": "team",
+   "node_label_col": "team",
+   "node_table_id": "datatable",
+   "project_id": "project",
+   "shape_by_col": null,
+   "size_by_col": null,
+   "source_transform_id": null,
+   "tenant_id": "tenant"
+  }
+ ],
+ "network_workspaces": [
+  {
+   "archived_at": null,
+   "description": "branch",
+   "id": "network_workspace",
+   "mapping_id": null,
+   "name": "Network",
+   "project_id": "project",
+   "settings_json": {},
+   "source_type": "entities",
+   "tenant_id": "tenant"
+  }
+ ],
+ "ontology_operation_type_definitions": [
+  {
+   "adapter_config": {},
+   "allowed_source_states": [],
+   "approval_policy": {},
+   "created_by": null,
+   "description": "branch",
+   "display_name": "Inspect",
+   "effect_schema": {},
+   "execution_adapter": "noop",
+   "id": "ontology_operation",
+   "name": "inspect",
+   "origin_api_key_ids": [],
+   "parameter_schema": {},
+   "project_id": "project",
+   "resulting_state": null,
+   "side_effect_kind": "none",
+   "status": "active",
+   "target_entity_type": "player",
+   "tenant_id": "tenant"
+  }
+ ],
+ "ontology_operation_type_revisions": [
+  {
+   "created_by": null,
+   "definition": {
+    "adapter_config": {},
+    "allowed_source_states": [],
+    "approval_policy": {},
+    "effect_schema": {},
+    "execution_adapter": "noop",
+    "name": "inspect",
+    "parameter_schema": {},
+    "resulting_state": null,
+    "side_effect_kind": "none",
+    "status": "active",
+    "target_entity_type": "player"
+   },
+   "definition_sha256": "<sha256>",
+   "id": "<generated>",
+   "operation_type_id": "ontology_operation",
+   "project_id": "project",
+   "revision": 1,
+   "tenant_id": "tenant"
+  }
+ ],
+ "ontology_schemas": [
+  {
+   "entity_types": [
+    {
+     "name": "player"
+    }
+   ],
+   "id": "ontology_schema",
+   "project_id": "project",
+   "relationship_types": [],
+   "tenant_id": "tenant"
+  }
+ ],
+ "ontology_workspaces": [
+  {
+   "archived_at": null,
+   "created_by": null,
+   "description": "branch",
+   "id": "ontology_workspace",
+   "name": "Ontology",
+   "project_id": "project",
+   "settings_json": {},
+   "tenant_id": "tenant"
+  }
+ ],
+ "operational_rules": [
+  {
+   "archived_at": null,
+   "condition": {},
+   "created_by": null,
+   "description": "branch",
+   "effect_kind": "propose_operation",
+   "enabled": false,
+   "entity_type": "player",
+   "id": "operational_rule",
+   "last_fired_bucket": null,
+   "name": "Rule",
+   "next_fire_at": null,
+   "operation_type_id": "ontology_operation",
+   "origin_api_key_ids": [],
+   "parameter_bindings": {},
+   "project_id": "project",
+   "severity": "warning",
+   "tenant_id": "tenant",
+   "timezone_name": "UTC",
+   "trigger_config": {},
+   "trigger_kind": "schedule"
+  }
+ ],
+ "published_datasets": [
+  {
+   "archived_at": null,
+   "citation_metadata": null,
+   "description": "branch",
+   "id": "published_dataset",
+   "label": "Heights v1",
+   "parent_publication_id": null,
+   "payload": {},
+   "pinned_asset_kind": null,
+   "pinned_asset_version_id": null,
+   "project_id": "project",
+   "published_by": "user",
+   "schema_version": 1,
+   "source_id": null,
+   "source_name_at_publish": "Heights",
+   "source_type": "datatable",
+   "tenant_id": "tenant",
+   "visibility": "org"
+  }
+ ],
+ "relationship_type_definitions": [
+  {
+   "cardinality": "many_to_many",
+   "created_by": null,
+   "deprecated_at": null,
+   "description": "branch",
+   "display_name": "Teammate",
+   "from_entity_type": "player",
+   "from_type_project_id": null,
+   "id": "relationship_type",
+   "identifies_same_entity": false,
+   "inference_enabled": false,
+   "inference_policy": {},
+   "name": "teammate",
+   "predicate_aliases": [],
+   "project_id": "project",
+   "properties": [],
+   "qualifier_discriminators": [],
+   "tenant_id": "tenant",
+   "to_entity_type": "player",
+   "to_type_project_id": null
+  }
+ ],
+ "reports": [
+  {
+   "asset_refs": [],
+   "body_markdown": "branch",
+   "created_by": null,
+   "id": "report",
+   "project_id": "project",
+   "tenant_id": "tenant",
+   "title": "Report",
+   "updated_by": null,
+   "version": 1
+  }
+ ],
+ "site_model_versions": [
+  {
+   "activated_at": null,
+   "cancel_requested_at": null,
+   "created_by": null,
+   "error": null,
+   "facility_entity_id": "facility",
+   "id": "site_model",
+   "manifest": {
+    "edited": "branch"
+   },
+   "name": "Plant",
+   "observed_at": "<time>",
+   "progress": {},
+   "project_id": "project",
+   "source_file_id": "file",
+   "source_format": "3d-tiles",
+   "status": "queued",
+   "tenant_id": "tenant",
+   "version": 1
+  }
+ ],
+ "spreadsheet_workspaces": [
+  {
+   "archived_at": null,
+   "data_source_id": null,
+   "data_source_kind": "blank",
+   "description": "branch",
+   "id": "spreadsheet_workspace",
+   "name": "Sheet",
+   "project_id": "project",
+   "seeded_transaction_id": null,
+   "source_document_id": null,
+   "state_json": {},
+   "tenant_id": "tenant"
+  }
+ ],
+ "tabular_ontology_mappings": [
+  {
+   "approved_at": "<time>",
+   "approved_by": null,
+   "automatic_refresh_paused_at": null,
+   "automatic_refresh_paused_by": null,
+   "datatable_id": "datatable",
+   "id": "tabular_ontology_mapping",
+   "mapping_config": {
+    "edited": "branch"
+   },
+   "name": "Heights mapping",
+   "project_id": "project",
+   "proposal_id": null,
+   "schema_fingerprint": "schema",
+   "source_writeback": {},
+   "status": "active",
+   "tenant_id": "tenant",
+   "version": 1
+  }
+ ],
+ "transforms": [
+  {
+   "archived_at": null,
+   "auto_rerun_on_upstream": false,
+   "created_by": null,
+   "description": "branch",
+   "display_name": "Transform",
+   "id": "transform",
+   "inputs": [],
+   "kind": "sql",
+   "last_run_at": null,
+   "operation_config": {},
+   "operation_kind": "code",
+   "output_asset_id": null,
+   "output_asset_kind": null,
+   "project_id": "project",
+   "published_at": null,
+   "published_by": null,
+   "published_version_id": null,
+   "schedule_cron": null,
+   "source_code": "",
+   "tenant_id": "tenant",
+   "version": 1
+  }
+ ],
+ "video_workspaces": [
+  {
+   "annotations_json": [],
+   "archived_at": null,
+   "created_by": null,
+   "description": "branch",
+   "id": "video_workspace",
+   "name": "Review",
+   "project_id": "project",
+   "settings_json": {},
+   "tenant_id": "tenant",
+   "transcript_text": "",
+   "video_id": "video"
+  }
+ ],
+ "videos": [
+  {
+   "archived_at": null,
+   "content_type": "video/mp4",
+   "created_by": null,
+   "duration_seconds": null,
+   "height": null,
+   "id": "video",
+   "name": "Branch video",
+   "project_id": "project",
+   "size_bytes": 0,
+   "source_file_id": "file",
+   "technical_metadata": {},
+   "tenant_id": "tenant",
+   "width": null
+  }
+ ],
+ "web_corpora": [
+  {
+   "archived_at": null,
+   "default_crawl_config": {},
+   "description": "branch",
+   "id": "web_corpus",
+   "name": "Corpus",
+   "project_id": "project",
+   "status": "active",
+   "tenant_id": "tenant"
+  }
+ ],
+ "workflow_agent_tasks": [
+  {
+   "archived_at": null,
+   "created_by": null,
+   "description": "branch",
+   "goal_prompt": "triage",
+   "id": "agent_task",
+   "input_schema": [],
+   "name": "Triage",
+   "origin_api_key_ids": [],
+   "output_contract": {},
+   "project_id": "project",
+   "stop_condition": null,
+   "tenant_id": "tenant",
+   "tool_policy": {}
+  }
+ ]
+}

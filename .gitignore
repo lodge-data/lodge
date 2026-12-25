@@ -1,0 +1,132 @@
+# ===========================================================================
+# Python
+# ===========================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+!backend/vendor/unstructured-0.27.5-py3-none-any.whl
+!backend/vendor/en_core_web_sm-3.8.0-py3-none-any.whl
+.venv/
+venv/
+env/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# ===========================================================================
+# Node / Frontend
+# ===========================================================================
+node_modules/
+frontend/dist/
+frontend/build/
+.eslintcache
+*.tsbuildinfo
+
+# ===========================================================================
+# Docker
+# ===========================================================================
+# Ignore local override files that are not the checked-in dev override.
+docker-compose.override.yml
+
+# ===========================================================================
+# Environment & Secrets
+# ===========================================================================
+.env
+.env.*
+!.env.example
+/.lodge-workspace.env
+*.pem
+*.key
+nginx/certs/
+# Written by scripts/deploy/custom_domain_certs.sh when LODGE_NGINX_RUNTIME_DIR is the default.
+nginx/runtime/custom-hosts/
+
+# ===========================================================================
+# IDE / Editor
+# ===========================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ===========================================================================
+# OS
+# ===========================================================================
+*.log
+*.pid
+*.seed
+
+# ===========================================================================
+# Data / Uploads
+# ===========================================================================
+data/
+!backend/data/
+!backend/data/self_serve_operations_starter/
+!backend/data/self_serve_operations_starter/**
+# The public site's app and template catalog (landing/data/apps.json).
+!landing/data/
+# The generated customer client names its "Data" API tag package data/.
+!sdks/generated/python/lodge_api_client/api/data/
+uploads/
+*.sqlite3
+training/.cost_ledger.jsonl
+docker-compose.screenshots.yml
+.playwright-mcp/
+
+# ===========================================================================
+# Local agent scratch state
+# ===========================================================================
+.claude/
+.codex/
+.codex-worktrees/
+models/scorer-*/
+/.tmp/
+/*.png
+/*.jpg
+/*.jpeg
+/*.zip
+/*.xlsx
+/marker*.md
+/marker*.json
+/snapshot*.md
+/notebook-import-*.json
+/conversation-tail-*.json
+/pipeline-page-text-*.txt
+/reddit-drawer-text.txt
+/e2e-*.md
+/glp1-*.md
+/tmp/
+
+# Detector weights fetched at runtime by the hive observer; never committed.
+yolo*.pt
+
+# Rendered from alertmanager.yml.tmpl by scripts/dr/monitoring-up.sh; holds the
+# Telegram bot credential, so it is never committed.
+infra/monitoring/alertmanager.generated.yml
+
+# Weights & Biases run output, written into the repo root by training runs on
+# the ML host. Local run state and artifacts only -- durable evidence goes to
+# LODGE_TRAINING_ROOT and curated backup, never here. Left untracked it lands
+# in scripts/agent-test-plan.py's changed-file set and buries the real diff.
+wandb/
+
+# Platform guide eval runs (stream bodies and transcripts)
+.eval-runs/
+
+# Mantaflow bake cache written by drawing_set_conform.py (several GB)
+landing/tools/conform-cache/

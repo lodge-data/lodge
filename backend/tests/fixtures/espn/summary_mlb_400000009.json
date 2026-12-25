@@ -1,0 +1,1968 @@
+{
+ "header": {
+  "id": "400000009",
+  "season": {
+   "year": 2026,
+   "type": 2
+  },
+  "competitions": [
+   {
+    "id": "400000009",
+    "date": "2026-08-16T16:15Z",
+    "competitors": [
+     {
+      "id": "907",
+      "order": 0,
+      "homeAway": "home",
+      "team": {
+       "id": "907",
+       "location": "Coldwater",
+       "name": "Lynx",
+       "abbreviation": "CWL",
+       "displayName": "Coldwater Lynx",
+       "color": "092c5c",
+       "alternateColor": "ffffff"
+      },
+      "score": "2"
+     },
+     {
+      "id": "908",
+      "order": 1,
+      "homeAway": "away",
+      "team": {
+       "id": "908",
+       "location": "Eastbrook",
+       "name": "Robins",
+       "abbreviation": "EBR",
+       "displayName": "Eastbrook Robins",
+       "color": "df4601",
+       "alternateColor": "ffffff"
+      },
+      "score": "4"
+     }
+    ],
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final"
+     }
+    }
+   }
+  ],
+  "league": {
+   "slug": "mlb"
+  }
+ },
+ "gameInfo": {
+  "venue": {
+   "fullName": "Coldwater Park"
+  }
+ },
+ "plays": [
+  {
+   "id": "4000000090001",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "59",
+    "text": "Start Inning"
+   },
+   "text": "Top of inning 1",
+   "awayScore": 0,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090001",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090002",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Ivo Nettlebrook",
+   "awayScore": 0,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090002",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   }
+  },
+  {
+   "id": "4000000090003",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 0,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090002",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090004",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 0,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090002",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090005",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 0,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090002",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090006",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 1,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090002",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090007",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Wyatt Fernhollow",
+   "awayScore": 1,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090003",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   }
+  },
+  {
+   "id": "4000000090008",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 1,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090003",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090009",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 1,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090003",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090010",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 1,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090003",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090011",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "type": "Top",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090003",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090012",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "58",
+    "text": "End Inning"
+   },
+   "text": "Middle of inning 1",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "type": "Mid",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090003",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090013",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "59",
+    "text": "Start Inning"
+   },
+   "text": "Bottom of inning 1",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090004",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090014",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Dario Elmsworth",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090005",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   }
+  },
+  {
+   "id": "4000000090015",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090005",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090016",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090005",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090017",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090005",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090018",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090005",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090019",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Enzo Winterbourne",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090006",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   }
+  },
+  {
+   "id": "4000000090020",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090006",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090021",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090006",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090022",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090006",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090023",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090006",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090024",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "58",
+    "text": "End Inning"
+   },
+   "text": "End of inning 1",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "End",
+    "number": 1,
+    "displayValue": "1 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090006",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090025",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "59",
+    "text": "Start Inning"
+   },
+   "text": "Top of inning 2",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090007",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090026",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Ivo Nettlebrook",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090008",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   }
+  },
+  {
+   "id": "4000000090027",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090008",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090028",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090008",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090029",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 2,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090008",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090030",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 3,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090008",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090031",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Wyatt Fernhollow",
+   "awayScore": 3,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090009",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   }
+  },
+  {
+   "id": "4000000090032",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 3,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090009",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090033",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 3,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090009",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090034",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 3,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090009",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090035",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "type": "Top",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090009",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090036",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "58",
+    "text": "End Inning"
+   },
+   "text": "Middle of inning 2",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "type": "Mid",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "908"
+   },
+   "atBatId": "4000000090009",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090037",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "59",
+    "text": "Start Inning"
+   },
+   "text": "Bottom of inning 2",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090010",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090038",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Dario Elmsworth",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090011",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   }
+  },
+  {
+   "id": "4000000090039",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090011",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090040",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090011",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090041",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090011",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "R"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090042",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 4,
+   "homeScore": 2,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090011",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090043",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "1",
+    "text": "Start Batter/Pitcher"
+   },
+   "text": "Jorah Copperfield pitches to Enzo Winterbourne",
+   "awayScore": 4,
+   "homeScore": 2,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090012",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   }
+  },
+  {
+   "id": "4000000090044",
+   "sequenceNumber": "2",
+   "type": {
+    "id": "5",
+    "text": "Ball"
+   },
+   "text": "Pitch 1 : Ball 1",
+   "awayScore": 4,
+   "homeScore": 2,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090012",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 1,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 120,
+    "y": 150
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 90
+  },
+  {
+   "id": "4000000090045",
+   "sequenceNumber": "3",
+   "type": {
+    "id": "37",
+    "text": "Strike Swinging"
+   },
+   "text": "Pitch 2 : Strike 1 Swinging",
+   "awayScore": 4,
+   "homeScore": 2,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090012",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 2,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 129,
+    "y": 145
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 91
+  },
+  {
+   "id": "4000000090046",
+   "sequenceNumber": "4",
+   "type": {
+    "id": "2",
+    "text": "Single"
+   },
+   "text": "Pitch 3 : Ball In Play",
+   "awayScore": 4,
+   "homeScore": 2,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090012",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   },
+   "bats": {
+    "abbreviation": "L"
+   },
+   "atBatPitchNumber": 3,
+   "summaryType": "P",
+   "pitchCoordinate": {
+    "x": 138,
+    "y": 140
+   },
+   "pitchType": {
+    "id": "17",
+    "text": "Four-seam FB",
+    "abbreviation": "FF"
+   },
+   "pitchVelocity": 92,
+   "hitCoordinate": {
+    "x": 84,
+    "y": 81
+   }
+  },
+  {
+   "id": "4000000090047",
+   "sequenceNumber": "6",
+   "type": {
+    "id": "57",
+    "text": "End Batter/Pitcher"
+   },
+   "text": "End of at-bat",
+   "awayScore": 4,
+   "homeScore": 2,
+   "period": {
+    "type": "Bottom",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090012",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  },
+  {
+   "id": "4000000090048",
+   "sequenceNumber": "1",
+   "type": {
+    "id": "58",
+    "text": "End Inning"
+   },
+   "text": "End of inning 2",
+   "awayScore": 4,
+   "homeScore": 2,
+   "period": {
+    "type": "End",
+    "number": 2,
+    "displayValue": "2 Inning"
+   },
+   "scoringPlay": false,
+   "scoreValue": 0,
+   "team": {
+    "id": "907"
+   },
+   "atBatId": "4000000090012",
+   "outs": 0,
+   "resultCount": {
+    "balls": 0,
+    "strikes": 0
+   }
+  }
+ ],
+ "boxscore": {
+  "players": [
+   {
+    "team": {
+     "id": "908",
+     "location": "Eastbrook",
+     "name": "Robins",
+     "abbreviation": "EBR",
+     "displayName": "Eastbrook Robins",
+     "color": "df4601",
+     "alternateColor": "ffffff"
+    },
+    "statistics": [
+     {
+      "type": "batting",
+      "names": [
+       "H-AB",
+       "AB",
+       "R"
+      ],
+      "keys": [
+       "hits-atBats",
+       "atBats",
+       "runs"
+      ],
+      "labels": [
+       "H-AB",
+       "AB",
+       "R"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900000",
+         "displayName": "Ivo Nettlebrook",
+         "position": {
+          "abbreviation": "2B"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "2-4",
+         "4",
+         "2"
+        ]
+       },
+       {
+        "athlete": {
+         "id": "900001",
+         "displayName": "Wyatt Fernhollow",
+         "position": {
+          "abbreviation": "SS"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "1-3",
+         "3",
+         "0"
+        ]
+       }
+      ]
+     },
+     {
+      "type": "pitching",
+      "names": [
+       "IP",
+       "H",
+       "K"
+      ],
+      "keys": [
+       "fullInnings.partInnings",
+       "hits",
+       "strikeouts"
+      ],
+      "labels": [
+       "IP",
+       "H",
+       "K"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900002",
+         "displayName": "Oren Thornfield",
+         "position": {
+          "abbreviation": "SP"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "6.0",
+         "4",
+         "5"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "907",
+     "location": "Coldwater",
+     "name": "Lynx",
+     "abbreviation": "CWL",
+     "displayName": "Coldwater Lynx",
+     "color": "092c5c",
+     "alternateColor": "ffffff"
+    },
+    "statistics": [
+     {
+      "type": "batting",
+      "names": [
+       "H-AB",
+       "AB",
+       "R"
+      ],
+      "keys": [
+       "hits-atBats",
+       "atBats",
+       "runs"
+      ],
+      "labels": [
+       "H-AB",
+       "AB",
+       "R"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900006",
+         "displayName": "Dario Elmsworth",
+         "position": {
+          "abbreviation": "CF"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "1-4",
+         "4",
+         "1"
+        ]
+       }
+      ]
+     },
+     {
+      "type": "pitching",
+      "names": [
+       "IP",
+       "H",
+       "K"
+      ],
+      "keys": [
+       "fullInnings.partInnings",
+       "hits",
+       "strikeouts"
+      ],
+      "labels": [
+       "IP",
+       "H",
+       "K"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900012",
+         "displayName": "Jorah Copperfield",
+         "position": {
+          "abbreviation": "SP"
+         }
+        },
+        "starter": true,
+        "didNotPlay": false,
+        "stats": [
+         "5.0",
+         "7",
+         "3"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

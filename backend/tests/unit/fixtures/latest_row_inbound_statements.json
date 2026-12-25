@@ -1,0 +1,34 @@
+{
+ "float_recency": [
+  "CREATE TABLE lodge_source AS SELECT * FROM lodge_arrow_source",
+  "DESCRIBE lodge_source",
+  "CREATE TABLE lodge_selected_positions AS WITH annotated AS ( SELECT *, min(CASE WHEN \"stamp\" IS NOT NULL THEN \"__lodge_prepare_ordinal\" END) OVER (PARTITION BY CASE WHEN isnan(\"team\") THEN 'nan:' || cast(\"__lodge_prepare_ordinal\" AS VARCHAR) WHEN \"team\" = 0 THEN 'number:0' ELSE 'number:' || to_json(\"team\") END, \"season\") AS \"__lodge_first_nonnull_ordinal\" FROM lodge_source ), flagged AS ( SELECT *, coalesce(max(CASE WHEN \"__lodge_prepare_ordinal\" = \"__lodge_first_nonnull_ordinal\" AND isnan(\"stamp\") THEN 1 ELSE 0 END) OVER (PARTITION BY CASE WHEN isnan(\"team\") THEN 'nan:' || cast(\"__lodge_prepare_ordinal\" AS VARCHAR) WHEN \"team\" = 0 THEN 'number:0' ELSE 'number:' || to_json(\"team\") END, \"season\"), 0) AS \"__lodge_first_nonnull_is_nan\" FROM annotated ), ranked AS ( SELECT *, min(\"__lodge_prepare_ordinal\") OVER identity AS first_identity_ordinal, row_number() OVER ( PARTITION BY CASE WHEN isnan(\"team\") THEN 'nan:' || cast(\"__lodge_prepare_ordinal\" AS VARCHAR) WHEN \"team\" = 0 THEN 'number:0' ELSE 'number:' || to_json(\"team\") END, \"season\" ORDER BY CASE WHEN \"__lodge_first_nonnull_is_nan\" = 1 AND \"__lodge_prepare_ordinal\" = \"__lodge_first_nonnull_ordinal\" THEN 0 WHEN \"__lodge_first_nonnull_is_nan\" = 1 THEN 1 ELSE 0 END ASC, CASE WHEN \"__lodge_first_nonnull_is_nan\" = 0 AND NOT isnan(\"stamp\") THEN \"stamp\" END DESC NULLS LAST, \"__lodge_prepare_ordinal\" ASC ) AS representative_rank FROM flagged WINDOW identity AS (PARTITION BY CASE WHEN isnan(\"team\") THEN 'nan:' || cast(\"__lodge_prepare_ordinal\" AS VARCHAR) WHEN \"team\" = 0 THEN 'number:0' ELSE 'number:' || to_json(\"team\") END, \"season\") ) SELECT row_number() OVER (ORDER BY first_identity_ordinal) - 1 AS \"__lodge_selected_output_position\", \"__lodge_prepare_ordinal\" FROM ranked WHERE representative_rank = 1",
+  "SELECT count(*) FROM lodge_selected_positions",
+  "CREATE UNIQUE INDEX lodge_selected_output_position ON lodge_selected_positions (\"__lodge_selected_output_position\")",
+  "SELECT count(*) FROM lodge_source",
+  "DROP TABLE lodge_source",
+  "CHECKPOINT",
+  "SELECT DISTINCT \"__lodge_prepare_ordinal\" FROM lodge_selected_positions ORDER BY \"__lodge_prepare_ordinal\"",
+  "CREATE TABLE lodge_selected_rows AS SELECT selected.\"__lodge_selected_output_position\", source.* EXCLUDE (\"__lodge_prepare_ordinal\") FROM lodge_source AS source INNER JOIN lodge_selected_positions AS selected ON source.\"__lodge_prepare_ordinal\" = selected.\"__lodge_prepare_ordinal\" ORDER BY selected.\"__lodge_selected_output_position\"",
+  "CREATE UNIQUE INDEX lodge_selected_rows_output_position ON lodge_selected_rows (\"__lodge_selected_output_position\")",
+  "DROP TABLE lodge_selected_positions",
+  "CHECKPOINT",
+  "SELECT \"team\", \"season\", \"stamp\", \"value\" FROM lodge_selected_rows ORDER BY \"__lodge_selected_output_position\""
+ ],
+ "no_recency": [
+  "CREATE TABLE lodge_source AS SELECT * FROM lodge_arrow_source",
+  "DESCRIBE lodge_source",
+  "CREATE TABLE lodge_selected_positions AS WITH ranked AS ( SELECT *, min(\"__lodge_prepare_ordinal\") OVER identity AS first_identity_ordinal, row_number() OVER ( PARTITION BY CASE WHEN isnan(\"team\") THEN 'nan:' || cast(\"__lodge_prepare_ordinal\" AS VARCHAR) WHEN \"team\" = 0 THEN 'number:0' ELSE 'number:' || to_json(\"team\") END, \"season\" ORDER BY \"__lodge_prepare_ordinal\" ASC ) AS representative_rank FROM lodge_source WINDOW identity AS (PARTITION BY CASE WHEN isnan(\"team\") THEN 'nan:' || cast(\"__lodge_prepare_ordinal\" AS VARCHAR) WHEN \"team\" = 0 THEN 'number:0' ELSE 'number:' || to_json(\"team\") END, \"season\") ) SELECT row_number() OVER (ORDER BY first_identity_ordinal) - 1 AS \"__lodge_selected_output_position\", \"__lodge_prepare_ordinal\" FROM ranked WHERE representative_rank = 1",
+  "SELECT count(*) FROM lodge_selected_positions",
+  "CREATE UNIQUE INDEX lodge_selected_output_position ON lodge_selected_positions (\"__lodge_selected_output_position\")",
+  "SELECT count(*) FROM lodge_source",
+  "DROP TABLE lodge_source",
+  "CHECKPOINT",
+  "SELECT DISTINCT \"__lodge_prepare_ordinal\" FROM lodge_selected_positions ORDER BY \"__lodge_prepare_ordinal\"",
+  "CREATE TABLE lodge_selected_rows AS SELECT selected.\"__lodge_selected_output_position\", source.* EXCLUDE (\"__lodge_prepare_ordinal\") FROM lodge_source AS source INNER JOIN lodge_selected_positions AS selected ON source.\"__lodge_prepare_ordinal\" = selected.\"__lodge_prepare_ordinal\" ORDER BY selected.\"__lodge_selected_output_position\"",
+  "CREATE UNIQUE INDEX lodge_selected_rows_output_position ON lodge_selected_rows (\"__lodge_selected_output_position\")",
+  "DROP TABLE lodge_selected_positions",
+  "CHECKPOINT",
+  "SELECT \"team\", \"season\", \"stamp\", \"value\" FROM lodge_selected_rows ORDER BY \"__lodge_selected_output_position\""
+ ]
+}

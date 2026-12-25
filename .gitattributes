@@ -1,0 +1,18 @@
+# Binary media, 3D sources, and wheel artifacts tracked in Git LFS.
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.mov filter=lfs diff=lfs merge=lfs -text
+*.m4s filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.whl filter=lfs diff=lfs merge=lfs -text
+
+# Safety exemptions for directly deployed assets and CI-hashed wheels:
+# - landing/assets/** is deployed directly by Cloudflare Workers Builds static
+#   assets (landing/wrangler.jsonc), where private-repo Git LFS pulls are not
+#   guaranteed. Keep non-blend deployed media out of LFS until moved to R2 or
+#   LFS fetch is verified in Workers Builds.
+# - backend/vendor/*.whl is sha256-verified in Dockerfile builds on self-hosted
+#   CI runners whose checkout steps do not yet enable `lfs: true`.
+landing/assets/** -filter -diff -merge
+landing/assets/**/*.blend filter=lfs diff=lfs merge=lfs -text
+backend/vendor/*.whl -filter -diff -merge

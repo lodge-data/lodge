@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon/icon.svg"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon/icon-dark.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lodge</title>
+    <!--
+      Crawlers and AI assistants that run no JavaScript read this page as it is:
+      the meta tags, the JSON-LD and the noscript block below. The facts match
+      landing/llms.txt (lodgelabs.ai), the public source for product claims.
+    -->
+    <meta
+      name="description"
+      content="Lodge is where teams sign in to build governed operational apps on their own data: connected sources, a Data Map of the business, actions with approvals, and a full audit trail. Product facts at lodgelabs.ai."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lodge" />
+    <meta property="og:title" content="Lodge" />
+    <meta
+      property="og:description"
+      content="Governed operational apps on your own data, with approvals, lineage and an audit trail."
+    />
+    <meta property="og:image" content="https://lodgelabs.ai/assets/examples/operations-control.png" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Lodge",
+        "url": "https://lodgeplatform.com/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Governed operational apps on a company's own data: connected sources, a Data Map of the business, actions with approvals, and an audit trail. AI assistants connect through the MCP server at https://lodgeplatform.com/api/mcp.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Lodge Free plan, upgrade to Starter or Growth anytime",
+          "url": "https://lodgelabs.ai/pricing"
+        },
+        "publisher": { "@type": "Organization", "name": "Lodge Labs, Inc.", "url": "https://lodgelabs.ai/" },
+        "sameAs": ["https://lodgelabs.ai/", "https://docs.lodgelabs.ai/"]
+      }
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <main>
+        <h1>Lodge</h1>
+        <p>
+          This is the Lodge app, where customers sign in and where published Lodge apps run. Lodge connects a
+          company's systems, models the records it runs on in a Data Map, and lets teams build apps and
+          automations whose every action goes through permission checks, optional approval and an audit log.
+          AI assistants connect through the MCP server at https://lodgeplatform.com/api/mcp.
+        </p>
+        <ul>
+          <li><a href="https://lodgelabs.ai/">Lodge: product, use cases and templates</a></li>
+          <li><a href="https://lodgelabs.ai/pricing">Pricing: Free plan, Starter $29 a month, Growth $149 a month</a></li>
+          <li><a href="https://lodgelabs.ai/answers/">Questions buyers ask, answered with sources</a></li>
+          <li><a href="https://docs.lodgelabs.ai/">Documentation</a></li>
+          <li><a href="https://lodgelabs.ai/connect">Connect an AI assistant</a></li>
+          <li><a href="/login">Sign in</a></li>
+        </ul>
+        <p>Lodge needs JavaScript to run in a browser.</p>
+      </main>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><title>Ontology run lifecycle regression</title></head><body>
+<button id="run-tests">Run lifecycle regression</button><pre id="results" role="status"></pre>
+<div id="root" style="height: 800px"></div>
+<script type="module">
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { OntologyRunWorkbench } from '/src/modules/ontology-studio/OntologyRunWorkbench.tsx';
+import { ConfirmProvider } from '/src/providers/ConfirmProvider.tsx';
+import { TooltipProvider } from '/src/components/ui/tooltip.tsx';
+import { setApiFetchTransport } from '/src/api/client.ts';
+import '/src/index.css';
+const root = createRoot(document.getElementById('root'));
+const requests = [];
+setApiFetchTransport((path) => new Promise((resolve) => requests.push({path, resolve, done: false})));
+const counts = {canonical_entities: 10, canonical_relationships: 0, entity_contributions: 10,
+  relationship_contributions: 0, property_provenance: 0, entity_profiles: 0, proposals: {}};
+const row = {
+  id:'projection-a', project_id:'project-a', source:{asset_kind:'datatable',asset_id:'table-a',
+    label:'Example games',source_materialization_id:null,source_locator:null}, policy_id:null,
+  trigger_kind:'manual', projector:{projector_id:'example-projector',projector_key:'example',
+    label:'Example mapping',stage:null,target_asset_key:null,description:null}, status:'running',
+  stages_compact:{relationship_projection:'running'},counts,counts_stamped:true,funnel:{},
+  failure_summary:null,started_at:'2026-01-01T00:00:00Z',completed_at:null,duration_seconds:null,
+};
+const secondRow = {...row, id:'projection-b',source:{...row.source,label:'Other table'},
+  status:'completed',completed_at:'2026-01-01T00:05:00Z',stages_compact:{}};
+const detail = {...row, status:'failed',completed_at:'2026-01-01T00:05:00Z',duration_seconds:300,
+  write_scope:'example',actor_id:null,stages:[],failure_summary:'Relationship write failed',
+  failure_samples:[],metadata_json:{},proof:{status:'failed',covered_invariant_names:[],
+    failed_invariant_names:[],missing_invariant_names:[],checks:[]}};
+function render(projectId) {
+  root.render(React.createElement(ConfirmProvider,null,React.createElement(TooltipProvider,null,
+    React.createElement(OntologyRunWorkbench,{projectId,refreshSignal:0,requestedRunId:'',
+      sourceFilter:null,onClearSource:()=>{},tabsSlot:null}))));
+}
+const page = (items) => ({items,summary:null,total:items.length,next_cursor:null});
+function pending(fragment) { return requests.find((r)=>!r.done && r.path.includes(fragment)); }
+function resolve(fragment, data) {
+  const request = pending(fragment);
+  if (!request) throw new Error(`No pending request: ${fragment}`);
+  request.done=true;
+  request.resolve(new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}}));
+}
+async function until(test, label) {
+  const deadline=Date.now()+10000;
+  while (!test()) {
+    if(Date.now()>deadline) throw new Error(`${label}: ${document.body.innerText}`);
+    await new Promise((r)=>setTimeout(r,20));
+  }
+}
+const refresh=()=>document.querySelector('[aria-label="Refresh runs"]').click();
+const activeZero=()=>Array.from(document.querySelectorAll('button')).some((b)=>/^Active$/.test(b.textContent.trim()));
+const failedRow=()=>Array.from(document.querySelectorAll('tr')).some((r)=>r.textContent.includes('Example games') && r.textContent.includes('Failed'));
+window.runWorkbenchTests = async () => {
+  const passed=[];
+  render('project-a');
+  await until(()=>pending('projection-runs?'),'initial list request');
+  resolve('/projects/project-a/',[]);
+  resolve('projection-runs?',page([row]));
+  await until(()=>pending('/projection-a'),'inspector opens while extraction endpoint hangs');
+  if(!Array.from(document.querySelectorAll('button')).some((b)=>/^Active\s*1$/.test(b.textContent.trim()))) throw new Error('Initial active count is not one');
+  passed.push('Independent source responses render while another endpoint is pending');
+  refresh();
+  await until(()=>pending('projection-runs?'),'older running list pending');
+  resolve('/projection-a',detail);
+  await until(()=>failedRow() && activeZero(),'detail updates row and Active count');
+  if(!document.body.innerText.includes('Relationship write failed')) throw new Error('Inspector failed detail missing');
+  passed.push('Terminal detail synchronizes row, inspector, and Active count');
+  resolve('projection-runs?',page([row,secondRow]));
+  await until(()=>!pending('projection-runs?'),'late response settled');
+  await new Promise((r)=>setTimeout(r,100));
+  if(!failedRow() || !activeZero()) throw new Error('Delayed running list resurrected terminal run');
+  passed.push('Late running list cannot regress terminal lifecycle');
+  Array.from(document.querySelectorAll('tr')).find((r)=>r.textContent.includes('Other table')).click();
+  await until(()=>pending('/projection-b'),'new selected run detail pending');
+  if(document.body.innerText.includes('Relationship write failed')) throw new Error('Previous run detail shown during new run fetch');
+  resolve('/projection-b',{...detail,...secondRow,stages:[],failure_summary:null,failure_samples:[]});
+  await until(()=>document.body.innerText.includes('Purge projected outputs'),'new selected detail loaded');
+  passed.push('Selecting another run clears previous detail while its request is pending');
+  Array.from(document.querySelectorAll('tr')).find((r)=>r.textContent.includes('Example games')).click();
+  await until(()=>pending('/projection-a'),'return to first detail');
+  resolve('/projection-a',detail);
+  await until(()=>document.body.innerText.includes('Relationship write failed'),'first detail restored');
+  refresh();
+  await until(()=>pending('projection-runs?'),'old-project refresh pending');
+  render('project-b');
+  await until(()=>pending('project_id=project-b'),'new project list pending');
+  resolve('project_id=project-a',[]); // Old extraction response.
+  resolve('projection-runs?project_id=project-a',page([row]));
+  if(pending('/projection-a')) resolve('/projection-a',detail);
+  resolve('/projects/project-b/',[]);
+  resolve('extraction-batches?project_id=project-b',[]);
+  resolve('projection-runs?project_id=project-b',page([]));
+  await until(()=>document.body.innerText.includes('No runs match'),'new empty project');
+  if(document.body.innerText.includes('Example games')) throw new Error('Old project response leaked into new project');
+  passed.push('Project changes discard previous list and detail responses');
+  window.workbenchResults=passed;
+  return passed;
+};
+document.getElementById('run-tests').onclick = async () => {
+  document.getElementById('run-tests').disabled = true;
+  try {
+    document.getElementById('results').textContent = 'Running lifecycle checks';
+    const results = await window.runWorkbenchTests();
+    document.getElementById('results').textContent = `PASS: ${results.length} checks\n${results.join('\n')}`;
+  } catch(error) {
+    document.getElementById('results').textContent = `FAIL: ${error.stack}`;
+  }
+};
+window.workbenchReady=true;
+</script></body></html>

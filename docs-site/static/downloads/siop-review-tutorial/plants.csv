@@ -1,0 +1,3 @@
+plant_id,plant_name,city,state,plant_manager,master_scheduler,monthly_capacity_hours
+PLT-RAC,Racine Assembly,Racine,WI,Dana Kowalski,Luis Ortega,9600
+PLT-JOL,Joliet Machining,Joliet,IL,Renee Whitfield,Sam Patel,7200

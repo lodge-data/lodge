@@ -1,0 +1,10 @@
+{
+  "affected_stage_rows": 2,
+  "full_graph_rows": 402,
+  "peak_rss_bytes": 370458624,
+  "sql_statements": 48,
+  "untouched_edge_rows": 200,
+  "untouched_node_rows": 400,
+  "update_statements": 2,
+  "wall_seconds": 0.10023737500159768
+}

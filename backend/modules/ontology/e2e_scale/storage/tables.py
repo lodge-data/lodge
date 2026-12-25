@@ -1,0 +1,41 @@
+"""Shared ontology storage table lists for scale audits and maintenance."""
+
+STORAGE_FOOTPRINT_TABLES = (
+    "asset_edges",
+    "asset_graph_executions",
+    "document_chunks",
+    "documents",
+    "entities",
+    "entity_document_contributions",
+    "entity_graph_revision_memberships",
+    "entity_identifier_claims",
+    "entity_relationships",
+    "entity_resolution_candidates",
+    "entity_resolution_decisions",
+    "entity_resolution_runs",
+    "entity_tabular_contributions",
+    "entity_timeseries_property_definitions",
+    "entity_timeseries_property_refs",
+    "entity_timeseries_source_ref_coverage",
+    "entity_timeseries_source_refs",
+    "network_graph_projection_edges",
+    "network_graph_projection_nodes",
+    "ontology_entity_contributions",
+    "ontology_property_provenance",
+    "ontology_relationship_contributions",
+    "tabular_relationship_assertions",
+)
+
+AUDIT_HOT_TABLES = (
+    "asset_graph_executions",
+    "document_chunks",
+    "documents",
+    "entities",
+    "entity_document_contributions",
+    "entity_graph_revision_memberships",
+    "entity_relationships",
+    "network_graph_projection_edges",
+    "network_graph_projection_nodes",
+    "ontology_relationship_contributions",
+    "tabular_relationship_assertions",
+)

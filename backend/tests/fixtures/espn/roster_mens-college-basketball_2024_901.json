@@ -1,0 +1,117 @@
+{
+ "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2024/teams/901/athletes?limit=1000",
+ "athletes": [
+  {
+   "id": "900005",
+   "displayName": "Bram Oakhurst",
+   "firstName": "Bram",
+   "lastName": "Oakhurst",
+   "jersey": "6",
+   "height": 78.0,
+   "displayHeight": "6' 6\"",
+   "weight": 200.0,
+   "displayWeight": "200 lbs",
+   "birthPlace": {
+    "city": "Millbrook",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Junior",
+    "abbreviation": "JR",
+    "years": 3
+   },
+   "position": {
+    "abbreviation": "G",
+    "displayName": "Guard"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900005.png"
+   }
+  },
+  {
+   "id": "900006",
+   "displayName": "Dario Elmsworth",
+   "firstName": "Dario",
+   "lastName": "Elmsworth",
+   "jersey": "7",
+   "height": 79.0,
+   "displayHeight": "6' 7\"",
+   "weight": 195.0,
+   "displayWeight": "195 lbs",
+   "birthPlace": {
+    "city": "Lakemont",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Freshman",
+    "abbreviation": "FR",
+    "years": 1
+   },
+   "position": {
+    "abbreviation": "G",
+    "displayName": "Guard"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900006.png"
+   }
+  },
+  {
+   "id": "900007",
+   "displayName": "Enzo Winterbourne",
+   "firstName": "Enzo",
+   "lastName": "Winterbourne",
+   "jersey": "8",
+   "height": 80.0,
+   "displayHeight": "6' 8\"",
+   "weight": 190.0,
+   "displayWeight": "190 lbs",
+   "birthPlace": {
+    "city": "Westvale",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Graduate",
+    "abbreviation": "GR",
+    "years": 5
+   },
+   "position": {
+    "abbreviation": "F",
+    "displayName": "Forward"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900007.png"
+   }
+  },
+  {
+   "id": "900008",
+   "displayName": "Florin Pinecrest",
+   "firstName": "Florin",
+   "lastName": "Pinecrest",
+   "jersey": "9",
+   "height": 81.0,
+   "displayHeight": "6' 9\"",
+   "weight": 185.0,
+   "displayWeight": "185 lbs",
+   "birthPlace": {
+    "city": "Stonehaven",
+    "state": "WI",
+    "country": "USA"
+   },
+   "experience": {
+    "displayValue": "Sophomore",
+    "abbreviation": "SO",
+    "years": 2
+   },
+   "position": {
+    "abbreviation": "F",
+    "displayName": "Forward"
+   },
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/900008.png"
+   }
+  }
+ ]
+}

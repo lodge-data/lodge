@@ -1,0 +1,9 @@
+account_id,account_name,industry,region,owner_id,annual_revenue,employee_count,plan_tier,crm_domain,created_at
+A100,Acme Medical Devices,Healthcare,Midwest,U10,18400000,420,Enterprise,acmemed.example,2024-01-15T10:00:00Z
+A101,Northstar Logistics,Transportation,West,U11,9600000,180,Scale,northstarlogistics.example,2024-02-12T09:30:00Z
+A102,Blue Ridge Energy,Energy,South,U12,23100000,760,Enterprise,blueridgeenergy.example,2024-03-08T14:15:00Z
+A103,Keystone Retail Group,Retail,Northeast,U10,7200000,95,Growth,keystoneretail.example,2024-05-20T16:45:00Z
+A104,Atlas BioSystems,Life Sciences,West,U13,15400000,310,Enterprise,atlasbio.example,2024-06-03T11:05:00Z
+A105,Harbor City Bank,Financial Services,Midwest,U11,28800000,1150,Enterprise,harborcitybank.example,2024-07-17T13:20:00Z
+A106,Summit Learning Network,Education,South,U12,4100000,70,Growth,summitlearning.example,2024-08-09T08:40:00Z
+A107,Greenline Manufacturing,Manufacturing,Northeast,U13,13200000,260,Scale,greenlinemfg.example,2024-09-25T15:10:00Z

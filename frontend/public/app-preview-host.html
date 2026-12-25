@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- CSP is host-specific and is attached as a response header by Vite or Nginx. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lodge app preview</title>
+    <style id="lodge-app-default-tokens">
+      :root {
+        color-scheme: dark;
+        --radius: 0.375rem;
+        --background: #282828;
+        --foreground: #ededed;
+        --card: #2d2d2d;
+        --card-foreground: #ededed;
+        --popover: #333333;
+        --popover-foreground: #ededed;
+        --primary: #e0e0e0;
+        --primary-foreground: #282828;
+        --secondary: #393939;
+        --secondary-foreground: #ededed;
+        --muted: #393939;
+        --muted-foreground: #bcbcbc;
+        --accent: #404040;
+        --accent-foreground: #ededed;
+        --destructive: oklch(0.577 0.245 27.325);
+        --border: #494949;
+        --input: #686868;
+        --ring: #81baff;
+        --chart-1: oklch(0.488 0.243 264.376);
+        --chart-2: oklch(0.696 0.17 162.48);
+        --chart-3: oklch(0.769 0.188 70.08);
+        --chart-4: oklch(0.627 0.265 303.9);
+        --chart-5: oklch(0.645 0.246 16.439);
+        --sidebar: #252525;
+        --sidebar-foreground: #ededed;
+        --sidebar-primary: oklch(0.488 0.243 264.376);
+        --sidebar-primary-foreground: #fafafa;
+        --sidebar-accent: #404040;
+        --sidebar-accent-foreground: #ededed;
+        --sidebar-border: #494949;
+        --sidebar-ring: #81baff;
+        --selection-fill: color-mix(in oklab, var(--foreground) 7%, transparent);
+        --selection-surface: color-mix(in oklab, var(--foreground) 6%, var(--card));
+        --selection-border: color-mix(in oklab, var(--foreground) 20%, transparent);
+        --selection-border-strong: color-mix(in oklab, var(--foreground) 30%, transparent);
+        --selection-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 3px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.16);
+      }
+      :root.light {
+        --selection-fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+        --selection-surface: color-mix(in oklab, var(--background) 88%, var(--card));
+        --selection-border: color-mix(in oklab, var(--foreground) 17%, transparent);
+        --selection-border-strong: color-mix(in oklab, var(--foreground) 25%, transparent);
+        --selection-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
+      }
+      html,
+      body,
+      #root {
+        min-height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+    </style>
+    <link
+      id="lodge-app-default-theme"
+      rel="stylesheet"
+      href="/app-preview-theme.css"
+    />
+    <script id="lodge-app-preview-bootstrap">
+      (() => {
+        "use strict";
+
+        const nonce = window.location.hash.slice(1);
+        if (!/^[a-zA-Z0-9-]{20,200}$/.test(nonce)) return;
+        let port = null;
+        let hasRun = false;
+        let readyInterval = null;
+        let nextRequestId = 1;
+        const pending = new Map();
+        const THEME_TOKEN_NAMES = [
+          "--radius",
+          "--background",
+          "--foreground",
+          "--card",
+          "--card-foreground",
+          "--popover",
+          "--popover-foreground",
+          "--primary",
+          "--primary-foreground",
+          "--secondary",
+          "--secondary-foreground",
+          "--muted",
+          "--muted-foreground",
+          "--accent",
+          "--accent-foreground",
+          "--destructive",
+          "--border",
+          "--input",
+          "--ring",
+          "--chart-1",
+          "--chart-2",
+          "--chart-3",
+          "--chart-4",
+          "--chart-5",
+          "--sidebar",
+          "--sidebar-foreground",
+          "--sidebar-primary",
+          "--sidebar-primary-foreground",
+          "--sidebar-accent",
+          "--sidebar-accent-foreground",
+          "--sidebar-border",
+          "--sidebar-ring",
+          "--font-geist-sans",
+          "--font-geist-mono",
+        ];
+
+        const applyTheme = (theme) => {
+          if (!theme || (theme.mode !== "light" && theme.mode !== "dark"))
+            return;
+          const root = document.documentElement;
+          root.classList.remove("light", "dark");
+          root.classList.add(theme.mode);
+          root.dataset.tone = theme.tone === "warm" ? "warm" : "neutral";
+          root.style.colorScheme = theme.mode;
+
+          // A later theme rewrites the same element in place, so it keeps its
+          // position ahead of the app's own CSS and never stacks on the last.
+          let style = document.head.querySelector("style[data-lodge-app-theme]");
+          if (!style) {
+            style = document.createElement("style");
+            style.dataset.lodgeAppTheme = "";
+            document.head.append(style);
+          }
+          style.textContent = ":root {}";
+          const declarations = style.sheet?.cssRules[0]?.style;
+          if (
+            !declarations ||
+            !theme.tokens ||
+            typeof theme.tokens !== "object"
+          )
+            return;
+          for (const name of THEME_TOKEN_NAMES) {
+            const value = theme.tokens[name];
+            if (
+              typeof value === "string" &&
+              value.length > 0 &&
+              value.length <= 512
+            ) {
+              declarations.setProperty(name, value);
+            }
+          }
+        };
+
+        const report = (level, message) => {
+          port?.postMessage({
+            type: "preview-event",
+            level,
+            message: String(message),
+          });
+        };
+
+        // Console output, the rendered result, and a screenshot all exist only in
+        // here. Forwarded to the parent so the agent can read what it built instead
+        // of authoring blind. Bounded on both sides; this side keeps the newest.
+        const MAX_CONSOLE_ENTRIES = 200;
+        const MAX_ENTRY_CHARS = 2000;
+        const MAX_ELEMENTS = 200;
+        const consoleEntries = [];
+
+        const describe = (value) => {
+          if (typeof value === "string") return value;
+          if (value instanceof Error) return value.stack || value.message;
+          try {
+            return JSON.stringify(value);
+          } catch {
+            return String(value);
+          }
+        };
+
+        for (const level of ["log", "info", "warn", "error", "debug"]) {
+          const original = console[level]?.bind(console);
+          console[level] = (...args) => {
+            original?.(...args);
+            if (consoleEntries.length >= MAX_CONSOLE_ENTRIES)
+              consoleEntries.shift();
+            consoleEntries.push({
+              level,
+              text: args.map(describe).join(" ").slice(0, MAX_ENTRY_CHARS),
+            });
+          };
+        }
+
+        // An element that no author rule matches is rendering on browser defaults.
+        // That is exactly the failure a clean build cannot report: valid CSS, valid
+        // TypeScript, and a class name that nothing styles.
+        const collectSelectors = (rules, into) => {
+          for (const rule of rules || []) {
+            if (rule.selectorText) into.push(rule.selectorText);
+            // @media and @supports wrap their rules; without recursing, an element
+            // styled only inside a media query reads as unstyled.
+            if (rule.cssRules) collectSelectors(rule.cssRules, into);
+          }
+        };
+
+        const authorSelectors = () => {
+          const selectors = [];
+          for (const sheet of document.styleSheets) {
+            const owner = sheet.ownerNode;
+            if (
+              owner?.id === "lodge-app-default-theme" ||
+              owner?.dataset?.lodgeAppTheme !== undefined
+            ) {
+              continue;
+            }
+            let rules;
+            try {
+              rules = sheet.cssRules;
+            } catch {
+              continue;
+            }
+            collectSelectors(rules, selectors);
+          }
+          return selectors;
+        };
+
+        const snapshotRendered = () => {
+          // One native query per rule, rather than one match per (element, rule)
+          // pair: a modest app with 1500 elements and 300 rules is 450k matches,
+          // which blocks the operator's tab for seconds on every run.
+          const styledElements = new WeakSet();
+          for (const selector of authorSelectors()) {
+            try {
+              for (const element of document.querySelectorAll(selector)) {
+                styledElements.add(element);
+              }
+            } catch {
+              // A selector the browser will not parse styles nothing.
+            }
+          }
+          const all = Array.from(document.querySelectorAll("#root *"));
+          const elements = [];
+          let unstyled = 0;
+          for (const element of all) {
+            const styled = styledElements.has(element);
+            if (!styled) unstyled += 1;
+            if (elements.length < MAX_ELEMENTS) {
+              const box = element.getBoundingClientRect();
+              elements.push({
+                tag: element.tagName.toLowerCase(),
+                classes: element.getAttribute("class") || "",
+                display: getComputedStyle(element).display,
+                width: Math.round(box.width),
+                height: Math.round(box.height),
+                styled,
+              });
+            }
+          }
+          return {
+            element_count: all.length,
+            unstyled_count: unstyled,
+            body_text_sample: (document.body.innerText || "").slice(0, 2000),
+            elements,
+          };
+        };
+
+        // #root is drawn without its <html> and <body>, whose font, colors and
+        // theme class would otherwise be lost (the image showed serif text).
+        const frameContextStyle = () => {
+          const root = getComputedStyle(document.documentElement);
+          const body = getComputedStyle(document.body);
+          let style = "";
+          for (const [source, names] of [
+            [root, THEME_TOKEN_NAMES],
+            [body, ["font-family", "font-size", "line-height", "color"]],
+          ]) {
+            for (const name of names) {
+              const value = source.getPropertyValue(name).trim();
+              if (value) style += `${name}:${value};`;
+            }
+          }
+          return style
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+        };
+
+        // Rasterize through an SVG foreignObject: no dependency, and the strict CSP
+        // here allows data: and blob: images. Best effort by design -- a failed
+        // screenshot must never cost the textual diagnostics.
+        const screenshot = async () => {
+          const width = Math.min(
+            document.documentElement.scrollWidth || 1024,
+            1400,
+          );
+          const height = Math.min(
+            document.documentElement.scrollHeight || 768,
+            1400,
+          );
+          const styles = Array.from(document.styleSheets)
+            .map((sheet) => {
+              try {
+                return Array.from(sheet.cssRules)
+                  .map((rule) => rule.cssText)
+                  .join("\n");
+              } catch {
+                return "";
+              }
+            })
+            .join("\n");
+          const markup = document.getElementById("root")?.outerHTML || "";
+          const svg =
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+            `<foreignObject width="100%" height="100%">` +
+            `<div xmlns="http://www.w3.org/1999/xhtml" style="${frameContextStyle()}"><style>${styles}</style>${markup}</div>` +
+            `</foreignObject></svg>`;
+          const source = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+          const image = new Image();
+          const drawn = new Promise((resolve, reject) => {
+            image.onload = () => resolve();
+            image.onerror = () => reject(new Error("screenshot failed"));
+          });
+          image.src = source;
+          await drawn;
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext("2d");
+          context.fillStyle =
+            getComputedStyle(document.body).backgroundColor || "#ffffff";
+          context.fillRect(0, 0, width, height);
+          context.drawImage(image, 0, 0);
+          return canvas.toDataURL("image/png");
+        };
+
+        // Lodge data requests the app is waiting on the system for. A request
+        // parked on the person (an approval prompt) is not loading.
+        const dataRequestsPending = () =>
+          [...pending.values()].filter((request) => !request.waiting).length;
+
+        // Every Lodge app reads its records asynchronously, so a snapshot taken
+        // right after mount shows the loading state, and the agent keeps asking
+        // for runs it can never verify. Inspect once the app marks a screen
+        // ready, or once the data bridge has been quiet long enough for the
+        // results to render, or at the cap, saying how many requests were out.
+        const DATA_SETTLE_QUIET_MS = 400;
+        const DATA_SETTLE_MAX_MS = 20_000;
+        const DATA_SETTLE_POLL_MS = 100;
+        let lastDataActivityAt = 0;
+        let screenMarkedReady = false;
+        const whenDataSettles = async () => {
+          const deadline = now() + DATA_SETTLE_MAX_MS;
+          while (
+            !screenMarkedReady &&
+            now() < deadline &&
+            (dataRequestsPending() > 0 ||
+              now() - lastDataActivityAt < DATA_SETTLE_QUIET_MS)
+          ) {
+            await new Promise((resolve) =>
+              window.setTimeout(resolve, DATA_SETTLE_POLL_MS),
+            );
+          }
+        };
+
+        const sendDiagnostics = async () => {
+          let rendered = null;
+          try {
+            rendered = snapshotRendered();
+            rendered.data_requests_pending = dataRequestsPending();
+          } catch (error) {
+            report("error", `diagnostics snapshot failed: ${error}`);
+          }
+          let image = null;
+          try {
+            image = await screenshot();
+          } catch {
+            image = null;
+          }
+          port?.postMessage({
+            type: "preview-diagnostics",
+            console: consoleEntries.slice(),
+            rendered,
+            screenshot: image,
+          });
+        };
+
+        // Milliseconds since this frame loaded; falls back where the engine
+        // has no performance clock.
+        const now = () =>
+          typeof performance === "object" ? performance.now() : Date.now();
+
+        globalThis.__lodgeRpc = (method, args) => {
+          if (!port)
+            return Promise.reject(new Error("Lodge data bridge is not ready."));
+          const id = nextRequestId++;
+          return new Promise((resolve, reject) => {
+            const timeout = window.setTimeout(() => {
+              pending.delete(id);
+              reject(new Error("Lodge data request timed out."));
+            }, 30_000);
+            pending.set(id, {
+              resolve,
+              reject,
+              timeout,
+              startedAt: now(),
+              waiting: false,
+            });
+            lastDataActivityAt = now();
+            port.postMessage({ type: "rpc", id, method, args });
+          });
+        };
+
+        // Real-user timing. Only this frame can see its own clock, so it
+        // reports three things to the host as numbers and nothing else:
+        // how long each data request took from the call to the result landing
+        // here (transfer and JSON parse included), the screens the app marked
+        // ready, and its vitals (start, first render, long tasks). The host
+        // aggregates them; no request content or identifier crosses here.
+        let appStartedAt = null;
+        let firstRenderMs = null;
+        let longTaskMs = 0;
+        let longTaskCount = 0;
+        let vitalsTimer = null;
+        let vitalsDirty = false;
+
+        const sendVitals = () => {
+          if (!port || !vitalsDirty) return;
+          vitalsDirty = false;
+          port.postMessage({
+            type: "app-timing",
+            kind: "vitals",
+            appStartMs: appStartedAt,
+            firstRenderMs,
+            longTaskMs,
+            longTaskCount,
+          });
+        };
+        const noteVitals = () => {
+          vitalsDirty = true;
+          // Coalesced to one message a second while the numbers are moving.
+          if (vitalsTimer !== null) return;
+          vitalsTimer = window.setTimeout(() => {
+            vitalsTimer = null;
+            sendVitals();
+          }, 1000);
+        };
+
+        // Marks a screen as ready for use: the time from the app starting to
+        // this call is recorded under the screen name. The SDK's markReady
+        // calls this, and does nothing where it is absent.
+        globalThis.__lodgeMarkReady = (screen) => {
+          if (!port || appStartedAt === null || typeof screen !== "string")
+            return;
+          screenMarkedReady = true;
+          port.postMessage({
+            type: "app-timing",
+            kind: "screen",
+            name: screen,
+            ms: now() - appStartedAt,
+          });
+        };
+
+        const watchFirstRender = () => {
+          const root = document.getElementById("root");
+          if (!root) return;
+          const seen = () => {
+            if (firstRenderMs !== null || root.childElementCount === 0)
+              return false;
+            firstRenderMs = now();
+            noteVitals();
+            return true;
+          };
+          if (seen()) return;
+          const observer = new MutationObserver(() => {
+            if (seen()) observer.disconnect();
+          });
+          observer.observe(root, { childList: true, subtree: true });
+        };
+
+        const watchLongTasks = () => {
+          try {
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                longTaskMs += entry.duration;
+                longTaskCount += 1;
+              }
+              noteVitals();
+            }).observe({ type: "longtask", buffered: true });
+          } catch {
+            // Long task entries are not offered by every engine.
+          }
+        };
+
+        // Host-to-app embed events (unsolicited, like "run" and "theme"):
+        // the host relays a summary-card action link click here, scoped by
+        // embed id. Components register through __lodgeEmbedEvents.on and get
+        // back an unsubscribe.
+        const embedEventListeners = new Map();
+        globalThis.__lodgeEmbedEvents = {
+          on(embedId, listener) {
+            if (typeof embedId !== "string" || typeof listener !== "function") {
+              return () => {};
+            }
+            let listeners = embedEventListeners.get(embedId);
+            if (!listeners) {
+              listeners = new Set();
+              embedEventListeners.set(embedId, listeners);
+            }
+            listeners.add(listener);
+            return () => {
+              listeners.delete(listener);
+              if (listeners.size === 0) embedEventListeners.delete(embedId);
+            };
+          },
+        };
+        const dispatchEmbedEvent = (data) => {
+          if (
+            typeof data.embedId !== "string" ||
+            typeof data.name !== "string" ||
+            !data.payload ||
+            typeof data.payload !== "object"
+          ) {
+            return;
+          }
+          const listeners = embedEventListeners.get(data.embedId);
+          if (!listeners) return;
+          for (const listener of [...listeners]) {
+            try {
+              listener(data.name, data.payload);
+            } catch (error) {
+              report(
+                "error",
+                error?.stack || error || "Embed event listener failed",
+              );
+            }
+          }
+        };
+
+        window.addEventListener("error", (event) => {
+          report(
+            "error",
+            event.error?.stack || event.message || "Preview error",
+          );
+        });
+        window.addEventListener("unhandledrejection", (event) => {
+          report(
+            "error",
+            event.reason?.stack ||
+              event.reason ||
+              "Unhandled preview rejection",
+          );
+        });
+
+        const announceReady = () => {
+          window.parent.postMessage(
+            { type: "lodge-app-preview-ready", nonce },
+            "*",
+          );
+        };
+
+        const onConnect = (event) => {
+          if (event.source !== window.parent) return;
+          if (
+            event.data?.type === "lodge-app-preview-probe" &&
+            event.data?.nonce === nonce
+          ) {
+            announceReady();
+            return;
+          }
+          if (
+            event.data?.type !== "lodge-app-preview-connect" ||
+            event.data?.nonce !== nonce ||
+            event.ports.length !== 1
+          ) {
+            return;
+          }
+          // React's development lifecycle intentionally mounts, disposes, and then
+          // remounts effects. The first parent session may therefore transfer a port
+          // that is closed immediately afterward. Accept a replacement connection
+          // without re-running the compiled app so the live preview survives that
+          // lifecycle and any later parent-side session restart.
+          port?.close();
+          port = event.ports[0];
+          if (readyInterval !== null) {
+            window.clearInterval(readyInterval);
+            readyInterval = null;
+          }
+          port.onmessage = async (message) => {
+            const data = message.data;
+            if (data?.type === "rpc-waiting" && Number.isSafeInteger(data.id)) {
+              const request = pending.get(data.id);
+              if (request) {
+                window.clearTimeout(request.timeout);
+                // Waiting on the person, not on the system: not latency.
+                request.waiting = true;
+              }
+              return;
+            }
+            if (data?.type === "rpc-result" && Number.isSafeInteger(data.id)) {
+              const request = pending.get(data.id);
+              if (!request) return;
+              pending.delete(data.id);
+              lastDataActivityAt = now();
+              window.clearTimeout(request.timeout);
+              if (typeof data.error === "string") {
+                request.reject(new Error(data.error));
+              } else if (
+                data.error &&
+                typeof data.error === "object" &&
+                typeof data.error.message === "string"
+              ) {
+                const rpcError = new Error(data.error.message);
+                if (typeof data.error.code === "string")
+                  rpcError.code = data.error.code;
+                if (Number.isInteger(data.error.status))
+                  rpcError.status = data.error.status;
+                if (data.error.details !== undefined)
+                  rpcError.details = data.error.details;
+                request.reject(rpcError);
+              } else if (data.resultBuffer instanceof ArrayBuffer) {
+                // A result too large to clone: the host transferred its UTF-8
+                // JSON instead. Parsing here costs one pass over bytes this
+                // frame already owns.
+                try {
+                  request.resolve(
+                    JSON.parse(new TextDecoder().decode(data.resultBuffer)),
+                  );
+                } catch (error) {
+                  request.reject(
+                    new Error("Lodge data response could not be read."),
+                  );
+                }
+              } else {
+                request.resolve(data.result);
+              }
+              if (!request.waiting) {
+                port?.postMessage({
+                  type: "rpc-timing",
+                  id: data.id,
+                  wallMs: now() - request.startedAt,
+                });
+              }
+              return;
+            }
+            if (data?.type === "embed-event") {
+              dispatchEmbedEvent(data);
+              return;
+            }
+            if (data?.type === "theme") {
+              applyTheme(data.theme);
+              return;
+            }
+            if (
+              data?.type !== "run" ||
+              hasRun ||
+              typeof data.javascript !== "string" ||
+              typeof data.css !== "string"
+            ) {
+              return;
+            }
+            hasRun = true;
+            appStartedAt = now();
+            watchFirstRender();
+            watchLongTasks();
+            noteVitals();
+            applyTheme(data.theme);
+            if (data.css) {
+              const style = document.createElement("style");
+              style.textContent = data.css;
+              document.head.append(style);
+            }
+            const blob = new Blob([data.javascript], {
+              type: "text/javascript",
+            });
+            const url = URL.createObjectURL(blob);
+            try {
+              await import(url);
+              report("ready", "Preview running");
+            } catch (error) {
+              report(
+                "error",
+                error?.stack || error || "Preview failed to start",
+              );
+            } finally {
+              URL.revokeObjectURL(url);
+            }
+            // One frame after mount, so effects have run and started their data
+            // requests, then once those requests have answered and rendered.
+            requestAnimationFrame(() => {
+              window.setTimeout(() => {
+                whenDataSettles()
+                  .then(sendDiagnostics)
+                  .catch(() => {});
+              }, 250);
+            });
+          };
+          port.start();
+          if (hasRun) report("ready", "Preview running");
+        };
+        window.addEventListener("message", onConnect);
+
+        // visibilitychange bubbles from the document to the window.
+        window.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") sendVitals();
+        });
+
+        window.addEventListener("pagehide", () => {
+          sendVitals();
+          window.removeEventListener("message", onConnect);
+          for (const request of pending.values()) {
+            window.clearTimeout(request.timeout);
+            request.reject(new Error("Preview closed."));
+          }
+          pending.clear();
+          if (readyInterval !== null) {
+            window.clearInterval(readyInterval);
+            readyInterval = null;
+          }
+          port?.close();
+          port = null;
+        });
+
+        // The host can execute from cache before React attaches the parent message
+        // listener. Repeat readiness until the first connection; later parent
+        // sessions explicitly probe this still-running host before reconnecting.
+        announceReady();
+        readyInterval = window.setInterval(announceReady, 250);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

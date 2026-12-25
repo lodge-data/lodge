@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">Lodge System Architecture</title>
+  <desc id="desc">Layered architecture of Lodge: ingestion through lodge-egress, governed ontology and copy-on-write project branches with ABAC and RLS, permission-aware agents and operational apps, and the human-approved write-back and rollback loop.</desc>
+  <defs>
+    <style><![CDATA[
+      .bg { fill: #1d1d1c; }
+      .grid-dot { fill: #494949; opacity: 0.45; }
+      .panel { fill: #252525; stroke: #494949; stroke-width: 1; }
+      .card { fill: #2d2d2d; stroke: #494949; stroke-width: 1; }
+      .card-accent { fill: #262c34; stroke: #81BAFF; stroke-width: 1.25; }
+      .rail { fill: #222221; stroke: #494949; stroke-width: 1; }
+      .ee-bar { fill: #222221; stroke: #494949; stroke-width: 1; stroke-dasharray: 4 4; }
+      .h-eyebrow { font-family: 'Azeret Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 600; fill: #81BAFF; letter-spacing: 0.1em; }
+      .h-title { font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #EDEDED; letter-spacing: -0.01em; }
+      .h-sub { font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 400; fill: #BCBCBC; }
+      .sec-label { font-family: 'Azeret Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 600; fill: #BCBCBC; letter-spacing: 0.08em; }
+      .sec-accent { font-family: 'Azeret Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 600; fill: #81BAFF; letter-spacing: 0.08em; }
+      .node-title { font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; font-weight: 600; fill: #EDEDED; }
+      .node-sub { font-family: 'Azeret Mono', ui-monospace, Menlo, monospace; font-size: 9.5px; fill: #BCBCBC; }
+      .badge-text { font-family: 'Azeret Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 600; fill: #EDEDED; }
+      .badge-accent { font-family: 'Azeret Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 600; fill: #81BAFF; }
+      .wire { stroke: #686868; stroke-width: 1.25; fill: none; }
+      .wire-accent { stroke: #81BAFF; stroke-width: 1.5; fill: none; }
+      .wire-dash { stroke: #81BAFF; stroke-width: 1.25; stroke-dasharray: 4 3; fill: none; }
+    ]]></style>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle class="grid-dot" cx="1" cy="1" r="0.8" />
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#686868" />
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#81BAFF" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="620" class="bg" />
+  <rect width="1120" height="620" fill="url(#dotgrid)" />
+
+  <!-- Header -->
+  <text x="36" y="38" class="h-eyebrow">LODGE ARCHITECTURE // OPEN CORE</text>
+  <text x="36" y="62" class="h-title">Governed operational data, branched AI actions, and verifiable provenance</text>
+  <text x="36" y="81" class="h-sub">Every read, transform, agent tool call, and write-back traverses the same authorization and provenance boundary.</text>
+  <line x1="36" y1="96" x2="1084" y2="96" stroke="#494949" stroke-width="1" />
+
+  <!-- Column 1: Sources & Connectors -->
+  <rect x="36" y="114" width="218" height="356" rx="3" class="panel" />
+  <text x="50" y="136" class="sec-label">01 / SOURCES &amp; INGEST</text>
+
+  <rect x="50" y="150" width="190" height="58" rx="2" class="card" />
+  <text x="62" y="172" class="node-title">Systems of Record</text>
+  <text x="62" y="190" class="node-sub">ERPs · Postgres · CRMs · APIs</text>
+
+  <rect x="50" y="218" width="190" height="58" rx="2" class="card" />
+  <text x="62" y="240" class="node-title">Unstructured Corpus</text>
+  <text x="62" y="258" class="node-sub">PDFs · OCR · DOCX · Emails</text>
+
+  <rect x="50" y="286" width="190" height="58" rx="2" class="card" />
+  <text x="62" y="308" class="node-title">Live Telemetry</text>
+  <text x="62" y="326" class="node-sub">MQTT · Webhooks · Streams</text>
+
+  <rect x="50" y="362" width="190" height="94" rx="2" class="card-accent" />
+  <text x="62" y="382" class="sec-accent">OUTBOUND GUARD</text>
+  <text x="62" y="402" class="node-title">lodge-egress</text>
+  <text x="62" y="420" class="node-sub">connect-time IP check</text>
+  <text x="62" y="435" class="node-sub">per-hop redirect auth</text>
+  <text x="62" y="450" class="node-sub">DNS-rebinding safe</text>
+
+  <!-- Column 2: Governed Ontology & Storage -->
+  <rect x="282" y="114" width="320" height="356" rx="3" class="panel" />
+  <text x="296" y="136" class="sec-label">02 / GOVERNED ONTOLOGY &amp; DATA LAYER</text>
+
+  <rect x="296" y="150" width="292" height="72" rx="2" class="card" />
+  <text x="308" y="172" class="node-title">Canonical Tables &amp; Storage</text>
+  <text x="308" y="190" class="node-sub">Parquet transactions · DuckDB · Postgres 16</text>
+  <text x="308" y="206" class="node-sub">pgvector embeddings · PostGIS geometry</text>
+
+  <rect x="296" y="232" width="141" height="80" rx="2" class="card" />
+  <text x="308" y="254" class="node-title">Entity Resolution</text>
+  <text x="308" y="272" class="node-sub">lodge-linkage</text>
+  <text x="308" y="288" class="node-sub">explicit undecided</text>
+  <text x="308" y="302" class="node-sub">human review band</text>
+
+  <rect x="447" y="232" width="141" height="80" rx="2" class="card" />
+  <text x="459" y="254" class="node-title">Verbatim Lineage</text>
+  <text x="459" y="272" class="node-sub">lodge-verbatim</text>
+  <text x="459" y="288" class="node-sub">exact span offsets</text>
+  <text x="459" y="302" class="node-sub">audit-grade proof</text>
+
+  <rect x="296" y="324" width="292" height="132" rx="2" class="card-accent" />
+  <text x="308" y="344" class="sec-accent">ISOLATION &amp; VERSIONING</text>
+  <text x="308" y="366" class="node-title">Copy-on-Write Project Branches</text>
+  <text x="308" y="384" class="node-sub">main  ──▶  branch/propose  ──▶  diff &amp; merge</text>
+  <line x1="308" y1="398" x2="576" y2="398" stroke="#494949" stroke-width="1" />
+  <text x="308" y="418" class="node-title">Authorization &amp; Markings</text>
+  <text x="308" y="436" class="node-sub">ABAC · security markings · Postgres RLS</text>
+  <text x="308" y="450" class="node-sub">enforced identically for users &amp; agents</text>
+
+  <!-- Column 3: Agents, Apps & Operational Control -->
+  <rect x="630" y="114" width="222" height="356" rx="3" class="panel" />
+  <text x="644" y="136" class="sec-label">03 / WORKBENCHES &amp; AGENTS</text>
+
+  <rect x="644" y="150" width="194" height="68" rx="2" class="card" />
+  <text x="656" y="172" class="node-title">Permission-Aware Agents</text>
+  <text x="656" y="190" class="node-sub">MCP server · scoped tokens</text>
+  <text x="656" y="205" class="node-sub">isolated Python sandbox</text>
+
+  <rect x="644" y="228" width="194" height="68" rx="2" class="card" />
+  <text x="656" y="250" class="node-title">Operations Control</text>
+  <text x="656" y="268" class="node-sub">runtime queues · lifecycles</text>
+  <text x="656" y="283" class="node-sub">100k+ node GPU graph</text>
+
+  <rect x="644" y="306" width="194" height="68" rx="2" class="card" />
+  <text x="656" y="328" class="node-title">Operational Apps &amp; DAGs</text>
+  <text x="656" y="346" class="node-sub">automation builder · apps</text>
+  <text x="656" y="361" class="node-sub">sandboxed test runs</text>
+
+  <rect x="644" y="384" width="194" height="72" rx="2" class="card" />
+  <text x="656" y="406" class="node-title">Workers &amp; Scheduler</text>
+  <text x="656" y="424" class="node-sub">Dramatiq + Redis queues</text>
+  <text x="656" y="439" class="node-sub">deterministic replays</text>
+
+  <!-- Column 4: Governed Action Loop -->
+  <rect x="880" y="114" width="204" height="356" rx="3" class="panel" />
+  <text x="894" y="136" class="sec-accent">04 / ACTION &amp; APPROVALS</text>
+
+  <rect x="894" y="154" width="176" height="58" rx="2" class="card-accent" />
+  <text x="906" y="176" class="node-title">1. Propose on Branch</text>
+  <text x="906" y="194" class="node-sub">agent / operator stages edit</text>
+
+  <rect x="894" y="232" width="176" height="58" rx="2" class="card" />
+  <text x="906" y="254" class="node-title">2. Human Review &amp; Diff</text>
+  <text x="906" y="272" class="node-sub">citations + blast radius</text>
+
+  <rect x="894" y="310" width="176" height="58" rx="2" class="card" />
+  <text x="906" y="332" class="node-title">3. Approve &amp; Write-Back</text>
+  <text x="906" y="350" class="node-sub">merge + ERP / API action</text>
+
+  <rect x="894" y="388" width="176" height="64" rx="2" class="card" />
+  <text x="906" y="410" class="node-title">4. Audit &amp; History</text>
+  <text x="906" y="428" class="node-sub">tamper-evident log,</text>
+  <text x="906" y="442" class="node-sub">table version restore</text>
+
+  <!-- Connecting Wires -->
+  <line x1="254" y1="220" x2="280" y2="220" class="wire" marker-end="url(#arrow)" />
+  <line x1="254" y1="395" x2="280" y2="395" class="wire-accent" marker-end="url(#arrow-accent)" />
+  <line x1="602" y1="220" x2="628" y2="220" class="wire" marker-end="url(#arrow)" />
+  <line x1="602" y1="395" x2="628" y2="395" class="wire-accent" marker-end="url(#arrow-accent)" />
+  <line x1="852" y1="183" x2="892" y2="183" class="wire-accent" marker-end="url(#arrow-accent)" />
+  <line x1="982" y1="212" x2="982" y2="230" class="wire-accent" marker-end="url(#arrow-accent)" />
+  <line x1="982" y1="290" x2="982" y2="308" class="wire-accent" marker-end="url(#arrow-accent)" />
+  <line x1="982" y1="368" x2="982" y2="386" class="wire-accent" marker-end="url(#arrow-accent)" />
+
+  <!-- Feedback arc from Write-Back back to Sources -->
+  <path d="M 982 452 L 982 486 L 145 486 L 145 472" class="wire-dash" marker-end="url(#arrow-accent)" />
+  <text x="485" y="481" class="badge-accent">GOVERNED WRITE-BACK TO EXTERNAL SYSTEMS</text>
+
+  <!-- Bottom Open-Core vs Enterprise Boundary Bar -->
+  <rect x="36" y="508" width="676" height="84" rx="3" class="rail" />
+  <text x="52" y="530" class="sec-accent">OPEN CORE (APACHE-2.0) — LODGE_EDITION=community</text>
+  <text x="52" y="550" class="node-title">Community images are built without backend/enterprise/</text>
+  <text x="52" y="570" class="node-sub">Ontology · Branches · Actions · Apps · Connectors · Agents · MCP · ABAC · Markings · RLS · Lineage</text>
+
+  <rect x="728" y="508" width="356" height="84" rx="3" class="ee-bar" />
+  <text x="744" y="530" class="sec-label">ENTERPRISE (backend/enterprise/)</text>
+  <text x="744" y="550" class="node-title">Commercial org &amp; fleet extensions</text>
+  <text x="744" y="570" class="node-sub">OIDC/SAML/SCIM · Tenant admin · Domains · Quotas</text>
+</svg>

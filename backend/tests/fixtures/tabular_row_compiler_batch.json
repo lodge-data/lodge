@@ -1,0 +1,27 @@
+{
+  "config": {
+    "batch_size": 500,
+    "iterations": 2,
+    "rows": 2000
+  },
+  "cases": {
+    "archive_fallback": {
+      "checksum_equal": true,
+      "legacy_checksum": "62a0ad2226f529f234f320930a9f0802db146da56e6c541622e7e04d0c705a5d",
+      "native_source_aliases": false,
+      "prepared_checksum": "62a0ad2226f529f234f320930a9f0802db146da56e6c541622e7e04d0c705a5d"
+    },
+    "narrow": {
+      "checksum_equal": true,
+      "legacy_checksum": "d18bba66690b2004ef72e4a43e29234227dea4ef10327c7b7f9df88ec9c76149",
+      "native_source_aliases": true,
+      "prepared_checksum": "d18bba66690b2004ef72e4a43e29234227dea4ef10327c7b7f9df88ec9c76149"
+    },
+    "wide_production": {
+      "checksum_equal": true,
+      "legacy_checksum": "5f50bc3c004872c90dcc88aa524a419e333c2b25e1b8ace7d637cbd2c3b04e94",
+      "native_source_aliases": true,
+      "prepared_checksum": "5f50bc3c004872c90dcc88aa524a419e333c2b25e1b8ace7d637cbd2c3b04e94"
+    }
+  }
+}

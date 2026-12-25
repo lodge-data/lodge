@@ -1,0 +1,10 @@
+# Lodge app
+
+> lodgeplatform.com is where Lodge customers sign in and where published Lodge apps run. Lodge (Lodge Labs, Inc., Madison, Wisconsin) is business-level infrastructure for AI. Developers already have infrastructure that AI uses to configure solutions, such as databases and hosting. Lodge is that for the enterprise and operational side. Two walls stop most companies from deploying AI on their own data: no one, including the AI, knows what the combined data means, and no one knows who is allowed to see what. Lodge solves both by modeling the business first class. Each real supplier, order, machine and person becomes one object with its links, sources, history, permissions and governed actions. This ontology is not a knowledge graph for better retrieval. It is what people and AI agents operate the business on. Teams connect their systems, model the records they run the business on in a Data Map (an ontology of record types, links and actions), and build and publish apps and automations on top. Every change can run on a branch and wait for approval, and every action is recorded with who did it, what changed and where the data came from. AI assistants connect through Lodge's MCP server and act with the signed-in person's permissions, never more. Connectors can also make specific, approved writes back to the systems they read, such as creating an SAP or NetSuite purchase order, a Salesforce case or a ServiceNow incident, or inserting a Snowflake row. Each write is off until someone allows it, and none is full access to the system. Every organization starts on a Free plan with no card. Paid plans start at $29 a month. Enterprise is by contract.
+
+## Start here
+
+- [Lodge site index](https://lodgelabs.ai/llms.txt): product, pricing, security and buyer questions.
+- [Documentation index](https://docs.lodgelabs.ai/llms.txt): every docs page, each also available as Markdown.
+- [MCP server](https://lodgeplatform.com/api/mcp): Streamable HTTP with OAuth sign-in. Setup: https://lodgelabs.ai/connect
+- [Sign in](https://lodgeplatform.com/login)

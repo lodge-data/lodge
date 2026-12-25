@@ -1,0 +1,10 @@
+<svg role="img" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <title>Coinbase</title>
+  <rect width="32" height="32" rx="7" fill="#0052FF" />
+  <path
+    fill="#FFFFFF"
+    fill-rule="evenodd"
+    d="M16 7.5a8.5 8.5 0 1 0 0 17 8.52 8.52 0 0 0 7.92-5.42h-4.1A4.76 4.76 0 1 1 19.8 13h4.13A8.52 8.52 0 0 0 16 7.5Z"
+    clip-rule="evenodd"
+  />
+</svg>

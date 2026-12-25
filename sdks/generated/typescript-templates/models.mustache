@@ -1,0 +1,32 @@
+/* tslint:disable */
+/* eslint-disable */
+{{>licenseInfo}}
+{{#models}}
+{{#model}}
+{{#isEnum}}
+{{>modelEnum}}
+{{/isEnum}}
+{{^isEnum}}
+{{#oneOf}}
+{{#-first}}
+{{>modelOneOf}}
+{{/-first}}
+{{/oneOf}}
+{{^oneOf}}
+{{#hasVars}}
+{{>modelGeneric}}
+{{/hasVars}}
+{{^hasVars}}
+{{#composedSchemas.anyOf}}
+{{#-first}}
+{{>modelAnyOfAlias}}
+{{/-first}}
+{{/composedSchemas.anyOf}}
+{{^composedSchemas.anyOf}}
+{{>modelGeneric}}
+{{/composedSchemas.anyOf}}
+{{/hasVars}}
+{{/oneOf}}
+{{/isEnum}}
+{{/model}}
+{{/models}}

@@ -1,0 +1,40 @@
+name: admission-floor
+description: >
+  The cheapest authenticated reads the API serves (a 20-row entity page and the
+  session probe), so the cost of request admission, authentication and the
+  framework is what is measured rather than a summary projection. Use it to
+  compare two checkouts of the request path; it says nothing about data reads.
+
+auth:
+  mode: auto
+  token_env: LODGE_LOADTEST_TOKEN
+  login_path: /api/auth/login
+  email_env: LODGE_LOADTEST_EMAIL
+  password_env: LODGE_LOADTEST_PASSWORD
+
+headers:
+  X-Tenant-Id: ${tenant_id}
+
+vars:
+  project_id: {env: LODGE_LOADTEST_PROJECT_ID}
+  tenant_id: {env: LODGE_LOADTEST_TENANT_ID, default: "00000000-0000-4000-8000-000000000001"}
+
+think_ms: [0, 0]
+session:
+  - flow: reads
+    times: [20, 20]
+
+flows:
+  reads:
+    steps:
+      - parallel:
+          - name: entity_page
+            path: /api/ontology/entities/page
+            query:
+              project_id: ${project_id}
+              entity_type: basketball_team
+              limit: 20
+              fields: [team_name]
+              relationship_limit: 0
+          - name: session_probe
+            path: /api/auth/me

@@ -1,0 +1,490 @@
+{
+ "header": {
+  "id": "400000006",
+  "season": {
+   "year": 2026,
+   "type": 2
+  },
+  "competitions": [
+   {
+    "id": "400000006",
+    "date": "2026-10-31T23:30Z",
+    "competitors": [
+     {
+      "id": "911",
+      "order": 0,
+      "homeAway": "home",
+      "team": {
+       "id": "911",
+       "location": "Clearwater",
+       "name": "Stags",
+       "abbreviation": "CLW",
+       "displayName": "Clearwater Stags",
+       "color": "9e2237",
+       "alternateColor": "ffffff"
+      },
+      "score": "14"
+     },
+     {
+      "id": "912",
+      "order": 1,
+      "homeAway": "away",
+      "team": {
+       "id": "912",
+       "location": "Ironwood",
+       "name": "Rams",
+       "abbreviation": "IRW",
+       "displayName": "Ironwood Rams",
+       "color": "ba0c2f",
+       "alternateColor": "ffffff"
+      },
+      "score": "7"
+     }
+    ],
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final"
+     }
+    }
+   }
+  ],
+  "league": {
+   "slug": "college-football"
+  }
+ },
+ "gameInfo": {
+  "venue": {
+   "fullName": "Clearwater Field"
+  }
+ },
+ "drives": {
+  "previous": [
+   {
+    "id": "4000000061",
+    "description": "3 plays",
+    "team": {
+     "id": "911",
+     "name": "Stags",
+     "abbreviation": "CLW",
+     "displayName": "Clearwater Stags"
+    },
+    "plays": [
+     {
+      "id": "400000006001",
+      "sequenceNumber": "1",
+      "type": {
+       "id": "53",
+       "text": "Kickoff"
+      },
+      "text": "kickoff for 65 yards, touchback",
+      "awayScore": 0,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "13:07"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 65,
+      "start": {
+       "down": 0,
+       "distance": 0,
+       "yardLine": 35,
+       "yardsToEndzone": 65,
+       "team": {
+        "id": "911"
+       }
+      },
+      "end": {
+       "yardLine": 25
+      }
+     },
+     {
+      "id": "400000006002",
+      "sequenceNumber": "2",
+      "type": {
+       "id": "24",
+       "text": "Pass Reception"
+      },
+      "text": "G.Driftwood pass complete for 6 yards",
+      "awayScore": 0,
+      "homeScore": 0,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "12:14"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 6,
+      "start": {
+       "down": 1,
+       "distance": 10,
+       "yardLine": 25,
+       "yardsToEndzone": 75,
+       "downDistanceText": "1st & 10 at CLW 25",
+       "possessionText": "CLW 25",
+       "team": {
+        "id": "911"
+       }
+      },
+      "end": {
+       "yardLine": 31
+      }
+     },
+     {
+      "id": "400000006003",
+      "sequenceNumber": "3",
+      "type": {
+       "id": "5",
+       "text": "Rush"
+      },
+      "text": "rush up the middle for 69 yards, touchdown",
+      "awayScore": 0,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "11:21"
+      },
+      "scoringPlay": true,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 69,
+      "start": {
+       "down": 2,
+       "distance": 4,
+       "yardLine": 31,
+       "yardsToEndzone": 69,
+       "downDistanceText": "2nd & 4 at CLW 31",
+       "possessionText": "CLW 31",
+       "team": {
+        "id": "911"
+       }
+      },
+      "end": {
+       "yardLine": 100
+      },
+      "scoringType": {
+       "name": "touchdown"
+      }
+     }
+    ]
+   },
+   {
+    "id": "4000000062",
+    "description": "6 plays",
+    "team": {
+     "id": "912",
+     "name": "Rams",
+     "abbreviation": "IRW",
+     "displayName": "Ironwood Rams"
+    },
+    "plays": [
+     {
+      "id": "400000006004",
+      "sequenceNumber": "4",
+      "type": {
+       "id": "5",
+       "text": "Rush"
+      },
+      "text": "rush for 2 yards",
+      "awayScore": 0,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "10:28"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 2,
+      "start": {
+       "down": 1,
+       "distance": 10,
+       "yardLine": 75,
+       "yardsToEndzone": 25,
+       "downDistanceText": "1st & 10 at IRW 25",
+       "possessionText": "IRW 25",
+       "team": {
+        "id": "912"
+       }
+      },
+      "end": {
+       "yardLine": 73
+      }
+     },
+     {
+      "id": "400000006005",
+      "sequenceNumber": "4",
+      "type": {
+       "id": "21",
+       "text": "Timeout"
+      },
+      "text": "Timeout Ironwood",
+      "awayScore": 0,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "9:35"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "down": 0,
+       "distance": 0,
+       "yardLine": 73,
+       "yardsToEndzone": 27,
+       "team": {
+        "id": "912"
+       }
+      },
+      "end": {
+       "yardLine": 73
+      }
+     },
+     {
+      "id": "400000006006",
+      "sequenceNumber": "5",
+      "type": {
+       "id": "24",
+       "text": "Pass Reception"
+      },
+      "text": "pass complete for 2 yards",
+      "awayScore": 0,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "8:42"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 2,
+      "start": {
+       "down": 2,
+       "distance": 8,
+       "yardLine": 73,
+       "yardsToEndzone": 27,
+       "downDistanceText": "2nd & 8 at IRW 27",
+       "possessionText": "IRW 27",
+       "team": {
+        "id": "912"
+       }
+      },
+      "end": {
+       "yardLine": 71
+      }
+     },
+     {
+      "id": "400000006007",
+      "sequenceNumber": "6",
+      "type": {
+       "id": "24",
+       "text": "Pass Reception"
+      },
+      "text": "pass complete for 7 yards",
+      "awayScore": 0,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "7:49"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 7,
+      "start": {
+       "down": 3,
+       "distance": 6,
+       "yardLine": 71,
+       "yardsToEndzone": 29,
+       "downDistanceText": "3rd & 6 at IRW 29",
+       "possessionText": "IRW 29",
+       "team": {
+        "id": "912"
+       }
+      },
+      "end": {
+       "yardLine": 64
+      }
+     },
+     {
+      "id": "400000006008",
+      "sequenceNumber": "7",
+      "type": {
+       "id": "67",
+       "text": "Passing Touchdown"
+      },
+      "text": "pass complete for 64 yards, touchdown",
+      "awayScore": 7,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "6:56"
+      },
+      "scoringPlay": true,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 64,
+      "start": {
+       "down": 1,
+       "distance": 10,
+       "yardLine": 64,
+       "yardsToEndzone": 36,
+       "downDistanceText": "1st & 10 at IRW 36",
+       "possessionText": "IRW 36",
+       "team": {
+        "id": "912"
+       }
+      },
+      "end": {
+       "yardLine": 0
+      },
+      "scoringType": {
+       "name": "touchdown"
+      }
+     },
+     {
+      "id": "400000006009",
+      "sequenceNumber": "7",
+      "type": {
+       "id": "2",
+       "text": "End Period"
+      },
+      "text": "End of 1st Quarter",
+      "awayScore": 7,
+      "homeScore": 7,
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "displayValue": "5:03"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "down": 0,
+       "distance": 0,
+       "yardLine": 64,
+       "yardsToEndzone": 36,
+       "team": {
+        "id": "912"
+       }
+      },
+      "end": {
+       "yardLine": 64
+      }
+     }
+    ]
+   },
+   {
+    "id": "4000000063",
+    "description": "2 plays",
+    "team": {
+     "id": "911",
+     "name": "Stags",
+     "abbreviation": "CLW",
+     "displayName": "Clearwater Stags"
+    },
+    "plays": [
+     {
+      "id": "400000006010",
+      "sequenceNumber": "8",
+      "type": {
+       "id": "5",
+       "text": "Rush"
+      },
+      "text": "rush for 30 yards, touchdown",
+      "awayScore": 7,
+      "homeScore": 14,
+      "period": {
+       "number": 4
+      },
+      "clock": {
+       "displayValue": "4:10"
+      },
+      "scoringPlay": true,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 30,
+      "start": {
+       "down": 1,
+       "distance": 10,
+       "yardLine": 70,
+       "yardsToEndzone": 30,
+       "downDistanceText": "1st & 10 at IRW 30",
+       "possessionText": "IRW 30",
+       "team": {
+        "id": "911"
+       }
+      },
+      "end": {
+       "yardLine": 100
+      },
+      "scoringType": {
+       "name": "touchdown"
+      }
+     },
+     {
+      "id": "400000006011",
+      "sequenceNumber": "9",
+      "type": {
+       "id": "66",
+       "text": "End of Game"
+      },
+      "text": "End of Game",
+      "awayScore": 7,
+      "homeScore": 14,
+      "period": {
+       "number": 4
+      },
+      "clock": {
+       "displayValue": "3:17"
+      },
+      "scoringPlay": false,
+      "isPenalty": false,
+      "isTurnover": false,
+      "statYardage": 0,
+      "start": {
+       "down": 0,
+       "distance": 0,
+       "yardLine": 100,
+       "yardsToEndzone": 0,
+       "team": {
+        "id": "911"
+       }
+      },
+      "end": {
+       "yardLine": 100
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

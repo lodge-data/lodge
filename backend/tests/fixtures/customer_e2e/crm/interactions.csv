@@ -1,0 +1,13 @@
+interaction_id,account_id,contact_id,channel,subject,sentiment,occurred_at,owner_id
+N600,A100,C200,meeting,QBR risk review,positive,2026-05-01T15:00:00Z,U10
+N601,A100,C201,email,Schema drift follow-up,neutral,2026-05-02T18:20:00Z,U10
+N602,A101,C202,call,Route optimization roadmap,positive,2026-05-02T16:15:00Z,U11
+N603,A102,C203,meeting,Incident escalation,negative,2026-05-03T14:30:00Z,U12
+N604,A103,C204,email,Renewal procurement,neutral,2026-05-03T19:45:00Z,U10
+N605,A104,C205,call,Lab system migration,positive,2026-05-04T12:05:00Z,U13
+N606,A105,C206,meeting,Compliance evidence export,positive,2026-05-04T21:00:00Z,U11
+N607,A106,C207,email,Trial usage checkpoint,neutral,2026-05-05T13:10:00Z,U12
+N608,A107,C208,call,Plant downtime analysis,negative,2026-05-05T17:40:00Z,U13
+N609,A105,C209,meeting,Data warehouse sync,positive,2026-05-06T11:25:00Z,U11
+N610,A102,C203,email,Critical ticket status,negative,2026-05-06T20:00:00Z,U12
+N611,A100,C200,call,Executive sponsor alignment,positive,2026-05-07T09:30:00Z,U10

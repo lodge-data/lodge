@@ -1,0 +1,27 @@
+# Every change goes through the repo owner by default.
+*                                           @markm39
+
+# Security-sensitive files get a hard owner requirement so no one can
+# quietly change auth, crypto, entitlements, or CI hardening without review.
+/backend/core/auth/                         @markm39
+/backend/enterprise/entitlements.py         @markm39
+/backend/enterprise/plan_entitlements.py    @markm39
+/backend/core/connectors/security/crypto.py @markm39
+/backend/api/auth/                          @markm39
+/backend/api/auth_core_routes/              @markm39
+/backend/enterprise/api/oidc.py             @markm39
+
+# Raw-SQL construction sites: any change here can turn a safe interpolation
+# into SQL injection. The identifier validation + quoting helpers live under
+# backend/core/security/sql_safety.py; keep these surfaces under close review.
+/backend/core/security/sql_safety.py        @markm39
+/backend/core/tables/ingestion/             @markm39
+/backend/core/vectors/pgvector.py           @markm39
+
+# CI, deployment, and security config
+/.github/                                   @markm39
+/Dockerfile                                 @markm39
+/Dockerfile.dockerignore                    @markm39
+/docker-compose*.yml                        @markm39
+/.dockerignore                              @markm39
+/SECURITY.md                                @markm39

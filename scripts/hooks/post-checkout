@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Warn when the worktree you just switched was serving a live dev stack.
+#
+# git has no pre-checkout hook, so this cannot block the switch. It does not
+# need to: the damage is silent, not instant. A running uvicorn --reload and
+# vite keep serving, now from the wrong branch, and the confusion shows up
+# minutes later somewhere else entirely. Naming it at the moment it happens is
+# what turns a long debugging session into a ten second fix.
+#
+# Installed by ``make hooks-install`` (sets core.hooksPath to scripts/hooks,
+# which every worktree of this repository shares).
+set -uo pipefail
+
+# $3 is 1 for a branch checkout and 0 for a file checkout. Only branch
+# switches move the code under a running server.
+[ "${3:-0}" = "1" ] || exit 0
+# Same commit before and after means nothing moved.
+[ "${1:-}" != "${2:-}" ] || exit 0
+
+root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+[ -n "$root" ] || exit 0
+
+registry="$root/scripts/dev-stack-registry.sh"
+[ -x "$registry" ] || exit 0
+
+if details="$("$registry" check --root "$root" 2>/dev/null)"; then
+  exit 0
+fi
+
+cat >&2 <<EOF
+
+  WARNING: this worktree is serving a live dev stack.
+$details
+  Those processes are still running and have just reloaded onto
+  $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "the new branch").
+  The API may now expect migrations the running database does not have.
+
+  Restart the stack, or switch back, before trusting anything it serves:
+    make dev-local-down && make dev-local
+
+EOF
+exit 0

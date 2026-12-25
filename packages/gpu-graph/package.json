@@ -1,0 +1,93 @@
+{
+  "name": "@lodge-labs/gpu-graph",
+  "version": "0.1.0",
+  "description": "WebGL graph visualization for million-node networks in the browser: typed-array rendering, viewport streaming by importance rank, and a precomputed multilevel force layout. Built on deck.gl.",
+  "keywords": [
+    "graph",
+    "graph-visualization",
+    "network-visualization",
+    "network",
+    "visualization",
+    "webgl",
+    "deck.gl",
+    "deckgl",
+    "gpu",
+    "large-graph",
+    "large-graphs",
+    "graph-rendering",
+    "force-layout",
+    "force-directed",
+    "graph-layout",
+    "knowledge-graph",
+    "streaming",
+    "typed-arrays"
+  ],
+  "license": "MIT",
+  "author": "Lodge Labs, Inc. (https://lodgelabs.ai)",
+  "homepage": "https://github.com/lodge-data/gpu-graph#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lodge-data/gpu-graph.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lodge-data/gpu-graph/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./layout": {
+      "types": "./dist/src/layout/index.d.ts",
+      "import": "./dist/src/layout/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "gpu-graph-layout": "dist/bin/gpu-graph-layout.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "layout": "node --experimental-strip-types --no-warnings bin/gpu-graph-layout.ts",
+    "demo": "vite --config demo/vite.config.ts",
+    "demo:build": "vite build --config demo/vite.config.ts",
+    "bench": "node --experimental-strip-types --no-warnings bench/run-browser-bench.ts",
+    "check:consumer": "node scripts/check-consumer.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@deck.gl/core": "^9.3.2",
+    "@deck.gl/layers": "^9.3.2"
+  },
+  "dependencies": {
+    "d3-force-3d": "^3.0.6"
+  },
+  "devDependencies": {
+    "@deck.gl/core": "9.4.0",
+    "@deck.gl/layers": "9.4.0",
+    "@types/node": "^24.13.4",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.7",
+    "vitest": "4.1.12"
+  }
+}

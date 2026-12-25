@@ -1,0 +1,57 @@
+{
+ "url": "https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2026/teams/2/athletes?limit=1000",
+ "athletes": [
+  {
+   "id": "900022",
+   "displayName": "Dario Foxglove",
+   "firstName": "Dario",
+   "lastName": "Foxglove",
+   "jersey": "57",
+   "dateOfBirth": "2000-01-03T07:00Z",
+   "height": 73.0,
+   "weight": 190.0,
+   "birthPlace": {
+    "city": "Fairhollow",
+    "state": "NC",
+    "country": "USA"
+   },
+   "experience": {
+    "years": 2
+   },
+   "position": {
+    "abbreviation": "LW",
+    "displayName": "Left Wing"
+   },
+   "hand": {
+    "abbreviation": "L",
+    "displayValue": "Left"
+   }
+  },
+  {
+   "id": "900023",
+   "displayName": "Enzo Larkmoor",
+   "firstName": "Enzo",
+   "lastName": "Larkmoor",
+   "jersey": "57",
+   "dateOfBirth": "2000-01-04T07:00Z",
+   "height": 73.0,
+   "weight": 190.0,
+   "birthPlace": {
+    "city": "Fairhollow",
+    "state": "NC",
+    "country": "USA"
+   },
+   "experience": {
+    "years": 2
+   },
+   "position": {
+    "abbreviation": "D",
+    "displayName": "Defense"
+   },
+   "hand": {
+    "abbreviation": "R",
+    "displayValue": "Right"
+   }
+  }
+ ]
+}

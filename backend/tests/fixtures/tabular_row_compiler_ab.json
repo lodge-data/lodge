@@ -1,0 +1,38 @@
+{
+  "benchmark": "backend.scripts.benchmarks.benchmark_tabular_row_compiler_ab",
+  "config": {
+    "rows": 20000,
+    "iterations": 7,
+    "timing_policy": "minimum of seven wall-clock samples per arm"
+  },
+  "contract": {
+    "checksum": "sha256(canonical-json-output)",
+    "native_aliases_source_rows": true,
+    "fallback_copies_source_rows": true
+  },
+  "thresholds": {
+    "native_max_ratio": 0.75,
+    "fallback_max_ratio": 1.75,
+    "rationale": "Native rows must be at least 1.33x faster; fallback may pay normalization overhead but must remain below 1.75x legacy."
+  },
+  "cases": {
+    "native": {
+      "legacy_checksum": "83fec4fbc1df272511b157cc10e3951f426d865928aa270d6bd64a5a80ce68b4",
+      "fast_checksum": "83fec4fbc1df272511b157cc10e3951f426d865928aa270d6bd64a5a80ce68b4",
+      "checksum_equal": true,
+      "fast_aliases_source_rows": true,
+      "legacy_seconds": 0.035506041000189725,
+      "fast_seconds": 0.015095209000719478,
+      "fast_to_legacy_ratio": 0.42514480847467107
+    },
+    "fallback": {
+      "legacy_checksum": "d1ebb9b934835b36ed3b77d2ccb220062240ff6ebb95c303959618a4cfac8166",
+      "fast_checksum": "d1ebb9b934835b36ed3b77d2ccb220062240ff6ebb95c303959618a4cfac8166",
+      "checksum_equal": true,
+      "fast_aliases_source_rows": false,
+      "legacy_seconds": 0.031150459000855335,
+      "fast_seconds": 0.04017129100066086,
+      "fast_to_legacy_ratio": 1.2895890554793374
+    }
+  }
+}

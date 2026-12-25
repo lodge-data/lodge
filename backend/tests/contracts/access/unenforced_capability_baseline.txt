@@ -1,0 +1,19 @@
+# Capabilities in the catalog that no production code checks yet.
+#
+# This list may only SHRINK. See test_no_dead_capability_contract.py for why a
+# capability nobody enforces is worse than one that does not exist: migration
+# 0270 deleted `role_templates` for exactly that reason.
+#
+# It must reach empty before custom roles become grantable, because that is the
+# first moment an operator can compose a role out of these names and believe the
+# result restricts something.
+#
+# Each name leaves this list in the PR that gates the routes owning it. The
+# grouping below is the order those PRs are planned in.
+
+# Ontology schema and data surfaces.
+
+# Operation rules (the runs and types now have gates).
+
+
+# Everything else still on a role-string gate.

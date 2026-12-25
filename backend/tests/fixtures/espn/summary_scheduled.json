@@ -1,0 +1,57 @@
+{
+ "header": {
+  "id": "400000004",
+  "season": {
+   "year": 2027,
+   "type": 2
+  },
+  "competitions": [
+   {
+    "id": "400000004",
+    "date": "2026-11-10T05:00Z",
+    "competitors": [
+     {
+      "id": "911",
+      "order": 0,
+      "homeAway": "home",
+      "team": {
+       "id": "911",
+       "location": "Clearwater",
+       "name": "Stags",
+       "abbreviation": "CLW",
+       "displayName": "Clearwater Stags",
+       "color": "9e2237",
+       "alternateColor": "ffffff"
+      }
+     },
+     {
+      "id": "912",
+      "order": 1,
+      "homeAway": "away",
+      "team": {
+       "id": "912",
+       "location": "Ironwood",
+       "name": "Rams",
+       "abbreviation": "IRW",
+       "displayName": "Ironwood Rams",
+       "color": "ba0c2f",
+       "alternateColor": "ffffff"
+      }
+     }
+    ],
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false,
+      "description": "Scheduled",
+      "detail": "11/10 - TBD"
+     }
+    }
+   }
+  ],
+  "league": {
+   "slug": "mens-college-basketball"
+  }
+ }
+}

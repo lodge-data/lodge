@@ -1,0 +1,183 @@
+{{#discriminator}}
+{{#discriminator.mappedModels}}
+import type { {{modelName}} } from './{{modelName}}{{importFileExtension}}';
+import { {{modelName}}FromJSONTyped, {{modelName}}ToJSON } from './{{modelName}}{{importFileExtension}}';
+{{/discriminator.mappedModels}}
+{{/discriminator}}
+{{^discriminator}}
+{{#hasImports}}
+{{#imports}}
+import type { {{{.}}} } from './{{.}}{{importFileExtension}}';
+import {
+    instanceOf{{{.}}},
+    {{{.}}}FromJSON,
+    {{{.}}}FromJSONTyped,
+    {{{.}}}ToJSON,
+} from './{{.}}{{importFileExtension}}';
+{{/imports}}
+
+{{/hasImports}}
+{{/discriminator}}
+{{^discriminator}}
+{{>modelOneOfInterfaces}}
+{{/discriminator}}
+{{#discriminator}}
+/** Closed declared alternatives with their exact wire discriminator. */
+export type {{classname}} = {{#discriminator.mappedModels}}(Pick<{{modelName}}, {{#model.vars}}'{{name}}'{{^-last}} | {{/-last}}{{/model.vars}}> & { {{discriminator.propertyName}}: '{{mappingName}}' }){{^-last}} | {{/-last}}{{/discriminator.mappedModels}};
+{{/discriminator}}
+
+{{#discriminator}}
+type FieldRule = { types: string[]; nullable: boolean; required: boolean; enum?: unknown[]; format?: string };
+const discriminatorShapes: Record<string, Record<string, FieldRule>> = {{{sdkDiscriminatorShapesJson}}};
+
+function validField(field: any, rule: FieldRule, wire: boolean): boolean {
+    if (field === undefined) return !rule.required;
+    if (field === null) return rule.nullable;
+    if (rule.enum && !rule.enum.includes(field)) return false;
+    if (rule.types.length === 0) return true;
+    return rule.types.some(kind => {
+        switch (kind) {
+            case 'any': return true;
+            case 'string': return typeof field === 'string' || (!wire && rule.format === 'date-time' && field instanceof Date && Number.isFinite(field.getTime()));
+            case 'boolean': return typeof field === 'boolean';
+            case 'integer': return typeof field === 'number' && Number.isInteger(field);
+            case 'number': return typeof field === 'number' && Number.isFinite(field);
+            case 'array': return Array.isArray(field);
+            case 'object': return typeof field === 'object' && !Array.isArray(field);
+            default: return false;
+        }
+    });
+}
+
+{{#discriminator.mappedModels}}
+function valid{{modelName}}(value: any, wire: boolean): boolean {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+    const keys = wire ? [{{#model.vars}}'{{baseName}}', {{/model.vars}}] : [{{#model.vars}}'{{name}}', {{/model.vars}}];
+    if (Object.keys(value).some(key => !keys.includes(key))) return false;
+{{#model.vars}}
+    if (!validField(value[wire ? '{{baseName}}' : '{{name}}'], discriminatorShapes['{{model.name}}']['{{baseName}}'], wire)) return false;
+{{/model.vars}}
+    return true;
+}
+
+{{/discriminator.mappedModels}}
+/** Validate the decoded representation of an explicitly discriminated union. */
+export function instanceOf{{classname}}(value: any): value is {{classname}} {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+    switch (value['{{discriminator.propertyName}}']) {
+{{#discriminator.mappedModels}}
+        case '{{mappingName}}': return valid{{modelName}}(value, false);
+{{/discriminator.mappedModels}}
+        default: return false;
+    }
+}
+
+{{/discriminator}}
+export function {{classname}}FromJSON(json: any): {{classname}} {
+    return {{classname}}FromJSONTyped(json, false);
+}
+
+export function {{classname}}FromJSONTyped(json: any, ignoreDiscriminator: boolean): {{classname}} {
+{{^discriminator}}
+    if (json == null) {
+        return json;
+    }
+{{/discriminator}}
+{{#discriminator}}
+    if (json === null || typeof json !== 'object' || Array.isArray(json)) {
+        throw new TypeError('Invalid {{classname}} response');
+    }
+    switch (json['{{discriminator.propertyBaseName}}']) {
+{{#discriminator.mappedModels}}
+        case '{{mappingName}}':
+            if (!valid{{modelName}}(json, true)) throw new TypeError('Invalid {{modelName}} response');
+            const decoded{{modelName}} = {{modelName}}FromJSONTyped(json, true);
+            const result{{modelName}} = Object.assign(Object.fromEntries(([{{#model.vars}}['{{name}}', '{{baseName}}'], {{/model.vars}}] as const).map(([key, raw]) => [key, json[raw] === null ? null : decoded{{modelName}}[key]])) as {{modelName}}, { {{discriminator.propertyName}}: '{{mappingName}}' } as const);
+            if (!valid{{modelName}}(result{{modelName}}, false)) throw new TypeError('Invalid decoded {{modelName}} response');
+            return result{{modelName}};
+{{/discriminator.mappedModels}}
+        default:
+            throw new TypeError('Unknown {{classname}} discriminator');
+    }
+{{/discriminator}}
+{{^discriminator}}
+    {{#oneOfModels}}
+    {{#-first}}
+    if (typeof json !== 'object') {
+        return json;
+    }
+    {{/-first}}
+    if (instanceOf{{{.}}}(json)) {
+        return {{{.}}}FromJSONTyped(json, true);
+    }
+    {{/oneOfModels}}
+    {{#oneOfArrays}}
+    {{#-first}}
+    if (Array.isArray(json)) {
+        if (json.every(item => typeof item === 'object')) {
+    {{/-first}}
+            if (json.every(item => instanceOf{{{.}}}(item))) {
+                return json.map(value => {{{.}}}FromJSONTyped(value, true));
+            }
+    {{#-last}}
+        }
+        return json;
+    }
+    {{/-last}}
+    {{/oneOfArrays}}
+
+    return {} as any;
+{{/discriminator}}
+}
+
+export function {{classname}}ToJSON(json: any): any {
+    return {{classname}}ToJSONTyped(json, false);
+}
+
+export function {{classname}}ToJSONTyped(value?: {{classname}} | null, ignoreDiscriminator: boolean = false): any {
+{{^discriminator}}
+    if (value == null) {
+        return value;
+    }
+{{/discriminator}}
+{{#discriminator}}
+    if (!instanceOf{{classname}}(value)) throw new TypeError('Invalid {{classname}} value');
+    switch (value['{{discriminator.propertyName}}']) {
+{{#discriminator.mappedModels}}
+        case '{{mappingName}}':
+            const encoded{{modelName}} = {{modelName}}ToJSON(value);
+            return Object.fromEntries(([{{#model.vars}}['{{baseName}}', '{{name}}'], {{/model.vars}}] as const).map(([raw, key]) => [raw, (value as {{modelName}})[key] === null ? null : encoded{{modelName}}[raw]]));
+{{/discriminator.mappedModels}}
+        default:
+            throw new TypeError('Unknown {{classname}} discriminator');
+    }
+{{/discriminator}}
+{{^discriminator}}
+    {{#oneOfModels}}
+    {{#-first}}
+    if (typeof value !== 'object') {
+        return value;
+    }
+    {{/-first}}
+    if (instanceOf{{{.}}}(value)) {
+        return {{{.}}}ToJSON(value as {{{.}}});
+    }
+    {{/oneOfModels}}
+    {{#oneOfArrays}}
+    {{#-first}}
+    if (Array.isArray(value)) {
+        if (value.every(item => typeof item === 'object')) {
+    {{/-first}}
+            if (value.every(item => instanceOf{{{.}}}(item))) {
+                return value.map(value => {{{.}}}ToJSON(value as {{{.}}}));
+            }
+    {{#-last}}
+        }
+        return value;
+    }
+    {{/-last}}
+    {{/oneOfArrays}}
+
+    return {};
+{{/discriminator}}
+}

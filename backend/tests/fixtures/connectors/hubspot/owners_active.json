@@ -1,0 +1,1 @@
+{"results": [{"id": "77", "email": "agent@example.com", "type": "PERSON", "firstName": "Morgan", "lastName": "Diaz", "userId": 9001, "userIdIncludingInactive": 9001, "createdAt": "2025-01-10T10:00:00.000Z", "updatedAt": "2026-08-01T10:00:00.000Z", "archived": false, "teams": [{"id": "5", "name": "Football", "primary": true}]}]}

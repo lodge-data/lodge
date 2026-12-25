@@ -1,0 +1,6 @@
+carrier,lane,mode,rate_per_mile_usd,transit_days,effective_from
+Ridgeline Freight,Reno to Austin,truckload,2.84,3,2026-10-01
+Ridgeline Freight,Reno to Detroit,truckload,2.61,4,2026-10-01
+Mesa Air Cargo,El Paso to Austin,air,9.75,1,2026-10-01
+Mesa Air Cargo,El Paso to Detroit,air,10.40,1,2026-10-01
+Harbor Intermodal,Reno to Detroit,intermodal,1.92,6,2026-10-01

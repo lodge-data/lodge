@@ -1,0 +1,8 @@
+# Call sites still gated on a role string instead of a capability.
+#
+# This file is a ratchet: test_legacy_project_role_gate_contract.py fails if any
+# count rises or any new file appears. Migrating a gate means lowering the number
+# here, and removing the last one means deleting the entry.
+#
+# Format: <count> <path>
+

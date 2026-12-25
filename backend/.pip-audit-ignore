@@ -1,0 +1,39 @@
+# pip-audit ignore file.
+# Format: one vulnerability id per line. Blank lines and `#` comments
+# are ignored. Passed to pip-audit via `--ignore-vuln`.
+#
+# Add an entry here ONLY when the upstream fix is not yet available and
+# the CVE is non-exploitable in our deployment context. Every entry MUST
+# have a comment explaining why, when it was added, and what to watch for.
+
+# 2026-05-21: PyJWT 2.12.1 is the latest release and this disputed advisory
+# has no fixed version. Lodge enforces a minimum 32-character LODGE_SECRET_KEY
+# and restricts JWT algorithms to HS256/HS384/HS512 in backend/config.py.
+PYSEC-2025-183
+
+# 2026-05-21: joblib 1.5.3 is the latest release and this disputed advisory
+# has no fixed version. Lodge does not load joblib pickle/cache files from
+# untrusted user input; joblib is present transitively through NLTK.
+PYSEC-2024-277
+
+# 2026-05-21: Markdown 3.10.2 is the latest release, while the advisory text
+# says the issue was fixed in 3.8.1. Lodge does not import Python-Markdown;
+# it is present transitively in the local venv and is not in requirements.txt.
+PYSEC-2026-89
+
+# 2026-05-22: Starlette 1.0.1 contains the advisory fix, but
+# prometheus-fastapi-instrumentator 7.1.0 still constrains Starlette to <1.0
+# and is reported incompatible with Starlette 1.0.0. Lodge has no
+# unauthenticated FileResponse endpoints; the only direct FileResponse route is
+# admin backup download. Revisit when the instrumentator supports Starlette 1.x
+# or is replaced.
+PYSEC-2026-161
+
+# 2026-06-19: Starlette 1.x contains these fixes, but FastAPI 0.137.2 still
+# constrains Starlette to <0.53. Lodge does not expose unauthenticated file
+# serving or user-controlled redirect helpers through Starlette primitives.
+# Revisit when FastAPI supports Starlette 1.x.
+CVE-2026-48818
+CVE-2026-48817
+CVE-2026-54283
+CVE-2026-54282

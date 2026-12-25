@@ -1,0 +1,27 @@
+Lodge Enterprise Edition License
+Copyright (c) Lodge Labs, Inc. All rights reserved.
+
+All source code and assets inside the `backend/enterprise/` directory
+("Enterprise Code") are proprietary to Lodge Labs, Inc. and are NOT licensed
+under the Apache License 2.0.
+
+1. Viewing and Evaluation
+   You may read and inspect the Enterprise Code in this repository solely for
+   review, security auditing, and non-production evaluation of Lodge.
+
+2. Production Use Requires a Commercial License
+   You may not copy, modify, distribute, or use the Enterprise Code in
+   production—whether self-hosted or as part of a hosted service—without a
+   valid, active commercial subscription or written license agreement from
+   Lodge Labs, Inc.
+
+3. Open Core Separation
+   All code outside `backend/enterprise/` (except where an explicit license
+   header states otherwise) is licensed under the Apache License 2.0 (see the
+   root `LICENSE` file). Lodge Community Edition (`LODGE_EDITION=community`)
+   is engineered to build, boot, and operate without `backend/enterprise/`
+   present.
+
+4. Licensing Inquiries
+   For commercial licensing, Enterprise Edition keys, or OEM inquiries,
+   contact mark@lodgelabs.ai or visit https://lodgelabs.ai.

@@ -1,0 +1,65 @@
+{
+ "url": "https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/teams/1/athletes?limit=1000",
+ "athletes": [
+  {
+   "id": "900020",
+   "displayName": "Calix Fernhollow",
+   "firstName": "Calix",
+   "lastName": "Fernhollow",
+   "jersey": "57",
+   "dateOfBirth": "2000-01-01T07:00Z",
+   "height": 73.0,
+   "weight": 190.0,
+   "birthPlace": {
+    "city": "Fairhollow",
+    "state": "NC",
+    "country": "USA"
+   },
+   "experience": {
+    "years": 2
+   },
+   "position": {
+    "abbreviation": "RP",
+    "displayName": "Relief Pitcher"
+   },
+   "bats": {
+    "abbreviation": "L",
+    "displayValue": "Left"
+   },
+   "throws": {
+    "abbreviation": "L",
+    "displayValue": "Left"
+   }
+  },
+  {
+   "id": "900021",
+   "displayName": "Bram Thornfield",
+   "firstName": "Bram",
+   "lastName": "Thornfield",
+   "jersey": "57",
+   "dateOfBirth": "2000-01-02T07:00Z",
+   "height": 73.0,
+   "weight": 190.0,
+   "birthPlace": {
+    "city": "Fairhollow",
+    "state": "NC",
+    "country": "USA"
+   },
+   "experience": {
+    "years": 2
+   },
+   "position": {
+    "abbreviation": "SS",
+    "displayName": "Shortstop"
+   },
+   "bats": {
+    "abbreviation": "R",
+    "displayValue": "Right"
+   },
+   "throws": {
+    "abbreviation": "R",
+    "displayValue": "Right"
+   }
+  }
+ ]
+}

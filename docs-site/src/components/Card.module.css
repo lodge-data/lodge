@@ -1,0 +1,82 @@
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  margin: 1.5rem 0;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.4rem;
+  border-radius: 0;
+  background: var(--lodge-panel);
+  border: 1px solid var(--lodge-line);
+  color: var(--lodge-ink);
+  text-decoration: none;
+}
+
+.card:hover {
+  background: var(--lodge-panel-2);
+  text-decoration: none;
+  color: var(--lodge-ink);
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.eyebrow {
+  font-family: var(--lodge-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lodge-muted);
+}
+
+.meta {
+  font-family: var(--lodge-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--lodge-muted);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--lodge-sans);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--lodge-ink);
+}
+
+.body {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--lodge-ink-2);
+}
+
+.body p {
+  margin: 0;
+}
+
+.arrow {
+  position: absolute;
+  top: 1.3rem;
+  right: 1.3rem;
+  font-size: 1.1rem;
+  color: var(--lodge-ink);
+  font-weight: 500;
+  transition: color 80ms ease, transform 80ms ease;
+}
+
+.card:hover .arrow {
+  color: var(--lodge-muted);
+  transform: translateX(3px);
+}

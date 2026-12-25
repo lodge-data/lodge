@@ -1,0 +1,4 @@
+{"status": "COMPLETE", "results": [
+  {"id": "102", "properties": {"email": "casey@example.com", "firstname": "Casey", "lastname": "Lee", "lifecyclestage": "lead", "sport": "Soccer"}, "createdAt": "2026-09-02T12:00:00.000Z", "updatedAt": "2026-10-02T09:30:00.000Z", "archived": false},
+  {"id": "101", "properties": {"email": "jordan@example.com", "firstname": "Jordan", "lastname": "Avery", "lifecyclestage": "customer", "sport": "Basketball"}, "createdAt": "2026-09-01T12:00:00.000Z", "updatedAt": "2026-10-01T09:30:00.000Z", "archived": false}
+], "startedAt": "2026-10-19T15:00:00.000Z", "completedAt": "2026-10-19T15:00:00.100Z"}

@@ -1,0 +1,845 @@
+{
+  "generated_by": "frontend/src/components/layout/platformGuideFacts.test.ts",
+  "project_navigation": [
+    {
+      "label": "Library",
+      "path": "workspace",
+      "capability": null,
+      "opens_studio": false
+    },
+    {
+      "label": "App store",
+      "path": "store",
+      "capability": "app.write",
+      "opens_studio": false
+    },
+    {
+      "label": "Data Map",
+      "path": "studio",
+      "capability": "agent.use",
+      "opens_studio": true
+    },
+    {
+      "label": "Connections",
+      "path": "connections",
+      "capability": "connector.read",
+      "opens_studio": false
+    },
+    {
+      "label": "Branches",
+      "path": "branches",
+      "capability": "branch.read",
+      "opens_studio": false
+    },
+    {
+      "label": "Members",
+      "path": "members",
+      "capability": "project.member.manage",
+      "opens_studio": false
+    },
+    {
+      "label": "Apps & API access",
+      "path": "app-access",
+      "capability": "app.write",
+      "opens_studio": false
+    },
+    {
+      "label": "Setup",
+      "path": "setup",
+      "capability": "agent.use",
+      "opens_studio": false
+    }
+  ],
+  "admin_navigation": [
+    {
+      "group": "Admin",
+      "label": "Dashboard",
+      "description": "Admin overview",
+      "path": "/admin",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "access.authority.manage",
+          "access.check",
+          "access.benchmarks.approve",
+          "access.rules.read",
+          "access.rules.write",
+          "marking.authority.manage",
+          "marking.vocabulary.read",
+          "marking.vocabulary.write",
+          "security.audit.manage",
+          "security.audit.read",
+          "tenant.administer",
+          "tenant.asset.manage",
+          "tenant.communication.manage",
+          "tenant.credential.manage",
+          "tenant.governance.manage",
+          "tenant.integration.manage",
+          "tenant.model_compute.manage",
+          "tenant.ontology.manage",
+          "tenant.pipeline.manage",
+          "tenant.realtime.manage",
+          "tenant.retention.manage",
+          "tenant.settings.read",
+          "tenant.settings.write",
+          "tenant.user.manage",
+          "tenant.user.read"
+        ]
+      }
+    },
+    {
+      "group": "System",
+      "label": "Integrations",
+      "description": "Tenant-scoped credentials for third-party services",
+      "path": "/admin/integrations",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read",
+          "tenant.communication.manage",
+          "tenant.integration.manage"
+        ]
+      }
+    },
+    {
+      "group": "System",
+      "label": "System Health",
+      "description": "Live dependency checks, uptime, runtime counters",
+      "path": "/admin/system",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "System",
+      "label": "Realtime",
+      "description": "Realtime collaboration health + active connections by project",
+      "path": "/admin/realtime",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "System",
+      "label": "Backups",
+      "description": "Database snapshots and restore guidance",
+      "path": "/admin/backups",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "System",
+      "label": "Disaster recovery",
+      "description": "PITR readiness, WAL-G base-backup history, and restore-drill outcomes",
+      "path": "/admin/dr",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "System",
+      "label": "Asset restore",
+      "description": "Browse archived assets across kinds and restore them with one click",
+      "path": "/admin/asset-restore",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.asset.manage"
+        ]
+      }
+    },
+    {
+      "group": "System",
+      "label": "Branding",
+      "description": "Organization name, logo, and colors on the login page and app",
+      "path": "/admin/branding",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "group": "System",
+      "label": "Custom domains",
+      "description": "Hostnames that resolve to this organization",
+      "path": "/admin/custom-domains",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "group": "System",
+      "label": "Config",
+      "description": "Runtime configuration and feature flags",
+      "path": "/admin/config",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Projects",
+      "description": "Create, edit, and manage projects across the team",
+      "path": "/admin/projects",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Asset Health",
+      "description": "Cross-project lineage exceptions and health task actions",
+      "path": "/admin/asset-health",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.asset.manage"
+        ]
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Lineage Edge Types",
+      "description": "Typed vocabulary for asset lineage edges",
+      "path": "/admin/edge-types",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.ontology.manage"
+        ]
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Storage",
+      "description": "Per-project storage footprint",
+      "path": "/admin/storage",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.asset.manage"
+        ]
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Quality Rules",
+      "description": "Define and run data quality rules",
+      "path": "/admin/quality-rules",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.ontology.manage"
+        ]
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Tenant Config",
+      "description": "Per-tenant model, budget, extraction, and BYO keys",
+      "path": "/admin/tenant-config",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Glossary",
+      "description": "Shared terminology across the catalog",
+      "path": "/admin/glossary",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.asset.manage"
+        ]
+      }
+    },
+    {
+      "group": "Data",
+      "label": "Custom Fields",
+      "description": "Define schema extensions on assets",
+      "path": "/admin/asset-custom-fields",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.asset.manage"
+        ]
+      }
+    },
+    {
+      "group": "Operations",
+      "label": "Asset Graph Runtime",
+      "description": "Compute-asset registry, backfills, stale nodes, and retry queue",
+      "path": "/admin/assets",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.asset.manage"
+        ]
+      }
+    },
+    {
+      "group": "Operations",
+      "label": "Scheduled Tasks",
+      "description": "Cron jobs and their last-run state",
+      "path": "/admin/scheduled-tasks",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "Operations",
+      "label": "SLO Overview",
+      "description": "Service-level objective tracking and burn rates",
+      "path": "/admin/slo",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "Operations",
+      "label": "Observability",
+      "description": "Traces, metrics, and external observability links",
+      "path": "/admin/observability",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "Operations",
+      "label": "Search",
+      "description": "Search index and reindex controls",
+      "path": "/admin/search",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.asset.manage"
+        ]
+      }
+    },
+    {
+      "group": "Operations",
+      "label": "Alert Channels",
+      "description": "Outbound webhook destinations for operational alerts",
+      "path": "/admin/alert-channels",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.communication.manage"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Users",
+      "description": "Manage accounts, admin privileges, and access",
+      "path": "/admin/users",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.user.read"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Guests",
+      "description": "Outside people, linked records, and guardian consent",
+      "path": "/admin/guests",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.user.read"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Invitations",
+      "description": "Pre-approve people to sign in to this organization",
+      "path": "/admin/invitations",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.user.manage"
+        ]
+      },
+      "required_entitlement": "sso"
+    },
+    {
+      "group": "Access",
+      "label": "Signup requests",
+      "description": "Accept verified signups as managed organizations without a card",
+      "path": "/admin/free-requests",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Groups",
+      "description": "Org-wide groups; project admins grant them roles",
+      "path": "/admin/groups",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.user.read"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Access Control",
+      "description": "Roles, access rules, clearances, and access checks",
+      "path": "/admin/access-control",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.user.read",
+          "access.rules.read",
+          "access.check",
+          "marking.vocabulary.read",
+          "marking.vocabulary.write",
+          "marking.authority.manage"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Single sign-on",
+      "description": "Connect this organization to its own identity provider",
+      "path": "/admin/tenant-sso",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "sso"
+    },
+    {
+      "group": "Access",
+      "label": "SCIM provisioning",
+      "description": "Map identity-provider groups to Lodge access, with drift report",
+      "path": "/admin/scim-mappings",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "scim"
+    },
+    {
+      "group": "Access",
+      "label": "Clearances",
+      "description": "Clear people for, and classify data with, the markings you operate",
+      "path": "/admin/clearances",
+      "access": {
+        "kind": "markingOperator"
+      }
+    },
+    {
+      "group": "Access",
+      "label": "API Keys",
+      "description": "Programmatic access tokens for integrations",
+      "path": "/admin/api-keys",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.credential.manage"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Embeds",
+      "description": "Read-only iframe embed tokens for publications",
+      "path": "/admin/embeds",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.integration.manage"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Webhooks",
+      "description": "Outbound event subscriptions",
+      "path": "/admin/webhooks",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.integration.manage"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "AI",
+      "description": "Connect this organization's own chat and search models",
+      "path": "/admin/ai",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Providers",
+      "description": "Configured LLM and embedding providers",
+      "path": "/admin/providers",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "Access",
+      "label": "Models",
+      "description": "Per-task model selection and overrides",
+      "path": "/admin/models",
+      "access": {
+        "kind": "systemOnly"
+      }
+    },
+    {
+      "group": "Compliance",
+      "label": "Audit Log",
+      "description": "Hash-chained record of all admin actions",
+      "path": "/admin/audit",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "security.audit.read"
+        ]
+      },
+      "required_entitlement": "audit_log"
+    },
+    {
+      "group": "Compliance",
+      "label": "Audit Destinations",
+      "description": "Forward audit events to external SIEMs",
+      "path": "/admin/audit-destinations",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "security.audit.read"
+        ]
+      },
+      "required_entitlement": "audit_destinations"
+    },
+    {
+      "group": "Compliance",
+      "label": "Evidence",
+      "description": "SOC 2 / HIPAA aggregated controls snapshot",
+      "path": "/admin/evidence",
+      "access": {
+        "kind": "systemOnly"
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "group": "Compliance",
+      "label": "SOC 2 Controls",
+      "description": "Per-control implementation status with evidence pointers",
+      "path": "/admin/compliance-controls",
+      "access": {
+        "kind": "systemOnly"
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "group": "Compliance",
+      "label": "Security Review",
+      "description": "Active service accounts, API keys, webhooks, share links, embed tokens, audit destinations",
+      "path": "/admin/security-review",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.governance.manage"
+        ]
+      },
+      "required_entitlement": "compliance"
+    },
+    {
+      "group": "Compliance",
+      "label": "Compliance Flags",
+      "description": "FERPA + ITAR/EAR per-project classification",
+      "path": "/admin/compliance-flags",
+      "access": {
+        "kind": "allOf",
+        "capabilities": [
+          "tenant.governance.manage",
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "compliance"
+    },
+    {
+      "group": "Compliance",
+      "label": "Retention Policies",
+      "description": "Per-asset-kind archive-after schedules",
+      "path": "/admin/retention-policies",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.retention.manage"
+        ]
+      }
+    },
+    {
+      "group": "Compliance",
+      "label": "Broadcast",
+      "description": "Banner notice for signed-in users",
+      "path": "/admin/broadcast",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.communication.manage"
+        ]
+      }
+    },
+    {
+      "group": "Enterprise",
+      "label": "Tenants",
+      "description": "Provision tenants and manage their branding, domains, settings, and lifecycle",
+      "path": "/admin/tenants",
+      "access": {
+        "kind": "systemOnly"
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "group": "Enterprise",
+      "label": "Authentication",
+      "description": "SSO, invitations, SCIM provisioning, and sign-in policy",
+      "path": "/admin/authentication",
+      "access": {
+        "kind": "systemOnly"
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "group": "Enterprise",
+      "label": "Billing & Usage",
+      "description": "Tenant usage, limits, billing export, and project attribution",
+      "path": "/admin/billing-usage",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "group": "Cost",
+      "label": "Model Usage",
+      "description": "LLM, embedding, token, and per-user spend",
+      "path": "/admin/usage",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.model_compute.manage"
+        ]
+      }
+    },
+    {
+      "group": "Cost",
+      "label": "Model Compute",
+      "description": "GPU runners and compute profiles for model runs",
+      "path": "/admin/model-compute",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.model_compute.manage"
+        ]
+      }
+    }
+  ],
+  "admin_unlisted_routes": [
+    {
+      "path": "/admin/users/:userId/notifications",
+      "access": {
+        "kind": "allOf",
+        "capabilities": [
+          "tenant.user.read",
+          "tenant.communication.manage"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-studio",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-vocabulary",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-curation",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-completeness",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/entity-types",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/relationship-types",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/entity-resolution",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/entity-graph-revisions",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-fact-review",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-snapshots",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-owl",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/ontology-migration",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      }
+    },
+    {
+      "path": "/admin/billing-reports",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "path": "/admin/cost-attribution",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "path": "/admin/tenant-summary",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "path": "/admin/tenant-usage",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "enterprise_admin"
+    },
+    {
+      "path": "/admin/tenant-quotas",
+      "access": {
+        "kind": "anyOf",
+        "capabilities": [
+          "tenant.settings.read"
+        ]
+      },
+      "required_entitlement": "enterprise_admin"
+    }
+  ]
+}

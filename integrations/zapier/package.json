@@ -1,0 +1,39 @@
+{
+  "name": "lodge-zapier",
+  "version": "1.0.0",
+  "description": "Lodge is a governed ontology and operational apps platform for manufacturers and distributors. This Zapier integration reads and writes Lodge records.",
+  "main": "index.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "jest",
+    "validate": "zapier-platform validate"
+  },
+  "dependencies": {
+    "zapier-platform-core": "19.3.0"
+  },
+  "devDependencies": {
+    "jest": "30.2.0",
+    "nock": "14.0.10",
+    "zapier-platform-cli": "19.3.0"
+  },
+  "overrides": {
+    "@simple-git/argv-parser": "^2.0.1",
+    "cross-spawn": "^7.1.1",
+    "pacote": "^21.5.1",
+    "sigstore": "^4.1.1",
+    "simple-git": "^4.0.1",
+    "tar": "^8.0.2",
+    "tmp": "^0.2.7",
+    "yeoman-environment": "^6.0.1"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/test/setup.js"
+    ]
+  }
+}

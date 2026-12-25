@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>gpu-graph demo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07090f;
+        --panel: rgba(13, 17, 28, 0.88);
+        --border: rgba(148, 163, 199, 0.22);
+        --text: #e6e9f2;
+        --muted: #8b93a7;
+        --accent: #818cf8;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+        font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      #graph { position: fixed; inset: 0; }
+      #panel { position: fixed; top: 16px; left: 16px; width: min(340px, calc(100vw - 32px));
+        background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+        padding: 14px 16px; backdrop-filter: blur(6px); }
+      h1 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+      .sub { color: var(--muted); margin: 0 0 12px; }
+      dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 12px; }
+      dt { color: var(--muted); }
+      dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+      label { display: block; color: var(--muted); margin-bottom: 4px; }
+      select, button { width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border);
+        background: #111727; color: var(--text); font: inherit; }
+      button { margin-top: 8px; background: var(--accent); color: #0b0e17; border: none; font-weight: 600; cursor: pointer; }
+      button:disabled { opacity: 0.55; cursor: progress; }
+      #status { margin-top: 10px; color: var(--muted); min-height: 1.4em; }
+      #hover { position: fixed; pointer-events: none; padding: 4px 8px; border-radius: 6px;
+        background: var(--panel); border: 1px solid var(--border); display: none; }
+      @media (max-width: 480px) { #panel { top: auto; bottom: 16px; } }
+    </style>
+  </head>
+  <body>
+    <div id="graph"></div>
+    <div id="hover"></div>
+    <section id="panel" aria-label="Demo controls">
+      <h1>gpu-graph</h1>
+      <p class="sub" id="dataset">Loading graph...</p>
+      <dl>
+        <dt>Drawn nodes</dt><dd id="nodes">-</dd>
+        <dt>Drawn edges</dt><dd id="edges">-</dd>
+        <dt>Frame rate</dt><dd id="fps">-</dd>
+        <dt>Frame p50 / p95</dt><dd id="frames">-</dd>
+        <dt>Last window</dt><dd id="window">-</dd>
+        <dt>Zoom</dt><dd id="zoom">-</dd>
+      </dl>
+      <label for="budget">Draw budget</label>
+      <select id="budget">
+        <option value="stream">Stream: top 100,000 in view</option>
+        <option value="all">Everything: every node and edge</option>
+      </select>
+      <button id="bench" type="button">Run benchmark</button>
+      <div id="status" role="status"></div>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

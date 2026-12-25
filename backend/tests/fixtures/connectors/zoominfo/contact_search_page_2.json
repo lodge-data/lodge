@@ -1,0 +1,25 @@
+{
+  "maxResults": 3,
+  "totalResults": 1,
+  "currentPage": 2,
+  "data": [
+    {
+      "id": 100000003,
+      "firstName": "Person",
+      "middleName": "",
+      "lastName": "Three",
+      "validDate": "6/19/2026 1:41 PM",
+      "lastUpdatedDate": "",
+      "jobTitle": "Director of Partnerships",
+      "contactAccuracyScore": 96,
+      "hasEmail": true,
+      "hasSupplementalEmail": false,
+      "hasDirectPhone": true,
+      "hasMobilePhone": true,
+      "company": {
+        "id": 200001,
+        "name": "Otters Athletics"
+      }
+    }
+  ]
+}

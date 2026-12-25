@@ -1,0 +1,51 @@
+# Cloudflare Workers Static Assets headers for the public docs site.
+#
+# Reference: https://developers.cloudflare.com/workers/static-assets/headers/
+#
+# Security headers apply to every page. Cache headers are tuned per
+# resource type — long cache for fingerprinted assets, short cache
+# for HTML so doc content can ship within minutes.
+
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+
+# HTML — short cache so doc updates ship fast (Cloudflare's edge
+# revalidates on push, but stale-while-revalidate keeps things snappy)
+/*.html
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+# Docusaurus emits hashed asset names under /assets/, safe to cache
+# aggressively
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static images and OG cards — long cache, can be busted by file
+# rename (the OG generator writes one PNG per route stem)
+/img/*
+  Cache-Control: public, max-age=2592000
+
+/og/*
+  Cache-Control: public, max-age=2592000
+  Content-Type: image/png
+
+# Favicon set
+/favicon.ico
+  Cache-Control: public, max-age=2592000
+
+# Markdown copies of each page and the llms.txt index, for AI assistants
+# (written by plugins/llms-txt.ts). Short cache like the HTML they mirror.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600

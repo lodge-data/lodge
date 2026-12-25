@@ -1,0 +1,27 @@
+{
+ "id": "902",
+ "displayName": "Lakemont Herons",
+ "shortDisplayName": "Lakemont",
+ "location": "Lakemont",
+ "name": "Herons",
+ "abbreviation": "LKH",
+ "slug": "lakemont-herons",
+ "color": "a00000",
+ "alternateColor": "ffffff",
+ "isActive": true,
+ "logos": [
+  {
+   "href": "https://a.espncdn.com/i/teamlogos/ncaa/500/902.png"
+  }
+ ],
+ "venue": {
+  "fullName": "Heron Hall",
+  "address": {
+   "city": "Lakemont",
+   "state": "WI"
+  }
+ },
+ "groups": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2024/types/3/groups/7?lang=en&region=us"
+ }
+}

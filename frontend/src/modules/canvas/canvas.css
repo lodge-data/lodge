@@ -1,0 +1,409 @@
+/* Patch-bay canvas language, shared by automation, lineage, and operations
+ * effects.
+ *
+ * Everything resolves from Lodge's existing theme variables, so light mode,
+ * dark mode, and tenant rebrands all follow without a second palette. The only
+ * literal colours are the semantic hues (action amber, success emerald, danger,
+ * warning), which carry meaning rather than brand.
+ *
+ * Scope: every rule is nested under `.lodge-canvas` so React Flow's stylesheet
+ * is overridden only where a canvas opts in.
+ */
+
+.lodge-canvas {
+  /* The sheet reads as a distinct working surface, a shade off the page. */
+  --canvas-sheet: color-mix(in oklab, var(--muted) 34%, var(--background));
+  /* The sheet should read as ruled paper, not graph paper: the fine rule sits
+   * just above the noise floor and the major rule carries the structure. */
+  --canvas-rule: color-mix(in oklab, var(--border) 30%, transparent);
+  --canvas-rule-major: color-mix(in oklab, var(--border) 75%, transparent);
+
+  --canvas-surface: var(--card);
+  --canvas-border: color-mix(in oklab, var(--border) 88%, transparent);
+  --canvas-edge: color-mix(in oklab, var(--muted-foreground) 52%, transparent);
+  --canvas-edge-active: var(--primary);
+
+  --canvas-rail-width: 3px;
+  --canvas-radius: 3px;
+
+  --canvas-tone-primary: var(--primary);
+  --canvas-tone-neutral: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  --canvas-tone-action: oklch(0.72 0.16 66);
+  --canvas-tone-success: oklch(0.68 0.15 155);
+  --canvas-tone-warning: oklch(0.75 0.15 85);
+  --canvas-tone-danger: var(--destructive);
+
+  /* Type hues. The rail says what a node *is*, so every canvas needs a stable
+   * colour per kind -- asset kind in lineage, node type in automation. These
+   * mirror the hue names Lodge already uses for kind chips and node tints, so
+   * a datatable is the same colour on a canvas as it is in a filter bar. */
+  --canvas-hue-slate: oklch(0.7 0.04 250);
+  --canvas-hue-sky: oklch(0.72 0.14 235);
+  --canvas-hue-cyan: oklch(0.75 0.13 210);
+  --canvas-hue-teal: oklch(0.72 0.12 185);
+  --canvas-hue-emerald: oklch(0.72 0.14 160);
+  --canvas-hue-green: oklch(0.73 0.15 145);
+  --canvas-hue-yellow: oklch(0.8 0.14 95);
+  --canvas-hue-amber: oklch(0.75 0.15 75);
+  --canvas-hue-orange: oklch(0.72 0.16 55);
+  --canvas-hue-rose: oklch(0.7 0.16 15);
+  --canvas-hue-fuchsia: oklch(0.7 0.19 330);
+  --canvas-hue-purple: oklch(0.68 0.18 305);
+  --canvas-hue-violet: oklch(0.66 0.19 290);
+  --canvas-hue-indigo: oklch(0.62 0.17 275);
+  --canvas-hue-blue: oklch(0.66 0.16 255);
+
+  background-color: var(--canvas-sheet);
+}
+
+/* ---------------------------------------------------------------- the sheet */
+
+/* React Flow paints the grid so it scales with zoom; CanvasSheet passes the
+ * rule colours in as `color` props (see the note there). */
+
+.lodge-canvas .react-flow__pane {
+  cursor: grab;
+}
+
+.lodge-canvas .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+/* ------------------------------------------------------------------- edges */
+
+.lodge-canvas .react-flow__edge-path {
+  stroke: var(--canvas-edge);
+  stroke-width: 1.5;
+  transition:
+    stroke 120ms ease,
+    stroke-width 120ms ease;
+}
+
+.lodge-canvas .react-flow__edge.selected .react-flow__edge-path,
+.lodge-canvas .react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--canvas-edge-active);
+  stroke-width: 2;
+}
+
+.lodge-canvas .react-flow__edge.animated .react-flow__edge-path {
+  stroke: var(--canvas-edge-active);
+}
+
+.lodge-canvas .react-flow__arrowhead polyline,
+.lodge-canvas .react-flow__arrowhead path {
+  stroke: var(--canvas-edge);
+  fill: var(--canvas-edge);
+}
+
+/* Flow: short dashes laid over an edge that travel the way data moves, from
+ * the upstream node to the one it feeds. The path runs source to target, so a
+ * falling dash offset carries the dashes toward the arrowhead. With reduced
+ * motion the dashes hold still and the arrowhead alone gives the direction. */
+.lodge-canvas .canvas-edge-flow {
+  fill: none;
+  stroke: var(--canvas-edge-active);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 3 15;
+  opacity: 0.75;
+  pointer-events: none;
+  animation: canvas-edge-flow 1.2s linear infinite;
+}
+
+@keyframes canvas-edge-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lodge-canvas .canvas-edge-flow {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------- jacks */
+
+/* Ports are squared jacks rather than React Flow's dots: a connection docks
+ * into a slot on the node's edge, which is what the rail metaphor promises. */
+.lodge-canvas .react-flow__handle {
+  width: 9px;
+  height: 16px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 2px;
+  border: 1px solid var(--canvas-border);
+  background: var(--canvas-surface);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.lodge-canvas .react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: 3px 3px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+
+.lodge-canvas .react-flow__handle-left {
+  left: -5px;
+}
+
+.lodge-canvas .react-flow__handle-right {
+  right: -5px;
+}
+
+.lodge-canvas .react-flow__handle.connectingfrom,
+.lodge-canvas .react-flow__handle.connectingto,
+.lodge-canvas .react-flow__handle:hover {
+  border-color: var(--primary);
+}
+
+.lodge-canvas .react-flow__handle.connectingfrom::after,
+.lodge-canvas .react-flow__handle.connectingto::after,
+.lodge-canvas .react-flow__handle:hover::after {
+  background: var(--primary);
+}
+
+/* A canvas that cannot be rewired should not advertise jacks at all. */
+.lodge-canvas[data-connectable="false"] .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- nodes */
+
+.lodge-canvas .react-flow__node {
+  font-family: inherit;
+}
+
+.lodge-canvas .react-flow__node.selected {
+  /* The node shell draws its own selected state; React Flow's outline would
+   * sit outside the rail and break the docking illusion. */
+  outline: none;
+}
+
+.canvas-node {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--canvas-radius);
+  background: var(--canvas-surface);
+  padding: 0.6rem 0.75rem 0.6rem calc(0.75rem + var(--canvas-rail-width));
+  text-align: left;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* The rail: the signature. A kind-coloured edge that connections dock into. */
+.canvas-node::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  width: var(--canvas-rail-width);
+  border-radius: var(--canvas-radius) 0 0 var(--canvas-radius);
+  background: var(--canvas-node-tone, var(--canvas-tone-neutral));
+}
+
+.canvas-node:hover {
+  border-color: color-mix(in oklab, var(--canvas-node-tone, var(--primary)) 50%, var(--border));
+}
+
+/* Run state tints the border while the rail keeps saying what the node is.
+ * Only states an operator needs to spot mid-scan get a border; idle and
+ * succeeded stay quiet so a healthy graph reads as calm. */
+.canvas-node[data-status="running"] {
+  border-color: color-mix(in oklab, var(--canvas-tone-primary) 65%, var(--border));
+}
+
+.canvas-node[data-status="failed"] {
+  border-color: var(--canvas-tone-danger);
+}
+
+.canvas-node[data-status="blocked"] {
+  border-color: color-mix(in oklab, var(--canvas-tone-warning) 70%, var(--border));
+}
+
+.canvas-node[data-selected="true"] {
+  border-color: var(--canvas-node-tone, var(--primary));
+  box-shadow: 0 0 0 1px var(--canvas-node-tone, var(--primary));
+}
+
+.canvas-node[data-selected="true"]::before {
+  width: calc(var(--canvas-rail-width) * 2);
+}
+
+.canvas-node:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.canvas-node[data-muted="true"] {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--border) 70%, transparent);
+  background: color-mix(in oklab, var(--muted) 45%, var(--card));
+}
+
+/* A muted node's rail is hatched rather than solid: it stands for something
+ * referenced from outside this graph, not something this graph governs. */
+.canvas-node[data-muted="true"]::before {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--canvas-node-tone, var(--canvas-tone-neutral)) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+/* Micro-labels are mono and tracked out: this is instrument labelling, and it
+ * separates machine vocabulary (kind, status) from human names. */
+.canvas-node-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--canvas-node-tone, var(--muted-foreground)) 78%, var(--foreground));
+}
+
+.canvas-node-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.canvas-node-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--canvas-status-tone, var(--canvas-tone-neutral));
+}
+
+.canvas-node-status[data-pulse="true"]::before {
+  animation: canvas-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes canvas-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-node-status[data-pulse="true"]::before {
+    animation: none;
+  }
+}
+
+/* Slot rows: the wiring readout under the title, one row per port.
+ *
+ * The label rail is the same instrument lettering as the eyebrow and status,
+ * so a node reads as one panel rather than a header stapled to a form. Values
+ * are plain text on a fixed rail rather than individually boxed chips --
+ * boxes shrink-wrap to their content, which leaves every row a different
+ * width and nothing to scan down. */
+.canvas-node-slot-label {
+  width: 3rem;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
+}
+
+.canvas-node-slot-value {
+  min-width: 0;
+  flex: 1;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--card-foreground);
+}
+
+/* An unwired port is a different kind of statement from a wired one, and the
+ * old boxed treatment made "No upstream input" look exactly like a real
+ * asset name. Placeholders stay quiet and italic so the distinction survives
+ * a scan across the graph. */
+.canvas-node-slot-value[data-placeholder="true"] {
+  font-style: italic;
+  color: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+}
+
+.canvas-node-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--card-foreground);
+}
+
+.canvas-node-subtitle {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+
+/* --------------------------------------------------------------- chrome */
+
+.lodge-canvas .react-flow__controls {
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--canvas-radius);
+  overflow: hidden;
+  background: var(--canvas-surface);
+  box-shadow: none;
+}
+
+.lodge-canvas .react-flow__controls-button {
+  border: none;
+  border-bottom: 1px solid var(--canvas-border);
+  background: var(--canvas-surface);
+  color: var(--muted-foreground);
+  width: 26px;
+  height: 26px;
+}
+
+.lodge-canvas .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.lodge-canvas .react-flow__controls-button:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.lodge-canvas .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.lodge-canvas .react-flow__minimap {
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--canvas-radius);
+  background: color-mix(in oklab, var(--canvas-sheet) 92%, transparent);
+  /* Stock size crowds a small canvas; the map is an orientation aid, not a
+   * second view of the graph. */
+  width: 132px;
+  height: 88px;
+  opacity: 0.85;
+}
+
+.lodge-canvas .react-flow__minimap:hover {
+  opacity: 1;
+}
+
+.lodge-canvas .react-flow__attribution {
+  display: none;
+}

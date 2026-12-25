@@ -1,0 +1,6 @@
+.docusaurus
+build
+static/openapi.json
+screenshots/.world.json*
+screenshots/.demo-world.json*
+screenshots/.failures/

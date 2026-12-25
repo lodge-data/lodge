@@ -1,0 +1,233 @@
+{
+ "header": {
+  "id": "400000012",
+  "season": {
+   "year": 2024,
+   "type": 1
+  },
+  "competitions": [
+   {
+    "id": "400000012",
+    "date": "2024-08-09T23:00Z",
+    "competitors": [
+     {
+      "id": "915",
+      "order": 0,
+      "homeAway": "home",
+      "team": {
+       "id": "915",
+       "location": "Seabright",
+       "name": "Gulls",
+       "abbreviation": "SBG",
+       "displayName": "Seabright Gulls",
+       "color": "008e97",
+       "alternateColor": "ffffff"
+      },
+      "score": "20"
+     },
+     {
+      "id": "916",
+      "order": 1,
+      "homeAway": "away",
+      "team": {
+       "id": "916",
+       "location": "Highmoor",
+       "name": "Kites",
+       "abbreviation": "HMK",
+       "displayName": "Highmoor Kites",
+       "color": "a71930",
+       "alternateColor": "ffffff"
+      },
+      "score": "13"
+     }
+    ],
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final"
+     }
+    }
+   }
+  ],
+  "league": {
+   "slug": "nfl"
+  }
+ },
+ "boxscore": {
+  "players": [
+   {
+    "team": {
+     "id": "916",
+     "location": "Highmoor",
+     "name": "Kites",
+     "abbreviation": "HMK",
+     "displayName": "Highmoor Kites",
+     "color": "a71930",
+     "alternateColor": "ffffff"
+    },
+    "statistics": [
+     {
+      "name": "passing",
+      "keys": [
+       "completions/passingAttempts",
+       "passingYards",
+       "yardsPerPassAttempt",
+       "passingTouchdowns",
+       "interceptions",
+       "sacks-sackYardsLost",
+       "adjQBR",
+       "QBRating"
+      ],
+      "labels": [
+       "C/ATT",
+       "YDS",
+       "AVG",
+       "TD",
+       "INT",
+       "SACKS",
+       "RTG"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900003",
+         "displayName": "Tobin Foxglove",
+         "position": {
+          "abbreviation": "QB"
+         }
+        },
+        "starter": null,
+        "didNotPlay": false,
+        "stats": [
+         "9/16",
+         "104",
+         "6.5",
+         "0",
+         "0",
+         "0-0",
+         "76.0"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rushing",
+      "keys": [
+       "rushingAttempts",
+       "rushingYards"
+      ],
+      "labels": [
+       "CAR",
+       "YDS"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900004",
+         "displayName": "Calix Larkmoor",
+         "position": {
+          "abbreviation": "RB"
+         }
+        },
+        "starter": null,
+        "didNotPlay": false,
+        "stats": [
+         "9",
+         "30"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "915",
+     "location": "Seabright",
+     "name": "Gulls",
+     "abbreviation": "SBG",
+     "displayName": "Seabright Gulls",
+     "color": "008e97",
+     "alternateColor": "ffffff"
+    },
+    "statistics": [
+     {
+      "name": "passing",
+      "keys": [
+       "completions/passingAttempts",
+       "passingYards",
+       "yardsPerPassAttempt",
+       "passingTouchdowns",
+       "interceptions",
+       "sacks-sackYardsLost",
+       "adjQBR",
+       "QBRating"
+      ],
+      "labels": [
+       "C/ATT",
+       "YDS",
+       "AVG",
+       "TD",
+       "INT",
+       "SACKS",
+       "RTG"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900010",
+         "displayName": "Hollis Ashgrove",
+         "position": {
+          "abbreviation": "QB"
+         }
+        },
+        "starter": null,
+        "didNotPlay": false,
+        "stats": [
+         "9/16",
+         "104",
+         "6.5",
+         "0",
+         "0",
+         "0-0",
+         "76.0"
+        ]
+       }
+      ]
+     },
+     {
+      "name": "rushing",
+      "keys": [
+       "rushingAttempts",
+       "rushingYards"
+      ],
+      "labels": [
+       "CAR",
+       "YDS"
+      ],
+      "athletes": [
+       {
+        "athlete": {
+         "id": "900011",
+         "displayName": "Ansel Marlowe",
+         "position": {
+          "abbreviation": "RB"
+         }
+        },
+        "starter": null,
+        "didNotPlay": false,
+        "stats": [
+         "9",
+         "30"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

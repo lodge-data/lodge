@@ -1,0 +1,7 @@
+{
+  "object": "list",
+  "data": [
+    {"id": "MiniMax-M3", "object": "model", "created": 1790000000, "owned_by": "minimax"},
+    {"id": "MiniMax-M2.7", "object": "model", "created": 1770000000, "owned_by": "minimax"}
+  ]
+}
