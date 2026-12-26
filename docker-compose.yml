@@ -560,6 +560,9 @@ services:
   # merge can run for hours: on the shared pool a few would park pipeline
   # advances behind them, and a deploy holds a service with a non-resumable
   # merge on its previous release, which must never be the pipeline worker.
+  # It also runs ``app_builds``, the publication builds a person waits on: each
+  # queue has its own turn here, so neither a merge nor a connector sync on
+  # ``general-worker`` holds one up.
   branch-worker:
     build:
       context: .
@@ -583,7 +586,7 @@ services:
       - LODGE_WORKER_RECOVERY_LOCK_DIR=/worker-owners
       # Hardcoded on purpose: a .env LODGE_WORKER_QUEUES override targets the
       # main worker and must not repoint this service away from its queue.
-      - LODGE_WORKER_QUEUES=branch_runs
+      - LODGE_WORKER_QUEUES=branch_runs,app_builds
       - LODGE_WORKER_DATABASE_POOL_SIZE=${LODGE_BRANCH_WORKER_DATABASE_POOL_SIZE:-4}
       - LODGE_WORKER_DATABASE_MAX_OVERFLOW=${LODGE_BRANCH_WORKER_DATABASE_MAX_OVERFLOW:-2}
       - LODGE_WORKER_VECTOR_POOL_MIN_SIZE=${LODGE_WORKER_VECTOR_POOL_MIN_SIZE:-1}

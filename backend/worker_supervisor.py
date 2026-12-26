@@ -26,7 +26,10 @@ WORKER_STATUS_FD_ENV = "LODGE_WORKER_STATUS_FD"
 #: Messages each worker process reserves per queue before a thread is free.
 #: Dramatiq defaults to twice the thread count, so a busy process held up to
 #: eight messages per queue that an idle process could not take. One keeps a
-#: message waiting in Redis until a thread can start it. The delay queue keeps
+#: message waiting in Redis until a thread can start it. Dramatiq counts a
+#: running message as reserved until it is acknowledged, so this also limits
+#: each process to one running message per queue, whatever its thread count:
+#: work a person waits on needs a queue without long jobs. The delay queue keeps
 #: its default: a reserved delayed message only waits for its ETA, then moves.
 WORKER_QUEUE_PREFETCH = 1
 

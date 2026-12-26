@@ -54,7 +54,11 @@ def _finish(
         session.commit()
 
 
-@dramatiq.actor(queue_name="connectors", max_retries=0, time_limit=240_000, notify_shutdown=True)
+#: Its own queue, so a person waiting to publish never waits behind a connector
+#: sync. A worker process runs one message per queue at a time
+#: (``WORKER_QUEUE_PREFETCH``), and one sync can hold ``connectors`` for hours.
+#: Served by the always-on compose branch-worker (``VM_BRANCH_WORKER_QUEUES``).
+@dramatiq.actor(queue_name="app_builds", max_retries=0, time_limit=240_000, notify_shutdown=True)
 def build_public_app(job_id: str) -> None:
     # Publication builds are exclusively Main work even if a recovery dispatch
     # inherited a branch context from its caller.

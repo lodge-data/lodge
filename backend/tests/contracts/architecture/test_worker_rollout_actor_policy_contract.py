@@ -39,11 +39,6 @@ def known_gap(queue: str, interruption: str, gap: str) -> ActorPolicy:
 
 
 POLICIES = {
-    "backend/workers/app_build.py:build_public_app": verified(
-        "connectors",
-        "terminal_failure",
-        "backend/tests/api/agent/test_mcp_app_publication_builds.py::test_interrupted_build_records_failure",
-    ),
     "backend/workers/documents/file_upload.py:finalize_file_upload": verified(
         "connectors",
         "fenced_resume_requeue",
@@ -230,7 +225,7 @@ def test_every_fenced_actor_has_one_explicit_interruption_policy() -> None:
         f"unregistered actors={sorted(set(actual) - set(POLICIES))}; "
         f"stale policies={sorted(set(POLICIES) - set(actual))}"
     )
-    assert len(actual) == 29
+    assert len(actual) == 28
     assert all(actual[key] == policy.queue for key, policy in POLICIES.items())
     assert {policy.interruption for policy in POLICIES.values()} <= {
         "fenced_resume_requeue",

@@ -590,8 +590,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "6201b77d6f99281fdca29c4c8eda7e7ab3e2bb8acffc03be9de4095b4545997d",
-        "reason": "View-as now also admits the value-breakdown read POST, a read under the same row security; the relationships list accepts pages up to 1000; app and API guidance stays accurate"
+        "sha256": "687a6d0243c3636fca772dfcd2ea205dd63896e8a17473258ee5e482693f2d36",
+        "reason": "App publication builds moved to their own worker queue. Starting, polling, cancelling and publishing a build are unchanged, so the publishing guidance stays correct."
       }
     },
     "branches": {

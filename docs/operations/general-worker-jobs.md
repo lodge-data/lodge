@@ -41,7 +41,7 @@ may share its queues with the one Job it fronts (`burst_lane` in the topology).
 | `lodge-resolution-jobs` | `entity_resolution` | One delivery per execution, run to completion; starts only for a run the warm worker is not already taking (at most one execution) |
 | VM compose `worker` | `default`, `agent_goals`, `managed_pipelines`, `maintenance` | Need host resources the Jobs do not have (below) |
 | VM compose `agent-worker` | `agent_tasks` | Hours-long agent loops on the host sandbox |
-| VM compose `branch-worker` | `branch_runs` | Branch runs and readiness an operator waits on, started within the second |
+| VM compose `branch-worker` | `branch_runs`, `app_builds` | Branch runs, readiness and app publication builds a person waits on, started within the second |
 
 The summary queue uses the shared tenant-fair admission policy. A summary
 requested by a waiting user takes priority over eligible background refreshes;
@@ -86,6 +86,11 @@ general execution can take a minute or more to start. On the always-on VM they s
 own service keeps a merge that runs for hours from filling the main worker's
 threads, and its drain lease holds only `branch-worker` on the previous
 release during a deploy, never the pipeline advances.
+
+App publication builds run on `app_builds`, on the same `branch-worker`. A
+standing worker process runs one message per queue at a time
+(`WORKER_QUEUE_PREFETCH` in `backend/worker_supervisor.py`), so on `connectors`
+a build waited for whichever sync or upload was running, which can take hours.
 
 Small actors that fire every few minutes and finish in seconds stay on the VM:
 read-cache refresh and access-governance drains on `maintenance`, audit event
