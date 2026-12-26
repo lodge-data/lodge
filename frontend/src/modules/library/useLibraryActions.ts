@@ -134,12 +134,26 @@ export function useLibraryActions({
           : null;
       }),
   });
-  const move = (items: LibraryItem[], destination: string) =>
+  /** ``explainNoop`` says so when a chosen folder already holds every item. */
+  const move = (
+    items: LibraryItem[],
+    destination: string,
+    explainNoop = false,
+  ) =>
     trackMove(items.length, async () => {
       destination = await resolveLibraryFolder(projectId, destination);
+      const count = items.length;
       items = items.filter((item) => item.folder_id !== destination);
       setMovingCount(items.length);
-      if (!items.length) return false;
+      if (!items.length) {
+        if (explainNoop)
+          notify(
+            count === 1
+              ? i18nT("This item is already in that folder")
+              : i18nT("These items are already in that folder"),
+          );
+        return false;
+      }
       const result = await confirmedLibraryChange(
         (token, keepSharing) =>
           libraryApi.move(

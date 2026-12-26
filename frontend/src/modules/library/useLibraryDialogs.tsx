@@ -128,7 +128,7 @@ export function useLibraryDialogs({
           onChoose={async (folder) => {
             if (dialog.kind === "move") {
               void actions.run(async () => {
-                await actions.move(dialog.items, folder.id);
+                await actions.move(dialog.items, folder.id, true);
               });
             } else await actions.shortcut(dialog.items, folder.id);
           }}

@@ -100,7 +100,12 @@ export function useLibraryDrag({
                 destination,
               ),
             );
-          else await actions.move(payload.items, destination);
+          else
+            await actions.move(
+              payload.items,
+              destination,
+              Boolean(requestedDestination),
+            );
         });
       } catch (error) {
         toast.error(String(error));

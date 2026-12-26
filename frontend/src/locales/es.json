@@ -11117,6 +11117,8 @@
   "Item not found in the trash": "No se encontró el elemento en la papelera",
   "Items in the selected table": "Elementos de la tabla seleccionada",
   "Items in the trash are deleted forever after 30 days.": "Los elementos de la papelera se eliminan definitivamente después de 30 días.",
+  "This item is already in that folder": "Este elemento ya está en esa carpeta",
+  "These items are already in that folder": "Estos elementos ya están en esa carpeta",
   "Items moved": "Elementos movidos",
   "Items processed": "Elementos procesados",
   "Items you open appear here.": "Los elementos que abras aparecen aquí.",

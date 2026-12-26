@@ -541,8 +541,8 @@
         "frontend/src/modules/research-agent/WorkspaceLauncher.tsx"
       ],
       "review": {
-        "sha256": "7f9b87c6609a7af1e258bc6adb8d418dbffef36a14cad5892b2fd71f8920546b",
-        "reason": "Only comments, test-neutral wording and documentation examples changed; the guidance still describes the same behavior."
+        "sha256": "5d4610d14c61afcdd90d6286cc017722b8c218aeace273e193309c1c9c63faf4",
+        "reason": "Move to and named-folder drops now say when the item is already there; no request, placement, audience or confirmation behavior changed, so the My files guidance still holds"
       }
     },
     "apps": {

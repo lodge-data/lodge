@@ -167,6 +167,15 @@ describe("Library clipboard", () => {
     expect(container.querySelector('[role="status"]')).toBeNull();
     expect(actions.message).toBe("Undone");
   });
+  it("says so when the item is already in the chosen folder", async () => {
+    const move = vi.spyOn(libraryApi, "move");
+    await act(async () => {
+      await actions.move([item], "source", true);
+    });
+    expect(move).not.toHaveBeenCalled();
+    expect(actions.message).toBe("This item is already in that folder");
+    expect(toast).toHaveBeenCalledWith("This item is already in that folder");
+  });
   it("clears progress on failure, reports the error, and keeps the cut available for retry", async () => {
     let fail!: (error: Error) => void;
     vi.spyOn(libraryApi, "move").mockImplementation(

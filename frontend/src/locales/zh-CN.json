@@ -11117,6 +11117,8 @@
   "Item not found in the trash": "在回收站中未找到该项目",
   "Items in the selected table": "所选表中的项目",
   "Items in the trash are deleted forever after 30 days.": "回收站中的项目会在 30 天后被永久删除。",
+  "This item is already in that folder": "该项目已在该文件夹中",
+  "These items are already in that folder": "这些项目已在该文件夹中",
   "Items moved": "已移动的项目",
   "Items processed": "已处理的项目",
   "Items you open appear here.": "您打开的项目会显示在这里。",

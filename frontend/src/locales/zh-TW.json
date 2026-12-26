@@ -11117,6 +11117,8 @@
   "Item not found in the trash": "在垃圾桶中找不到項目",
   "Items in the selected table": "所選資料表中的項目",
   "Items in the trash are deleted forever after 30 days.": "垃圾桶中的項目會在 30 天後永久刪除。",
+  "This item is already in that folder": "此項目已在該資料夾中",
+  "These items are already in that folder": "這些項目已在該資料夾中",
   "Items moved": "已移動的項目",
   "Items processed": "已處理的項目",
   "Items you open appear here.": "您開啟的項目會顯示在這裡。",
