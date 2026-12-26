@@ -56,7 +56,7 @@ def test_app_sdk_reference_exposes_canonical_operation_target_contract() -> None
     signatures = {method["name"]: method["signature"] for method in reference["methods"]}
     assert "getNetworkGraph" in signatures
     assert signatures["listRelationships"] == (
-        "listRelationships({ relationshipType?, limit?: 1..200, offset? })"
+        "listRelationships({ relationshipType?, limit?: 1..1000, offset? })"
     )
     assert signatures["searchEntities"] == (
         "searchEntities({ query, entityTypes?, limit?: 1..200, offset?, includeAll? })"

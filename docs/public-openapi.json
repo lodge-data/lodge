@@ -51763,7 +51763,7 @@
             "required": false,
             "schema": {
               "default": 50,
-              "maximum": 201,
+              "maximum": 1001,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
@@ -60687,7 +60687,7 @@
             "required": false,
             "schema": {
               "default": 50,
-              "maximum": 201,
+              "maximum": 1001,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"

@@ -208,8 +208,8 @@
         }
       },
       "review": {
-        "sha256": "c13d373832a9f49af6219999cff39f4835582e48fdcee54d613a68b03aac738a",
-        "reason": "ResearchView now queues prompts through composer.queuePrompt so a message can join a running agent; where chat sits, its tabs and link parameters are unchanged"
+        "sha256": "f66470d4fc2f46c618cf314aa8a2a11c25e139c51b9a1ec6c0e10a9ca091a2c1",
+        "reason": "sdk_reference only raised the listRelationships page limit to 1000; publishContext, which this rule names, is unchanged"
       }
     },
     {

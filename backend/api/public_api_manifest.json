@@ -502,8 +502,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "ae90b5c114873791b5705b6c5a450a72b57b40e4886bc6c75f9972fb7229acf6",
-        "reason": "Sheet confirmations: a rule edit that reads one more property of its selected records asks again only for sheets that write those records; guidance updated to say so. View-as admits record-set history reads sent as POST."
+        "sha256": "c7ae926988c63998256d668c587e389863278e16d667dc27c43937f93551e51b",
+        "reason": "View-as now also admits the value-breakdown read POST, a read under the same row security; the relationships list accepts pages up to 1000; app and API guidance stays accurate"
       }
     },
     "library": {
@@ -590,8 +590,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "54afbb025adfd7f02d9db34ccc664f2044b448f5d65b638209034ae7674aa0f8",
-        "reason": "Read each guidance section against the changes: sharing, identifier namespaces, draft sources, table metadata, connector guides and sandbox limits. The documented calls and rules are unchanged."
+        "sha256": "6201b77d6f99281fdca29c4c8eda7e7ab3e2bb8acffc03be9de4095b4545997d",
+        "reason": "View-as now also admits the value-breakdown read POST, a read under the same row security; the relationships list accepts pages up to 1000; app and API guidance stays accurate"
       }
     },
     "branches": {
@@ -764,8 +764,8 @@
         "backend/api/tabular_ontology/source_writeback.py"
       ],
       "review": {
-        "sha256": "1a1f9e5f58252865ec7b7abeb614fc2a8498f92c00a1039c3711d170ba58b674",
-        "reason": "Read each guidance section against the changes: sharing, identifier namespaces, draft sources, table metadata, connector guides and sandbox limits. The documented calls and rules are unchanged."
+        "sha256": "84c26fe74629382a746b23856fb533943b3ffea64c7fd620d6559d35a49fab6e",
+        "reason": "View-as now also admits the value-breakdown read POST, a read under the same row security; the relationships list accepts pages up to 1000; app and API guidance stays accurate"
       }
     },
     "sources": {

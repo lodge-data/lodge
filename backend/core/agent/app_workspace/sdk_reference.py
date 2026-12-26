@@ -131,11 +131,13 @@ _APP_SDK_REFERENCE: dict[str, Any] = {
         },
         {
             "name": "listRelationships",
-            "signature": ("listRelationships({ relationshipType?, limit?: 1..200, offset? })"),
+            "signature": ("listRelationships({ relationshipType?, limit?: 1..1000, offset? })"),
             "returns": "{ items, limit, offset, hasMore, nextOffset }",
             "note": (
                 "Returns accepted canonical relationships visible in the selected "
-                "project branch. Follow nextOffset until hasMore is false. Rows here "
+                "project branch. Follow nextOffset until hasMore is false. A page of "
+                "1000 costs about the same as a page of 50, so read a long list with "
+                "limit 1000 instead of many small pages. Rows here "
                 "are LEANER than listEntityRelationships (schema RelationshipRow): ids, "
                 "type and properties only, with no endpoint briefs and no valid "
                 "interval, because this read joins no endpoints. Resolve names and "

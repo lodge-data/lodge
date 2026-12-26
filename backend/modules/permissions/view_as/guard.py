@@ -43,11 +43,12 @@ logger = logging.getLogger(__name__)
 
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 # Reads a client sends as POST that are not in the public manifest. Each reads
-# only: a cohort or a record set too long for a query string. The history of a
-# record set is asked for by Lodge and, under its own prefix, by a published app.
+# only: a cohort or a record set too long for a query string. The value menu asks
+# for a value's breakdown and a record set's history, in Lodge and, under its own
+# prefix, in a published app.
 _REVIEWED_READ_POSTS = re.compile(
     r"/api/ontology/entities/page"
-    r"|/api/(?:ontology|public-apps/[^/]+)/value-history/records(?:/batch)?"
+    r"|/api/(?:ontology|public-apps/[^/]+)/(?:value-breakdown|value-history/records(?:/batch)?)"
 )
 _EXPORT_WORDS = ("export", "download")
 

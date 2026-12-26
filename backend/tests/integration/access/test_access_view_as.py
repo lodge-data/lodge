@@ -402,6 +402,10 @@ def test_refusal_admits_reads_and_reviewed_read_posts():
             history = f"{prefix}/value-history/{path}"
             assert guard.refusal(_request("POST", history)) is None
             assert guard.refusal(_request("DELETE", history)) == "change anything"
+        # Right-clicking a total asks what it was worked out from, in a body too.
+        breakdown = f"{prefix}/value-breakdown"
+        assert guard.refusal(_request("POST", breakdown)) is None
+        assert guard.refusal(_request("DELETE", breakdown)) == "change anything"
         assert guard.refusal(_request("POST", f"{prefix}/value-history")) == "change anything"
     assert guard.refusal(_request("POST", "/api/public-apps/a/b/value-history/records")) == (
         "change anything"

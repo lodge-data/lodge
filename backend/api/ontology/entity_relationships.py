@@ -64,7 +64,7 @@ def list_relationships(
     request: Request,
     project_id: uuid.UUID = Query(...),
     relationship_type: str | None = Query(default=None),
-    limit: int = Query(default=50, ge=1, le=201),
+    limit: int = Query(default=50, ge=1, le=1001),
     offset: int = Query(default=0, ge=0, le=1_000_000),
     user: AuthUser = Depends(get_current_user),
 ) -> list[dict[str, Any]]:

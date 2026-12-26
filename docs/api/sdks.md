@@ -355,7 +355,7 @@ batches the links rather than issuing a query per item.
 | `searchEntities` / `search_entities` | `GET /network/search` | no | 200 per page |
 | `getEntityBrief` | `GET /network/entity/{id}/brief` | no | one brief |
 | `listEntityScores` | `GET /network/entity-scores` | no | 500 rows |
-| `listRelationships` / `list_relationships` | `GET /ontology/relationships` | yes | 200 per page |
+| `listRelationships` / `list_relationships` | `GET /ontology/relationships` | yes | 1000 per page |
 | `listEntityRelationships` / `list_entity_relationships` | `GET /ontology/entities/{id}/relationships` | yes | 1,000 per page, `validAt` or `validFrom` + `validTo`; a merged id returns the survivor's relationships (`requestedId`, `redirect`), a deleted id raises 410 with its tombstone |
 | `getEntitiesRelationships` / `get_entities_relationships` | `POST /ontology/entities/relationships/batch` | yes | 200 ids, 100 relationships each, same valid-time filters; `view: "summary"` omits properties and skips evidence hydration; `refs` answers each requested id (merged ids redirect, deleted ids carry their tombstone) |
 | `traverseRelationships` / `traverse_relationships` | `POST /ontology/relationships/traverse` | yes | 200 start ids, 32 relationship types, depth 1 to 8, 5,000 edges; one request for the whole walk, `truncated` and `truncatedReason` when a bound stopped it; see [Relationship traversal](relationship-traversal.md) |

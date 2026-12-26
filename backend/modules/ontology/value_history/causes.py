@@ -19,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func
+from sqlalchemy.orm import load_only
 from sqlmodel import Session, col, select
 
 from backend.models.access.users import User
@@ -112,10 +113,27 @@ class MappingRuns:
         if not ids:
             return
         # Runs are branch-exact; a branch's records began as Main's, made by Main's runs.
-        statement = select(TabularOntologyMaterializationRun).where(
-            col(TabularOntologyMaterializationRun.mapping_id).in_(ids),
-            col(TabularOntologyMaterializationRun.status) == COMPLETED,
-            inherited(TabularOntologyMaterializationRun),
+        # A frequently synced mapping has thousands of runs, each with large result
+        # documents; placing a moment needs only these columns.
+        Run = TabularOntologyMaterializationRun
+        statement = (
+            select(Run)
+            .options(
+                load_only(
+                    col(Run.id),
+                    col(Run.mapping_id),
+                    col(Run.datatable_id),
+                    col(Run.source_transaction_id),
+                    col(Run.actor_id),
+                    col(Run.started_at),
+                    col(Run.completed_at),
+                )
+            )
+            .where(
+                col(Run.mapping_id).in_(ids),
+                col(Run.status) == COMPLETED,
+                inherited(Run),
+            )
         )
         if since is not None:
             # One run before the window too: it is the previous run of the first one in it.
@@ -154,6 +172,7 @@ class Causes:
         self.session = session
         self.viewer = viewer
         self._described: dict[uuid.UUID, dict[str, Any]] = {}
+        self._walked: dict[uuid.UUID, tuple[list[Transform], list[uuid.UUID], bool]] = {}
 
     def mapping_run(self, window: RunWindow) -> dict[str, Any]:
         run = window.run
@@ -244,9 +263,37 @@ class Causes:
         """Transform edits and synced-table changes upstream of ``table`` in ``(after, until]``."""
 
         session = self.session
+        producers, leaves, cut_short = self._producers(table.id)
+        edits = self._edits(producers, after, until)
+        changed = self._changed_inputs(leaves, after, until)
+        refs: list[Ref] = [(AssetKind.TRANSFORM, uuid.UUID(edit["id"])) for edit in edits]
+        refs += [(AssetKind.DATATABLE, uuid.UUID(item["table_id"])) for item in changed]
+        seen = self.viewer.sees(session, refs)
+        shown_edits = [e for e in edits if (AssetKind.TRANSFORM, uuid.UUID(e["id"])) in seen]
+        shown_changed = [
+            c for c in changed if (AssetKind.DATATABLE, uuid.UUID(c["table_id"])) in seen
+        ]
+        return {
+            "edits": shown_edits,
+            "changed_inputs": shown_changed,
+            # Whether, never how many: the count of hidden assets is not the reader's to know.
+            "withheld": len(shown_edits) < len(edits) or len(shown_changed) < len(changed),
+            "cut_short": cut_short,
+        }
+
+    def _producers(self, table_id: uuid.UUID) -> tuple[list[Transform], list[uuid.UUID], bool]:
+        """The transforms and source tables upstream of ``table_id``, walked once per reader.
+
+        One page of history describes many runs of the same table; the walk does
+        not depend on the run.
+        """
+
+        if table_id in self._walked:
+            return self._walked[table_id]
+        session = self.session
         producers: dict[uuid.UUID, Transform] = {}
         leaves: set[uuid.UUID] = set()
-        frontier = {table.id}
+        frontier = {table_id}
         walked: set[uuid.UUID] = set()
         cut_short = False
         for _depth in range(MAX_UPSTREAM_DEPTH):
@@ -277,23 +324,9 @@ class Causes:
             frontier = next_frontier
         else:
             cut_short = cut_short or bool(frontier - walked)
-        leaves.discard(table.id)
-        edits = self._edits(list(producers.values()), after, until)
-        changed = self._changed_inputs(list(leaves), after, until)
-        refs: list[Ref] = [(AssetKind.TRANSFORM, uuid.UUID(edit["id"])) for edit in edits]
-        refs += [(AssetKind.DATATABLE, uuid.UUID(item["table_id"])) for item in changed]
-        seen = self.viewer.sees(session, refs)
-        shown_edits = [e for e in edits if (AssetKind.TRANSFORM, uuid.UUID(e["id"])) in seen]
-        shown_changed = [
-            c for c in changed if (AssetKind.DATATABLE, uuid.UUID(c["table_id"])) in seen
-        ]
-        return {
-            "edits": shown_edits,
-            "changed_inputs": shown_changed,
-            # Whether, never how many: the count of hidden assets is not the reader's to know.
-            "withheld": len(shown_edits) < len(edits) or len(shown_changed) < len(changed),
-            "cut_short": cut_short,
-        }
+        leaves.discard(table_id)
+        self._walked[table_id] = (list(producers.values()), list(leaves), cut_short)
+        return self._walked[table_id]
 
     def _edits(
         self, transforms: list[Transform], after: datetime | None, until: datetime | None

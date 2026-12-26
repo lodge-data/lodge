@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
 import { toast } from "sonner";
 import {
   extractBranchWritebackOutcomes,
@@ -17,8 +18,7 @@ describe("branchWritebackPreviewToast", () => {
     vi.clearAllMocks();
   });
 
-  it("shows exact cell transition, dismiss button, and direct Google Sheets cell action", () => {
-    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+  it("shows the change, the cell it goes to, a dismiss button and a link to the cell", () => {
     const cellUrl =
       "https://docs.google.com/spreadsheets/d/sheet-123/edit?gid=42#gid=42&range=D12";
     notifyBranchWritebackPreview({
@@ -48,28 +48,15 @@ describe("branchWritebackPreviewToast", () => {
 
     expect(toast.info).toHaveBeenCalledOnce();
     const [title, options] = vi.mocked(toast.info).mock.calls[0];
-    expect(title).toBe("Branch preview — source not updated yet");
-    expect(options).toMatchObject({
-      description:
-        "Would update Acme Service Requests / Requests Sheet, cell D12: Work Scoped → Scheduled when this branch merges.",
-      duration: 12_000,
-      closeButton: true,
-    });
-    expect(options?.action).toBeDefined();
-    if (
-      options?.action &&
-      typeof options.action === "object" &&
-      "onClick" in options.action
-    ) {
-      expect(options.action.label).toBe("Open cell");
-      options.action.onClick({} as never);
-    }
-    expect(openSpy).toHaveBeenCalledWith(
-      cellUrl,
-      "_blank",
-      "noopener,noreferrer",
+    expect(title).toBe("Saved. The source updates when this branch merges.");
+    expect(options).toMatchObject({ duration: 8_000, closeButton: true });
+    const shown = renderToStaticMarkup(options?.description as never);
+    expect(shown).toContain("Work Scoped → Scheduled");
+    expect(shown).toContain(
+      "Acme Service Requests / Requests Sheet, cell D12",
     );
-    openSpy.mockRestore();
+    expect(shown).toContain(cellUrl.replaceAll("&", "&amp;"));
+    expect(shown).toContain('rel="noopener noreferrer"');
   });
 
   it("ignores written Main outcomes and non-branch responses", () => {
