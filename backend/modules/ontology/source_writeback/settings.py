@@ -20,7 +20,9 @@ Stored on the mapping (``TabularOntologyMapping.source_writeback``):
     that hold the value Lodge read.
 
 An edit that cannot be written is refused: nothing a source syncs is changed
-in Lodge only. Settings stored before that rule may still name
+in Lodge only. A value the source leaves blank for a record, with no cell to
+put it in (the record has no row there), is not the source's: Lodge keeps the
+edit until the source gives a value. Settings stored before that rule may still name
 ``unwritable``; it is read and ignored.
 """
 

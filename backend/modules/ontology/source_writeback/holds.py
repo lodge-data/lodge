@@ -274,7 +274,8 @@ def reconcile_holds(
             elif same_value(incoming, hold.get("baseline")):
                 properties[name] = hold.get("value")
             elif hold.get("written") or settings.conflict == CONFLICT_REFUSE:
-                _store(holds, name, mapping.id, None)
+                # The Lodge edit is over, so no other mapping may put it back.
+                holds.pop(name, None)
                 properties[name] = incoming
                 if hold.get("value_type"):
                     dated.append((name, hold, incoming))

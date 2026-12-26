@@ -169,6 +169,10 @@ value map, a provider error). A login that does not allow the edit yet, a
 login to reconnect, or a column still to be picked queues it instead. The retired `unwritable` setting is accepted and
 ignored.
 
+A value the source leaves blank for a record, with no cell to put it in (a
+prospect with no row on the roster sheet yet), is not the source's. An edit of
+it is kept in Lodge, and gives way once the source has a value of its own.
+
 Sources are written from Main only. An edit made on a project branch is kept
 on the branch and written when the branch merges: the merge writes each edit
 as if it were made on Main, against the source value it was made over. The

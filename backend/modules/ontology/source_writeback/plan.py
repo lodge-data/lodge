@@ -115,6 +115,8 @@ def _plan_source(session: Session, planned: PlannedSource) -> None:
     if source.unwritable is not None:
         planned.unwritable = source.unwritable
         return
+    if source.unsourced:
+        return
     known, value = source.config.source_value(planned.lodge_value)
     if not known:
         planned.unwritable = (

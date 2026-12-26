@@ -30,8 +30,9 @@ _OPERATION = re.compile(
 _DYNAMIC = re.compile(
     r"\b(?:executeOperationRun|approveOperationRun|updateOperationRunTargetProperties|operation_type_id)\b|/operation-runs"
 )
+# A pattern that matches another site's links (``\/profile\/``) is not a call to Lodge.
 _DIRECT = re.compile(
-    r"\b(?:updateEntityProfile|patchEntityProfile|recordPropertyChange|update_entity_profile|record_entity_property_change)\b|/profile\b|/properties/[^/\s]+/changes"
+    r"\b(?:updateEntityProfile|patchEntityProfile|recordPropertyChange|update_entity_profile|record_entity_property_change)\b|/profile\b(?!\\)|/properties/[^/\s]+/changes"
 )
 # Operation names an app can learn at run time instead of spelling them out.
 _DISCOVERY = re.compile(

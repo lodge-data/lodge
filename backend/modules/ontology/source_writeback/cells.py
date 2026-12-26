@@ -56,6 +56,7 @@ from backend.modules.ontology.source_writeback.settings import (
     value_key,
 )
 from backend.modules.ontology.source_writeback.targets import (
+    COMPUTED_REASON,
     UNTRACED_REASON,
     Lineage,
     Targets,
@@ -102,6 +103,9 @@ class PropertySource:
     cells: list[SourceCell] = field(default_factory=list)
     #: Why the value has no writable cell; ``None`` when ``cells`` is the answer.
     unwritable: str | None = None
+    #: The source says nothing about this record's value and has no cell for it:
+    #: an edit is kept in Lodge until the source gives a value of its own.
+    unsourced: bool = False
 
     @property
     def config(self) -> PropertyWriteback:
@@ -160,6 +164,15 @@ def _ambiguous(cells: list[SourceCell]) -> str | None:
                 "in this mapping's write-back settings."
             )
     return None
+
+
+def _no_cell(source: PropertySource, reason: str) -> PropertySource:
+    """No cell can take the value: Lodge keeps an edit the source has no value to disagree with."""
+    if value_key(source.read_value) == "":
+        source.unsourced = True
+    else:
+        source.unwritable = reason
+    return source
 
 
 def _matching(source: PropertySource, cells: list[SourceCell]) -> list[SourceCell]:
@@ -269,6 +282,8 @@ def _resolve_contribution(
     if targets.lodge_owned:
         # No table-level lineage, but the rows may still say what built them.
         return _from_row_lineage(session, lineage, entity, contribution, source, column)
+    if targets.read_only == COMPUTED_REASON:
+        return _no_cell(source, COMPUTED_REASON)
     if targets.read_only is not None:
         source.unwritable = targets.read_only
         return source
@@ -315,9 +330,13 @@ def _resolve_contribution(
                     for table_id in targets.columns
                 )
             )
-            source.unwritable = f"No row of {names} feeds this record's {property_name!r}."
-            return source
+            return _no_cell(source, f"No row of {names} feeds this record's {property_name!r}.")
     return _settle(source, candidates, declared=targets.declared)
+
+
+def deciding_sources(sources: list[PropertySource]) -> list[PropertySource]:
+    """A source that does hold the value takes the edit; the others have no say in it."""
+    return [source for source in sources if not source.unsourced] or sources
 
 
 def property_sources(
@@ -363,7 +382,7 @@ def property_sources(
             )
             if found is not None:
                 resolved.setdefault(name, []).append(found)
-    return resolved
+    return {name: deciding_sources(sources) for name, sources in resolved.items()}
 
 
 __all__ = [
@@ -371,6 +390,7 @@ __all__ = [
     "MAX_LINEAGE_ROWS",
     "PropertySource",
     "SourceCell",
+    "deciding_sources",
     "property_sources",
     "same_value",
 ]

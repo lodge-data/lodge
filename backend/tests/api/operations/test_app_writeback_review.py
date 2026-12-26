@@ -218,3 +218,13 @@ def test_an_operation_name_learned_at_run_time_falls_back_to_the_whole_project(
     ops = [_operation(world, "mark_signed")]
 
     assert _references({"a.tsx": source}, ops) is None
+
+
+def test_a_link_pattern_for_another_site_is_not_a_record_edit(world: World) -> None:
+    ops = [_operation(world, "mark_signed")]
+    edit = "await applyOperation('mark_signed', { targetEntityId });"
+    link = r"const PERSON = /https:\/\/tasks\.example\.com\/0\/profile\/\d+/g;"
+    profile = "await fetch(`/api/ontology/entities/${id}/profile`, { method: 'PATCH' });"
+
+    assert _references({"a.tsx": edit, "links.ts": link}, ops) == {"mark_signed"}
+    assert _references({"a.tsx": edit, "save.ts": profile}, ops) is None

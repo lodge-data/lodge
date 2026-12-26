@@ -457,7 +457,7 @@ def send_plans(
     for plan, _ in plans:
         session.add(plan.entity)
         for planned in plan.sources:
-            if planned.unwritable is not None:
+            if planned.unwritable is not None or planned.source.unsourced:
                 set_hold(
                     plan.entity,
                     plan.property_name,
