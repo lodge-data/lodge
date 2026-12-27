@@ -83,6 +83,7 @@ class OAuthClientWrite(BaseModel):
     client_id: str = Field(min_length=1, max_length=8192)
     client_secret: str = Field(min_length=1, max_length=8192)
     app_slug: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9-]*$")
+    environment: Literal["production", "sandbox"] | None = None
 
     @field_validator("client_id", "client_secret")
     @classmethod
@@ -243,6 +244,10 @@ def save_tenant_oauth_client(
             )
         if connector_type == "github" and not body.app_slug:
             raise HTTPException(422, "Enter the GitHub App name from its installation URL.")
+        if connector_type != "quickbooks" and body.environment is not None:
+            raise HTTPException(
+                422, "Environment selection is only supported for QuickBooks Online."
+            )
         actor_id = parse_actor(user)
         try:
             for suffix, value in (
@@ -262,6 +267,18 @@ def save_tenant_oauth_client(
                     tenant_id=tenant_id,
                     key="oauth.github.app_slug",
                     value=body.app_slug,
+                    actor_id=actor_id,
+                )
+            if connector_type == "quickbooks":
+                from backend.core.connectors.oauth.quickbooks_callback import (
+                    QUICKBOOKS_ENVIRONMENT_SECRET_KEY,
+                )
+
+                set_secret(
+                    session,
+                    tenant_id=tenant_id,
+                    key=QUICKBOOKS_ENVIRONMENT_SECRET_KEY,
+                    value=body.environment or "production",
                     actor_id=actor_id,
                 )
         except TenantSecretError as exc:
@@ -311,9 +328,13 @@ def save_platform_oauth_client(
         raise HTTPException(422, "Platform setup must not specify a project.")
     if connector_type == "github" and not body.app_slug:
         raise HTTPException(422, "Enter the GitHub App name from its installation URL.")
+    if connector_type != "quickbooks" and body.environment is not None:
+        raise HTTPException(422, "Environment selection is only supported for QuickBooks Online.")
     credentials = {"client_id": body.client_id, "client_secret": body.client_secret}
     if body.app_slug:
         credentials["app_slug"] = body.app_slug
+    if connector_type == "quickbooks" and body.environment is not None:
+        credentials["environment"] = body.environment
     ciphertext = encrypt_credentials(credentials)
     with get_session() as session:
         statement = insert(PlatformOAuthApp).values(

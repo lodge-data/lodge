@@ -71,6 +71,7 @@ export function saveOAuthClient(
     client_id: string;
     client_secret: string;
     app_slug?: string;
+    environment?: "production" | "sandbox";
   },
   scope: "platform" | "tenant" = "tenant",
 ): Promise<OAuthAppSetup> {

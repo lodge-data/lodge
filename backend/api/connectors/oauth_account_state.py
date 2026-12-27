@@ -269,7 +269,9 @@ def build_callback_credentials(
     )
 
     try:
-        credentials_data = credentials_from_token_response(provider_spec, token_response)
+        credentials_data: dict[str, object] = dict(
+            credentials_from_token_response(provider_spec, token_response)
+        )
     except OAuthTokenResponseError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     if provider_spec.persist_rotating_tokens:
@@ -283,9 +285,20 @@ def build_callback_credentials(
         # The token is bound to the tenant's client; every refresh must use it.
         credentials_data[TENANT_CLIENT_CREDENTIAL_KEY] = str(tenant_id)
     if quickbooks_realm is not None:
-        from backend.core.connectors.oauth.quickbooks_callback import callback_credentials
+        from backend.core.connectors.oauth.quickbooks_callback import (
+            callback_credentials,
+            quickbooks_environment,
+        )
 
-        credentials_data.update(callback_credentials(quickbooks_realm, token_response))
+        credentials_data.update(
+            callback_credentials(
+                quickbooks_realm,
+                token_response,
+                environment=quickbooks_environment(
+                    tenant_id, has_tenant_client=tenant_client is not None
+                ),
+            )
+        )
     if provider_spec.key == "docusign":
         from backend.core.connectors.oauth.docusign_callback import callback_account
 

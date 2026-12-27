@@ -705,8 +705,8 @@
         "backend/api/machine_intake/sources.py"
       ],
       "review": {
-        "sha256": "aca9b165f17335cdc625f90e80e831ee6c0dea82b13fe5b5ee2860b4df3ba07b",
-        "reason": "Read section 8 against the change: the 409 login_identity_changed answer now names a branch copy by its Main id, which the section already states; Wix write shapes are not described there. No text change needed."
+        "sha256": "3d1643dff943413f5133dbaa4399b50d33a3a5790c14fd28c9934ee3f3dbb7fe",
+        "reason": "Added optional QuickBooks sandbox environment to admin-only OAuth app registration; public connector API and coding-agent flow are unchanged."
       }
     },
     "ontology": {

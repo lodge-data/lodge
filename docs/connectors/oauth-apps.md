@@ -94,7 +94,7 @@ Connector sign-in; providers compare them exactly.
 | Microsoft | `onedrive` | Web application supporting the common sign-in endpoint; delegated `offline_access`, `Files.Read`, `User.Read`. Save the client secret value. |
 | Notion | `notion` | Public integration with Read content. The provider consent screen chooses pages. |
 | DocuSign | `docusign` | eSignature integration key with Authorization Code Grant, a secret key, and the callback. Scopes `signature` and `extended`. Set `LODGE_DOCUSIGN_OAUTH_HOST` to `account-d.docusign.com` for developer accounts. |
-| Intuit | `quickbooks` | QuickBooks Online accounting application, production callback and production credentials. The user selects a company. |
+| Intuit | `quickbooks` | QuickBooks Online accounting application, callback, and Production or Sandbox credentials (`environment: "production"` or `"sandbox"`). The user selects a company. |
 | HubSpot | `hubspot` | CLI project app with private OAuth distribution and approved customer accounts, using the required scopes `oauth`, `crm.objects.contacts.read`/`.write`, `crm.objects.companies.read`/`.write`, `crm.objects.deals.read`/`.write`, and `crm.objects.owners.read`. The user selects a portal. |
 | Salesloft | `salesloft` | Private team OAuth application created in the customer's own team under Your Applications > OAuth Applications > Create New (unless Lodge is partner-allowlisted). Use Authorization Code and scopes people:read, people:write, accounts:read, cadences:read, cadences:write, activities:read, emails:read, calls:read. |
 | Airtable | `airtable` | OAuth integration with `schema.bases:read` and `data.records:write`, client secret, and callback. Lodge requests write access when an operator enables record changes. |

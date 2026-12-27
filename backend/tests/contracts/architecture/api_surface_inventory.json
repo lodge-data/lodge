@@ -11427,7 +11427,7 @@
   },
   "backend/api/connectors/oauth_apps.py:list_oauth_apps:get:/apps": {
     "function": "list_oauth_apps",
-    "line": 178,
+    "line": 179,
     "method": "get",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/apps",
@@ -11459,7 +11459,7 @@
   },
   "backend/api/connectors/oauth_apps.py:save_platform_oauth_client:put:/{connector_type}/platform-client": {
     "function": "save_platform_oauth_client",
-    "line": 293,
+    "line": 310,
     "method": "put",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/{connector_type}/platform-client",
@@ -11483,7 +11483,7 @@
   },
   "backend/api/connectors/oauth_apps.py:save_tenant_oauth_client:put:/{connector_type}/tenant-client": {
     "function": "save_tenant_oauth_client",
-    "line": 215,
+    "line": 216,
     "method": "put",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/{connector_type}/tenant-client",

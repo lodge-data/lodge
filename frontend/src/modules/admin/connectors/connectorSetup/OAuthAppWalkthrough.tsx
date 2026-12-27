@@ -107,6 +107,9 @@ export function OAuthAppWalkthrough({
   const [clientId, setClientId] = useState("");
   const [clientSecret, setClientSecret] = useState("");
   const [appSlug, setAppSlug] = useState("");
+  const [environment, setEnvironment] = useState<"production" | "sandbox">(
+    "production",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const credentialsReady = Boolean(
@@ -129,6 +132,7 @@ export function OAuthAppWalkthrough({
           client_id: clientId.trim(),
           client_secret: clientSecret.trim(),
           ...(connectorType === "github" ? { app_slug: appSlug.trim() } : {}),
+          ...(connectorType === "quickbooks" ? { environment } : {}),
         },
         platformSetup ? "platform" : "tenant",
       );
@@ -209,6 +213,32 @@ export function OAuthAppWalkthrough({
                 autoComplete="off"
                 spellCheck={false}
               />
+            </label>
+          )}
+          {connectorType === "quickbooks" && (
+            <label className="block space-y-1">
+              <ConfigurationFieldLabel
+                label={i18nT("QuickBooks environment")}
+                help={i18nT(
+                  "Choose Sandbox only when saving Intuit Development keys for a Sandbox company.",
+                )}
+              />
+              <select
+                aria-label={i18nT("QuickBooks environment")}
+                value={environment}
+                onChange={(event) =>
+                  setEnvironment(
+                    event.target.value === "sandbox" ? "sandbox" : "production",
+                  )
+                }
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                data-testid="oauth-app-environment"
+              >
+                <option value="production">{i18nT("Production")}</option>
+                <option value="sandbox">
+                  {i18nT("Sandbox (Intuit Developer)")}
+                </option>
+              </select>
             </label>
           )}
           <label className="block space-y-1">

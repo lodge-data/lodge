@@ -153,3 +153,73 @@ def test_platform_app_participates_in_key_rotation(db_session, monkeypatch):
     assert category.rewrapped == 1
     db_session.refresh(row)
     assert decrypt_credentials(row.credentials_encrypted) == BODY
+
+
+def test_quickbooks_tenant_sandbox_environment_stays_isolated_from_production(
+    client, db_session
+):
+    from backend.api.connectors.oauth_account_state import build_callback_credentials
+    from backend.core.connectors.oauth.quickbooks_callback import quickbooks_environment
+    from backend.core.connectors.sources.quickbooks import QuickBooksSource
+
+    operator = _user(db_session, None, is_admin=True)
+    assert _as(client, operator).put(URL, json=BODY).status_code == 200
+
+    sandbox_tenant = _tenant(db_session, "qbo-sandbox")
+    sandbox_admin = _user(db_session, sandbox_tenant, is_admin=True)
+    prod_tenant = _tenant(db_session, "qbo-prod")
+
+    # Non-QuickBooks providers refuse QuickBooks environment selection.
+    bad_provider = _as(client, sandbox_admin).put(
+        "/api/connectors/oauth/gmail/tenant-client",
+        json={**BODY, "environment": "sandbox"},
+    )
+    assert bad_provider.status_code == 422
+
+    # Invalid environment values are rejected by schema validation.
+    bad_env = _as(client, sandbox_admin).put(
+        "/api/connectors/oauth/quickbooks/tenant-client",
+        json={**BODY, "environment": "staging"},
+    )
+    assert bad_env.status_code == 422
+
+    # Saving a Sandbox tenant client scopes sandbox strictly to that tenant.
+    saved = _as(client, sandbox_admin).put(
+        "/api/connectors/oauth/quickbooks/tenant-client",
+        json={"client_id": "sb-id", "client_secret": "sb-secret", "environment": "sandbox"},
+    )
+    assert saved.status_code == 200, saved.text
+    assert quickbooks_environment(sandbox_tenant, has_tenant_client=True) == "sandbox"
+    assert quickbooks_environment(prod_tenant, has_tenant_client=False) == "production"
+
+    creds, _, _ = build_callback_credentials(
+        source_spec=QuickBooksSource.spec(),
+        provider_spec=QUICKBOOKS_OAUTH,
+        token_response={"access_token": "at-sb", "refresh_token": "rt-sb", "expires_in": 3600},
+        tenant_id=sandbox_tenant,
+        tenant_client=("sb-id", "sb-secret"),
+        quickbooks_realm="9341451234567890",
+    )
+    assert creds["environment"] == "sandbox"
+    assert creds["realm_id"] == "9341451234567890"
+
+    # Replacing the tenant client without sandbox resets it back to production.
+    reset = _as(client, sandbox_admin).put(
+        "/api/connectors/oauth/quickbooks/tenant-client",
+        json={"client_id": "live-id", "client_secret": "live-secret"},
+    )
+    assert reset.status_code == 200, reset.text
+    assert quickbooks_environment(sandbox_tenant, has_tenant_client=True) == "production"
+
+
+def test_quickbooks_platform_client_supports_sandbox_environment(client, db_session):
+    from backend.core.connectors.oauth.quickbooks_callback import quickbooks_environment
+
+    operator = _user(db_session, None, is_admin=True)
+    res = _as(client, operator).put(URL, json={**BODY, "environment": "sandbox"})
+    assert res.status_code == 200, res.text
+    assert quickbooks_environment(None, has_tenant_client=False) == "sandbox"
+
+    res_prod = _as(client, operator).put(URL, json=BODY)
+    assert res_prod.status_code == 200, res_prod.text
+    assert quickbooks_environment(None, has_tenant_client=False) == "production"

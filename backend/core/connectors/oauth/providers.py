@@ -151,9 +151,10 @@ QUICKBOOKS_OAUTH = OAuthProviderSpec(
                 "access."
             ),
             (
-                "Inside the app, open Settings > Redirect URIs and choose Production. In the "
-                "older portal layout, open Production > Keys & OAuth and find Redirect URIs. "
-                "This is an app setting, not a signup question."
+                "Inside the app, open Settings > Redirect URIs and choose Production (or "
+                "Development if connecting an Intuit Developer Sandbox company). In the older "
+                "portal layout, open Production or Development > Keys & OAuth and find Redirect "
+                "URIs. This is an app setting, not a signup question."
             ),
             (
                 "Add the redirect URI shown below exactly as written and save it in Intuit. Do "
@@ -161,13 +162,12 @@ QUICKBOOKS_OAUTH = OAuthProviderSpec(
             ),
             (
                 "Open Keys & credentials (Keys & OAuth in the older layout) and choose the "
-                "production/live credentials. If they are locked, complete the production "
-                "requirements shown by Intuit. Development/sandbox keys cannot connect a live "
-                "company."
+                "matching Production or Development/Sandbox credentials. Development keys "
+                "connect only Sandbox companies; Production keys connect live companies."
             ),
             (
-                "Enter that app's production Client ID and Client secret in the fields on this "
-                "screen, then save in Lodge. Return to account sign-in to choose your "
+                "Choose Production or Sandbox below to match those keys, enter the Client ID "
+                "and Client secret, then save in Lodge. Return to account sign-in to choose your "
                 "QuickBooks company and approve access."
             ),
         ),

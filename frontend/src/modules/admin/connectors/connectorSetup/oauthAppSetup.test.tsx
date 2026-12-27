@@ -180,3 +180,65 @@ it("routes a shared registration to the platform endpoint", async () => {
   );
   expect(html).toContain("Applies to all organisations");
 });
+
+it("renders QuickBooks environment selector and forwards sandbox on save", async () => {
+  const quickbooks: OAuthAppSetup = {
+    secret_namespace: "oauth.quickbooks",
+    app_name: "Intuit QuickBooks",
+    console_url: "https://developer.intuit.com/workspaces",
+    steps: ["Add redirect URI."],
+    status: "needs_client",
+    connectors: [
+      {
+        connector_type: "quickbooks",
+        display_name: "QuickBooks Online",
+        redirect_uri:
+          "https://lodge.example.org/api/connectors/oauth/quickbooks/callback",
+        scopes: ["com.intuit.quickbooks.accounting"],
+        required_apis: [],
+      },
+    ],
+  };
+  const qbHtml = renderToStaticMarkup(
+    <OAuthAppWalkthrough
+      app={quickbooks}
+      connectorType="quickbooks"
+      projectId="project-1"
+      onClose={() => {}}
+      onSaved={() => {}}
+    />,
+  );
+  expect(qbHtml).toContain('data-testid="oauth-app-environment"');
+  expect(qbHtml).toContain("Sandbox (Intuit Developer)");
+
+  const gmailHtml = renderToStaticMarkup(
+    <OAuthAppWalkthrough
+      app={GOOGLE}
+      connectorType="gmail"
+      projectId="project-1"
+      onClose={() => {}}
+      onSaved={() => {}}
+    />,
+  );
+  expect(gmailHtml).not.toContain('data-testid="oauth-app-environment"');
+
+  apiFetchMock.mockResolvedValue(quickbooks);
+  await saveOAuthClient("quickbooks", {
+    project_id: "project-1",
+    client_id: "sb-id",
+    client_secret: "sb-secret",
+    environment: "sandbox",
+  });
+  expect(apiFetchMock).toHaveBeenCalledWith(
+    "/connectors/oauth/quickbooks/tenant-client",
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        project_id: "project-1",
+        client_id: "sb-id",
+        client_secret: "sb-secret",
+        environment: "sandbox",
+      }),
+    },
+  );
+});

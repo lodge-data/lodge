@@ -6,10 +6,13 @@ one QuickBooks company. QuickBooks Desktop is not supported by this connector.
 
 ## Connect a company
 
-Lodge operators configure the Intuit production application once, including the
+Lodge operators configure the Intuit application once, including the
 callback and accounting scope. Customers connect through the provider sign-in
-button; they do not enter client credentials. Operator requirements are in
-[provider sign-in apps](oauth-apps.md).
+button; they do not enter client credentials. A tenant can also configure its
+own Intuit Development/Sandbox app (choosing **Sandbox** when saving its tenant
+OAuth client) to connect a free Intuit Developer Sandbox company against
+`sandbox-quickbooks.api.intuit.com` without affecting other tenants. Operator
+requirements are in [provider sign-in apps](oauth-apps.md).
 
 Add a **QuickBooks Online** connector to the project and authorize the company
 in Intuit's consent screen. Lodge encrypts the company binding and tokens.
