@@ -143,7 +143,7 @@ def _request_tenant_id(user: AuthUser, request: Request) -> uuid.UUID | None:
     header_tenant_id = parse_tenant_header(request.headers.get(HEADER_NAME))
     if user.is_admin and user.tenant_id is None and header_tenant_id is not None:
         return header_tenant_id
-    return user.tenant_id
+    return user.tenant_id or user.key_default_tenant_id
 
 
 _FORCE_PASSWORD_CHANGE_ALLOWED_PATHS = {

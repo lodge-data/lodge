@@ -502,8 +502,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "c7ae926988c63998256d668c587e389863278e16d667dc27c43937f93551e51b",
-        "reason": "View-as now also admits the value-breakdown read POST, a read under the same row security; the relationships list accepts pages up to 1000; app and API guidance stays accurate"
+        "sha256": "9ebcca38c0efb2174da4cf11e0c45d90f2f672e7f29dd84e91c315ca1c0f5d20",
+        "reason": "An API key of an administrator with no organization now acts in the single organization owning its projects; documented under External agent access guidance."
       }
     },
     "library": {

@@ -22,6 +22,7 @@
 #   - Set POSTGRES_PASSWORD and LODGE_APP_DB_PASSWORD in `.env` before the first
 #     boot of a stack you expose beyond localhost.
 #   - Set LODGE_COOKIE_SECURE=true behind a TLS-terminating reverse proxy.
+#   - Set LODGE_FRONTEND_URL to the address people open, so shared links use it.
 #   - For the full platform stack (App IDE, Collabora Office, OpenSearch,
 #     snapshotter, edge telemetry, nginx), see `docker-compose.yml`.
 
@@ -49,6 +50,9 @@ x-core-env: &core-env
   LODGE_DATABASE_POOL_SIZE: ${LODGE_DATABASE_POOL_SIZE:-5}
   LODGE_DATABASE_MAX_OVERFLOW: ${LODGE_DATABASE_MAX_OVERFLOW:-5}
   LODGE_COOKIE_SECURE: ${LODGE_COOKIE_SECURE:-false}
+  # Links to published apps, app previews, and MCP sign-in use LODGE_FRONTEND_URL,
+  # or the first origin here. The built-in default is the frontend dev server.
+  LODGE_CORS_ORIGINS: '${LODGE_CORS_ORIGINS:-["http://127.0.0.1:${LODGE_PORT:-8000}","http://localhost:${LODGE_PORT:-8000}"]}'
   # /metrics has no authentication; turn it on only behind a private network.
   LODGE_METRICS_ENABLED: ${LODGE_METRICS_ENABLED:-false}
   LODGE_OPENSEARCH_ENABLED: "false"

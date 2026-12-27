@@ -9,6 +9,10 @@ operation on this resource?** The vocabulary that question is asked in is
 A session uses one organization at a time. Check `tenant_id` on `GET /api/auth/me`
 before selecting a project. Each organization grants its own roles. An API key
 stays bound to its organization when the browser switches.
+The account that set up a self-hosted instance belongs to no organization, so its
+key acts in the one that owns the projects the key may use, and `tenant_id` stays
+`null`. If those projects span two organizations, issue a key limited to projects
+in one of them.
 
 Project roles and data access are separate controls. Built-in Viewer, Editor and Admin roles and tenant-defined
 custom roles grant individual capabilities. A project can define its own engagement role, such as a reviewer.

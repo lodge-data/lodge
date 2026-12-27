@@ -127,7 +127,7 @@ LODGE_INITIAL_ADMIN_PASSWORD='change-me-strong-password' \
 docker compose -f docker-compose.core.yml up -d
 ```
 
-> **Before other people use it:** Lodge generates its own `LODGE_SECRET_KEY` on first boot. Back it up with the database, because it encrypts your stored credentials: `docker compose -f docker-compose.core.yml exec api cat /var/lib/lodge-secrets/secret_key`. Set your own `POSTGRES_PASSWORD` and `LODGE_APP_DB_PASSWORD` in `.env` **before the first boot**. Postgres applies its password only when it creates the data volume, so changing `POSTGRES_PASSWORD` in `.env` later stops the stack from starting. Put a TLS proxy in front and set `LODGE_COOKIE_SECURE=true`. The [deployment guide](docs/operations/deploying.md) covers this step by step.
+> **Before other people use it:** Lodge generates its own `LODGE_SECRET_KEY` on first boot. Back it up with the database, because it encrypts your stored credentials: `docker compose -f docker-compose.core.yml exec api cat /var/lib/lodge-secrets/secret_key`. Set your own `POSTGRES_PASSWORD` and `LODGE_APP_DB_PASSWORD` in `.env` **before the first boot**. Postgres applies its password only when it creates the data volume, so changing `POSTGRES_PASSWORD` in `.env` later stops the stack from starting. Put a TLS proxy in front and set `LODGE_COOKIE_SECURE=true`. Set `LODGE_FRONTEND_URL` to the address people will open, so the links Lodge gives out work for them. The [deployment guide](docs/operations/deploying.md) covers this step by step.
 
 ---
 

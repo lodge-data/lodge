@@ -59,6 +59,10 @@ class AuthUser(BaseModel):
     # principal only, the project resolver. Excluded from serialization: it is an
     # authorization input, not caller identity.
     key_owner_is_admin: bool = Field(default=False, exclude=True)
+    # Organization an untenanted owner's API key acts in when the request names
+    # none. The web app names one on every request; a key or MCP client cannot be
+    # expected to. Scope only, never authority: ``tenant_id`` stays ``None``.
+    key_default_tenant_id: Optional[uuid.UUID] = Field(default=None, exclude=True)
     # Set only by the trusted ``project_user_principal`` factory. Inside
     # ``granted_project_ids`` the project resolver answers as the underlying user
     # -- their real admin flag and tenant-wide project grants -- so the delegate

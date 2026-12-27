@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -64,6 +65,17 @@ def test_core_compose_runs_community_edition_on_minimal_topology() -> None:
     assert "backend.scripts.ops.bootstrap_initial_admin" in migrate_cmd
     assert "LODGE_INITIAL_ADMIN_EMAIL" in services["migrate"]["environment"]
     assert "LODGE_INITIAL_ADMIN_PASSWORD" in services["migrate"]["environment"]
+
+
+def test_core_compose_links_point_at_the_published_port() -> None:
+    """Published-app links fall back to the first origin, which must be this install."""
+    for service in ("api", "worker", "scheduler"):
+        origins = _load_core_compose()["services"][service]["environment"]["LODGE_CORS_ORIGINS"]
+        default = origins.removeprefix("${LODGE_CORS_ORIGINS:-").removesuffix("}")
+        assert json.loads(default.replace("${LODGE_PORT:-8000}", "8000")) == [
+            "http://127.0.0.1:8000",
+            "http://localhost:8000",
+        ]
 
 
 def test_core_compose_generates_its_secret_key_and_shares_it_with_lodge_services_only() -> None:
