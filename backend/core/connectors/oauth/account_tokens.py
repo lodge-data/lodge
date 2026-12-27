@@ -120,7 +120,18 @@ def learn_login_identity(account: ConnectorAccount, credentials: dict[str, Any])
         return
     _IDENTITY_ASKED.add(account.id)
     try:
-        identity = identity_from_credentials(spec.key, spec.stored_credential_key, credentials)
+        from backend.core.connectors.sources.registry import SourceRegistry
+
+        source_spec = SourceRegistry.get(account.connector_type).spec()
+        if not source_spec.signs_in_with_provider(credentials):
+            from backend.core.connectors.login_identity import resolver_for
+
+            resolver = resolver_for(account.connector_type)
+            if resolver.resolve is None:
+                return
+            identity = resolver.resolve(credentials, account.resource_config or {})
+        else:
+            identity = identity_from_credentials(spec.key, spec.stored_credential_key, credentials)
     except IdentityUnavailable as exc:
         logger.warning(
             "Could not tell which %s account login %s uses: %s", spec.key, account.id, exc

@@ -17,6 +17,14 @@ the tokens. HubSpot access tokens expire after 30 minutes. Lodge refreshes them
 through `/oauth/v3/token` under a database lock and stores the returned token.
 Syncs and writes that share the connection never discard a refreshed token.
 
+You can also connect a portal with a HubSpot **Service Key** (`Development >
+Keys > Service Keys`) or legacy private app token (`pat-...`) by choosing
+**Use an API key instead** in the connection dialog. Grant the CRM read scopes
+(`crm.objects.contacts.read`, `crm.objects.companies.read`,
+`crm.objects.deals.read`, `crm.objects.owners.read`) plus the matching `.write`
+scopes for any write operations you approve in Lodge. Service keys do not expire
+through OAuth refresh and identify the portal via `/account-info/v3/details`.
+
 ## Guided setup
 
 The connection form shows a step-by-step guide beside the fields. It tells the

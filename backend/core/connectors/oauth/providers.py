@@ -230,6 +230,17 @@ GRANTED_SCOPES_CREDENTIAL_KEY = "granted_scopes"
 PROVIDER_SIGN_IN_CREDENTIAL_KEY = "__lodge_provider_sign_in"
 
 
+def is_provider_sign_in_credentials(credentials: Mapping[str, object] | None) -> bool:
+    """Whether stored credentials came from OAuth sign-in rather than a pasted key."""
+    return bool(
+        credentials
+        and (
+            credentials.get(PROVIDER_SIGN_IN_CREDENTIAL_KEY) is True
+            or bool(credentials.get("refresh_token"))
+        )
+    )
+
+
 def granted_scopes(token_response: Mapping[str, object]) -> list[str]:
     """Read RFC 6749's ``scope`` string or HubSpot v3's ``scopes`` array."""
     raw = token_response.get("scope")

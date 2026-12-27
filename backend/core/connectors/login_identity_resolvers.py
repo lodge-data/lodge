@@ -30,10 +30,7 @@ from backend.core.connectors.oauth.identity import (
     ProviderIdentity,
     identity_from_credentials,
 )
-from backend.core.connectors.oauth.providers import (
-    OAUTH_PROVIDERS,
-    PROVIDER_SIGN_IN_CREDENTIAL_KEY,
-)
+from backend.core.connectors.oauth.providers import OAUTH_PROVIDERS, is_provider_sign_in_credentials
 
 Values = Mapping[str, Any]
 Resolve = Callable[[Values, Values], ProviderIdentity]
@@ -311,12 +308,24 @@ def _wikidata(credentials: Values, _config: Values) -> ProviderIdentity:
 # --- Provider sign-in, with or without a pasted key -----------------------
 
 
+def _hubspot(credentials: Values, _config: Values) -> ProviderIdentity:
+    return _who(
+        "https://api.hubapi.com/account-info/v3/details",
+        _bearer(credentials, "access_token"),
+        lambda b: (
+            (b["portalId"], f"HubSpot account {b['portalId']}")
+            if b.get("portalId") is not None
+            else (None, None)
+        ),
+    )
+
+
 def _signed_in(provider: str, pasted: Resolve | None = None) -> Resolve:
     """A login made through the provider's sign-in, or a key pasted in its place."""
     spec = OAUTH_PROVIDERS[provider]
 
     def resolve(credentials: Values, config: Values) -> ProviderIdentity:
-        if pasted is not None and credentials.get(PROVIDER_SIGN_IN_CREDENTIAL_KEY) is not True:
+        if pasted is not None and not is_provider_sign_in_credentials(credentials):
             return pasted(credentials, config)
         return identity_from_credentials(provider, spec.stored_credential_key, credentials)
 
@@ -370,7 +379,12 @@ RESOLVERS: dict[str, IdentityResolver] = {
     "notion": _oauth(
         "notion", "The Notion user, from the sign-in or /v1/users/me.", _notion, ("access_token",)
     ),
-    "hubspot": _oauth("hubspot", "The HubSpot user and portal, from HubSpot's token information."),
+    "hubspot": _oauth(
+        "hubspot",
+        "The HubSpot user and portal, from HubSpot's token information or account details.",
+        _hubspot,
+        ("access_token",),
+    ),
     "salesloft": _oauth("salesloft", "The Salesloft user, from /v2/me."),
     "docusign": _oauth("docusign", "The DocuSign user, from DocuSign's userinfo."),
     "quickbooks": _oauth("quickbooks", "The QuickBooks company the sign-in chose."),

@@ -195,6 +195,13 @@ def _github(token: str) -> ProviderIdentity:
 
 
 def _hubspot(token: str) -> ProviderIdentity:
+    if token.startswith("pat-"):
+        body = _dict(_get_json("https://api.hubapi.com/account-info/v3/details", token))
+        portal = body.get("portalId")
+        return _identity(
+            str(portal) if portal is not None else None,
+            f"HubSpot account {portal}" if portal is not None else None,
+        )
     body = _dict(_get_json(f"https://api.hubapi.com/oauth/v1/access-tokens/{token}", token))
     hub, user = body.get("hub_id"), body.get("user_id")
     subject = f"{hub}:{user}" if hub is not None and user is not None else None

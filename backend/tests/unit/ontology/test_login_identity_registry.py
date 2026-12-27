@@ -121,8 +121,28 @@ def test_provider_sign_in_tokens_renew_without_asking(mock_httpx):
     new = {"access_token": "b", PROVIDER_SIGN_IN_CREDENTIAL_KEY: True}
 
     assert _judge("asana", old, new) == (None, None)
+    assert _judge("hubspot", old, new) == (None, None)
     assert _judge("google_drive", {"refresh_token": "a"}, {"refresh_token": "b"}) == (None, None)
     assert not mock_httpx.calls
+
+
+def test_hubspot_service_key_identifies_portal_via_bearer_header(mock_httpx):
+    def details(request: httpx.Request) -> httpx.Response:
+        token = request.headers["Authorization"].removeprefix("Bearer ")
+        portal = {"pat-na2-old": 111, "pat-na2-new": 222}[token]
+        return httpx.Response(200, json={"portalId": portal})
+
+    mock_httpx.get("https://api.hubapi.com/account-info/v3/details").mock(side_effect=details)
+
+    _, change = _judge(
+        "hubspot",
+        {"access_token": "pat-na2-old"},
+        {"access_token": "pat-na2-new"},
+    )
+
+    assert change is not None
+    assert (change.old.subject, change.new.subject) == ("111", "222")
+    assert (change.old.login, change.new.login) == ("HubSpot account 111", "HubSpot account 222")
 
 
 def test_cloud_keys_are_named_by_the_identity_aws_reports(monkeypatch):

@@ -68,7 +68,7 @@ def _route(monkeypatch, handler) -> list[httpx.Request]:
 
 
 def test_all_four_providers_are_registered_and_their_sources_take_keys_too() -> None:
-    for key in ("slack", "asana", "jira", "dropbox_sign"):
+    for key in ("slack", "asana", "jira", "dropbox_sign", "hubspot"):
         assert key in OAUTH_PROVIDERS
         spec = SourceRegistry.get(key).spec()
         assert spec.supports_oauth and spec.api_key_alternative
@@ -80,8 +80,12 @@ def test_only_provider_issued_credentials_count_as_provider_sign_in() -> None:
     assert spec.signs_in_with_provider({PROVIDER_SIGN_IN_CREDENTIAL_KEY: True}) is True
     assert spec.signs_in_with_provider({"access_token": "xoxb-pasted"}) is False
     assert spec.signs_in_with_provider(None) is False
+    hubspot = SourceRegistry.get("hubspot").spec()
+    assert hubspot.signs_in_with_provider({"access_token": "pat-na2-123"}) is False
+    assert hubspot.signs_in_with_provider({"access_token": "at", "refresh_token": "rt"}) is True
+    assert hubspot.signs_in_with_provider({PROVIDER_SIGN_IN_CREDENTIAL_KEY: True}) is True
     # A provider-only connector is always provider sign-in.
-    assert SourceRegistry.get("hubspot").spec().signs_in_with_provider({}) is True
+    assert SourceRegistry.get("salesloft").spec().signs_in_with_provider({}) is True
 
 
 def test_write_scopes_are_asked_for_only_when_changes_are_allowed() -> None:

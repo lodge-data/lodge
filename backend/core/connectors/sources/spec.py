@@ -371,9 +371,9 @@ class ConfigSpec(BaseModel):
             return False
         if not self.api_key_alternative:
             return True
-        from backend.core.connectors.oauth.providers import PROVIDER_SIGN_IN_CREDENTIAL_KEY
+        from backend.core.connectors.oauth.providers import is_provider_sign_in_credentials
 
-        return bool(credentials and credentials.get(PROVIDER_SIGN_IN_CREDENTIAL_KEY) is True)
+        return is_provider_sign_in_credentials(credentials)
 
     def required_credentials(self, config: dict[str, Any]) -> list[str]:
         """Credential keys a connection with `config` cannot work without."""

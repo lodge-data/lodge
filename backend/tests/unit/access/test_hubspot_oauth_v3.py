@@ -132,3 +132,59 @@ def test_granted_scopes_reads_the_v3_scopes_array() -> None:
     assert granted_scopes(V3_TOKEN_RESPONSE) == ["oauth", "crm.objects.contacts.read"]
     assert granted_scopes({"scope": "a b"}) == ["a", "b"]
     assert granted_scopes({"scopes": "not-a-list"}) == []
+
+
+def test_hubspot_service_key_skips_oauth_refresh_and_learns_portal_via_bearer(monkeypatch) -> None:
+    import uuid
+    from unittest.mock import Mock
+
+    from backend.core.connectors.oauth.account_tokens import (
+        _IDENTITY_ASKED,
+        account_credentials,
+        learn_login_identity,
+    )
+    from backend.core.connectors.oauth.identity import identity_from_credentials
+    from backend.core.connectors.security.crypto import encrypt_credentials
+    from backend.core.connectors.sources.hubspot import HubSpotSource
+    from backend.models.connectors.accounts import ConnectorAccount
+
+    # Missing or blank key is refused without echoing any secret.
+    with pytest.raises(ValueError, match="HubSpot service key"):
+        HubSpotSource({}, {})
+    with pytest.raises(ValueError, match="HubSpot service key"):
+        HubSpotSource({"access_token": "   "}, {})
+
+    account = ConnectorAccount(
+        id=uuid.uuid4(),
+        owner_user_id=uuid.uuid4(),
+        connector_type="hubspot",
+        display_name="Heartland HubSpot",
+        credentials_encrypted=encrypt_credentials({"access_token": "pat-na2-secret-key"}),
+        resource_config={"objects": ["contacts"]},
+    )
+    creds = account_credentials(Mock(), account)
+    assert creds == {"access_token": "pat-na2-secret-key"}
+
+    seen: list[httpx.Request] = []
+    original_client = httpx.Client
+
+    def _recording(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"portalId": 248542279})
+
+    def _factory(*args, **kwargs):
+        kwargs["transport"] = httpx.MockTransport(_recording)
+        return original_client(*args, **kwargs)
+
+    monkeypatch.setattr(httpx, "Client", _factory)
+    _IDENTITY_ASKED.discard(account.id)
+    learn_login_identity(account, creds)
+    assert (account.provider_subject, account.provider_login) == (
+        "248542279",
+        "HubSpot account 248542279",
+    )
+    # Direct identity lookup on a pat-* token also uses Bearer header, never URL path.
+    direct = identity_from_credentials("hubspot", "access_token", creds)
+    assert (direct.subject, direct.login) == ("248542279", "HubSpot account 248542279")
+    assert all(str(req.url) == "https://api.hubapi.com/account-info/v3/details" for req in seen)
+    assert all("pat-na2-secret-key" not in str(req.url) for req in seen)

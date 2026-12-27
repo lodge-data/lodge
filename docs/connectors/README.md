@@ -106,7 +106,7 @@ again.
 | [Google Calendar](google-calendar.md) | OAuth2 | Internal sync token per calendar | Read events from chosen calendars and create, update, or cancel events |
 | [Google Drive](google-drive.md) | OAuth2 | External file sync | Sync documents, spreadsheets, and media from a Google Drive folder or shared drive, and append, update, and move approved Google Sheets rows |
 | [Hacker News](hackernews.md) | None | Internal snapshot | Materialize HN ranking lists (top, new, best, ask, show, job) into DataTables |
-| [HubSpot](hubspot.md) | OAuth2 | Full paginated upsert | Read contacts, companies, deals, notes, and owners; create or update approved CRM records |
+| [HubSpot](hubspot.md) | OAuth2 or Service Key (`pat-...`) | Full paginated upsert | Read contacts, companies, deals, notes, and owners; create or update approved CRM records |
 | [Hyperliquid Market Data](hyperliquid-market-data.md) | None | Internal cursor/live capture | Capture public Hyperliquid market data into DataTables |
 | [HTTP Dataset](http-dataset.md) | Optional header/query auth | Internal durable page cursor | Import one-request, paginated, or dated-file tabular HTTP datasets with resumable page commits |
 | [iCloud Contacts](icloud-contacts.md) | Apple Account app-specific password | Internal snapshot | Materialize iCloud contacts as people rows for network pipelines |
