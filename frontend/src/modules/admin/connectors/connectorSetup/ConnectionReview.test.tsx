@@ -86,4 +86,32 @@ describe("connection consent review", () => {
     );
     expect(connectionActionLabel("example.Record.archive")).toBe("archive Record");
   });
+  it("summarizes long permission lists behind a collapsible disclosure", () => {
+    const html = renderToStaticMarkup(
+      <ConnectionReview
+        spec={{ ...spec, connector_type: "quickbooks", write_record_types: [] }}
+        config={{ entities: ["Account", "Invoice"] }}
+        access={{
+          audience: "projects",
+          project_ids: ["p1"],
+          allowed_actions: [
+            "read",
+            "quickbooks.Account.create",
+            "quickbooks.Bill.create",
+            "quickbooks.Customer.create",
+            "quickbooks.Invoice.create",
+          ],
+          background_enabled: true,
+        }}
+        projects={[{ id: "p1", name: "Heartland Leadership & Finance" }]}
+        projectId="p1"
+      />,
+    );
+    expect(html).toContain("Read + 4 write actions");
+    expect(html).toContain("View all");
+    expect(html).toContain("<details");
+    expect(html).toContain("Create Invoice");
+    expect(html).toContain("Unattended pipelines");
+    expect(html).toContain("Allowed");
+  });
 });

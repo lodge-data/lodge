@@ -1,7 +1,10 @@
+import type { ReactNode } from "react";
 import type { ConnectorTypeSpec, SchemaFormValue } from "@/api/types";
 import { defineSourceText } from "@/lib/i18n";
 import { connectionActionLabel } from "./helpers";
 import { RESOURCE_FIELDS, type ConnectionAccess } from "./types";
+
+const INLINE_PERMISSION_LIMIT = 3;
 
 export function ConnectionReview({
   spec,
@@ -30,7 +33,8 @@ export function ConnectionReview({
         return defineSourceText("Everything authorized during sign-in");
       const values = Array.isArray(value) ? value : [value];
       // Names travel with the config as the picker chose them.
-      const stored = (config.resource_labels as Record<string, string> | undefined) ?? {};
+      const stored =
+        (config.resource_labels as Record<string, string> | undefined) ?? {};
       const names = values.map((item) => stored[String(item)]);
       return names.every(Boolean)
         ? names.join(", ")
@@ -41,16 +45,22 @@ export function ConnectionReview({
     return (
       <ReviewFacts
         facts={[
-          [defineSourceText("Project"), projectName],
+          ...(projectName
+            ? ([[defineSourceText("Project"), projectName]] as [
+                string,
+                ReactNode,
+              ][])
+            : []),
           [
             defineSourceText("Who can use it"),
             defineSourceText("Members of this project who can use connections"),
           ],
           [
             defineSourceText("Permissions"),
-            projectConnection.actions
-              .map((action) => connectionActionLabel(action, spec))
-              .join(", "),
+            <PermissionsSummary
+              actions={projectConnection.actions}
+              spec={spec}
+            />,
           ],
           [
             defineSourceText("Unattended pipelines"),
@@ -59,8 +69,10 @@ export function ConnectionReview({
         ]}
       />
     );
-  const facts: [string, string | undefined][] = [
-    [defineSourceText("Project"), projectName],
+  const facts: [string, ReactNode][] = [
+    ...(projectName
+      ? ([[defineSourceText("Project"), projectName]] as [string, ReactNode][])
+      : []),
     [
       defineSourceText("Who can use it"),
       access.audience === "personal"
@@ -74,7 +86,7 @@ export function ConnectionReview({
     ],
     [
       defineSourceText("Permissions"),
-      access.allowed_actions.map((action) => connectionActionLabel(action, spec)).join(", "),
+      <PermissionsSummary actions={access.allowed_actions} spec={spec} />,
     ],
     [
       defineSourceText("Unattended pipelines"),
@@ -85,24 +97,61 @@ export function ConnectionReview({
           : defineSourceText("Not allowed"),
     ],
     ...(resources.length
-      ? [[defineSourceText("Resources"), resources.join("; ")] as [string, string]]
+      ? ([[defineSourceText("Resources"), resources.join("; ")]] as [
+          string,
+          ReactNode,
+        ][])
       : []),
   ];
   return <ReviewFacts facts={facts} />;
 }
 
-function ReviewFacts({ facts }: { facts: [string, string | undefined][] }) {
+function PermissionsSummary({
+  actions,
+  spec,
+}: {
+  actions: string[];
+  spec: ConnectorTypeSpec;
+}) {
+  const labels = actions.map((action) => connectionActionLabel(action, spec));
+  if (labels.length <= INLINE_PERMISSION_LIMIT) {
+    return <>{labels.join(", ")}</>;
+  }
+  const hasRead = actions.includes("read");
+  const writeCount = actions.filter((action) => action !== "read").length;
+  const summary =
+    hasRead && writeCount > 0
+      ? defineSourceText("Read + {count} write actions", { count: writeCount })
+      : defineSourceText("{count} permissions", { count: labels.length });
   return (
-    <dl className="max-h-64 divide-y overflow-y-auto border-y text-sm">
+    <details className="group text-right">
+      <summary className="inline-flex cursor-pointer list-none items-center justify-end gap-2">
+        <span>{summary}</span>
+        <span className="text-xs text-muted-foreground underline underline-offset-2 group-hover:text-foreground">
+          {defineSourceText("View all")}
+        </span>
+      </summary>
+      <ul className="mt-2 grid max-h-36 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto rounded-md border bg-muted/30 px-2.5 py-2 text-left text-xs text-muted-foreground">
+        {labels.map((label) => (
+          <li className="truncate" key={label} title={label}>
+            {label}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function ReviewFacts({ facts }: { facts: [string, ReactNode][] }) {
+  return (
+    <dl className="divide-y border-y text-sm">
       {facts.map(([label, value]) => (
         <div
-          className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 py-2"
+          className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-start gap-3 py-2.5"
           key={label}
         >
-          <dt>{label}</dt>
-          <dd className="whitespace-pre-wrap break-words text-right">
-            {value}
-          </dd>
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="min-w-0 break-words text-right">{value}</dd>
         </div>
       ))}
     </dl>
