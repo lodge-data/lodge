@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 from backend.api.auth import get_current_user
 from backend.api.deps import get_session
-from backend.api.public_apps.publication_read import PublicAppPublicationState, publication_read
+from backend.api.public_apps.publication_read import PublicAppPublicationState, publication_state
 from backend.api.public_apps.publishing import _require_manage, _workspace_or_404
 from backend.core.auth.base import AuthUser
 from backend.core.ops.audit_log import record_event
@@ -80,11 +80,8 @@ def update_publication_badge(
         )
         session.commit()
         row = live_publication(session, workspace.id)
-        return PublicAppPublicationState(
-            publication=publication_read(session, row, user, with_token=True)
-            if row is not None
-            else None,
-            can_manage=True,
+        return publication_state(
+            session, tenant_id=workspace.tenant_id, row=row, user=user, can_manage=True
         )
 
 

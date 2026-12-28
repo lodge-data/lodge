@@ -253,6 +253,48 @@ def domain_conflicts_with_live_subdomain(
     return pub.tenant_id != tenant_id
 
 
+def check_subdomain_available(
+    session: Session,
+    *,
+    workspace: AppWorkspace,
+    slug: str,
+    exclude_publication_id: uuid.UUID | None = None,
+) -> str:
+    """Validate ``slug`` and confirm no other live app or custom domain owns it."""
+    base = public_app_subdomain_base()
+    if base is None:
+        raise InvalidSubdomainError("Hosted app subdomains are not enabled on this deployment")
+    cleaned = validate_subdomain_slug(slug)
+    hostname = f"{cleaned}.{base}"
+    # Global collision check across all tenants (publications + tenant custom domains).
+    with tenant_scope(None):
+        query = select(PublicAppPublication).where(
+            col(PublicAppPublication.subdomain_slug) == cleaned,
+            col(PublicAppPublication.revoked_at).is_(None),
+        )
+        if exclude_publication_id is not None:
+            query = query.where(col(PublicAppPublication.id) != exclude_publication_id)
+        if session.scalar(query) is not None:
+            raise SubdomainCollisionError(f"{hostname} is already taken")
+        existing_domain = session.scalar(
+            select(TenantCustomDomain).where(col(TenantCustomDomain.domain) == hostname)
+        )
+        if existing_domain is not None:
+            if existing_domain.tenant_id != workspace.tenant_id:
+                raise SubdomainCollisionError(f"{hostname} is already in use")
+            root_landing = session.scalar(
+                select(TenantDomainLanding).where(
+                    col(TenantDomainLanding.domain_id) == existing_domain.id,
+                    col(TenantDomainLanding.path) == "/",
+                )
+            )
+            if root_landing is not None and root_landing.app_workspace_id != workspace.id:
+                raise SubdomainCollisionError(
+                    f"{hostname} is already mapped to another page in your organization"
+                )
+    return cleaned
+
+
 def set_publication_subdomain(
     session: Session,
     *,
@@ -266,41 +308,9 @@ def set_publication_subdomain(
 
     cleaned: str | None = None
     if slug is not None and slug.strip() != "":
-        base = public_app_subdomain_base()
-        if base is None:
-            raise InvalidSubdomainError("Hosted app subdomains are not enabled on this deployment")
-        cleaned = validate_subdomain_slug(slug)
-        hostname = f"{cleaned}.{base}"
-        # Global collision check across all tenants (publications + tenant custom domains).
-        with tenant_scope(None):
-            other_pub = session.scalar(
-                select(PublicAppPublication).where(
-                    col(PublicAppPublication.subdomain_slug) == cleaned,
-                    col(PublicAppPublication.revoked_at).is_(None),
-                    col(PublicAppPublication.id) != pub.id,
-                )
-            )
-            if other_pub is not None:
-                raise SubdomainCollisionError(f"{hostname} is already taken")
-            existing_domain = session.scalar(
-                select(TenantCustomDomain).where(col(TenantCustomDomain.domain) == hostname)
-            )
-            if existing_domain is not None:
-                if existing_domain.tenant_id != workspace.tenant_id:
-                    raise SubdomainCollisionError(f"{hostname} is already in use")
-                root_landing = session.scalar(
-                    select(TenantDomainLanding).where(
-                        col(TenantDomainLanding.domain_id) == existing_domain.id,
-                        col(TenantDomainLanding.path) == "/",
-                    )
-                )
-                if (
-                    root_landing is not None
-                    and root_landing.app_workspace_id != workspace.id
-                ):
-                    raise SubdomainCollisionError(
-                        f"{hostname} is already mapped to another page in your organization"
-                    )
+        cleaned = check_subdomain_available(
+            session, workspace=workspace, slug=slug, exclude_publication_id=pub.id
+        )
 
     pub.subdomain_slug = cleaned
     session.add(pub)
@@ -318,6 +328,7 @@ __all__ = [
     "InvalidSubdomainError",
     "RESERVED_SUBDOMAIN_SLUGS",
     "SubdomainCollisionError",
+    "check_subdomain_available",
     "domain_conflicts_with_live_subdomain",
     "live_subdomain_hostnames",
     "public_app_subdomain_base",

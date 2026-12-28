@@ -134,3 +134,51 @@ def test_subdomain_requires_manage_authority_and_renaming_syncs_display_name(
     manifest = visitor.get(f"/api/public-apps/{token}")
     assert manifest.status_code == 200
     assert manifest.json()["name"] == "Fresh Basketball App"
+
+
+def test_initial_publish_exposes_subdomain_base_and_claims_slug_atomically(
+    monkeypatch: pytest.MonkeyPatch,
+    publisher: TestClient,
+    project: Project,
+) -> None:
+    _enable_subdomains(monkeypatch)
+    ws_a = _app_workspace(publisher, project)
+    ws_b = _app_workspace(publisher, project)
+
+    # Before first publish, GET /publication exposes subdomain_base for managers.
+    before = publisher.get(f"/api/app-workspaces/{ws_a['id']}/publication")
+    assert before.status_code == 200, before.text
+    before_body = before.json()
+    assert before_body["publication"] is None
+    assert before_body["subdomain_base"] == "lodge.ac"
+
+    # Initial POST /publication claims the subdomain atomically.
+    pub_a = publisher.post(
+        f"/api/app-workspaces/{ws_a['id']}/publication",
+        json={
+            "revision": ws_a["revision"],
+            "javascript": "export default function App(){return null}",
+            "css": "",
+            "theme": {"mode": "system", "tone": "neutral", "tokens": {}},
+            "subdomain_slug": "Hoops-Analytics",
+        },
+    )
+    assert pub_a.status_code == 200, pub_a.text
+    assert pub_a.json()["publication"]["subdomain_slug"] == "hoops-analytics"
+    assert pub_a.json()["publication"]["subdomain_url"] == "https://hoops-analytics.lodge.ac"
+
+    # Colliding subdomain on initial publish fails with 409 and leaves ws_b unpublished.
+    pub_b = publisher.post(
+        f"/api/app-workspaces/{ws_b['id']}/publication",
+        json={
+            "revision": ws_b["revision"],
+            "javascript": "export default function App(){return null}",
+            "css": "",
+            "theme": {"mode": "system", "tone": "neutral", "tokens": {}},
+            "subdomain_slug": "hoops-analytics",
+        },
+    )
+    assert pub_b.status_code == 409, pub_b.text
+    still_unpublished = publisher.get(f"/api/app-workspaces/{ws_b['id']}/publication")
+    assert still_unpublished.status_code == 200
+    assert still_unpublished.json()["publication"] is None

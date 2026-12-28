@@ -69,6 +69,10 @@ export interface PublicAppPublicationState {
   writeback_review?: WritebackReview | null;
   publication: PublicAppPublication | null;
   can_manage: boolean;
+  /** Base domain for self-serve app subdomains (e.g. ``lodge.ac``), even before first publish. */
+  subdomain_base?: string | null;
+  /** Whether the caller may open organization Custom Domains settings. */
+  can_manage_custom_domains?: boolean;
 }
 
 const publicationPath = (workspaceId: string) =>
@@ -157,6 +161,7 @@ export async function buildAndPublishPublicApp(
   workspaceId: string,
   theme: PublishTheme,
   sourceProjectIds?: string[],
+  subdomainSlug?: string,
 ): Promise<PublicAppPublicationState> {
   const workspace = await fetchAppWorkspace(workspaceId);
   const compiled = await compileAppSource(
@@ -171,6 +176,7 @@ export async function buildAndPublishPublicApp(
       css: compiled.css,
       theme,
       ...(sourceProjectIds ? { source_project_ids: sourceProjectIds } : {}),
+      ...(subdomainSlug ? { subdomain_slug: subdomainSlug } : {}),
     }),
   });
 }

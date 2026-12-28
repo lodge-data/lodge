@@ -13,6 +13,7 @@ import {
   revokePublicApp,
   type PublicAppPublicationState,
 } from "./appPublication";
+import { SUBDOMAIN_PATTERN, slugifySubdomain } from "./publicAppSubdomain";
 import {
   fetchAccess,
   saveAccess,
@@ -23,6 +24,7 @@ import { PublicAppAccessWalkthrough } from "./PublicAppAccessWalkthrough";
 import { PublicAppLinkDialog } from "./PublicAppLinkDialog";
 import { SourceProjectChoices, SourceProjectsReview } from "./PublicAppSources";
 import { VisitorsCanSee } from "./PublicAppVisitorsSummary";
+import { CustomDomainsLink, SubdomainInput } from "./PublishedAppAddress";
 import { reviewNeedsAttention } from "./writeback-review/model";
 import { WritebackReviewButton } from "./writeback-review/WritebackReviewButton";
 
@@ -57,8 +59,9 @@ export function AppPublishControl({
   const [changingAccess, setChangingAccess] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Source projects chosen while publishing for the first time.
+  // Source projects and optional subdomain chosen while publishing for the first time.
   const [firstSources, setFirstSources] = useState<string[]>([]);
+  const [firstSlug, setFirstSlug] = useState("");
   const look = usePublishedAppLook(state?.publication, colorScheme);
   const { reset: resetLook, theme: lookTheme } = look;
   const accessPath = workspaceAccessPath(workspaceId);
@@ -83,6 +86,12 @@ export function AppPublishControl({
       });
     return () => controller.abort();
   }, [accessPath, currentRevision, resetLook, workspaceId]);
+
+  useEffect(() => {
+    if (open && !state?.publication) {
+      setFirstSlug(slugifySubdomain(appName));
+    }
+  }, [appName, open, state?.publication]);
 
   useEffect(() => {
     if (!open) return;
@@ -114,13 +123,16 @@ export function AppPublishControl({
   }, [open, workspaceId, i18nT]);
 
   const publish = useCallback(
-    async (sourceProjectIds?: string[]) => {
+    async (sourceProjectIds?: string[], subdomainSlug?: string) => {
       setState(
-        await buildAndPublishPublicApp(
-          workspaceId,
-          lookTheme(),
-          sourceProjectIds,
-        ),
+        await (subdomainSlug
+          ? buildAndPublishPublicApp(
+              workspaceId,
+              lookTheme(),
+              sourceProjectIds,
+              subdomainSlug,
+            )
+          : buildAndPublishPublicApp(workspaceId, lookTheme(), sourceProjectIds)),
       );
       resetLook();
     },
@@ -266,6 +278,7 @@ export function AppPublishControl({
           currentRevision={currentRevision}
           colorScheme={colorScheme}
           publication={publication}
+          canManageCustomDomains={Boolean(state.can_manage_custom_domains)}
           access={access}
           look={look}
           writeback={writeback}
@@ -315,6 +328,59 @@ export function AppPublishControl({
                     />
                   ),
                 },
+                ...(state.subdomain_base
+                  ? [
+                      {
+                        label: i18nT("Web address"),
+                        render: () => {
+                          const base = state.subdomain_base!;
+                          const normalized = firstSlug.trim().toLowerCase();
+                          return (
+                            <div className="space-y-3">
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <label
+                                    htmlFor={`first-pub-subdomain-${workspaceId}`}
+                                    className="text-label font-medium text-foreground"
+                                  >
+                                    {i18nT("Subdomain")}
+                                  </label>
+                                  {state.can_manage_custom_domains ? (
+                                    <CustomDomainsLink />
+                                  ) : null}
+                                </div>
+                                <SubdomainInput
+                                  id={`first-pub-subdomain-${workspaceId}`}
+                                  value={firstSlug}
+                                  base={base}
+                                  placeholder={slugifySubdomain(appName) || "my-app"}
+                                  onChange={setFirstSlug}
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                  {normalized
+                                    ? i18nT("Will be live at https://{value0}.{value1}", {
+                                        value0: normalized,
+                                        value1: base,
+                                      })
+                                    : i18nT(
+                                        "Leave blank to publish with a private Lodge link.",
+                                      )}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        },
+                        problem: () => {
+                          const normalized = firstSlug.trim().toLowerCase();
+                          return normalized && !SUBDOMAIN_PATTERN.test(normalized)
+                            ? defineSourceText(
+                                "Use 2–63 lowercase letters, digits, or hyphens (cannot start or end with a hyphen).",
+                              )
+                            : null;
+                        },
+                      },
+                    ]
+                  : []),
               ]
         }
         review={
@@ -334,6 +400,11 @@ export function AppPublishControl({
                   { value0: currentRevision, value1: appName },
                 )}
               </p>
+              {state.subdomain_base && firstSlug.trim() ? (
+                <p className="font-mono text-xs text-foreground">
+                  https://{firstSlug.trim().toLowerCase()}.{state.subdomain_base}
+                </p>
+              ) : null}
               <p className="text-xs text-muted-foreground">
                 {i18nT("Later saves are not public until you republish.")}
               </p>
@@ -353,7 +424,13 @@ export function AppPublishControl({
           // Access first, so a new publication is never served more widely
           // than chosen, even for a moment.
           setAccess(await saveAccess(accessPath, update));
-          if (!publication) await publish(firstSources);
+          if (!publication) {
+            const normalized = state.subdomain_base
+              ? firstSlug.trim().toLowerCase() || undefined
+              : undefined;
+            if (normalized) await publish(firstSources, normalized);
+            else await publish(firstSources);
+          }
           // Opening an organization app to anyone retires its link: show the
           // link the server serves now, never the one that stopped working.
           else setState(await fetchPublicAppPublication(workspaceId));

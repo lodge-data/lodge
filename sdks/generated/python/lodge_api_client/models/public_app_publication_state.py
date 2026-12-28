@@ -22,12 +22,18 @@ class PublicAppPublicationState:
     Attributes:
         can_manage (bool):
         publication (None | PublicAppPublicationRead):
+        can_manage_custom_domains (bool | Unset): Whether the caller may open organization Custom Domains settings.
+            Default: False.
+        subdomain_base (None | str | Unset): Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if
+            disabled.
         writeback_review (None | Unset | WritebackReview):
         writeback_warnings (list[str] | Unset):
     """
 
     can_manage: bool
     publication: None | PublicAppPublicationRead
+    can_manage_custom_domains: bool | Unset = False
+    subdomain_base: None | str | Unset = UNSET
     writeback_review: None | Unset | WritebackReview = UNSET
     writeback_warnings: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -43,6 +49,14 @@ class PublicAppPublicationState:
             publication = self.publication.to_dict()
         else:
             publication = self.publication
+
+        can_manage_custom_domains = self.can_manage_custom_domains
+
+        subdomain_base: None | str | Unset
+        if isinstance(self.subdomain_base, Unset):
+            subdomain_base = UNSET
+        else:
+            subdomain_base = self.subdomain_base
 
         writeback_review: dict[str, Any] | None | Unset
         if isinstance(self.writeback_review, Unset):
@@ -64,6 +78,10 @@ class PublicAppPublicationState:
                 "publication": publication,
             }
         )
+        if can_manage_custom_domains is not UNSET:
+            field_dict["can_manage_custom_domains"] = can_manage_custom_domains
+        if subdomain_base is not UNSET:
+            field_dict["subdomain_base"] = subdomain_base
         if writeback_review is not UNSET:
             field_dict["writeback_review"] = writeback_review
         if writeback_warnings is not UNSET:
@@ -94,6 +112,17 @@ class PublicAppPublicationState:
 
         publication = _parse_publication(d.pop("publication"))
 
+        can_manage_custom_domains = d.pop("can_manage_custom_domains", UNSET)
+
+        def _parse_subdomain_base(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        subdomain_base = _parse_subdomain_base(d.pop("subdomain_base", UNSET))
+
         def _parse_writeback_review(data: object) -> None | Unset | WritebackReview:
             if data is None:
                 return data
@@ -116,6 +145,8 @@ class PublicAppPublicationState:
         public_app_publication_state = cls(
             can_manage=can_manage,
             publication=publication,
+            can_manage_custom_domains=can_manage_custom_domains,
+            subdomain_base=subdomain_base,
             writeback_review=writeback_review,
             writeback_warnings=writeback_warnings,
         )

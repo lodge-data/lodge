@@ -24894,7 +24894,7 @@
   },
   "backend/api/public_apps/publishing.py:get_publication:get:/{workspace_id}/publication": {
     "function": "get_publication",
-    "line": 260,
+    "line": 206,
     "method": "get",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -24918,7 +24918,7 @@
   },
   "backend/api/public_apps/publishing.py:publish_publication:post:/{workspace_id}/publication": {
     "function": "publish_publication",
-    "line": 294,
+    "line": 241,
     "method": "post",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -24954,7 +24954,7 @@
   },
   "backend/api/public_apps/publishing.py:revoke_public_app:delete:/{workspace_id}/publication": {
     "function": "revoke_public_app",
-    "line": 486,
+    "line": 439,
     "method": "delete",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -24990,7 +24990,7 @@
   },
   "backend/api/public_apps/publishing.py:update_publication_sources:put:/{workspace_id}/publication/sources": {
     "function": "update_publication_sources",
-    "line": 405,
+    "line": 359,
     "method": "put",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication/sources",
@@ -25026,7 +25026,7 @@
   },
   "backend/api/public_apps/publishing.py:update_publication_evidence_documents:put:/{workspace_id}/publication/evidence-documents": {
     "function": "update_publication_evidence_documents",
-    "line": 445,
+    "line": 398,
     "method": "put",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication/evidence-documents",
@@ -32942,7 +32942,7 @@
   },
   "backend/api/public_apps/publication_subdomain.py:update_publication_subdomain:put:/{workspace_id}/publication/subdomain": {
     "function": "update_publication_subdomain",
-    "line": 44,
+    "line": 109,
     "method": "put",
     "module": "backend/api/public_apps/publication_subdomain.py",
     "path": "/{workspace_id}/publication/subdomain",

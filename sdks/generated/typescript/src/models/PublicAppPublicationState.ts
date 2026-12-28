@@ -41,11 +41,23 @@ export interface PublicAppPublicationState {
      */
     canManage: boolean;
     /**
+     * Whether the caller may open organization Custom Domains settings.
+     * @type {boolean}
+     * @memberof PublicAppPublicationState
+     */
+    canManageCustomDomains?: boolean;
+    /**
      *
      * @type {PublicAppPublicationRead}
      * @memberof PublicAppPublicationState
      */
     publication: PublicAppPublicationRead | null;
+    /**
+     *
+     * @type {string}
+     * @memberof PublicAppPublicationState
+     */
+    subdomainBase?: string | null;
     /**
      *
      * @type {WritebackReview}
@@ -80,7 +92,9 @@ export function PublicAppPublicationStateFromJSONTyped(json: any, ignoreDiscrimi
     return {
 
         'canManage': json['can_manage'],
+        'canManageCustomDomains': json['can_manage_custom_domains'] == null ? undefined : json['can_manage_custom_domains'],
         'publication': PublicAppPublicationReadFromJSON(json['publication']),
+        'subdomainBase': json['subdomain_base'] == null ? undefined : json['subdomain_base'],
         'writebackReview': json['writeback_review'] == null ? undefined : WritebackReviewFromJSON(json['writeback_review']),
         'writebackWarnings': json['writeback_warnings'] == null ? undefined : json['writeback_warnings'],
     };
@@ -98,7 +112,9 @@ export function PublicAppPublicationStateToJSONTyped(value?: PublicAppPublicatio
     return {
 
         'can_manage': value['canManage'],
+        'can_manage_custom_domains': value['canManageCustomDomains'],
         'publication': PublicAppPublicationReadToJSON(value['publication']),
+        'subdomain_base': value['subdomainBase'],
         'writeback_review': WritebackReviewToJSON(value['writebackReview']),
         'writeback_warnings': value['writebackWarnings'],
     };

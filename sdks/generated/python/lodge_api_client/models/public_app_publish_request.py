@@ -41,6 +41,7 @@ class PublicAppPublishRequest:
         source_project_ids (list[UUID] | None | Unset): The other projects the app reads, as the complete list. Omitted,
             they are left as they are. Each must be a project the publisher reads and stays pending until its owners approve
             it.
+        subdomain_slug (None | str | Unset): Optional self-serve subdomain label to claim atomically when publishing.
     """
 
     javascript: str
@@ -49,6 +50,7 @@ class PublicAppPublishRequest:
     css: str | Unset = ""
     evidence_document_ids: list[UUID] | None | Unset = UNSET
     source_project_ids: list[UUID] | None | Unset = UNSET
+    subdomain_slug: None | str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         javascript = self.javascript
@@ -83,6 +85,12 @@ class PublicAppPublishRequest:
         else:
             source_project_ids = self.source_project_ids
 
+        subdomain_slug: None | str | Unset
+        if isinstance(self.subdomain_slug, Unset):
+            subdomain_slug = UNSET
+        else:
+            subdomain_slug = self.subdomain_slug
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -98,6 +106,8 @@ class PublicAppPublishRequest:
             field_dict["evidence_document_ids"] = evidence_document_ids
         if source_project_ids is not UNSET:
             field_dict["source_project_ids"] = source_project_ids
+        if subdomain_slug is not UNSET:
+            field_dict["subdomain_slug"] = subdomain_slug
 
         return field_dict
 
@@ -158,6 +168,15 @@ class PublicAppPublishRequest:
 
         source_project_ids = _parse_source_project_ids(d.pop("source_project_ids", UNSET))
 
+        def _parse_subdomain_slug(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        subdomain_slug = _parse_subdomain_slug(d.pop("subdomain_slug", UNSET))
+
         public_app_publish_request = cls(
             javascript=javascript,
             revision=revision,
@@ -165,6 +184,7 @@ class PublicAppPublishRequest:
             css=css,
             evidence_document_ids=evidence_document_ids,
             source_project_ids=source_project_ids,
+            subdomain_slug=subdomain_slug,
         )
 
         return public_app_publish_request

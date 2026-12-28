@@ -198,4 +198,36 @@ describe("PublishedAppAddress", () => {
     expect(updatePublicAppSubdomain).toHaveBeenCalledWith("ws-1", null);
     expect(onSaved).toHaveBeenCalledTimes(1);
   });
+
+  it("suggests a slug from the app name and links to custom domains for admins", async () => {
+    await act(async () => {
+      root.render(
+        <PublishedAppAddress
+          workspaceId="ws-1"
+          appName="Basketball Tempo Study"
+          publication={basePublication}
+          canManageCustomDomains={true}
+          disabled={false}
+          onSaved={vi.fn()}
+        />,
+      );
+    });
+
+    const customLink = container.querySelector<HTMLAnchorElement>(
+      'a[href="/admin/custom-domains"]',
+    );
+    expect(customLink?.textContent).toContain("Use your own domain");
+
+    const suggestionBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "basketball-tempo-study.lodge.ac",
+    );
+    expect(suggestionBtn).toBeDefined();
+
+    await act(async () => {
+      suggestionBtn!.click();
+    });
+
+    const inputs = container.querySelectorAll("input");
+    expect(inputs[1].value).toBe("basketball-tempo-study");
+  });
 });

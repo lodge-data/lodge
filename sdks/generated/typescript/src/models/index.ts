@@ -609,6 +609,7 @@ export * from './Status';
 export * from './StopCondition';
 export * from './StoredObservation';
 export * from './StreamSpec';
+export * from './SubdomainSlug';
 export * from './Summaries';
 export * from './SummariesAnyOfInner';
 export * from './SummariesComplete';

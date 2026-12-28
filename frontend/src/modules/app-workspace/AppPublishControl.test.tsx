@@ -606,3 +606,71 @@ it("organizes the public link dialog into tabs and defers loading Sources and Ev
     document.querySelector('[data-testid="evidence-panel"]'),
   ).not.toBeNull();
 });
+
+it("offers an auto-suggested subdomain step during first publish and submits it atomically", async () => {
+  publication.fetchPublicAppPublication.mockResolvedValue({
+    can_manage: true,
+    publication: null,
+    subdomain_base: "lodge.ac",
+    can_manage_custom_domains: true,
+  });
+  access.saveAccess.mockResolvedValue({ mode: "organization", sign_in: null });
+  publication.buildAndPublishPublicApp.mockResolvedValue({
+    can_manage: true,
+    publication: {
+      ...livePublication,
+      subdomain_slug: "basketball-tempo-study",
+      subdomain_url: "https://basketball-tempo-study.lodge.ac",
+      subdomain_base: "lodge.ac",
+    },
+    subdomain_base: "lodge.ac",
+    can_manage_custom_domains: true,
+  });
+
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  node = document.createElement("div");
+  document.body.append(node);
+  root = createRoot(node);
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <AppPublishControl
+          workspaceId="app"
+          projectId="project"
+          appName="Basketball Tempo Study"
+          currentRevision={1}
+          colorScheme="light"
+        />
+      </MemoryRouter>,
+    ),
+  );
+  // Open the publish walkthrough to seed the suggested slug.
+  await act(async () => {
+    node.querySelector<HTMLButtonElement>('button[aria-label="Publish"]')?.click();
+  });
+
+  const webStep = walkthrough.trailingSteps?.find(
+    (s) => s.label === "Web address",
+  );
+  expect(webStep).toBeDefined();
+  const markup = renderToStaticMarkup(<>{webStep!.render("organization")}</>);
+  expect(markup).toContain("basketball-tempo-study");
+  expect(markup).toContain(".lodge.ac");
+  expect(markup).toContain("/admin/custom-domains");
+  expect(webStep!.problem?.()).toBeNull();
+
+  await act(async () => {
+    await walkthrough.onSubmit({ mode: "organization" });
+  });
+  expect(publication.buildAndPublishPublicApp).toHaveBeenCalledWith(
+    "app",
+    {
+      mode: "system",
+      tone: "neutral",
+      tokens: {},
+      default_appearance: "system",
+    },
+    [],
+    "basketball-tempo-study",
+  );
+});

@@ -20,6 +20,13 @@ import {
     EvidenceDocumentIdsToJSON,
     EvidenceDocumentIdsToJSONTyped,
 } from './EvidenceDocumentIds';
+import type { SubdomainSlug } from './SubdomainSlug';
+import {
+    SubdomainSlugFromJSON,
+    SubdomainSlugFromJSONTyped,
+    SubdomainSlugToJSON,
+    SubdomainSlugToJSONTyped,
+} from './SubdomainSlug';
 import type { SourceProjectIds } from './SourceProjectIds';
 import {
     SourceProjectIdsFromJSON,
@@ -66,6 +73,12 @@ export interface PublicAppPublishRequest {
      */
     sourceProjectIds?: SourceProjectIds;
     /**
+     *
+     * @type {SubdomainSlug}
+     * @memberof PublicAppPublishRequest
+     */
+    subdomainSlug?: SubdomainSlug;
+    /**
      * How the published app is themed: {mode, tone, tokens, default_appearance, logo}. mode 'system' (the default for new publications) uses Lodge's own palette and lets each viewer switch between light and dark; it carries no tokens. Its default_appearance decides what a viewer who has not switched sees, on the app and its sign-in page: 'system' (the default) follows their device, 'light' or 'dark' opens in that mode. A viewer's own switch always wins. mode 'light' or 'dark' pins the app to that mode with no switch, and tokens (CSS custom properties such as --primary) then override Lodge's palette, for example with the tenant's brand colors; a pinned theme's default_appearance must be 'system'. tone is 'neutral' or 'warm'. logo is the app's brand logo, shown above its name on the sign-in page: SVG markup or a base64 data: URL of a PNG, JPEG, WebP or SVG image, at most 64 KB. SVG is cleaned of scripts, styles and external references and may not draw more than a bounded number of shapes, images are re-encoded without their metadata, and outside URLs are refused. The logo is shown only on the sign-in page, not in the app's manifest. The theme is complete on each publish: omit logo to publish without one.
      * @type {{ [key: string]: any; }}
      * @memberof PublicAppPublishRequest
@@ -99,6 +112,7 @@ export function PublicAppPublishRequestFromJSONTyped(json: any, ignoreDiscrimina
         'javascript': json['javascript'],
         'revision': json['revision'],
         'sourceProjectIds': json['source_project_ids'] == null ? undefined : SourceProjectIdsFromJSON(json['source_project_ids']),
+        'subdomainSlug': json['subdomain_slug'] == null ? undefined : SubdomainSlugFromJSON(json['subdomain_slug']),
         'theme': json['theme'],
     };
 }
@@ -120,6 +134,7 @@ export function PublicAppPublishRequestToJSONTyped(value?: PublicAppPublishReque
         'javascript': value['javascript'],
         'revision': value['revision'],
         'source_project_ids': SourceProjectIdsToJSON(value['sourceProjectIds']),
+        'subdomain_slug': SubdomainSlugToJSON(value['subdomainSlug']),
         'theme': value['theme'],
     };
 }

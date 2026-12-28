@@ -592,8 +592,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "a00fcf53d33bf075e5e369ffb6f16a9d067f28d92862136e5652744050176edd",
-        "reason": "The host repeats a read, or a creation with an idempotency key, only when its connection is cut or it gets a 502. Refusals, 429 and 503 reach the app as before. The SDK change only prints warnings returned by /api/transforms. The publishing guidance still holds."
+        "sha256": "6696e1fdebc6f398e38a088e7dc5223d7bd28a0b9bd75582ef26623d10ff78cd",
+        "reason": "Reviewed Agent publishing guidance in docs/api/public-apps.md: optional subdomain_slug on POST /publication and subdomain_base/can_manage_custom_domains on publication state do not change required writeback, audience, or badge steps."
       }
     },
     "branches": {

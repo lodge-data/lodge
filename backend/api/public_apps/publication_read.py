@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
+from backend.api.auth.tenant_capabilities import has_tenant_capability
 from backend.api.public_apps.publication_evidence import (
     PublicAppEvidenceDocumentRead,
     evidence_reads,
@@ -108,6 +109,19 @@ class PublicAppPublicationState(BaseModel):
     publication: Optional[PublicAppPublicationRead]
     #: Whether the caller may publish, republish and revoke this app.
     can_manage: bool
+    #: Base domain for self-serve app subdomains (e.g. 'lodge.ac'), for managers even
+    #: before the first publish so the initial publish flow can offer a subdomain picker.
+    subdomain_base: Optional[str] = Field(
+        default=None,
+        description=(
+            "Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if disabled."
+        ),
+    )
+    #: Whether the caller can open organization Custom Domains settings.
+    can_manage_custom_domains: bool = Field(
+        default=False,
+        description="Whether the caller may open organization Custom Domains settings.",
+    )
 
 
 def publication_read(
@@ -135,4 +149,37 @@ def publication_read(
     )
 
 
-__all__ = ["PublicAppPublicationRead", "PublicAppPublicationState", "publication_read"]
+def publication_state(
+    session: Any,
+    *,
+    tenant_id: Optional[uuid.UUID],
+    row: Optional[PublicAppPublication],
+    user: AuthUser,
+    can_manage: bool,
+    writeback_warnings: Optional[list[str]] = None,
+    writeback_review: Optional[WritebackReview] = None,
+) -> PublicAppPublicationState:
+    return PublicAppPublicationState(
+        publication=publication_read(session, row, user, with_token=can_manage)
+        if row is not None
+        else None,
+        can_manage=can_manage,
+        subdomain_base=public_app_subdomain_base() if can_manage else None,
+        can_manage_custom_domains=bool(
+            can_manage
+            and (
+                user.is_admin
+                or has_tenant_capability(user, "tenant.settings.read", tenant_id=tenant_id)
+            )
+        ),
+        writeback_warnings=writeback_warnings or [],
+        writeback_review=writeback_review,
+    )
+
+
+__all__ = [
+    "PublicAppPublicationRead",
+    "PublicAppPublicationState",
+    "publication_read",
+    "publication_state",
+]

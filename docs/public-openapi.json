@@ -1871,6 +1871,12 @@
             "title": "Can Manage",
             "type": "boolean"
           },
+          "can_manage_custom_domains": {
+            "default": false,
+            "description": "Whether the caller may open organization Custom Domains settings.",
+            "title": "Can Manage Custom Domains",
+            "type": "boolean"
+          },
           "publication": {
             "anyOf": [
               {
@@ -1880,6 +1886,18 @@
                 "type": "null"
               }
             ]
+          },
+          "subdomain_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if disabled.",
+            "title": "Subdomain Base"
           },
           "url": {
             "anyOf": [
@@ -25877,6 +25895,12 @@
             "title": "Can Manage",
             "type": "boolean"
           },
+          "can_manage_custom_domains": {
+            "default": false,
+            "description": "Whether the caller may open organization Custom Domains settings.",
+            "title": "Can Manage Custom Domains",
+            "type": "boolean"
+          },
           "publication": {
             "anyOf": [
               {
@@ -25886,6 +25910,18 @@
                 "type": "null"
               }
             ]
+          },
+          "subdomain_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if disabled.",
+            "title": "Subdomain Base"
           },
           "writeback_review": {
             "anyOf": [
@@ -25966,6 +26002,19 @@
             ],
             "description": "The other projects the app reads, as the complete list. Omitted, they are left as they are. Each must be a project the publisher reads and stays pending until its owners approve it.",
             "title": "Source Project Ids"
+          },
+          "subdomain_slug": {
+            "anyOf": [
+              {
+                "maxLength": 63,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional self-serve subdomain label to claim atomically when publishing.",
+            "title": "Subdomain Slug"
           },
           "theme": {
             "additionalProperties": true,

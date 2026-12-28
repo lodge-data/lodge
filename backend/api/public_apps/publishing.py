@@ -7,7 +7,6 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
-from sqlmodel import Session
 
 from backend.api.auth import get_current_user
 from backend.api.auth.tenant_capabilities import (
@@ -22,7 +21,10 @@ from backend.api.deps import (
     verify_project_capability,
     verify_project_export_controls,
 )
-from backend.api.public_apps.access_settings import PublicAppAccessUpdate, apply_access_update
+from backend.api.public_apps.publication_audit import (
+    audit_publication_event,
+    record_default_audience,
+)
 from backend.api.public_apps.publication_eligibility import require_anonymous_source
 from backend.api.public_apps.publication_evidence import (
     PublicAppEvidenceDocumentsUpdate,
@@ -30,19 +32,21 @@ from backend.api.public_apps.publication_evidence import (
 )
 from backend.api.public_apps.publication_read import (
     PublicAppPublicationState,
-    publication_read,
+    publication_state,
 )
 from backend.api.public_apps.publication_sources import (
     PublicAppSourcesUpdate,
     apply_sources,
 )
+from backend.api.public_apps.publication_subdomain import (
+    apply_publication_subdomain,
+    precheck_publish_subdomain,
+)
 from backend.core.auth.base import AuthUser
 from backend.core.authz.resolver import has_capability
 from backend.core.ontology.branch_scope import current_project_branch_id, visible_scoped_row_or_none
 from backend.core.ontology.branch_visibility import is_main_owned
-from backend.core.ops.audit_log import record_event
 from backend.models.workspaces.app import AppWorkspace
-from backend.models.workspaces.app_publications import PublicAppPublication
 from backend.modules.analytics import events as analytics_events
 from backend.modules.app_workspaces.locking import lock_visible_app_workspace
 from backend.modules.app_workspaces.writeback import warnings_of, workspace_review
@@ -55,9 +59,7 @@ from backend.modules.public_apps import (
     MAX_BUNDLE_BYTES,
     InvalidPublicAppContent,
     PublicationConflict,
-    audit_prefix,
     live_publication,
-    publication_link_token,
     publish_app,
     published_app_id,
     revoke_publication,
@@ -65,7 +67,6 @@ from backend.modules.public_apps import (
 )
 from backend.modules.public_apps.access import (
     ACCESS_LINK,
-    ACCESS_ORGANIZATION,
     AccessOwner,
     access_policy,
 )
@@ -112,6 +113,11 @@ class PublicAppPublishRequest(PublicAppPublishSelection):
     javascript: str = Field(min_length=1, max_length=MAX_BUNDLE_BYTES)
     css: str = Field(default="", max_length=MAX_BUNDLE_BYTES)
     theme: dict[str, Any] = Field(description=THEME_FIELD_DESCRIPTION)
+    subdomain_slug: Optional[str] = Field(
+        default=None,
+        max_length=63,
+        description="Optional self-serve subdomain label to claim atomically when publishing.",
+    )
 
 
 def _workspace_or_404(session: Any, workspace_id: uuid.UUID) -> AppWorkspace:
@@ -196,66 +202,6 @@ def _require_manage(
     return parse_actor(user)
 
 
-def _record_default_audience(
-    session: Session,
-    request: Request,
-    *,
-    user: AuthUser,
-    actor_id: uuid.UUID,
-    owner: AccessOwner,
-    row: PublicAppPublication,
-) -> None:
-    """Store the organization default as the app's explicit, audited policy.
-
-    Reading no policy as organization-only is new: code from before it, still
-    serving during a rolling deploy or back after a rollback, reads no policy
-    as anyone with the link. A published app therefore always has a row.
-    """
-
-    apply_access_update(
-        session,
-        request,
-        user=user,
-        actor_id=actor_id,
-        owner=owner,
-        body=PublicAppAccessUpdate(mode=ACCESS_ORGANIZATION),
-        target_type=AssetKind.APP_WORKSPACE.value,
-        target_id=str(row.app_workspace_id),
-        audit_details={"publication_id": str(row.id), "chosen_by": "publish_default"},
-    )
-
-
-def _audit(
-    session: Any,
-    request: Request,
-    *,
-    user: AuthUser,
-    event_type: str,
-    row: PublicAppPublication,
-    details: dict[str, Any] | None = None,
-) -> None:
-    token = publication_link_token(row)
-    record_event(
-        session=session,
-        event_type=event_type,
-        actor=user,
-        target_type=AssetKind.APP_WORKSPACE.value,
-        target_id=str(row.app_workspace_id),
-        ip_address=request.client.host if request.client else None,
-        user_agent=request.headers.get("user-agent"),
-        details={
-            **({"api_key_id": str(user.api_key_id)} if user.api_key_id else {}),
-            "publication_id": str(row.id),
-            "project_id": str(row.project_id),
-            "revision": row.revision,
-            "bundle_sha256": row.bundle_sha256,
-            "token_prefix": audit_prefix(token) if token else None,
-            **(details or {}),
-        },
-        required=True,
-    )
-
-
 @router.get("/{workspace_id}/publication", response_model=PublicAppPublicationState)
 def get_publication(
     workspace_id: uuid.UUID,
@@ -280,10 +226,11 @@ def get_publication(
         # branch of, so the preview reads that app's approved sources.
         row = live_publication(session, published_app_id(session, workspace))
         review = workspace_review(session, workspace, user) if can_manage else None
-        return PublicAppPublicationState(
-            publication=publication_read(session, row, user, with_token=can_manage)
-            if row is not None
-            else None,
+        return publication_state(
+            session,
+            tenant_id=workspace.tenant_id,
+            row=row,
+            user=user,
             can_manage=can_manage,
             writeback_warnings=warnings_of(review),
             writeback_review=review,
@@ -335,6 +282,8 @@ def publish_publication(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="This project's data may not be released publicly.",
             ) from exc
+        if body.subdomain_slug is not None and body.subdomain_slug.strip():
+            precheck_publish_subdomain(session, workspace=workspace, slug=body.subdomain_slug)
         try:
             content = validate_content(javascript=body.javascript, css=body.css, theme=body.theme)
             row, created = publish_app(
@@ -349,7 +298,7 @@ def publish_publication(
         except PublicationConflict as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         if access is None:
-            _record_default_audience(
+            record_default_audience(
                 session, request, user=user, actor_id=actor_id, owner=owner, row=row
             )
         if body.source_project_ids is not None:
@@ -373,7 +322,11 @@ def publish_publication(
                 target_id=str(row.app_workspace_id),
                 requested=body.evidence_document_ids,
             )
-        _audit(
+        if body.subdomain_slug is not None and body.subdomain_slug.strip():
+            row = apply_publication_subdomain(
+                session, request, user=user, workspace=workspace, slug=body.subdomain_slug
+            )
+        audit_publication_event(
             session,
             request,
             user=user,
@@ -390,11 +343,12 @@ def publish_publication(
         review = workspace_review(session, workspace, user)
         session.commit()
         session.refresh(row)
-        # The new revision is a new cache identity: compute its viewers' recent
-        # reads now, so the first load after publishing is served from the cache.
         enqueue_warm(row.id)
-        return PublicAppPublicationState(
-            publication=publication_read(session, row, user, with_token=True),
+        return publication_state(
+            session,
+            tenant_id=workspace.tenant_id,
+            row=row,
+            user=user,
             can_manage=True,
             writeback_warnings=warnings_of(review),
             writeback_review=review,
@@ -431,10 +385,9 @@ def update_publication_sources(
         )
         session.commit()
         session.refresh(row)
-        # The approved sources are part of each cached read's identity.
         enqueue_warm(row.id)
-        return PublicAppPublicationState(
-            publication=publication_read(session, row, user, with_token=True), can_manage=True
+        return publication_state(
+            session, tenant_id=workspace.tenant_id, row=row, user=user, can_manage=True
         )
 
 
@@ -473,8 +426,8 @@ def update_publication_evidence_documents(
         )
         session.commit()
         session.refresh(row)
-        return PublicAppPublicationState(
-            publication=publication_read(session, row, user, with_token=True), can_manage=True
+        return publication_state(
+            session, tenant_id=workspace.tenant_id, row=row, user=user, can_manage=True
         )
 
 
@@ -496,7 +449,9 @@ def revoke_public_app(
         row = revoke_publication(session, app_workspace_id=workspace.id, actor_id=actor_id)
         if row is None:
             raise HTTPException(status_code=404, detail="The app is not published")
-        _audit(session, request, user=user, event_type="public_app.revoked", row=row)
+        audit_publication_event(
+            session, request, user=user, event_type="public_app.revoked", row=row
+        )
         session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

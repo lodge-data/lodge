@@ -51,6 +51,7 @@ export function PublicAppLinkDialog({
   currentRevision,
   colorScheme,
   publication,
+  canManageCustomDomains,
   access,
   look,
   writeback,
@@ -71,6 +72,7 @@ export function PublicAppLinkDialog({
   currentRevision: number;
   colorScheme: "light" | "dark";
   publication: PublicAppPublication;
+  canManageCustomDomains?: boolean;
   access: AccessRead | null;
   look: Look;
   writeback: ReactNode;
@@ -348,6 +350,7 @@ export function PublicAppLinkDialog({
                 workspaceId={workspaceId}
                 appName={appName}
                 publication={publication}
+                canManageCustomDomains={canManageCustomDomains}
                 disabled={busy}
                 onSaved={onUpdatePublication}
                 onRenamed={onRenamed}
