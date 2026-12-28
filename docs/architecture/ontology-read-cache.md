@@ -353,9 +353,10 @@ viewer, with organization and roles), and the normalized request parameters.
 its link (revoked, unbound or unreleasable publications fail first), admits the
 viewer and enters the publication's read scope before it looks up an entry. Only
 the computation is skipped. Viewing as another person, FERPA-protected projects,
-projects with IRB or export-control metadata (each read checks a protocol or
-records a disclosure), and projects with cross-project links are computed every
-time.
+and projects with IRB or export-control metadata (each read checks a protocol or
+records a disclosure) are computed every time. So is a project linked, directly or
+through other projects, to one of those, and one of more than 32 projects linked
+together.
 
 **When an entry is valid.** Migration 0907 adds a per-project, per-input journal,
 `lodge_private.read_input_changes`. The policy clock's statement triggers
@@ -367,6 +368,9 @@ sources. `lodge_public_app_read_fence(project, inputs)` digests the project's
 active graph revision with the `(max(id), count)` of each input's rows. Any
 committed write to any input, including a grant, revoke, rule, hold or membership
 change, moves the fence, so the old entry is unreachable from the next request on.
+A project with cross-project links takes its fence over every project those links
+reach, in either direction (`lodge_private.linked_projects`, migration 0983),
+because their records and access decide what its reads return.
 Changes no cached read can observe are not journaled, and changes only some reads
 observe are journaled as a facet (`lodge_private.read_input_observation`,
 migrations 0909 and 0911). A tabular projection run re-projects identical content
@@ -402,7 +406,13 @@ returns 304. Every response of the three reads names its outcome in
 `Server-Timing: pubread;desc="hit"` (or `miss`, `uncacheable`), visible per request
 in the browser's network panel and in `performance.getEntriesByType("resource")`.
 Prometheus counts `lodge_public_app_read_cache_total{read,outcome}` with the same
-outcomes.
+outcomes. `LodgeAppReadsNotCached` alerts when over a quarter of an hour's reads are
+`uncacheable`.
+
+**Opening a record.** `getEntity` in an app is computed each time and writes nothing:
+a saved profile would move the fence and empty every viewer's cache. No read calls a
+model. A read outside an app saves the rebuilt profile and queues
+`refresh_record_profile_summary`, which writes the model's summary once per change.
 
 **Warming.** Each served read records its spec (viewer, project, parameters) per
 publication in Redis (`viewer_read_specs.py`). Publishing a revision and changing a

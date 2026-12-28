@@ -19,9 +19,7 @@ _BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 # a timer, event listener, or conditional branch).
 _USE_EFFECT_CALL = re.compile(r"\buseEffect\s*\(")
 _REFRESH_DATA_CALL = re.compile(r"\brefreshData\s*\(")
-_DEFERRED_REFRESH_CONTEXT = re.compile(
-    r"\b(?:setInterval|setTimeout|addEventListener|if\s*\()"
-)
+_DEFERRED_REFRESH_CONTEXT = re.compile(r"\b(?:setInterval|setTimeout|addEventListener|if\s*\()")
 
 # `listEntities({ ... })` with `view: 'full'` / `"full"` and no `fields` key.
 _LIST_ENTITIES_CALL = re.compile(r"\blistEntities\s*\(\s*\{")
@@ -42,12 +40,16 @@ _USES_LATEST_RUN = re.compile(
 )
 
 # Per-row SDK read fan-out inside `.map(...)` or `for (...)` loops.
-_PER_ROW_LOOP = re.compile(
-    r"(?:\.map\s*\(\s*async\b|\bfor\s*(?:await\s*)?\([^)]*\)\s*\{)"
-)
+_PER_ROW_LOOP = re.compile(r"(?:\.map\s*\(\s*async\b|\bfor\s*(?:await\s*)?\([^)]*\)\s*\{)")
 _SINGLE_ENTITY_READ = re.compile(
     r"\b(?:getEntity|getEntityAvatar|getEntityLifecycle|getEntityOperations)\s*\("
 )
+
+# An awaited write followed, in the same block of statements, by an awaited reload:
+# the person who saved watches the whole app load again before the dialog closes.
+_AWAITED_WRITE = re.compile(r"\bawait\s+applyOperation\s*\(")
+_AWAITED_RELOAD = re.compile(r"\bawait\s+refreshData\s*\(")
+_FUNCTION_START = re.compile(r"\bfunction\b|=>\s*\{")
 
 
 def _strip_comments(source: str) -> str:
@@ -118,6 +120,14 @@ def _has_per_row_sdk_read(cleaned: str) -> bool:
     return False
 
 
+def _write_waits_for_reload(cleaned: str) -> bool:
+    for match in _AWAITED_WRITE.finditer(cleaned):
+        following = _FUNCTION_START.split(cleaned[match.end() :], maxsplit=1)[0]
+        if _AWAITED_RELOAD.search(following):
+            return True
+    return False
+
+
 def performance_findings(source_files: Mapping[str, str]) -> list[Finding]:
     """Return advisory findings for patterns that make Lodge apps slow to load."""
     cleaned_scripts = {
@@ -168,6 +178,19 @@ def performance_findings(source_files: Mapping[str, str]) -> list[Finding]:
                         "Reading one entity per row inside a loop saturates the 8-slot bridge "
                         "queue. Batch reads with getEntities, listEntities, or "
                         "listOperationalObjects instead."
+                    ),
+                )
+            )
+        if _write_waits_for_reload(cleaned):
+            findings.append(
+                Finding(
+                    kind="write_waits_for_reload",
+                    path=path,
+                    message=(
+                        "Awaiting refreshData() after applyOperation() makes the person who "
+                        "saved wait for the whole app to load again. Show the new state at once, "
+                        "put it back if the operation fails, and reload without awaiting it. "
+                        "The SDK already clears its read cache after a write."
                     ),
                 )
             )

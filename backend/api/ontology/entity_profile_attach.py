@@ -11,7 +11,7 @@ from sqlmodel import Session, col, select
 from backend.models.knowledge.entities import Entity
 from backend.models.knowledge.entity_profiles import EntityProfile
 from backend.modules.ontology.entity_profiles.service import (
-    ensure_entity_profile,
+    ensure_profile_and_summary_state,
     entity_profile_to_public_dict,
 )
 from backend.modules.ontology.entity_profiles.sources import ProfileSources
@@ -28,11 +28,15 @@ def _attach_profile(
     actor_id: uuid.UUID | None,
     sources: ProfileSources | None = None,
     operation: AccessOperation = "read",
-) -> dict[str, Any]:
-    """Attach the consolidated profile, filtered for ``operation``."""
+) -> tuple[dict[str, Any], bool]:
+    """Attach the consolidated profile, filtered for ``operation``.
+
+    Also says whether the record still waits for its model summary, which the
+    caller queues once its own transaction is over.
+    """
 
     try:
-        profile = ensure_entity_profile(
+        profile, summary_pending = ensure_profile_and_summary_state(
             session,
             entity,
             actor_id=actor_id,
@@ -40,14 +44,15 @@ def _attach_profile(
         )
     except OperationRefused:
         rendered["profile"] = None
-        return rendered
-    return _apply_profile_to_rendered(
+        return rendered, False
+    attached = _apply_profile_to_rendered(
         session,
         entity=entity,
         rendered=rendered,
         profile=profile,
         operation=operation,
     )
+    return attached, summary_pending
 
 
 def _attach_existing_profile(

@@ -324,7 +324,9 @@ async def process_corpus_semantic(
                                 attempt_trace["outcome"] = "created_for_contract_resolution"
 
                                 session.refresh(entity)
-                                profile = materialize_entity_profile(session, entity)
+                                profile = materialize_entity_profile(
+                                    session, entity, generate_llm_summary=True
+                                )
                                 await _embed_entity(
                                     embedder,
                                     vectors,
@@ -370,7 +372,7 @@ async def process_corpus_semantic(
                         projection_envelope=projection_envelope,
                     )
                     entity = outcome.entity
-                    profile = materialize_entity_profile(session, entity)
+                    profile = materialize_entity_profile(session, entity, generate_llm_summary=True)
                     # Embed the new entity profile
                     await _embed_entity(
                         embedder,

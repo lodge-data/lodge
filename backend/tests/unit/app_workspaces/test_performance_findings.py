@@ -116,3 +116,16 @@ def test_flags_per_row_sdk_read_fanout() -> None:
         ),
     }
     assert [f.kind for f in performance_findings(bad)] == ["per_row_sdk_read"]
+
+
+def test_flags_a_save_that_waits_for_the_app_to_reload() -> None:
+    def kinds(body: str) -> list[str]:
+        source = "import { applyOperation, refreshData } from '@lodge/sdk';\n" + body
+        return [finding.kind for finding in performance_findings({"src/Board.tsx": source})]
+
+    waits = "async function save() { await applyOperation('move', {}); await refreshData(); }\n"
+    background = "async function save() { await applyOperation('move', {}); void reload(); }\n"
+    reload_button = "async function reload() { await refreshData(); }\n"
+
+    assert kinds(waits) == ["write_waits_for_reload"]
+    assert kinds(background + reload_button) == []

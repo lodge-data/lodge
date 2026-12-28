@@ -113,35 +113,58 @@ def ensure_entity_profile(
     generate_llm_summary: bool = True,
     sources: ProfileSources | None = None,
 ) -> EntityProfile:
-    """Return a fresh profile, rematerializing when source state changed."""
+    """Return a profile current with its sources, without ever calling a model."""
 
-    generate_llm_summary = _effective_llm_summary(generate_llm_summary)
+    profile, _ = ensure_profile_and_summary_state(
+        session,
+        entity,
+        actor_id=actor_id,
+        generate_llm_summary=generate_llm_summary,
+        sources=sources,
+    )
+    return profile
+
+
+def ensure_profile_and_summary_state(
+    session: Session,
+    entity: Entity,
+    *,
+    actor_id: uuid.UUID | None = None,
+    generate_llm_summary: bool = True,
+    sources: ProfileSources | None = None,
+) -> tuple[EntityProfile, bool]:
+    """The current profile, and whether it still waits for its model summary.
+
+    A person or a page is waiting for this. When the sources changed, the
+    values, claims and counts are rebuilt here with the plain summary; the
+    model's summary is written later by a worker (``summary_refresh``), which
+    the caller queues when the second value is true.
+    ``generate_llm_summary`` says whether that summary is wanted: a profile
+    that carries it is current too, and is not replaced by a plain one.
+    """
+
     profile = get_entity_profile(session, entity.id)
     sources = sources or _profile_sources(session, entity)
-    fingerprint = _entity_profile_source_fingerprint(
-        materialization_entity(session, entity),
-        sources,
-        generate_llm_summary=generate_llm_summary,
+    rendered = materialization_entity(session, entity)
+    plain = _entity_profile_source_fingerprint(rendered, sources, generate_llm_summary=False)
+    written = (
+        _entity_profile_source_fingerprint(rendered, sources, generate_llm_summary=True)
+        if _effective_llm_summary(generate_llm_summary)
+        else plain
     )
-    if profile is None or profile.source_fingerprint != fingerprint:
+    if profile is None or profile.source_fingerprint not in (plain, written):
         # Only a write takes the lock: the fresh read path stays one lookup.
         _serialize_profile_writes(session, entity.id)
         profile = get_entity_profile(session, entity.id)
-        if profile is not None and profile.source_fingerprint == fingerprint:
-            return profile
-        return materialize_entity_profile(
-            session,
-            entity,
-            actor_id=actor_id,
-            source_fingerprint=fingerprint,
-            generate_llm_summary=generate_llm_summary,
-            sources=sources,
-        )
-    if profile.freshness_status != PROFILE_FRESH:
+        if profile is None or profile.source_fingerprint not in (plain, written):
+            profile = materialize_entity_profile(
+                session, entity, actor_id=actor_id, source_fingerprint=plain, sources=sources
+            )
+    elif profile.freshness_status != PROFILE_FRESH:
         profile.freshness_status = PROFILE_FRESH
         session.add(profile)
         session.flush()
-    return profile
+    return profile, profile.source_fingerprint != written
 
 
 def _serialize_profile_writes(session: Session, entity_id: uuid.UUID) -> None:
@@ -160,8 +183,12 @@ def _serialize_profile_writes(session: Session, entity_id: uuid.UUID) -> None:
     )
 
 
-def get_entity_profile(session: Session, entity_id: uuid.UUID) -> EntityProfile | None:
+def get_entity_profile(
+    session: Session, entity_id: uuid.UUID, *, for_update: bool = False
+) -> EntityProfile | None:
     stmt = select(EntityProfile).where(col(EntityProfile.entity_id) == entity_id)
+    if for_update:
+        stmt = stmt.with_for_update()
     return session.scalars(stmt).one_or_none()
 
 
@@ -194,12 +221,15 @@ def materialize_entity_profile(
     *,
     actor_id: uuid.UUID | None = None,
     source_fingerprint: str | None = None,
-    generate_llm_summary: bool = True,
+    generate_llm_summary: bool = False,
     sources: "ProfileSources | None" = None,
     existing_profile: EntityProfile | None | object = _PROFILE_NOT_PROVIDED,
     flush: bool = True,
 ) -> EntityProfile:
-    """Regenerate the profile read model for one entity."""
+    """Regenerate the profile read model for one entity.
+
+    ``generate_llm_summary`` waits for a model, so only background work asks for it.
+    """
 
     generate_llm_summary = _effective_llm_summary(generate_llm_summary)
     existing: EntityProfile | None
@@ -484,6 +514,7 @@ __all__ = [
     "PROFILE_MISSING",
     "PROFILE_STALE",
     "ensure_entity_profile",
+    "ensure_profile_and_summary_state",
     "entity_profile_source_fingerprint",
     "entity_profile_to_public_dict",
     "get_entity_profile",

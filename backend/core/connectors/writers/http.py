@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Callable
+from urllib.request import getproxies
 
 import httpx
 
@@ -19,6 +21,39 @@ from backend.core.connectors.sources.errors import parse_retry_after
 from backend.core.connectors.writers import ConnectorWriteError
 
 TIMEOUT_SECONDS = 30.0
+#: How long an idle provider connection is kept for the next request.
+KEEPALIVE_SECONDS = 30.0
+
+
+class _KeptTransport(httpx.BaseTransport):
+    """Provider connections shared by every request, so one write pays one handshake.
+
+    Only the connections are shared. Each request still has its own client, so
+    no cookie or header of one account's request can reach another's.
+    """
+
+    def __init__(self) -> None:
+        self._transport = httpx.HTTPTransport(
+            limits=httpx.Limits(
+                max_connections=100,
+                max_keepalive_connections=20,
+                keepalive_expiry=KEEPALIVE_SECONDS,
+            )
+        )
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        return self._transport.handle_request(request)
+
+    def close(self) -> None:
+        """A client closes its transport when its request ends; these connections stay."""
+
+
+@lru_cache(maxsize=1)
+def _kept_transport() -> _KeptTransport | None:
+    # Built on first use, never at import: a worker forks after importing this.
+    # A client given a transport ignores HTTPS_PROXY, so behind an egress proxy
+    # each request keeps httpx's own.
+    return None if getproxies() else _KeptTransport()
 
 
 @dataclass(frozen=True)
@@ -51,7 +86,9 @@ def provider_request(
     if before_send is not None:
         before_send()
     try:
-        with httpx.Client(timeout=TIMEOUT_SECONDS, follow_redirects=False) as client:
+        with httpx.Client(
+            transport=_kept_transport(), timeout=TIMEOUT_SECONDS, follow_redirects=False
+        ) as client:
             response = client.request(
                 method,
                 url,

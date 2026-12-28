@@ -15,11 +15,12 @@ everything that can change it:
   fence, so a revoked grant or a changed record is never served from an older
   entry. Changes only some reads observe journal a facet (``read_inputs``).
 
-The fence is NULL, and the read is computed every time, where sharing a result
-across time is not provably exact: a FERPA, IRB or export-controlled project
-(each read records or checks something), a project linked to another project's
-records, or a transaction that has itself written an input. View-as sessions
-are never cached.
+A project linked to other projects' records takes its version over every project
+those links reach, in either direction, because their records and access decide
+what the read returns too. The fence is NULL, and the read is computed every time,
+where sharing a result across time is not provably exact: a FERPA, IRB or
+export-controlled project among them (each read records or checks something), or a
+transaction that has itself written an input. View-as sessions are never cached.
 
 Authentication, admission and the publication's own checks run on every request
 before this module is consulted; only the handler's computation is reused. Bytes

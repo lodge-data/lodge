@@ -11842,6 +11842,7 @@ All model columns; defaults and row values are omitted.
 | token_hash | VARCHAR(64) | no | UK |
 | token_nonce | VARCHAR(64) | no |  |
 | display_name | VARCHAR(512) | no |  |
+| subdomain_slug | VARCHAR(63) | yes |  |
 | revision | INTEGER | no |  |
 | bundle_sha256 | VARCHAR(64) | no |  |
 | css | TEXT | no |  |

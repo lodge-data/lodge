@@ -26,6 +26,7 @@ Values are written as entered data, never parsed as formulas.
 
 from __future__ import annotations
 
+import hashlib
 from typing import Any
 from urllib.parse import quote
 
@@ -71,6 +72,9 @@ GRID_FIELDS = (
     "data(rowData(values("
     "formattedValue,userEnteredValue,effectiveValue,userEnteredFormat,effectiveFormat))))"
 )
+#: The account behind each access token, by the token's digest.
+_PERMISSION_BY_TOKEN: dict[str, str] = {}
+_REMEMBERED_TOKENS = 1024
 _UPDATE_FIELDS = {
     "spreadsheet_id",
     "sheet",
@@ -244,10 +248,18 @@ class GoogleSheetsWriter:
 
     def account_identity(self, context: WriteContext) -> str:
         token = _token(context, "read")
-        about = _call(context, token, "GET", ABOUT, params={"fields": "user(permissionId)"})
-        permission = (about.get("user") or {}).get("permissionId")
-        if not permission:
-            raise ConnectorWriteError("Google did not identify the connected account.")
+        # A token belongs to one account for as long as it lives, so Google is
+        # asked once per token. A token Google has since refused fails the row read.
+        digest = hashlib.sha256(token.encode()).hexdigest()
+        permission = _PERMISSION_BY_TOKEN.get(digest)
+        if permission is None:
+            about = _call(context, token, "GET", ABOUT, params={"fields": "user(permissionId)"})
+            permission = (about.get("user") or {}).get("permissionId")
+            if not permission:
+                raise ConnectorWriteError("Google did not identify the connected account.")
+            if len(_PERMISSION_BY_TOKEN) >= _REMEMBERED_TOKENS:
+                _PERMISSION_BY_TOKEN.clear()
+            _PERMISSION_BY_TOKEN[digest] = permission
         return f"google:{permission}"
 
     def write(
@@ -278,6 +290,7 @@ class GoogleSheetsWriter:
                 ),
                 batch=lambda requests: _batch(context, token, spreadsheet, requests),
                 entered=_entered,
+                settle=context.settle,
             )
         values = _cells(record, "values", required=False)
         if operation == "create":

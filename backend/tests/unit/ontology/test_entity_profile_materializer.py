@@ -241,7 +241,7 @@ def test_explicit_profile_materialization_can_use_llm_summary(
 
     monkeypatch.setattr(profile_mod, "_llm_generated_summary", fake_llm_summary)
 
-    profile = materialize_entity_profile(db_session, entity)
+    profile = materialize_entity_profile(db_session, entity, generate_llm_summary=True)
 
     assert profile.summary == "LLM-generated profile summary"
 

@@ -16,6 +16,10 @@ Every attempt, written or not, is a ``source_writebacks`` row (``ledger.py``).
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from contextvars import copy_context
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Callable
@@ -104,8 +108,10 @@ class _Result:
     already_applied: bool = False
 
 
-def _policy_check(edit: EditContext) -> Callable[[], None]:
+def _before_write(edit: EditContext, settle: Callable[[], None] | None) -> Callable[[], None]:
     def check() -> None:
+        if settle is not None:
+            settle()
         from backend.core.policies.project_policy import (
             ProjectPolicyOperation,
             enforce_project_policy,
@@ -122,7 +128,29 @@ def _policy_check(edit: EditContext) -> Callable[[], None]:
     return check
 
 
-def _context(edit: EditContext, call: WriterCall) -> WriteContext:
+@contextmanager
+def _preflight(edit: EditContext, call: WriterCall) -> Iterator[Callable[[], None]]:
+    """Run the addresser's checks beside the write; yields a wait for their verdict.
+
+    The checks and the write's own reads each wait on the provider, and a person
+    waits for both, so they overlap. The caller must settle before it trusts or
+    sends anything. Leaving the block settles too, and a refusal outranks the
+    write's own error: a source Lodge may no longer touch says so, whatever else
+    went wrong or was replayed.
+    """
+    addresser = addresser_for(call.connector_type)
+    scope = copy_context()
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="writeback-preflight") as pool:
+        verdict = pool.submit(scope.run, addresser.preflight, _context(edit, call), call)
+        try:
+            yield verdict.result
+        finally:
+            verdict.result()
+
+
+def _context(
+    edit: EditContext, call: WriterCall, settle: Callable[[], None] | None = None
+) -> WriteContext:
     return WriteContext(
         session_factory=get_session,
         connector_id=call.connector_id,
@@ -130,11 +158,18 @@ def _context(edit: EditContext, call: WriterCall) -> WriteContext:
         tenant_id=edit.tenant_id,
         actor_id=edit.actor_id,
         background=edit.background,
-        before_write=_policy_check(edit),
+        before_write=_before_write(edit, settle),
+        settle=settle,
     )
 
 
-def _write(edit: EditContext, call: WriterCall, record: dict[str, Any], suffix: str) -> dict:
+def _write(
+    edit: EditContext,
+    call: WriterCall,
+    record: dict[str, Any],
+    suffix: str,
+    settle: Callable[[], None] | None = None,
+) -> dict:
     writer = get_writer(call.connector_type)
     key = writer.receipt_key(
         record_type=call.record_type,
@@ -145,7 +180,7 @@ def _write(edit: EditContext, call: WriterCall, record: dict[str, Any], suffix: 
     )
     return write_record(
         writer,
-        _context(edit, call),
+        _context(edit, call, settle),
         record_type=call.record_type,
         operation=call.operation,
         record=record,
@@ -165,8 +200,9 @@ def _send(edit: EditContext, call: WriterCall, policy: str, suffix: str = "") ->
     """One writer call under one conflict policy, retried once on a moved version."""
     addresser = addresser_for(call.connector_type)
     try:
-        addresser.preflight(_context(edit, call), call)
-        return _Result(STATUS_WRITTEN, response=_write(edit, call, call.record, suffix))
+        with _preflight(edit, call) as settle:
+            response = _write(edit, call, call.record, suffix, settle)
+        return _Result(STATUS_WRITTEN, response=response)
     except ConnectorWriteError as exc:
         conflict = addresser.conflict(exc, call)
         if conflict is None:

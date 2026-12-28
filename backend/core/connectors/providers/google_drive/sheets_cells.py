@@ -108,16 +108,21 @@ def write_positional(
     read_row: Callable[[str, int], dict[str, Any]],
     batch: Callable[[list[dict[str, Any]]], None],
     entered: Callable[[Any], dict[str, Any]],
+    settle: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     """Check ``expected`` against the live row, then set ``cells`` in one batch.
 
     ``read_row(sheet, row)`` returns the spreadsheet payload with that row's grid data;
     ``batch`` sends the requests; ``entered`` turns a value into cell data.
+    ``settle`` waits for checks that ran beside the read, before the row is used.
     """
     spreadsheet = record["spreadsheet_id"].strip()
     sheet = record["sheet"].strip()
     row = record["row"]
-    sheet_id, cells = _row_cells(read_row(sheet, row), sheet)
+    payload = read_row(sheet, row)
+    if settle is not None:
+        settle()
+    sheet_id, cells = _row_cells(payload, sheet)
 
     if record.get("sheet_id", sheet_id) != sheet_id:
         raise ConnectorWriteError(

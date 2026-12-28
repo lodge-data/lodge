@@ -30,7 +30,7 @@ from backend.api.ontology.relationship_detail import router as relationship_deta
 from backend.api.ontology.resolved_members import readable_identity_members
 from backend.api.response_docs import documented
 from backend.core.auth.base import AuthUser
-from backend.core.auth.viewer_principal import is_app_viewer
+from backend.core.auth.viewer_principal import is_app_viewer, reads_through_app
 from backend.core.ontology.branch_scope import current_project_branch_id, selected_branch_scope
 from backend.models.projects.projects import Project
 from backend.modules.assets import AssetKind
@@ -235,7 +235,7 @@ def get_entity(
             entity_ids=[entity.id],
         ).get(entity.id)
         result = apply_active_entity_aggregate(result, aggregate)
-        result = _attach_profile(
+        result, summary_pending = _attach_profile(
             session,
             entity=entity,
             rendered=result,
@@ -310,15 +310,24 @@ def get_entity(
                 result["resolved_records"] = readable_identity_members(
                     session, request, user, entity, resolved_project_id
                 )
-        if session.new or session.dirty or session.deleted:
+        owner_project_id, served_id = entity.project_id, entity.id
+        # Opening a record in an app writes nothing: a saved profile moves the
+        # version every viewer's cached reads are stored under.
+        if not reads_through_app(user):
+            # The rebuilt profile is already flushed, so the session no longer
+            # looks changed; without this commit every open rebuilds it again.
             session.commit()
+            if summary_pending:
+                from backend.workers.profile_summaries import enqueue_profile_summary
+
+                enqueue_profile_summary(served_id)
         record_entity_content_disclosure(
             session,
             request,
-            entity.project_id,
+            owner_project_id,
             user,
             asset_type="ontology_entity",
-            asset_id=entity.id,
+            asset_id=served_id,
             details={"relationship_count": len(result["relationships"])},
         )
         return result

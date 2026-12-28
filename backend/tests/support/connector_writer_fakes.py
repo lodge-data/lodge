@@ -60,7 +60,7 @@ def writer_api(monkeypatch, write_events) -> FakeProvider:
     real_client = httpx.Client
 
     def client(**kwargs: Any) -> httpx.Client:
-        return real_client(transport=httpx.MockTransport(fake.handler), **kwargs)
+        return real_client(**{**kwargs, "transport": httpx.MockTransport(fake.handler)})
 
     monkeypatch.setattr("backend.core.connectors.writers.http.httpx.Client", client)
     return fake

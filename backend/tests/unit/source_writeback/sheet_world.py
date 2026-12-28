@@ -280,6 +280,7 @@ def sheet_world_fixture(db_session: Session, project: Project, monkeypatch: Any)
             read_row=lambda _tab, row: sheet.payload(row),
             batch=sheet.apply,
             entered=sheets_writeback._entered,
+            settle=context.settle,
         )
 
     monkeypatch.setattr(sheets_writeback.GoogleSheetsWriter, "write", fake_write)

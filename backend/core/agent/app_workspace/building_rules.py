@@ -183,6 +183,15 @@ REQUEST_FEEDBACK_RULE = (
     "page arrives rather than holding the whole screen until the last one."
 )
 
+INSTANT_WRITE_RULE = (
+    "A change shows the moment it is made. Close the dialog and show the new state at once, "
+    "marked as saving, then call the operation; if it is refused, put the old state back and "
+    "show the reason where the change was made. Never call a change saved before the "
+    "operation succeeded, and never show one that waits for approval as made. After it "
+    "succeeds, reload in the background: do not await refreshData(), a re-read of the record, "
+    "or a full reload while a dialog says Saving."
+)
+
 MAP_PLACEMENT_RULE = (
     "A map draws only placed records. Saving a geo_binding places the type's existing "
     "records when it has at most 20,000 of them; a larger type is saved with "
@@ -223,6 +232,7 @@ DATA_RULES = (
     REUSE_EXISTING_SOURCES_RULE,
     DATA_LOADING_RULE,
     REQUEST_FEEDBACK_RULE,
+    INSTANT_WRITE_RULE,
     MAP_PLACEMENT_RULE,
 )
 
@@ -269,6 +279,7 @@ __all__ = [
     "DATA_RULES",
     "DURABLE_STATE_RULE",
     "FINISH_CHECKLIST",
+    "INSTANT_WRITE_RULE",
     "LAYOUT_RULES",
     "MAP_PLACEMENT_RULE",
     "MODAL_LAYOUT_RULE",

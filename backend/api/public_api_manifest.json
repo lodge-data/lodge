@@ -591,8 +591,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "81760a8b190c68f75e409a6090ad5e1b8d9d3c615f780598c06951fb04306d36",
-        "reason": "Added self-serve app subdomains, clean root URL rendering, and regenerated public OpenAPI and SDK clients"
+        "sha256": "3184269281dcdda5360beee90cb66d5630a8bd53b78979f90e5a12c5f63209b3",
+        "reason": "Reviewed after self-serve subdomains merged: faster app reads and saves change no route, permission or response shape; the instant-save rule reaches builders through the shared building rules."
       }
     },
     "branches": {
@@ -765,8 +765,8 @@
         "backend/api/tabular_ontology/source_writeback.py"
       ],
       "review": {
-        "sha256": "84c26fe74629382a746b23856fb533943b3ffea64c7fd620d6559d35a49fab6e",
-        "reason": "View-as now also admits the value-breakdown read POST, a read under the same row security; the relationships list accepts pages up to 1000; app and API guidance stays accurate"
+        "sha256": "1ae2efcbb9fbdd2e0b043034ac86a3db45509695a4e6991b30b38c6c4506cb75",
+        "reason": "Reviewed for faster app reads and saves: no route, permission or response shape changed; the instant-save rule reaches app builders through the shared building rules."
       }
     },
     "sources": {

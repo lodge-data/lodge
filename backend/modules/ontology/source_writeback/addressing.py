@@ -100,7 +100,11 @@ class RowAddresser(Protocol):
         """The source's values, per synced column, just before the write replaced them."""
 
     def preflight(self, context: Any, call: WriterCall) -> None:
-        """Checks that need the connection, run just before the write; raise to stop it."""
+        """Checks that need the connection; raise to stop the write.
+
+        Runs beside the write's own reads. Nothing is sent, and nothing read is
+        used, until it has passed.
+        """
 
 
 _ADDRESSERS: dict[str, RowAddresser] = {}

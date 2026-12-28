@@ -327,13 +327,14 @@ def test_profile_fold_resolves_conflicting_members_in_id_order(
     )
 
 
-def test_profile_fold_defers_the_llm_summary_to_the_next_read(
+def test_profile_fold_leaves_the_llm_summary_to_the_worker(
     db_session: Session,
     project: Project,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import backend.modules.ontology.entity_profiles.service as profile_service
     import backend.modules.ontology.entity_profiles.summary as profile_summary
+    from backend.modules.ontology.entity_profiles.summary_refresh import refresh_profile_summary
 
     calls: list[uuid.UUID] = []
 
@@ -342,7 +343,7 @@ def test_profile_fold_defers_the_llm_summary_to_the_next_read(
         return "llm summary"
 
     monkeypatch.setattr(profile_summary, "profile_summary_llm_enabled", lambda: True)
-    monkeypatch.setattr(profile_service, "_llm_generated_summary", fake_llm_summary)
+    monkeypatch.setattr(profile_summary, "llm_generated_summary", fake_llm_summary)
     keeper = _entity(db_session, project, entity_type="account")
     retired = _entity(db_session, project, entity_type="account")
     _profile(db_session, project, retired, user_overrides={"properties": {"retired": True}})
@@ -353,9 +354,12 @@ def test_profile_fold_defers_the_llm_summary_to_the_next_read(
 
     assert calls == []
     profile = profile_service.ensure_entity_profile(db_session, keeper)
-    assert calls == [keeper.id]
-    assert profile.summary == "llm summary"
+    assert calls == []
     assert profile.user_overrides["properties"] == {"retired": True}
+
+    assert refresh_profile_summary(db_session, keeper.id)
+    assert calls == [keeper.id]
+    assert profile_service.ensure_entity_profile(db_session, keeper).summary == "llm summary"
 
 
 def _entity(db_session: Session, project: Project, *, entity_type: str) -> Entity:

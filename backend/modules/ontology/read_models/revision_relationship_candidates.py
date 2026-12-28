@@ -390,17 +390,24 @@ def canonical_relationship_ctes_sql(
             JOIN entities endpoint_entity ON endpoint_entity.id = endpoint.entity_id
             {identity_joins}
         ),
+        identity_map AS MATERIALIZED (
+            SELECT jsonb_object_agg(entity_id, canonical_entity_id) AS canonical_of
+            FROM endpoint_identities
+        ),
     """
-    from_id = "from_identity.canonical_entity_id"
-    to_id = "to_identity.canonical_entity_id"
-    from_joins = (
-        "JOIN endpoint_identities from_identity ON from_identity.entity_id = r.from_entity_id"
-    )
-    to_joins = "JOIN endpoint_identities to_identity ON to_identity.entity_id = r.to_entity_id"
+    # Each edge looks its two endpoints up by key. Joining the identities instead
+    # leaves the cost to the planner's row estimate, which row-level security
+    # makes far too low: it then compares every edge with every endpoint.
+    from_id = "(identity_map.canonical_of ->> r.from_entity_id::text)::uuid"
+    to_id = "(identity_map.canonical_of ->> r.to_entity_id::text)::uuid"
+    readable_endpoints = f"WHERE {from_id} IS NOT NULL AND {to_id} IS NOT NULL"
+    from_joins = "CROSS JOIN identity_map"
+    to_joins = ""
     if per_requested_entity:
         # Bounded member reads retain their parameterized endpoint lookups.
         # Materializing their candidate set defeats the bounded planner path.
         identity_ctes = ""
+        readable_endpoints = ""
         from_joins, _, from_id = canonical_branch_entity_sql(
             "r.from_entity_id", "from_identity", membership_map=membership_map
         )
@@ -460,6 +467,7 @@ def canonical_relationship_ctes_sql(
             FROM candidate_relationships r
             {from_joins}
             {to_joins}
+            {readable_endpoints}
             ORDER BY {requested}r.id, r.bundled, r.updated_at DESC NULLS LAST
         ),{guards.ctes}
         eligible_relationships AS (

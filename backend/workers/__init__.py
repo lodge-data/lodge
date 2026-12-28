@@ -275,6 +275,7 @@ for _module_name in (
     "backend.workers.ontology_operations",
     "backend.workers.ontology_summary",
     "backend.workers.summary_integrity",
+    "backend.workers.profile_summaries",
     "backend.workers.property_facet_summary",
     "backend.workers.property_merge_proposals",
     "backend.workers.read_cache_refresh",

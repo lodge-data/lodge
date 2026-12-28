@@ -23,19 +23,25 @@ from backend.api.public_apps import viewer_read_cache, viewer_read_specs, viewer
 from backend.api.public_apps.viewer_read_warm import WARMED, warm_publication
 from backend.core.middleware.principal_context import AccessPrincipal
 from backend.models.access.users import User
+from backend.models.base import utcnow
 from backend.models.knowledge.entities import Entity, EntityRelationship
 from backend.models.projects.projects import Project
+from backend.models.workspaces.app_publication_sources import (
+    SOURCE_APPROVED,
+    SOURCE_REVOKED,
+    PublicationSourceProject,
+)
 from backend.models.workspaces.app_publications import PublicAppPublication
 from backend.modules.permissions.data_access.store import replace_principal_grants
 from backend.modules.permissions.members import add_member
-from backend.tests.api.operations.test_public_app_operational_runtime import _task
-from backend.tests.api.operations.test_public_app_operational_runtime import (
-    operational_project as operational_project,
-)
 from backend.tests.api.access.test_public_app_organization_access import (
     _credential,
     _member,
     _organization_app,
+)
+from backend.tests.api.operations.test_public_app_operational_runtime import _task
+from backend.tests.api.operations.test_public_app_operational_runtime import (
+    operational_project as operational_project,
 )
 from backend.tests.support.database_fixtures import DEFAULT_TEST_TENANT_ID
 from backend.tests.support.guest_access import (
@@ -310,6 +316,107 @@ def test_every_table_a_cached_read_touches_is_journaled(
     assert {"public.entities", "public.entity_relationships"} <= touched
     assert touched - set(viewer_read_cache.READ_INPUTS) - _PER_REQUEST_TABLES == set()
     assert viewer_read_cache.journal_ready(db_session)
+
+
+@pytest.fixture
+def supplier(db_session: Session, operational_project: Project) -> Entity:
+    """A record of another project, which a task of the app's own project links to."""
+    task = _task(db_session, operational_project, "Open task")
+    with owner_role(db_session):
+        other = Project(
+            tenant_id=operational_project.tenant_id,
+            owner_id=operational_project.owner_id,
+            name="Suppliers",
+        )
+        db_session.add(other)
+        db_session.flush()
+        record = Entity(
+            tenant_id=other.tenant_id,
+            project_id=other.id,
+            entity_type="supplier",
+            canonical_name="First name",
+        )
+        db_session.add(record)
+        db_session.flush()
+        db_session.add(
+            EntityRelationship(
+                tenant_id=operational_project.tenant_id,
+                project_id=operational_project.id,
+                from_entity_id=task.id,
+                to_entity_id=record.id,
+                relationship_type="supplied_by",
+            )
+        )
+        db_session.flush()
+    db_session.commit()
+    return record
+
+
+def test_a_linked_projects_reads_are_cached_and_follow_the_other_project(
+    publisher,
+    hosted: _App,
+    db_session: Session,
+    operational_project: Project,
+    supplier: Entity,
+    statements: list[str],
+) -> None:
+    viewer = _editor(db_session, operational_project)
+    add_member(db_session, project_id=supplier.project_id, user_id=viewer.id, role="editor")
+    # An app reads another project only while that project's owner approves it.
+    approval = PublicationSourceProject(
+        tenant_id=supplier.tenant_id,
+        publication_id=hosted.publication_id,
+        source_project_id=supplier.project_id,
+        status=SOURCE_APPROVED,
+        added_by=operational_project.owner_id,
+        approved_by=operational_project.owner_id,
+        approved_at=utcnow(),
+    )
+    db_session.add(approval)
+    db_session.commit()
+    headers = _headers(publisher, viewer, hosted)
+    start = {
+        (read, outcome): _count(read, outcome)
+        for read in (RUNTIME, PAGE, RELATIONSHIPS)
+        for outcome in ("hit", "uncacheable")
+    }
+
+    def links() -> list[dict]:
+        body = hosted.get("relationships", headers, relationship_type="supplied_by", limit=201)
+        return body.json()
+
+    def counted(read: str, outcome: str) -> float:
+        return _count(read, outcome) - start[(read, outcome)]
+
+    statements.clear()
+    for _ in range(2):
+        hosted.runtime(headers)
+        hosted.page(headers)
+        shown = links()
+    touched = _relations(db_session, statements)
+
+    assert [link["to_entity_id"] for link in shown] == [str(supplier.id)]
+    # A linked project was once never cached, so its apps recomputed every read.
+    assert [counted(read, "hit") for read in (RUNTIME, PAGE, RELATIONSHIPS)] == [1, 1, 1]
+    assert [counted(read, "uncacheable") for read in (RUNTIME, PAGE, RELATIONSHIPS)] == [0, 0, 0]
+    assert touched - set(viewer_read_cache.READ_INPUTS) - _PER_REQUEST_TABLES == set()
+
+    with owner_role(db_session):
+        supplier.archived_at = utcnow()
+        db_session.add(supplier)
+    db_session.commit()
+    assert links() == []
+
+    with owner_role(db_session):
+        supplier.archived_at = None
+        db_session.add(supplier)
+    db_session.commit()
+    assert len(links()) == 1
+    approval.status, approval.revoked_at = SOURCE_REVOKED, utcnow()
+    approval.approved_by = approval.approved_at = None
+    db_session.add(approval)
+    db_session.commit()
+    assert links() == []
 
 
 def test_warming_recomputes_a_viewers_reads_after_a_change(

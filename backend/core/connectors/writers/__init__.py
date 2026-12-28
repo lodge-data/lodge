@@ -133,6 +133,9 @@ class WriteContext:
     background: bool
     # Re-checked immediately before the provider call; raises to stop it.
     before_write: Callable[[], None] | None = None
+    # A check still running beside the write; waits for it and raises what it raised.
+    # A writer that reads the source first settles it before using what it read.
+    settle: Callable[[], None] | None = None
     # The receipt lookup must authorize the same operation as a fresh dispatch.
     action: str = "read"
 

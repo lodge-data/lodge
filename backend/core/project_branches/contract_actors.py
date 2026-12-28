@@ -229,6 +229,11 @@ ASYNC_ACTOR_BRANCH_POLICIES: dict[str, tuple[str, str]] = {
         "selected_branch_scope(None) before computing or writing it, and a branch's "
         "edits are never reflected in this table (see facet_summary.py)",
     ),
+    "backend/workers/profile_summaries.py:refresh_record_profile_summary": (
+        "routed",
+        "the message carries the branch the record was read in; the actor enters it before "
+        "reading the record's evidence and stops when that branch is closed",
+    ),
     "backend/workers/property_merge_proposals.py:refresh_merge_proposals_actor": (
         "main_only",
         "shared merge proposals are stored and served for Main only; the actor enters "

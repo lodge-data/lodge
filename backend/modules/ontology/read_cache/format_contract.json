@@ -354,6 +354,11 @@
       "version": 9,
       "sources_sha256": "9ee0c1a33532a2803be18fd5a2d2ecbfc5c796d179d41392c9710fdbbb8e35cd",
       "justification": "Module moves, comments, and the relationship type filter split into its own covered module; the relationship summary schema now documents entity_project_id, which rows already carried. Response bytes are unchanged."
+    },
+    {
+      "version": 9,
+      "sources_sha256": "da73445913437ea1570b3c30b0934a0d514a891b00d32fc42907da8f274b5a38",
+      "justification": "relationship endpoints are resolved by key instead of two joins, and opening a record saves its rebuilt profile; both return the same bytes (compared on five production reads)"
     }
   ]
 }

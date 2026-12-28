@@ -194,6 +194,11 @@
     "reason": "Recompute a hosted app's recently used reads, each inside its recorded viewer's read scope and never wider.",
     "source": "backend/workers/public_app_read_warm.py"
   },
+  "refresh_record_profile_summary": {
+    "mode": "system",
+    "reason": "Write one record's generated summary; a project with access rules is refused a model summary.",
+    "source": "backend/workers/profile_summaries.py"
+  },
   "refresh_summary_projection": {
     "mode": "system",
     "reason": "Build shared time-series summaries; restricted viewers cannot read the shared cache.",
