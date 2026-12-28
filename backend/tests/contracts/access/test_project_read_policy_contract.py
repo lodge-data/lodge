@@ -30,6 +30,7 @@ INPUT_TRIGGERS = {
     "project_members": {"lodge_readable_projects"},
     "group_members": {"lodge_readable_projects"},
     "project_group_members": {"lodge_readable_projects"},
+    "tenant_memberships": {"lodge_readable_projects"},
     "tenant_role_grants": {"lodge_readable_projects"},
     "role_definitions": {"lodge_readable_projects"},
     "users": {

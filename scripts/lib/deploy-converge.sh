@@ -90,7 +90,7 @@ restore_background_services() {
 cutover_api() {
   local smoke=$1 status=0
   blue_green_replace_api "$API_REPLICAS" "$smoke" \
-    "${LODGE_PUBLIC_HOST:-lodgeplatform.com}" || status=$?
+    "${LODGE_PUBLIC_HOST:-app.lodgelabs.ai}" || status=$?
   case "$status" in
     0) return 0 ;;
     2)
@@ -154,7 +154,7 @@ converge_held_services() {
   if [[ " $previous " == *" api "* ]] && ! drain_holds api; then
     api_status=0
     blue_green_replace_api "$API_REPLICAS" "$SMOKE_SCRIPT" \
-        "${LODGE_PUBLIC_HOST:-lodgeplatform.com}" || api_status=$?
+        "${LODGE_PUBLIC_HOST:-app.lodgelabs.ai}" || api_status=$?
     if [ "$api_status" -ne 0 ]; then
       if [ "$api_status" -eq 3 ]; then
         log "DEPLOY INCOMPLETE at ${REMOTE:0:10} -- held api is on the new route; legacy replicas remain"

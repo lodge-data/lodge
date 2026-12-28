@@ -32,7 +32,7 @@ snapshot_rollback_images() {
 }
 
 smoke_passes() {
-  local script=$1 host=${2:-${LODGE_PUBLIC_HOST:-lodgeplatform.com}} attempt
+  local script=$1 host=${2:-${LODGE_PUBLIC_HOST:-app.lodgelabs.ai}} attempt
   for attempt in 1 2 3; do
     if "$script" "$host" >>"$LOG" 2>&1; then
       return 0

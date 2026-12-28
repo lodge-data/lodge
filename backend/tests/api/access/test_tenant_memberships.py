@@ -88,6 +88,18 @@ def test_memberships(client: TestClient, db_session: Session) -> None:
     ]
     assert client.get(f"/api/projects/{first.id}/members", headers=headers).status_code == 404
     assert client.get(f"/api/projects/{second.id}/members", headers=headers).status_code == 200
+    created_conv = client.post(
+        "/api/research/conversations",
+        json={"project_id": str(second.id)},
+        headers=headers,
+    )
+    assert created_conv.status_code == 200, created_conv.text
+    listed_convs = client.get(
+        f"/api/research/conversations?project_id={second.id}",
+        headers=headers,
+    )
+    assert listed_convs.status_code == 200, listed_convs.text
+    assert [row["id"] for row in listed_convs.json()] == [created_conv.json()["id"]]
     membership = db_session.exec(
         select(TenantMembership).where(
             TenantMembership.user_id == person.id, TenantMembership.tenant_id == b.id
