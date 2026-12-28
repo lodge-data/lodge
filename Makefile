@@ -263,7 +263,7 @@ nginx-verify: ## Boot the real nginx.conf, assert host routing, and run the prod
 	python3 scripts/nginx/nginx_verify_replay.py
 
 check-deployed-config: ## Check a deployed host's policies name origins a browser can load
-	python3 scripts/check_deployed_config.py --host $(or $(HOST),lodgeplatform.com)
+	python3 scripts/check_deployed_config.py --host $(or $(HOST),app.lodgelabs.ai)
 
 verify-webkit: ## Load URLs in WebKit, the engine Lodge keeps breaking on (usage: make verify-webkit URLS="https://...")
 	node scripts/smoke/verify-webkit.mjs $(URLS)

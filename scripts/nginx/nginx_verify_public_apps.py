@@ -176,12 +176,24 @@ def check_public_app_page_framing(checks: Any, request: Request, host: str, port
     """
 
     default = "frame-ancestors 'self' https://joinlodge.com https://*.joinlodge.com"
-    for origin in ("lodgeplatform.com", host):
-        for path in ("/a/" + FAILING_LINK, "/a/" + "exapp_" + "0" * 48, "/app-preview-host.html", "/"):
+    for origin in ("app.lodgelabs.ai", "lodgeplatform.com", host):
+        for path in (
+            "/a/" + FAILING_LINK,
+            "/a/" + "exapp_" + "0" * 48,
+            "/app-preview-host.html",
+            "/",
+        ):
             status, headers = request(origin, port, path)
+            if origin == "lodgeplatform.com" and path == "/":
+                checks.check(
+                    status == 301 and headers.get("location") == "https://app.lodgelabs.ai/",
+                    "legacy lodgeplatform.com root redirects to app.lodgelabs.ai",
+                    f"status={status} location={headers.get('location')}",
+                )
+                continue
             csp = headers.get("content-security-policy", "")
             ancestors = csp.partition("frame-ancestors ")[2].partition(";")[0].split()
-            allowed = origin == "lodgeplatform.com" and path != "/"
+            allowed = origin in ("app.lodgelabs.ai", "lodgeplatform.com") and path != "/"
             checks.check(
                 status == 200 and bool(ancestors)
                 and ("https://lodgelabs.ai" in ancestors) == allowed
@@ -189,6 +201,18 @@ def check_public_app_page_framing(checks: Any, request: Request, host: str, port
                 f"story framing on {origin} for {path.split('/')[1] or 'root'}",
                 f"status={status} ancestors={ancestors}",
             )
+    www_status, www_headers = request("www.lodgeplatform.com", port, "/login")
+    checks.check(
+        www_status == 301 and www_headers.get("location") == "https://app.lodgelabs.ai/login",
+        "www.lodgeplatform.com redirects directly to app.lodgelabs.ai",
+        f"status={www_status} location={www_headers.get('location')}",
+    )
+    api_status, _ = request("lodgeplatform.com", port, "/healthz/ready")
+    checks.check(
+        api_status == 200,
+        "legacy lodgeplatform.com non-browser health/API routes still serve directly",
+        f"status={api_status}",
+    )
     for link, expected, description in (
         ("exapp_" + "0" * 48, default + ";", "a public app page has the default frame policy"),
         (

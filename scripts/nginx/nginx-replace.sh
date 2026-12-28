@@ -20,12 +20,12 @@
 # Environment:
 #   LODGE_NGINX_IMAGE  image to run; defaults to the one running now, so the
 #                      replacement changes only the service definition.
-#   LODGE_PUBLIC_HOST  host the post-replacement smoke checks (lodgeplatform.com).
+#   LODGE_PUBLIC_HOST  host the post-replacement smoke checks (app.lodgelabs.ai).
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 NGINX=lodge-nginx
-HOST=${LODGE_PUBLIC_HOST:-lodgeplatform.com}
+HOST=${LODGE_PUBLIC_HOST:-app.lodgelabs.ai}
 cd "$REPO"
 source "$REPO/scripts/lib/deploy-env.sh"
 source "$REPO/scripts/lib/monitoring-network.sh"

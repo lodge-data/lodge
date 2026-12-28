@@ -32,4 +32,4 @@ Disallow: /embed/
 Disallow: /share/
 Allow: /
 
-Sitemap: https://lodgeplatform.com/sitemap.xml
+Sitemap: https://app.lodgelabs.ai/sitemap.xml
