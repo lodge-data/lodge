@@ -8,10 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { setApiEnvironmentContext } from "@/api/client";
+import { getViewAs, subscribeViewAs } from "@/api/viewAs";
 import { LodgeLoadingScreen } from "@/components/layout/LodgeLoadingScreen";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import { useAuth } from "@/providers/AuthProvider";
@@ -27,17 +28,17 @@ import {
   rebindProjectAgentRunToBranch,
   stopProjectAgentRunsBeforeSwitch,
 } from "./activeProjectAgentRun";
+import {
+  isViewedProject,
+  rememberBranch,
+  rememberedBranch,
+} from "./viewedBranch";
 import { defineSourceText, useI18n } from "@/lib/i18n";
 
 const PROJECT_ID_PATTERN = /^\/projects\/([0-9a-f-]{36})(?:\/|$)/i;
-const STORAGE_PREFIX = "lodge.projectBranch.";
 
 function projectIdFromPath(pathname: string): string | null {
   return pathname.match(PROJECT_ID_PATTERN)?.[1] ?? null;
-}
-
-function storageKey(projectId: string): string {
-  return `${STORAGE_PREFIX}${projectId}`;
 }
 
 export function ProjectBranchProvider({ children }: { children: ReactNode }) {
@@ -65,6 +66,16 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
   const entitlements = useProjectEntitlements(projectId);
   const canManage = entitlements.has("branch.write");
   const canReadBranch = entitlements.has("branch.read");
+  // Viewing as someone is read only, so seeing a branch as them needs no more
+  // than reading it, whether or not they could check it out themselves.
+  const [, setViewAsSession] = useState(() => getViewAs()?.sessionId);
+  useEffect(
+    () => subscribeViewAs((view) => setViewAsSession(view?.sessionId)),
+    [],
+  );
+  const viewing = isViewedProject(projectId);
+  const canSelect = canManage || (viewing && canReadBranch);
+  const navigate = useNavigate();
   const [environments, setEnvironments] = useState<ProjectBranch[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -107,7 +118,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
     ) ?? null;
 
   const refreshEnvironments = useCallback(async () => {
-    if (!projectId || (!canManage && !(previewBranch && canReadBranch))) {
+    if (!projectId || (!canSelect && !(previewBranch && canReadBranch))) {
       setEnvironments([]);
       return [];
     }
@@ -124,14 +135,14 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [canManage, canReadBranch, previewBranch, projectId]);
+  }, [canSelect, canReadBranch, previewBranch, projectId]);
 
   useEffect(() => {
     // Resolve capabilities before mounting a scope that would immediately be replaced.
     if (entitlements.loading) return;
     if (
       !projectId ||
-      (!canManage && !previewBranch) ||
+      (!canSelect && !previewBranch) ||
       previewBranch === "main"
     ) {
       const clearSelection = window.setTimeout(() => {
@@ -154,7 +165,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       setResolvedSelectionKey(selectionKey);
       return;
     }
-    const stored = previewBranch ?? localStorage.getItem(storageKey(projectId));
+    const stored = previewBranch ?? rememberedBranch(projectId);
     let cancelled = false;
     const load = window.setTimeout(() => {
       setResolvedSelectionKey(null);
@@ -167,7 +178,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
             !next.some((environment) => environment.id === stored)
           ) {
             if (previewBranch) setPreviewError(true);
-            else localStorage.removeItem(storageKey(projectId));
+            else rememberBranch(projectId, null);
             setActiveId(null);
             setResolvedSelectionKey(selectionKey);
             return;
@@ -192,7 +203,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(load);
     };
   }, [
-    canManage,
+    canSelect,
     canReadBranch,
     entitlements.loading,
     i18nT,
@@ -257,7 +268,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
           }
           rebindProjectAgentRunToBranch(projectId, conversationId, target.id);
           applyScope(target);
-          localStorage.setItem(storageKey(projectId), target.id);
+          rememberBranch(projectId, target.id);
           setActiveId(target.id);
         })
         .catch((error) => {
@@ -331,7 +342,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       await stopCurrentBranchAgents(environment.id);
       await assertServerAgentIdle();
       applyScope(environment);
-      localStorage.setItem(storageKey(projectId), environment.id);
+      rememberBranch(projectId, environment.id);
       setActiveId(environment.id);
     },
     [applyScope, assertServerAgentIdle, projectId, stopCurrentBranchAgents],
@@ -398,10 +409,39 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
   const exitBranch = useCallback(async () => {
     await stopCurrentBranchAgents(null);
     await assertServerAgentIdle();
-    if (projectId) localStorage.removeItem(storageKey(projectId));
+    if (projectId) rememberBranch(projectId, null);
     applyScope(null);
     setActiveId(null);
   }, [applyScope, assertServerAgentIdle, projectId, stopCurrentBranchAgents]);
+
+  // Looking at another version while viewing as someone. Nothing runs or saves in
+  // that view, so no agent has to stop first.
+  const viewBranch = useCallback(
+    (environmentId: string | null) => {
+      if (!projectId || !isViewedProject(projectId)) return;
+      rememberBranch(projectId, environmentId);
+      if (previewBranch) {
+        const next = new URLSearchParams(search);
+        next.set("branch", environmentId ?? "main");
+        navigate({ pathname, search: `?${next}` }, { replace: true });
+        return;
+      }
+      applyScope(
+        environments.find((environment) => environment.id === environmentId) ??
+          null,
+      );
+      setActiveId(environmentId);
+    },
+    [
+      applyScope,
+      environments,
+      navigate,
+      pathname,
+      previewBranch,
+      projectId,
+      search,
+    ],
+  );
 
   const value = useMemo<ProjectBranchContextValue>(
     () => ({
@@ -414,6 +454,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       enterBranch,
       exitBranch,
       createBranch,
+      viewBranch,
       refreshEnvironments,
     }),
     [
@@ -426,6 +467,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       loading,
       projectId,
       refreshEnvironments,
+      viewBranch,
     ],
   );
 

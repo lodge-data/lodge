@@ -1533,7 +1533,9 @@ for the calls.
 
 A person with `access.rules.write` can see a project exactly as someone else
 would. A strip on every page says "Viewing as Theo Harlan, read only", with
-End and a switcher between saved personas. Access control has a **View as**
+End, a switcher between saved personas and, for a person who may read branches,
+a choice of Main or a branch. The view opens on the branch the administrator is
+working on and keeps its own choice. Access control has a **View as**
 tab, and each person on an access change's approval card has a "View as
 Theo Harlan now" button.
 

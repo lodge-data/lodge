@@ -1,8 +1,8 @@
+import { IconChevronRight, IconExternalLink } from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { extractErrorMessage } from "@/api/response";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { ListButton } from "@/modules/lineage/valueSource/ListButton";
 import { cellText } from "@/modules/lineage/valueSource/trailText";
 import { useStepped } from "@/modules/lineage/valueSource/useStepped";
@@ -11,7 +11,10 @@ import type { ValueRef } from "@/modules/lineage/valueSource/valueMenuRequest";
 import type { PublicAppTransport } from "./publicAppBridge";
 import { lineageText, type LineageSummary } from "@/modules/lineage/valueSource/lineageSummary";
 import {
+  fieldLabel,
   kindLabel,
+  linksIn,
+  originLabel,
   readPublicValueSource,
   type PublicLineageStep,
   type PublicValueSource,
@@ -93,21 +96,69 @@ function SectionTitle({ children }: { children: string }) {
   return <h3 className="px-3 pb-0.5 pt-2 text-caption font-medium uppercase text-muted-foreground">{children}</h3>;
 }
 
-function SourceRowCells({ row }: { row: NonNullable<PublicValueSourceItem["row"]> }) {
+/** The cells of ``entries`` as a list of column and value. */
+function Cells({ entries, read = false }: { entries: [string, unknown][]; read?: boolean }) {
   const { t: i18nT } = useI18n();
-  const read = new Set(row.columns);
-  const { visible, more } = useStepped(Object.entries(row.cells));
+  return (
+    <dl className="mt-1 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-caption">
+      {entries.map(([column, value]) => (
+        <div key={column} className="contents">
+          <dt className="break-words text-muted-foreground">{fieldLabel(column)}</dt>
+          <dd className={read ? "break-words font-medium text-foreground" : "break-words"}>{cellText(value, i18nT)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The rest of a source row, for a viewer who asks for it. Empty cells say nothing. */
+function RestOfRow({ entries }: { entries: [string, unknown][] }) {
+  const { visible, more } = useStepped(entries);
   return (
     <>
-      <dl className="mt-1 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-caption">
-        {visible.map(([column, value]) => (
-          <div key={column} className={cn("contents", read.has(column) ? "text-foreground" : "text-muted-foreground")}>
-            <dt className={cn("break-words", read.has(column) && "font-medium")}>{column}</dt>
-            <dd className="break-words">{cellText(value, i18nT)}</dd>
-          </div>
-        ))}
-      </dl>
+      <Cells entries={visible} />
       {more}
+    </>
+  );
+}
+
+/** The cell the value was read from and where to open it; the whole row on request. */
+function SourceRowCells({ row }: { row: NonNullable<PublicValueSourceItem["row"]> }) {
+  const { t: i18nT } = useI18n();
+  const [whole, setWhole] = useState(false);
+  const cells = Object.entries(row.cells);
+  const read = cells.filter(([column]) => row.columns.includes(column));
+  const rest = cells.filter(
+    ([column, value]) => !row.columns.includes(column) && value !== null && value !== undefined && value !== "",
+  );
+  return (
+    <>
+      {read.length > 0 ? <Cells entries={read} read /> : null}
+      {linksIn(cells.map(([, value]) => value)).map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-menu-item
+          className="mt-1.5 flex w-fit items-center gap-1 text-caption font-medium text-primary hover:underline"
+        >
+          {link.isSheet ? i18nT("Open Google Sheet") : i18nT("Open {value0}", { value0: link.host })}
+          <IconExternalLink size={12} aria-hidden />
+        </a>
+      ))}
+      {rest.length > 0 ? (
+        <button
+          type="button"
+          data-menu-item
+          aria-expanded={whole}
+          onClick={() => setWhole(!whole)}
+          className="mt-1.5 block text-caption text-muted-foreground hover:text-foreground hover:underline"
+        >
+          {whole ? i18nT("Hide the rest of the row") : i18nT("Show the whole row")}
+        </button>
+      ) : null}
+      {whole ? <RestOfRow entries={rest} /> : null}
     </>
   );
 }
@@ -115,7 +166,7 @@ function SourceRowCells({ row }: { row: NonNullable<PublicValueSourceItem["row"]
 /** One row or passage; under its asset's heading when ``grouped``. */
 function SourceItem({ item, grouped = false }: { item: PublicValueSourceItem; grouped?: boolean }) {
   const { t: i18nT } = useI18n();
-  const origin = item.connector ?? item.file;
+  const origin = originLabel(item);
   return (
     <li className="px-3 py-1.5 text-xs">
       {grouped ? null : (
@@ -167,7 +218,7 @@ function Sources({
       ) : (
         groups.map((group) => {
           const first = group.items[0] as PublicValueSourceItem;
-          const origin = first.connector ?? first.file;
+          const origin = originLabel(first);
           const name = first.name ?? kindLabel(first.kind, i18nT);
           return (
             <div key={group.key} role="group" aria-label={name}>
@@ -226,14 +277,12 @@ function upstreamSummary(steps: readonly PublicLineageStep[]): LineageSummary {
   };
 }
 
+/** Every step upstream of the value, nearest first. */
 function Lineage({ steps }: { steps: PublicLineageStep[] }) {
   const { t: i18nT } = useI18n();
   const { visible, more } = useStepped(steps);
-  if (steps.length === 0) return null;
   return (
-    <section>
-      <SectionTitle>{i18nT("Upstream")}</SectionTitle>
-      <p className="px-3 pb-0.5 text-caption text-muted-foreground">{lineageText(upstreamSummary(steps), i18nT)}</p>
+    <>
       <ol>
         {visible.map((step) => (
           <li key={`${step.kind}:${step.id}`} className="flex items-baseline justify-between gap-2 px-3 py-1 text-xs">
@@ -245,12 +294,12 @@ function Lineage({ steps }: { steps: PublicLineageStep[] }) {
         ))}
       </ol>
       {more}
-    </section>
+    </>
   );
 }
 
-/** The detail of one tagged value in a published app: its sources, then
- *  what is upstream of it, each piece only as far as the viewer may see. */
+/** The detail of one tagged value in a published app: its sources, and what is
+ *  upstream of it when asked, each piece only as far as the viewer may see. */
 export function PublicValueSourceDetail({
   transport,
   valueRef,
@@ -262,14 +311,30 @@ export function PublicValueSourceDetail({
 }) {
   const { t: i18nT } = useI18n();
   const { state, loadMore } = usePublicValueSource(transport, valueRef);
+  const [showingLineage, setShowingLineage] = useState(false);
   const name = state.status === "ready" ? state.data.name : null;
+  const title = valueRef.property ? fieldLabel(valueRef.property) : (name ?? i18nT("Value"));
+  if (showingLineage && state.status === "ready") {
+    return (
+      <>
+        <ValueMenuHeader
+          title={i18nT("Lineage")}
+          subtitle={valueRef.property && name ? `${title} · ${name}` : title}
+          onBack={() => setShowingLineage(false)}
+        />
+        <div className="min-h-0 overflow-y-auto py-1">
+          <p className="px-3 py-1 text-caption text-muted-foreground">
+            {lineageText(upstreamSummary(state.data.lineage), i18nT)}
+          </p>
+          <Lineage steps={state.data.lineage} />
+          {state.data.withheld ? <WithheldNote /> : null}
+        </div>
+      </>
+    );
+  }
   return (
     <>
-      <ValueMenuHeader
-        title={valueRef.property ?? name ?? i18nT("Value")}
-        subtitle={valueRef.property ? name : null}
-        onBack={onBack}
-      />
+      <ValueMenuHeader title={title} subtitle={valueRef.property ? name : null} onBack={onBack} />
       <div className="min-h-0 overflow-y-auto pb-1">
         {state.status === "loading" ? (
           <div className="space-y-2 px-3 py-2">
@@ -288,11 +353,24 @@ export function PublicValueSourceDetail({
               moreFailed={state.moreFailed}
               onLoadMore={loadMore}
             />
-            <Lineage steps={state.data.lineage} />
             {state.data.withheld ? <WithheldNote /> : null}
           </>
         )}
       </div>
+      {state.status === "ready" && state.data.lineage.length > 0 ? (
+        <button
+          type="button"
+          data-menu-item
+          onClick={() => setShowingLineage(true)}
+          className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-3 py-2 text-left text-xs hover:bg-surface-hover focus-visible:bg-surface-hover"
+        >
+          <span className="shrink-0">{i18nT("Show lineage")}</span>
+          <span className="flex min-w-0 items-center gap-1 text-caption text-muted-foreground">
+            <span className="truncate">{lineageText(upstreamSummary(state.data.lineage), i18nT)}</span>
+            <IconChevronRight size={12} aria-hidden className="shrink-0" />
+          </span>
+        </button>
+      ) : null}
     </>
   );
 }

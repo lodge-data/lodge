@@ -85,7 +85,8 @@ if not, why not. Pick the person and the record and select **Check**.
 **View as** goes further. Save the people you check often as **personas**,
 then select **View as** to see the project exactly as they would. Viewing is
 read only, and every request you make while viewing is recorded under
-**Sessions**.
+**Sessions**. To check changes before they go live, choose a branch in the blue
+strip.
 
 <Screenshot id="view-as" caption="Rosa saved as a persona. View as opens the project with exactly her access." />
 

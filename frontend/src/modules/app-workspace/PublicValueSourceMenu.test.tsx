@@ -221,6 +221,54 @@ describe("PublicValueSourceMenu", () => {
     expect(document.querySelectorAll("a")).toHaveLength(0);
   });
 
+  it("shows the cell a value was read from, its sheet, and the whole row only on request", async () => {
+    const sheet = "https://docs.google.com/spreadsheets/d/abc123";
+    const row = {
+      number: 1107,
+      cells: { record_kind: "invoice", payment_status_source: "OVERDUE", source_urls: sheet, conference: null },
+      columns: ["payment_status_source"],
+    };
+    const [item] = source().sources;
+    const viewer = transport(async () =>
+      json(source({ sources: [{ ...item!, connector: null, file: `transform:${ROSTER}`, row }] })),
+    );
+
+    await open([{ entityId: RECORD, property: "payment_status_source" }], viewer);
+
+    const text = () => document.body.textContent ?? "";
+    expect(text()).toContain("Payment status source");
+    expect(text()).toContain("OVERDUE");
+    expect(text()).not.toContain("transform:");
+    expect(text()).not.toContain("Record kind");
+    const link = document.querySelector("a");
+    expect(link?.textContent).toBe("Open Google Sheet");
+    expect(link?.getAttribute("href")).toBe(sheet);
+    expect(link?.getAttribute("rel")).toBe("noopener noreferrer");
+
+    await press(button("Show the whole row"));
+
+    expect(text()).toContain("Record kind");
+    expect(text()).not.toContain("Conference");
+  });
+
+  it("lists what is upstream only under Show lineage, and goes back", async () => {
+    const lineage = [
+      { kind: "datatable", id: ROSTER, name: "Roster", depth: 1 },
+      { kind: "datatable", id: RECORD, name: "Spring intake", depth: 2 },
+    ];
+    await open([{ entityId: RECORD, property: "school" }], transport(async () => json(source({ lineage }))));
+    expect(document.querySelectorAll("ol li")).toHaveLength(0);
+
+    await press(buttonStarting("Show lineage"));
+    expect([...document.querySelectorAll("ol li")].map((step) => step.textContent)).toEqual([
+      expect.stringContaining("Roster"),
+      expect.stringContaining("Spring intake"),
+    ]);
+
+    await press(document.querySelector<HTMLElement>('[aria-label="Back"]')!);
+    expect(document.body.textContent).toContain("Central High");
+  });
+
   it("says when something was withheld without naming it", async () => {
     const viewer = transport(async () => json(source({ withheld: true })));
 

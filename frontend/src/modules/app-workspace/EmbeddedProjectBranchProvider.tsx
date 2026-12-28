@@ -37,6 +37,7 @@ export function EmbeddedProjectBranchProvider({
       enterBranch: unavailable,
       exitBranch: async () => undefined,
       createBranch: unavailable,
+      viewBranch: () => undefined,
       refreshEnvironments: async () => [],
     };
   }, [projectId]);

@@ -10,6 +10,7 @@ import {
 } from "@/api/viewAs";
 import { inputClass } from "@/components/ui/field";
 import { useI18n } from "@/lib/i18n";
+import { useOptionalProjectBranch } from "@/modules/branches/ProjectBranchContext";
 import { messageOf } from "@/modules/admin/dataAccess/api";
 import {
   endViewAs,
@@ -26,6 +27,7 @@ import { ViewAsBar } from "./ViewAsBar";
  * session for another saved persona of the same project and ends this one. */
 export function ViewAsBanner() {
   const { t: i18nT } = useI18n();
+  const branch = useOptionalProjectBranch();
   const [view, setView] = useState(getViewAs);
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [busy, setBusy] = useState(false);
@@ -57,6 +59,9 @@ export function ViewAsBanner() {
     };
   }, [projectId, tenantId]);
   if (!view) return null;
+  // Branches this person may read, on pages of the viewed project.
+  const branches =
+    branch?.projectId === view.projectId ? branch.environments : [];
   const context = { projectId: view.projectId, tenantId: view.tenantId };
 
   const leave = async () => {
@@ -98,6 +103,22 @@ export function ViewAsBanner() {
       error={error}
       floating
     >
+      {branch && branches.length > 0 ? (
+        <select
+          aria-label={i18nT("Branch to view")}
+          className={`${inputClass} h-6 w-40 py-0 text-xs text-foreground`}
+          value={branch.activeEnvironment?.id ?? ""}
+          disabled={busy || branch.loading}
+          onChange={(event) => branch.viewBranch(event.target.value || null)}
+        >
+          <option value="">{i18nT("Main")}</option>
+          {branches.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+      ) : null}
       {personas.length > 0 ? (
         <select
           aria-label={i18nT("Switch to another persona")}

@@ -190,6 +190,7 @@ describe("branch collaboration visibility helpers and UI", () => {
       enterBranch: vi.fn(),
       exitBranch: vi.fn(),
       createBranch: vi.fn(),
+      viewBranch: vi.fn(),
       refreshEnvironments: vi.fn(),
     };
 

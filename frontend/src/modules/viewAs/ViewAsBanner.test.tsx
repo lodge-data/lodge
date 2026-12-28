@@ -4,6 +4,10 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getViewAs, setViewAs } from "@/api/viewAs";
+import {
+  ProjectBranchContext,
+  type ProjectBranchContextValue,
+} from "@/modules/branches/ProjectBranchContext";
 import { ViewAsBanner } from "./ViewAsBanner";
 
 const api = vi.hoisted(() => ({
@@ -131,5 +135,45 @@ describe("ViewAsBanner", () => {
     );
     expect(getViewAs()).toBeNull();
     expect(assign).toHaveBeenCalledWith("/projects/p1");
+  });
+
+  it("offers Main and the branches the viewed person may read", async () => {
+    setViewAs({
+      token: "t",
+      sessionId: "s1",
+      projectId: "p1",
+      tenantId: null,
+      label: "Theo Harlan",
+      withheld: 0,
+    });
+    const viewBranch = vi.fn();
+    const branches = {
+      projectId: "p1",
+      environments: [{ id: "b1", name: "New intake" }],
+      activeEnvironment: { id: "b1", name: "New intake" },
+      loading: false,
+      viewBranch,
+    } as unknown as ProjectBranchContextValue;
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <ProjectBranchContext.Provider value={branches}>
+          <ViewAsBanner />
+        </ProjectBranchContext.Provider>,
+      );
+    });
+    const picker = container.querySelector<HTMLSelectElement>(
+      'select[aria-label="Branch to view"]',
+    )!;
+    expect([...picker.options].map((option) => option.textContent)).toEqual([
+      "Main",
+      "New intake",
+    ]);
+    expect(picker.value).toBe("b1");
+    await act(async () => {
+      picker.value = "";
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(viewBranch).toHaveBeenCalledWith(null);
   });
 });

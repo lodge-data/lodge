@@ -79,3 +79,38 @@ type Translate = ReturnType<typeof useI18n>["t"];
 export function kindLabel(kind: string, i18nT: Translate): string {
   return i18nT(getAssetKindMeta(kind).displayName);
 }
+
+/** A column or property name as a person reads it: ``payment_status`` is
+ *  "Payment status". A name someone wrote as a heading stays as written. */
+export function fieldLabel(name: string): string {
+  if (!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(name)) return name;
+  const words = name.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Where a source was synced or uploaded from. A table a transform wrote names
+ *  the transform's id there, which tells a viewer nothing. */
+export function originLabel(item: PublicValueSourceItem): string | null {
+  const origin = item.connector ?? item.file;
+  return origin && !/^transform:/.test(origin) ? origin : null;
+}
+
+const MAX_LINKS = 5;
+
+/** The web addresses written in a source row's cells, each once. */
+export function linksIn(values: readonly unknown[]): { href: string; host: string; isSheet: boolean }[] {
+  const links = new Map<string, { href: string; host: string; isSheet: boolean }>();
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    for (const text of value.match(/https?:\/\/[^\s<>"|,;]+/g) ?? []) {
+      if (!URL.canParse(text)) continue;
+      const { href, host, pathname } = new URL(text);
+      links.set(href, {
+        href,
+        host,
+        isSheet: host === "docs.google.com" && pathname.startsWith("/spreadsheets/"),
+      });
+    }
+  }
+  return [...links.values()].slice(0, MAX_LINKS);
+}

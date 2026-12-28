@@ -14,6 +14,8 @@ export interface ProjectBranchContextValue {
   enterBranch: (environmentId?: string) => Promise<ProjectBranch>;
   exitBranch: () => Promise<void>;
   createBranch: (name: string) => Promise<ProjectBranch>;
+  /** Show another version, or Main for null, while this tab views as someone. */
+  viewBranch: (environmentId: string | null) => void;
   refreshEnvironments: () => Promise<ProjectBranch[]>;
 }
 
