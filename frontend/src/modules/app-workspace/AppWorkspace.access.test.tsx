@@ -6,17 +6,19 @@ import { AppWorkspace } from "./AppWorkspace";
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
+  fetchFull: vi.fn(),
+  can: { value: false },
   run: vi.fn(),
   runLatest: vi.fn(),
   invalidate: vi.fn(),
 }));
 vi.mock("./api", () => ({
-  fetchAppWorkspace: mocks.fetch,
+  fetchAppWorkspaceSource: mocks.fetch, fetchAppWorkspace: mocks.fetchFull,
   createAppIdeSession: vi.fn(), closeAppIdeSession: vi.fn(),
   fetchAppIdeSessionStatus: vi.fn(), saveAppIdeSession: vi.fn(),
 }));
 vi.mock("@/providers/ThemeProvider", () => ({ useTheme: () => ({ resolved: "light", tone: "neutral" }) }));
-vi.mock("@/hooks/useProjectEntitlements", () => ({ useProjectEntitlements: () => ({ has: () => false }) }));
+vi.mock("@/hooks/useProjectEntitlements", () => ({ useProjectEntitlements: () => ({ has: () => mocks.can.value }) }));
 vi.mock("./useAppWorkspacePreviewBuild", () => ({
   useAppWorkspacePreviewBuild: () => ({
     build: { status: "idle" }, runId: 0, runRevision: null, previewErrors: [],
@@ -27,15 +29,15 @@ vi.mock("./useAppWorkspacePreviewBuild", () => ({
 }));
 vi.mock("./useAppWorkspaceAgentBridge", () => ({ useAppWorkspaceAgentBridge: () => {} }));
 vi.mock("./AppWorkspaceWorkbench", () => ({
-  AppWorkspaceWorkbench: ({ workspace, canEdit, onRun }: { workspace: { name: string }; canEdit: boolean; onRun: () => void }) =>
-    <><output>{workspace.name}{canEdit ? " editor" : " viewer"}</output><button onClick={onRun}>Rerun</button></>,
+  AppWorkspaceWorkbench: ({ workspace, canEdit, onRun }: { workspace: { name: string; writeback_review?: { scope: string } | null }; canEdit: boolean; onRun: () => void }) =>
+    <><output>{workspace.name}{canEdit ? " editor" : " viewer"}{workspace.writeback_review?.scope}</output><button onClick={onRun}>Rerun</button></>,
 }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const host = document.createElement("div");
 const root = createRoot(host);
-const workspace = { id: "app", project_id: "project", name: "Review app" };
-beforeEach(() => { vi.clearAllMocks(); mocks.fetch.mockResolvedValue(workspace); });
+const workspace = { id: "app", revision: 1, project_id: "project", name: "Review app" };
+beforeEach(() => { vi.clearAllMocks(); mocks.can.value = false; mocks.fetchFull.mockResolvedValue({ ...workspace, writeback_review: { scope: " reviewed" } }); mocks.fetch.mockResolvedValue(workspace); });
 afterEach(async () => { await act(async () => root.render(null)); });
 
 async function mount(projectId = "project") {
@@ -67,4 +69,21 @@ it("retains server authorization failures without building a preview", async () 
   await mount();
   expect(host.textContent).toContain("App not found");
   expect(mocks.run).not.toHaveBeenCalled();
+});
+
+it("runs the app without asking for the review of its edits", async () => {
+  await mount();
+  expect(mocks.run).toHaveBeenCalledWith(workspace);
+  expect(mocks.fetchFull).not.toHaveBeenCalled();
+});
+
+it("runs an editor's app before its review arrives", async () => {
+  mocks.can.value = true;
+  let arrive: (value: unknown) => void = () => {};
+  mocks.fetchFull.mockReturnValue(new Promise((resolve) => { arrive = resolve; }));
+  await mount();
+  expect(mocks.run).toHaveBeenCalledWith(workspace);
+  expect(host.textContent).toContain("Review app editor");
+  await act(async () => arrive({ ...workspace, writeback_review: { scope: " reviewed" } }));
+  expect(host.textContent).toContain("reviewed");
 });

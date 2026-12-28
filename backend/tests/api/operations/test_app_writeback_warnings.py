@@ -6,6 +6,7 @@ import pytest
 
 from backend.core.auth.base import AuthUser
 from backend.models.connectors.accounts import ConnectorAccount
+from backend.modules.app_workspaces import private_dependencies
 from backend.modules.app_workspaces.writeback import app_review, warnings_of
 from backend.tests.api.agent.test_mcp_app_publication_builds import build_worker  # noqa: F401
 from backend.tests.api.modeling.test_public_app_serving import _JS, _THEME, _app_workspace
@@ -15,7 +16,16 @@ from backend.tests.unit.source_writeback.sheet_world import sheet_world_fixture 
 pytestmark = [pytest.mark.integration, pytest.mark.usefixtures("native_scratch_for_small_tests")]
 
 
-def test_saved_app_and_publication_recheck_current_configuration(publisher, world, build_worker):  # noqa: F811
+def _never(*_args, **_kwargs):
+    raise AssertionError("opening an app ran the write-back review")
+
+
+def test_saved_app_and_publication_recheck_current_configuration(
+    publisher,
+    world,
+    build_worker,  # noqa: F811
+    monkeypatch,
+):
     sheet_world.mapping(world.session, world.project, world.sheet_table)
     login = ConnectorAccount(
         tenant_id=world.project.tenant_id,
@@ -47,6 +57,13 @@ def test_saved_app_and_publication_recheck_current_configuration(publisher, worl
     review = changed.json()["writeback_review"]
     assert review["scope"] == "project"
     assert [f["status"] for s in review["sources"] for f in s["fields"]] == ["blocked", "blocked"]
+    # An app that is only being opened never waits for the review.
+    with monkeypatch.context() as opening:
+        opening.setattr(private_dependencies, "workspace_review", _never)
+        opened = publisher.get(base, params={"with_review": "false"})
+    assert opened.status_code == 200, opened.text
+    assert opened.json()["source_files"] == publisher.get(base).json()["source_files"]
+    assert opened.json()["writeback_review"] is None
     assert publisher.get(base + "/publication").json()["writeback_warnings"] == warnings
     external = publisher.get(f"/api/projects/{world.project.id}/external-apps")
     assert external.json()["writeback_warnings"] == warnings

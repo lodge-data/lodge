@@ -8,7 +8,7 @@ import { useAppWorkspacePreviewBuild } from "./useAppWorkspacePreviewBuild";
 const mocks = vi.hoisted(() => ({ compile: vi.fn() }));
 
 vi.mock("./appCompileCache", () => ({ compileAppSourceCached: mocks.compile }));
-vi.mock("./api", () => ({ fetchAppWorkspace: vi.fn(), reportAppDiagnostics: vi.fn() }));
+vi.mock("./api", () => ({ fetchAppWorkspaceSource: vi.fn(), reportAppDiagnostics: vi.fn() }));
 vi.mock("@/lib/i18n", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/i18n")>()),
   useI18n: () => ({ locale: "en", t: (text: string) => text }),

@@ -11,7 +11,7 @@ import {
   loadAndCompileAppWorkspace,
   saveAndCompileAppWorkspace,
 } from "./appIdeRun";
-import { fetchAppWorkspace, reportAppDiagnostics } from "./api";
+import { fetchAppWorkspaceSource, reportAppDiagnostics } from "./api";
 import type { AppPreviewDiagnostics } from "./appPreviewProtocol";
 import type { AppRuntimeContext } from "./appRuntimeContext";
 import type { AppPreviewStatus } from "./appWorkspaceModel";
@@ -180,7 +180,7 @@ export function useAppWorkspacePreviewBuild({
       try {
         const compiled = await loadAndCompileAppWorkspace({
           expectedRevision,
-          load: () => fetchAppWorkspace(workspaceId),
+          load: () => fetchAppWorkspaceSource(workspaceId),
           compile: compileAppSourceCached,
           onLoaded: (latest) => {
             revision = latest.revision;

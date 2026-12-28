@@ -164,6 +164,7 @@ def list_workspaces(
 @router.get("/{workspace_id}", response_model=AppWorkspaceRead)
 def get_workspace(
     workspace_id: uuid.UUID,
+    with_review: bool = Query(default=True, include_in_schema=False),
     user: AuthUser = Depends(get_current_user),
 ) -> AppWorkspaceRead:
     with get_session() as session:
@@ -182,7 +183,7 @@ def get_workspace(
             user,
             operation=ProjectPolicyOperation.ASSET_READ_CONTENT,
         )
-        return workspace_read(session, row, workspace_id, user)
+        return workspace_read(session, row, workspace_id, user, with_review=with_review)
 
 
 @router.patch(

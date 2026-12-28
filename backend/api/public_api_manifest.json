@@ -591,8 +591,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "056eac7073c8668e6622b8fb420eeb5dbf7389bbc5d0f98b1e8192c7e144fb94",
-        "reason": "Operation saves from apps are now ordered per record and re-asked with the same key after a timeout, and the instant-save building rule is longer; publishing, branch links, writeback and permissions guidance is unchanged"
+        "sha256": "302aacbcea70cca943c636b2372b38fd64cf2b3f836a4d5d5e62de268ee25351",
+        "reason": "Reading an app workspace can leave out its write-back review, through a parameter kept out of the public schema, so the app opens sooner; the default response, publishing, permissions and the documented guidance are unchanged"
       }
     },
     "branches": {

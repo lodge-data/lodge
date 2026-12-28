@@ -6,6 +6,18 @@ import type {
   AppWorkspaceRead,
 } from "./types";
 
+/** The app's source, without the review of where its edits are written: that
+ * review can take seconds, and an app must not wait for it to open. */
+export function fetchAppWorkspaceSource(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<AppWorkspaceRead> {
+  return apiFetch<AppWorkspaceRead>(
+    `/app-workspaces/${workspaceId}?with_review=false`,
+    { signal },
+  );
+}
+
 export function fetchAppWorkspace(
   workspaceId: string,
   signal?: AbortSignal,

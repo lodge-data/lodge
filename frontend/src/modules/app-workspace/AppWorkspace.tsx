@@ -7,6 +7,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useProjectEntitlements } from "@/hooks/useProjectEntitlements";
+import type { WritebackReview } from "./writeback-review/types";
 import type { WorkspaceCommandHandler } from "@/modules/research-agent/workspaceCommandTypes";
 import { useTheme } from "@/providers/ThemeProvider";
 import {
@@ -24,6 +25,7 @@ import {
   closeAppIdeSession,
   createAppIdeSession,
   fetchAppWorkspace,
+  fetchAppWorkspaceSource,
   fetchAppIdeSessionStatus,
   saveAppIdeSession,
 } from "./api";
@@ -90,6 +92,23 @@ export function AppWorkspace({
     presentation === "workbench" &&
     entitlements.has("app.write") &&
     entitlements.has("app.ide.session");
+  const [review, setReview] = useState<WritebackReview | null>(null);
+  const loadedId = workspace?.id;
+  const loadedRevision = workspace?.revision;
+  // Only an editor sees where edits are written, and the app never waits for it.
+  useEffect(() => {
+    if (!canEdit || !loadedId || loadedRevision === undefined) return;
+    const controller = new AbortController();
+    fetchAppWorkspace(loadedId, controller.signal)
+      .then((full) => {
+        if (!controller.signal.aborted) setReview(full.writeback_review ?? null);
+      })
+      .catch((reviewError: unknown) => {
+        if (!controller.signal.aborted)
+          console.warn("App writeback review could not be loaded", reviewError);
+      });
+    return () => controller.abort();
+  }, [canEdit, loadedId, loadedRevision]);
   const [ideCoordinator] = useState(
     () => new AppIdeSessionCoordinator(createAppIdeSession, closeAppIdeSession),
   );
@@ -119,7 +138,7 @@ export function AppWorkspace({
       setError(null);
       invalidateBuild();
       try {
-        const next = await fetchAppWorkspace(workspaceId, signal);
+        const next = await fetchAppWorkspaceSource(workspaceId, signal);
         if (signal?.aborted) return false;
         if (expectedProjectId && next.project_id !== expectedProjectId) {
           throw new Error(defineSourceText("App not found in this project."));
@@ -423,7 +442,7 @@ export function AppWorkspace({
   }
   return (
     <AppWorkspaceWorkbench
-      workspace={workspace}
+      workspace={{ ...workspace, writeback_review: review }}
       presentation={presentation}
       ideSession={ideSession}
       ideLoading={ideLoading}

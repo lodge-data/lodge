@@ -48,10 +48,18 @@ def private_dependencies(
 
 
 def workspace_read(
-    session: Session, row: AppWorkspace, addressed_id: uuid.UUID, user: AuthUser
+    session: Session,
+    row: AppWorkspace,
+    addressed_id: uuid.UUID,
+    user: AuthUser,
+    *,
+    with_review: bool = True,
 ) -> AppWorkspaceRead:
-    """The workspace as addressed (never a branch copy's own id), with its private dependencies."""
-    review = workspace_review(session, row, user)
+    """The workspace as addressed (never a branch copy's own id), with its private dependencies.
+
+    The writeback review resolves every field the app edits to its source, which can
+    take seconds, so a caller that only runs the app leaves it out."""
+    review = workspace_review(session, row, user) if with_review else None
     return AppWorkspaceRead.model_validate(row, from_attributes=True).model_copy(
         update={
             "id": addressed_id,
