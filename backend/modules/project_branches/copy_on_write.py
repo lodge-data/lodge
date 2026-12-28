@@ -68,13 +68,15 @@ def ensure_working_copy(
     # consolidation locks its asserted cohort; without the matching lock here,
     # a branch could fork a row after the consolidation preflight but before
     # the Main transaction commits, preserving a stale or retired identity.
+    # The lock leaves the row's key alone, so a refresh that only links to the
+    # record does not hold the copy up.
     locked_main = session.exec(
         select(type(row))
         .where(
             col(type(row).id) == row.id,
             main_owned_clause(type(row)),
         )
-        .with_for_update()
+        .with_for_update(key_share=True)
         .execution_options(include_all_project_branches=True)
     ).first()
     if locked_main is None or (

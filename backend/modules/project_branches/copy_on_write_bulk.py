@@ -72,7 +72,7 @@ def ensure_working_copies(
             select(model)
             .where(col(model.id).in_(missing_ids))
             .where(main_owned_clause(model))
-            .with_for_update()
+            .with_for_update(key_share=True)
             .execution_options(include_all_project_branches=True)
         ).all()
         if missing_ids

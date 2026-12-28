@@ -31,6 +31,21 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const OPERATION_NAME_PATTERN = /^[A-Za-z0-9_]{1,64}$/;
 
+// How many times a save is asked about again after its request timed out. The
+// sandbox gives up on a request after 30 seconds; the save goes on in Lodge.
+const UNANSWERED_RETRIES = 3;
+
+// The sandbox's own message (frontend/public/app-preview-host.html). An external
+// transport has no such limit.
+const timedOut = (error: unknown): boolean =>
+  error instanceof Error && error.message === "Lodge data request timed out.";
+
+function newKey(): string {
+  if (typeof globalThis.crypto?.randomUUID === "function")
+    return globalThis.crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export class OperationRequestError extends Error {
   constructor(message: string) {
     super(message);
@@ -196,6 +211,25 @@ export function createOperations(transport: WriteTransport, projectId: string) {
     return (match as OperationTypeRecord).id;
   }
 
+  // Saves to one record reach Lodge in the order the app made them, so moving a
+  // card there and back quickly ends where the person left it. Saves to
+  // different records do not wait for each other.
+  const lastSave = new Map<string, Promise<unknown>>();
+  async function afterEarlierSaves<T>(
+    targetEntityId: string,
+    save: () => Promise<T>,
+  ): Promise<T> {
+    const earlier = lastSave.get(targetEntityId);
+    const mine = earlier ? earlier.then(save, save) : save();
+    lastSave.set(targetEntityId, mine);
+    try {
+      return await mine;
+    } finally {
+      if (lastSave.get(targetEntityId) === mine)
+        lastSave.delete(targetEntityId);
+    }
+  }
+
   async function apply(
     operationTypeName: string | undefined,
     operationTypeId: string | undefined,
@@ -217,44 +251,61 @@ export function createOperations(transport: WriteTransport, projectId: string) {
       invalid(
         "idempotencyKey must be 1-200 visible ASCII characters, such as a UUID.",
       );
-    const idempotencyKey = o.idempotencyKey as string | undefined;
+    const callerKey = o.idempotencyKey as string | undefined;
+    // Where requests time out, every save carries a key, so one that got no
+    // answer can be asked about again: Lodge answers a repeated key with the
+    // first request's outcome.
+    const key = callerKey ?? (transport.timesOut ? newKey() : undefined);
     const requestOptions: RequestOptions | undefined =
-      o.approval === "app" || idempotencyKey != null
+      o.approval === "app" || key != null
         ? {
             ...(o.approval === "app" ? { approval: "app" as const } : {}),
-            ...(idempotencyKey != null ? { idempotencyKey } : {}),
+            ...(key != null ? { idempotencyKey: key } : {}),
           }
         : undefined;
-    const resolvedId = await resolveOperationTypeId(
-      operationTypeName,
-      operationTypeId,
-    );
     const targetEntityId = uuid(o.targetEntityId, "targetEntityId");
-    const created = runRecord(
-      await transport.post(
-        "/ontology/operation-runs",
-        scoped(),
-        {
-          operation_type_id: resolvedId,
-          target_entity_id: targetEntityId,
-          parameters: jsonObject(o.parameters, "parameters"),
-          // Executed in the same request when the policy approves it on
-          // creation; anything else comes back unexecuted as before.
-          execute: true,
-        },
-        requestOptions,
-      ),
-      "Creating an operation run",
-    );
-    // A run the project's policy approved on creation runs immediately. A
-    // server that predates create-and-execute returns it still approved. A
-    // keyed call reaches only a server that executes on create, so an approved
-    // run there is the original call's execution, not one to start again.
-    if (created.status !== "approved" || idempotencyKey != null) return created;
-    return runRecord(
-      await transport.post(runPath(created.id, "/execute"), scoped(), {}),
-      "Executing an operation run",
-    );
+    const parameters = jsonObject(o.parameters, "parameters");
+    return afterEarlierSaves(targetEntityId, async () => {
+      const resolvedId = await resolveOperationTypeId(
+        operationTypeName,
+        operationTypeId,
+      );
+      const body = {
+        operation_type_id: resolvedId,
+        target_entity_id: targetEntityId,
+        parameters,
+        // Executed in the same request when the policy approves it on
+        // creation; anything else comes back unexecuted as before.
+        execute: true,
+      };
+      let asked = 0;
+      const send = async (): Promise<unknown> => {
+        try {
+          return await transport.post(
+            "/ontology/operation-runs",
+            scoped(),
+            body,
+            requestOptions,
+          );
+        } catch (error) {
+          if (key == null || !timedOut(error) || asked >= UNANSWERED_RETRIES)
+            throw error;
+          asked += 1;
+          return send();
+        }
+      };
+      const created = runRecord(await send(), "Creating an operation run");
+      // A run the project's policy approved on creation runs immediately. A
+      // server that predates create-and-execute returns it still approved. A
+      // repeated or caller-keyed request may be answered with a run the first
+      // one is executing, not one to start again.
+      if (created.status !== "approved" || callerKey != null || asked > 0)
+        return created;
+      return runRecord(
+        await transport.post(runPath(created.id, "/execute"), scoped(), {}),
+        "Executing an operation run",
+      );
+    });
   }
 
   const decide = async (

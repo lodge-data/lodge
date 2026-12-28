@@ -503,8 +503,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "3fffa8b2ec9e8307b568f750d66666ced4e9501d3ebc8beaad4a1cfb3104a0d8",
-        "reason": "Verified external agent access guidance unaffected; new optional local-admin MFA gate applies only to unenrolled local admin accounts when LODGE_ADMIN_REQUIRE_MFA=true."
+        "sha256": "9ca739c9de8f84d284fdb38ff76575644c98c0ffd03c56e0d0a33b61efe9193a",
+        "reason": "0984 and grant_inputs change only which lock a branch save takes while copying a record's access; who can see or change what, holds, and the setup steps described are unchanged"
       }
     },
     "library": {
@@ -591,8 +591,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "2a2416875e567c467b7f3e55ed298d1e4db909c229c710573e7e86c58faea8b6",
-        "reason": "Host-cache clearing on subdomain change and unpublish now goes through the open-core bridge; publishing behaviour and the documented guidance are unchanged."
+        "sha256": "056eac7073c8668e6622b8fb420eeb5dbf7389bbc5d0f98b1e8192c7e144fb94",
+        "reason": "Operation saves from apps are now ordered per record and re-asked with the same key after a timeout, and the instant-save building rule is longer; publishing, branch links, writeback and permissions guidance is unchanged"
       }
     },
     "branches": {

@@ -385,4 +385,88 @@ describe("shared operations module", () => {
       }),
     ).rejects.toThrow("Provide exactly one of operationTypeName or operationTypeId.");
   });
+
+  describe("saves", () => {
+    const OTHER = "00000000-0000-4000-8000-000000000104";
+    type Post = {
+      target: string;
+      key: string;
+      answer: (value: unknown) => void;
+      fail: (error: Error) => void;
+    };
+    function heldTransport() {
+      const posts: Post[] = [];
+      return {
+        posts,
+        operations: createOperations(
+          {
+            get: async () => [{ id: TYPE_ID, name: "move", status: "active" }],
+            post: (
+              _path: string,
+              _query: unknown,
+              body: unknown,
+              options?: { idempotencyKey?: string },
+            ) =>
+              new Promise((answer, fail) => {
+                posts.push({
+                  target: (body as { target_entity_id: string }).target_entity_id,
+                  key: String(options?.idempotencyKey),
+                  answer,
+                  fail,
+                });
+              }),
+            patch: async () => null,
+            timesOut: true,
+          } as unknown as Parameters<typeof createOperations>[0],
+          PROJECT,
+        ),
+      };
+    }
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const done = { id: RUN_ID, status: "succeeded" };
+    const timeout = () => new Error("Lodge data request timed out.");
+
+    it("reach Lodge in order for one record, and at once for different records", async () => {
+      const { posts, operations } = heldTransport();
+      const first = operations.applyOperation("move", { targetEntityId: ENTITY });
+      const back = operations.applyOperation("move", { targetEntityId: ENTITY });
+      const other = operations.applyOperation("move", { targetEntityId: OTHER });
+      await settle();
+      expect(posts.map((post) => post.target)).toEqual([ENTITY, OTHER]);
+
+      posts[0]?.fail(new Error("refused"));
+      await expect(first).rejects.toThrow("refused");
+      await settle();
+      expect(posts.map((post) => post.target)).toEqual([ENTITY, OTHER, ENTITY]);
+      posts[1]?.answer(done);
+      posts[2]?.answer(done);
+      await expect(Promise.all([back, other])).resolves.toHaveLength(2);
+    });
+
+    it("that time out are asked about again with the same key, not reported as failed", async () => {
+      const { posts, operations } = heldTransport();
+      const save = operations.applyOperation("move", { targetEntityId: ENTITY });
+      await settle();
+      posts[0]?.fail(timeout());
+      await settle();
+      expect(posts).toHaveLength(2);
+      expect(posts[1]?.key).toBe(posts[0]?.key);
+      // The first request is still executing it, so it is not executed again.
+      posts[1]?.answer({ id: RUN_ID, status: "approved" });
+      await expect(save).resolves.toMatchObject({ status: "approved" });
+      expect(posts).toHaveLength(2);
+    });
+
+    it("give up after three more timeouts", async () => {
+      const { posts, operations } = heldTransport();
+      const save = operations.applyOperation("move", { targetEntityId: ENTITY });
+      save.catch(() => {});
+      for (let request = 0; request < 4; request += 1) {
+        await settle();
+        posts[request]?.fail(timeout());
+      }
+      await expect(save).rejects.toThrow("timed out");
+      expect(posts).toHaveLength(4);
+    });
+  });
 });

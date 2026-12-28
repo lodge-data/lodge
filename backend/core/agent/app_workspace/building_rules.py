@@ -189,7 +189,16 @@ INSTANT_WRITE_RULE = (
     "show the reason where the change was made. Never call a change saved before the "
     "operation succeeded, and never show one that waits for approval as made. After it "
     "succeeds, reload in the background: do not await refreshData(), a re-read of the record, "
-    "or a full reload while a dialog says Saving."
+    "or a full reload while a dialog says Saving. One save never blocks another: keep the "
+    "saving state and the error with the record they belong to, not in one busy flag for the "
+    "screen, so a person can move a second card, or the same card back, while the first is "
+    "still saving. applyOperation already sends saves to one record in order and waits out a "
+    "slow one, so call it for each change; when a save fails, put back the last state Lodge "
+    "confirmed, and only if the person has not changed the record again since. A list read "
+    "that started before a save finished must not put the old state back. A record added on "
+    "screen keeps one id there after Lodge returns the real one, so an open form on it is not "
+    "rebuilt and emptied. Lodge can answer 404 for a new record until its access rules have "
+    "run: ask again with the same idempotency key before calling that a failure."
 )
 
 MAP_PLACEMENT_RULE = (

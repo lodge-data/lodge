@@ -8,16 +8,30 @@ links are loud config errors, never a silent pick.
 
 from __future__ import annotations
 
+import uuid
+
 import pytest
 from sqlmodel import Session
 
+from backend.core.ontology.branch_scope import selected_branch_scope, visible_scoped_row_or_none
+from backend.models.access.users import User
 from backend.models.knowledge.entities import Entity, EntityRelationship
+from backend.models.project_branches import ProjectBranch
 from backend.models.projects.projects import Project
 from backend.modules.ontology.operations.effect_validation import (
     validate_effect_schema,
 )
-from backend.modules.ontology.operations.effects import _EffectContext, _resolve_entity_ref
+from backend.modules.ontology.operations.effects import (
+    _EffectContext,
+    _resolve_entity_ref,
+    _resolve_entity_refs,
+)
 from backend.modules.ontology.operations.errors import OperationValidationError
+from backend.modules.ontology.operations.object_state import (
+    delete_branch_relationship,
+    ensure_branch_entity,
+    ensure_branch_relationship,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -112,3 +126,84 @@ def test_schema_validation_accepts_linked_ref(db_session: Session, project: Proj
             ],
         },
     )
+
+
+@pytest.fixture
+def branch(db_session: Session, project: Project, admin_user: User) -> ProjectBranch:
+    row = ProjectBranch(
+        tenant_id=project.tenant_id,
+        project_id=project.id,
+        name="Touchpoints",
+        created_by=admin_user.id,
+    )
+    db_session.add(row)
+    db_session.commit()
+    return row
+
+
+@pytest.mark.parametrize("linked_first", [True, False])
+@pytest.mark.parametrize("person_changed", [True, False])
+@pytest.mark.parametrize("ref", ["linked:record_for", "linked_all:record_for"])
+def test_a_record_changed_on_a_branch_keeps_every_link_the_branch_shows(
+    db_session: Session,
+    project: Project,
+    branch: ProjectBranch,
+    linked_first: bool,
+    person_changed: bool,
+    ref: str,
+) -> None:
+    """Main can link two records before or after a branch changes either of them."""
+    athlete = _entity(project, "Athlete", "athlete")
+    person = _entity(project, "Person", "person")
+    db_session.add_all([athlete, person])
+    db_session.flush()
+    link = _link(project, athlete, person, "record_for")
+    if linked_first:
+        db_session.add(link)
+    db_session.commit()
+
+    athlete_id, person_id, branch_id = athlete.id, person.id, branch.id
+    project_id = project.id
+
+    with selected_branch_scope(branch_id):
+        working_id = ensure_branch_entity(db_session, athlete).id
+        expected_id = ensure_branch_entity(db_session, person).id if person_changed else person_id
+        db_session.commit()
+    assert working_id != athlete_id
+    if not linked_first:
+        db_session.add(link)
+        db_session.commit()
+
+    def linked_to(target_id: uuid.UUID) -> list[uuid.UUID]:
+        target = visible_scoped_row_or_none(db_session, Entity, target_id)
+        run = _run(db_session.get(Project, project_id), target)
+        return [row.id for row in _resolve_entity_refs(db_session, run, _context(target), ref)]
+
+    db_session.expunge_all()
+    with selected_branch_scope(branch_id):
+        assert linked_to(working_id) == [expected_id]
+    db_session.expunge_all()
+    # Main never sees the branch's copies.
+    assert linked_to(athlete_id) == [person_id]
+
+
+def test_a_link_removed_on_the_branch_stays_removed_there(
+    db_session: Session, project: Project, branch: ProjectBranch
+) -> None:
+    athlete = _entity(project, "Athlete", "athlete")
+    person = _entity(project, "Person", "person")
+    db_session.add_all([athlete, person])
+    db_session.flush()
+    link = _link(project, athlete, person, "record_for")
+    db_session.add(link)
+    db_session.commit()
+    with selected_branch_scope(branch.id):
+        working = ensure_branch_entity(db_session, athlete)
+        delete_branch_relationship(db_session, ensure_branch_relationship(db_session, link))
+        db_session.commit()
+        assert (
+            _resolve_entity_refs(
+                db_session, _run(project, working), _context(working), "linked_all:record_for"
+            )
+            == []
+        )

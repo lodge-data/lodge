@@ -11,6 +11,7 @@ from sqlmodel import Session, col, or_, select
 
 from backend.core.ontology.branch_scope import (
     branch_scope_clause,
+    logical_row_id,
     visible_scoped_row_or_none,
     visible_scoped_rows_by_id,
 )
@@ -256,44 +257,56 @@ def _resolve_entity_refs(
     relationship_type = ref.split(":", 1)[1]
     if not relationship_type:
         raise OperationValidationError("linked_all entity ref requires a relationship type")
-    linked_ids = _linked_ids(session, relationship_type, context.target.id)
+    return _linked_entities(session, run, ref, context.target, MAX_REF_ENTITIES + 1)
+
+
+def _linked_entities(
+    session: Session, run: OntologyOperationRun, ref: str, target: Entity, limit: int
+) -> list[Entity]:
+    """The distinct records linked to the target as the checked-out branch shows them.
+
+    A branch's copy of a record takes over the links it had when it was copied.
+    A link Main gained since then still names Main's record, so on a branch the
+    target answers to both ids, and a linked record the branch has changed is
+    returned as the branch's copy.
+    """
+    target_ids = {target.id, logical_row_id(session, target)}
+    linked_ids = _linked_ids(session, ref.split(":", 1)[1], target_ids, limit)
     _require_ref_size(ref, len(linked_ids), bounded=True)
     loaded = visible_scoped_rows_by_id(session, Entity, linked_ids)
-    entities: list[Entity] = []
+    entities: dict[uuid.UUID, Entity] = {}
     for linked_id in linked_ids:
         entity = loaded.get(linked_id)
         if entity is None:
             raise OperationValidationError(f"entity ref {ref!r} points at a missing entity")
         _validate_scoped_entity(run, entity)
-        entities.append(entity)
-    return entities
+        entities.setdefault(entity.id, entity)
+    return list(entities.values())
 
 
-def _linked_ids(session: Session, relationship_type: str, target_id: uuid.UUID) -> list[uuid.UUID]:
+def _linked_ids(
+    session: Session, relationship_type: str, target_ids: set[uuid.UUID], limit: int
+) -> list[uuid.UUID]:
     """The distinct records linked to the target, in id order.
 
-    Reads only the other endpoint's id, de-duplicated in SQL and stopped one
-    past the cap, so a target with very many links costs a bounded read rather
+    Reads only the other endpoint's id, de-duplicated in SQL and stopped at
+    ``limit``, so a target with very many links costs a bounded read rather
     than loading every relationship row before the cap refuses the run.
     """
+    from_target = col(EntityRelationship.from_entity_id).in_(target_ids)
     other = case(
-        (col(EntityRelationship.from_entity_id) == target_id, EntityRelationship.to_entity_id),
+        (from_target, EntityRelationship.to_entity_id),
         else_=EntityRelationship.from_entity_id,
     )
     statement = (
         select(other)
         .where(EntityRelationship.relationship_type == relationship_type)
-        .where(
-            or_(
-                col(EntityRelationship.from_entity_id) == target_id,
-                col(EntityRelationship.to_entity_id) == target_id,
-            )
-        )
-        .where(other != target_id)
+        .where(or_(from_target, col(EntityRelationship.to_entity_id).in_(target_ids)))
+        .where(other.not_in(target_ids))
         .where(branch_scope_clause(EntityRelationship))
         .group_by(other)
         .order_by(other)
-        .limit(MAX_REF_ENTITIES + 1)
+        .limit(limit)
     )
     return list(session.exec(statement).all())
 
@@ -395,40 +408,19 @@ def _resolve_entity_ref(
         relationship_type = ref.split(":", 1)[1]
         if not relationship_type:
             raise OperationValidationError("linked entity ref requires a relationship type")
-        target_id = context.target.id
-        rows = list(
-            session.exec(
-                select(EntityRelationship)
-                .where(EntityRelationship.relationship_type == relationship_type)
-                .where(
-                    or_(
-                        col(EntityRelationship.from_entity_id) == target_id,
-                        col(EntityRelationship.to_entity_id) == target_id,
-                    )
-                )
-                .where(branch_scope_clause(EntityRelationship))
-                .limit(3)
-            ).all()
-        )
-        linked_ids = {
-            row.to_entity_id if row.from_entity_id == target_id else row.from_entity_id
-            for row in rows
-        }
-        linked_ids.discard(target_id)
-        if not linked_ids:
+        # Two ids can be one record on a branch (Main's and the branch's copy),
+        # so a third is read before calling the link ambiguous.
+        linked = _linked_entities(session, run, ref, context.target, 3)
+        if not linked:
             raise OperationValidationError(
                 f"entity ref {ref!r}: the target has no {relationship_type} link"
             )
-        if len(linked_ids) > 1:
+        if len(linked) > 1:
             raise OperationValidationError(
                 f"entity ref {ref!r}: the target has multiple {relationship_type} "
                 "links; use a param ref to pick one"
             )
-        entity = session.get(Entity, next(iter(linked_ids)))
-        if entity is None:
-            raise OperationValidationError(f"entity ref {ref!r} points at a missing entity")
-        _validate_scoped_entity(run, entity)
-        return entity
+        return linked[0]
     if ref.startswith("target_property_entity:"):
         # The entity NAMED by a property on the TARGET - e.g.
         # target_property_entity:target_parish on an email_draft resolves the

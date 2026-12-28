@@ -16,7 +16,6 @@ from backend.core.middleware.principal_context import (
     principal_scope,
 )
 from backend.core.middleware.tenant_context import tenant_scope
-from backend.core.ontology.branch_scope import current_project_branch_id
 from backend.modules.permissions.data_access.admin_writes import (
     authorize_admin_transaction,
 )
@@ -27,8 +26,7 @@ from backend.modules.permissions.data_access.input_policy import allowed_input_p
 # takes the project's lock instead of filling the database's shared lock table.
 _MAX_RECORD_LOCKS = 500
 # Writing any other kind takes the project's lock later in the same transaction,
-# to place a library item for example. So does the first edit of a record on a
-# branch, which copies its access. Those take it first, as they always have.
+# to place a library item for example. Those take it first, as they always have.
 _SHARED_KINDS = frozenset({"entity", "relationship"})
 
 
@@ -90,12 +88,7 @@ def wait_for_open_saves(session: Session, project_id: uuid.UUID) -> None:
 
 def save_shares_inputs(kind: str, records: int = 1) -> bool:
     """Whether this write is a person's save that needs only the shared locks."""
-    return (
-        in_http_request()
-        and kind in _SHARED_KINDS
-        and records <= _MAX_RECORD_LOCKS
-        and current_project_branch_id() is None
-    )
+    return in_http_request() and kind in _SHARED_KINDS and records <= _MAX_RECORD_LOCKS
 
 
 def share_access_inputs(

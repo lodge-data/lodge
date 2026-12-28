@@ -58,6 +58,8 @@ export interface ReadTransport {
 
 /** Reads plus the verbs the mutating surfaces need. */
 export interface WriteTransport extends ReadTransport {
+  /** True where a request can end unanswered while Lodge still carries it out. */
+  readonly timesOut?: boolean;
   patch(path: string, query: Query, body: unknown): Promise<unknown>;
 }
 

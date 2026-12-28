@@ -81,6 +81,8 @@ export const call = (name, args = {}) =>
 // RPC, bytes over "apiBinary", and uploads over "apiUpload"; all are
 // route-checked by the host.
 const transport = {
+  // The preview host gives up on a request after 30 seconds.
+  timesOut: true,
   get: (path, query) => rpc("api", { method: "GET", path, query }),
   // options.approval === "app" tells the host this app presents the approval
   // for any run the request creates, so the host dialog stays closed.
