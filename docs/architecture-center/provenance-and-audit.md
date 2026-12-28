@@ -149,7 +149,7 @@ unrecorded dependencies remain unknown rather than being inferred from equal val
 
 For Python expression dependencies shared across rows, return a `__lodge_column_sources`
 column containing an object (or JSON string) mapping output names to lists of
-`{"table_id": "input-table-uuid", "column": "input_column"}`. One row may carry the declaration
+`{"input": "input_name", "column": "input_column"}`; `table_id` may replace `input`. One row may carry the declaration
 and the others may be null. Multiple declarations are combined without truncation. The executor
 checks each reference against the schema of the input snapshot actually read, strips the metadata
 column, and stores the dependencies in the immutable output schema. Row evidence narrows these

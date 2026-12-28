@@ -100,6 +100,7 @@ import type {
   TenantCustomDomainRead,
   TransformCreate,
   TransformRead,
+  TransformUpdate,
   TriggerRunStartRequest,
   VideoAssetRead,
   VideoAssetTechnicalUpdate,
@@ -279,6 +280,8 @@ import {
     TransformCreateToJSON,
     TransformReadFromJSON,
     TransformReadToJSON,
+    TransformUpdateFromJSON,
+    TransformUpdateToJSON,
     TriggerRunStartRequestFromJSON,
     TriggerRunStartRequestToJSON,
     VideoAssetReadFromJSON,
@@ -755,6 +758,12 @@ export interface UpdateExternalAppAccessRequest {
 export interface UpdateModelAssetRequest {
     modelId: string;
     modelAssetUpdate: ModelAssetUpdate;
+}
+
+export interface UpdateTransformRequest {
+    transformId: string;
+    transformUpdate: TransformUpdate;
+    ifMatchVersion?: number | null;
 }
 
 export interface UpdateVideoTechnicalMetadataRequest {
@@ -1546,7 +1555,7 @@ export class ProjectsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Author a SQL or Python transform in a project.  ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table: ``[{\"name\": \"machines\", \"kind\": \"datatable\", \"id\": \"<table id>\"}]``; SQL reads an input by its ``name``. To run it in a pipeline, add a ``transform_run`` step whose config carries this transform\'s ``transform_id`` with ``update_pipeline_definition``. On a live pipeline a SQL transform reads only the rows its first input gained since the last window and appends its result.
+     * Author a SQL or Python transform in a project.  A Python transform must return a ``__lodge_row_sources`` column: for each output row, a JSON list of the input rows it was built from, ``[{\"input\": \"<input name>\", \"row_id\": \"<that row\'s __row_id>\"}]``. Without it no value built from the output can be traced to its source, and the response\'s ``warnings`` says so. SQL is traced for you.  ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table: ``[{\"name\": \"machines\", \"kind\": \"datatable\", \"id\": \"<table id>\"}]``; SQL reads an input by its ``name``. To run it in a pipeline, add a ``transform_run`` step whose config carries this transform\'s ``transform_id`` with ``update_pipeline_definition``. On a live pipeline a SQL transform reads only the rows its first input gained since the last window and appends its result.
      * Create Transform
      */
     async createTransformRaw(requestParameters: CreateTransformRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TransformRead>> {
@@ -1590,7 +1599,7 @@ export class ProjectsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Author a SQL or Python transform in a project.  ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table: ``[{\"name\": \"machines\", \"kind\": \"datatable\", \"id\": \"<table id>\"}]``; SQL reads an input by its ``name``. To run it in a pipeline, add a ``transform_run`` step whose config carries this transform\'s ``transform_id`` with ``update_pipeline_definition``. On a live pipeline a SQL transform reads only the rows its first input gained since the last window and appends its result.
+     * Author a SQL or Python transform in a project.  A Python transform must return a ``__lodge_row_sources`` column: for each output row, a JSON list of the input rows it was built from, ``[{\"input\": \"<input name>\", \"row_id\": \"<that row\'s __row_id>\"}]``. Without it no value built from the output can be traced to its source, and the response\'s ``warnings`` says so. SQL is traced for you.  ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table: ``[{\"name\": \"machines\", \"kind\": \"datatable\", \"id\": \"<table id>\"}]``; SQL reads an input by its ``name``. To run it in a pipeline, add a ``transform_run`` step whose config carries this transform\'s ``transform_id`` with ``update_pipeline_definition``. On a live pipeline a SQL transform reads only the rows its first input gained since the last window and appends its result.
      * Create Transform
      */
     async createTransform(requestParameters: CreateTransformRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TransformRead> {
@@ -5547,6 +5556,67 @@ export class ProjectsApi extends runtime.BaseAPI {
      */
     async updateModelAsset(requestParameters: UpdateModelAssetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ModelAssetRead> {
         const response = await this.updateModelAssetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Edit a transform\'s code, inputs, name or schedule in place.  Its output table, pipeline steps and mappings stay as they are; the next run writes the new result. On a branch, editing a Main transform makes a branch copy with a new id. Read ``warnings`` in the response: Python code that does not return ``__lodge_row_sources`` breaks source tracing for every value it produces.
+     * Update Transform
+     */
+    async updateTransformRaw(requestParameters: UpdateTransformRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TransformRead>> {
+        if (requestParameters['transformId'] == null) {
+            throw new runtime.RequiredError(
+                'transformId',
+                'Required parameter "transformId" was null or undefined when calling updateTransform().'
+            );
+        }
+
+        if (requestParameters['transformUpdate'] == null) {
+            throw new runtime.RequiredError(
+                'transformUpdate',
+                'Required parameter "transformUpdate" was null or undefined when calling updateTransform().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['ifMatchVersion'] != null) {
+            queryParameters['if_match_version'] = requestParameters['ifMatchVersion'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("ApiKeyBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/transforms/{transform_id}`;
+        urlPath = urlPath.replace(`{${"transform_id"}}`, encodeURIComponent(String(requestParameters['transformId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: TransformUpdateToJSON(requestParameters['transformUpdate']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => TransformReadFromJSON(jsonValue));
+    }
+
+    /**
+     * Edit a transform\'s code, inputs, name or schedule in place.  Its output table, pipeline steps and mappings stay as they are; the next run writes the new result. On a branch, editing a Main transform makes a branch copy with a new id. Read ``warnings`` in the response: Python code that does not return ``__lodge_row_sources`` breaks source tracing for every value it produces.
+     * Update Transform
+     */
+    async updateTransform(requestParameters: UpdateTransformRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TransformRead> {
+        const response = await this.updateTransformRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

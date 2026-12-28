@@ -35931,6 +35931,15 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "warnings": {
+            "description": "Problems that do not stop the transform from saving or running. Python code that never returns `__lodge_row_sources` is listed here: its values cannot be traced to the rows they came from. Fix the code with `update_transform`.",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -35947,9 +35956,115 @@
           "created_by",
           "created_at",
           "updated_at",
-          "archived_at"
+          "archived_at",
+          "warnings"
         ],
         "title": "TransformRead",
+        "type": "object"
+      },
+      "TransformUpdate": {
+        "description": "Partial-update payload.",
+        "properties": {
+          "auto_rerun_on_upstream": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Rerun On Upstream"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inputs"
+          },
+          "operation_config": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Config"
+          },
+          "operation_kind": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation Kind"
+          },
+          "schedule_cron": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Cron"
+          },
+          "source_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Code"
+          }
+        },
+        "title": "TransformUpdate",
         "type": "object"
       },
       "TransitionBin": {
@@ -62847,7 +62962,7 @@
     },
     "/api/transforms": {
       "post": {
-        "description": "Author a SQL or Python transform in a project.\n\n``kind`` is ``sql`` or ``python``. ``inputs`` names each input table:\n``[{\"name\": \"machines\", \"kind\": \"datatable\", \"id\": \"<table id>\"}]``; SQL reads\nan input by its ``name``. To run it in a pipeline, add a ``transform_run`` step\nwhose config carries this transform's ``transform_id`` with\n``update_pipeline_definition``. On a live pipeline a SQL transform reads only the\nrows its first input gained since the last window and appends its result.",
+        "description": "Author a SQL or Python transform in a project.\n\nA Python transform must return a ``__lodge_row_sources`` column: for each output\nrow, a JSON list of the input rows it was built from,\n``[{\"input\": \"<input name>\", \"row_id\": \"<that row's __row_id>\"}]``. Without it no\nvalue built from the output can be traced to its source, and the response's\n``warnings`` says so. SQL is traced for you.\n\n``kind`` is ``sql`` or ``python``. ``inputs`` names each input table:\n``[{\"name\": \"machines\", \"kind\": \"datatable\", \"id\": \"<table id>\"}]``; SQL reads\nan input by its ``name``. To run it in a pipeline, add a ``transform_run`` step\nwhose config carries this transform's ``transform_id`` with\n``update_pipeline_definition``. On a live pipeline a SQL transform reads only the\nrows its first input gained since the last window and appends its result.",
         "operationId": "create_transform",
         "parameters": [
           {
@@ -62899,6 +63014,88 @@
           }
         ],
         "summary": "Create Transform",
+        "tags": [
+          "Projects"
+        ],
+        "x-lodge-project-scoped": true,
+        "x-lodge-required-scopes": [
+          "read:pipelines",
+          "write:pipelines"
+        ]
+      }
+    },
+    "/api/transforms/{transform_id}": {
+      "patch": {
+        "description": "Edit a transform's code, inputs, name or schedule in place.\n\nIts output table, pipeline steps and mappings stay as they are; the next run\nwrites the new result. On a branch, editing a Main transform makes a branch copy\nwith a new id. Read ``warnings`` in the response: Python code that does not return\n``__lodge_row_sources`` breaks source tracing for every value it produces.",
+        "operationId": "update_transform",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transform_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Transform Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optimistic concurrency: pass the version you observed on the GET. If the row's current version doesn't match, the PATCH is rejected with 409.",
+            "in": "query",
+            "name": "if_match_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optimistic concurrency: pass the version you observed on the GET. If the row's current version doesn't match, the PATCH is rejected with 409.",
+              "title": "If Match Version"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransformUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransformRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyBearer": []
+          }
+        ],
+        "summary": "Update Transform",
         "tags": [
           "Projects"
         ],

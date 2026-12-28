@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Optional
 
-from pydantic import field_validator, model_validator
+from pydantic import computed_field, field_validator, model_validator
 from sqlmodel import Field, SQLModel
 
 from backend.models.transforms.storage import TransformKind, TransformOperationKind
@@ -19,6 +19,7 @@ from backend.models.transforms.validation import (
     _validate_python_source,
     _validate_schedule_cron,
     _validate_source_code,
+    transform_source_warnings,
 )
 
 
@@ -183,3 +184,16 @@ class TransformRead(SQLModel):
     created_at: datetime
     updated_at: datetime
     archived_at: Optional[datetime]
+
+    @computed_field(  # type: ignore[prop-decorator]
+        description=(
+            "Problems that do not stop the transform from saving or running. Python code "
+            "that never returns `__lodge_row_sources` is listed here: its values cannot be "
+            "traced to the rows they came from. Fix the code with `update_transform`."
+        )
+    )
+    @property
+    def warnings(self) -> list[str]:
+        return transform_source_warnings(
+            kind=self.kind, source_code=self.source_code, inputs=self.inputs
+        )

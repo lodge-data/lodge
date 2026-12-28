@@ -228,6 +228,7 @@
     {"path": "/api/admin/pipelines/definitions/{definition_id}/pause", "method": "post", "scopes": ["read:pipelines", "write:pipelines"], "instructions": "pipelines", "mcp_effect": "destructive"},
     {"path": "/api/admin/pipelines/definitions/{definition_id}/resume", "method": "post", "scopes": ["read:pipelines", "write:pipelines"], "instructions": "pipelines", "mcp_effect": "destructive"},
     {"path": "/api/transforms", "method": "post", "scopes": ["read:pipelines", "write:pipelines"], "instructions": "pipelines", "library_destination": true, "mcp_effect": "additive"},
+    {"path": "/api/transforms/{transform_id}", "method": "patch", "scopes": ["read:pipelines", "write:pipelines"], "instructions": "pipelines", "mcp_effect": "destructive"},
     {"path": "/api/projects/{project_id}/transforms/from-filter-spec", "method": "post", "scopes": ["read:pipelines", "write:pipelines"], "instructions": "pipelines", "library_destination": true, "mcp_effect": "additive"},
     {"path": "/api/projects/{project_id}/transforms/from-template/{template_id}", "method": "post", "scopes": ["read:pipelines", "write:pipelines"], "instructions": "pipelines", "library_destination": true, "mcp_effect": "additive"},
     {"path": "/api/admin/pipelines/definitions/{definition_id}/runs", "method": "post", "scopes": ["read:pipelines", "write:pipelines"], "instructions": "pipelines", "mcp_effect": "destructive", "mcp_open_world": true},
@@ -591,8 +592,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "302aacbcea70cca943c636b2372b38fd64cf2b3f836a4d5d5e62de268ee25351",
-        "reason": "Reading an app workspace can leave out its write-back review, through a parameter kept out of the public schema, so the app opens sooner; the default response, publishing, permissions and the documented guidance are unchanged"
+        "sha256": "1ae82a4c0265e09e62cdb06ddc48113cb9c02171ceaa8d875323668949cb2382",
+        "reason": "The only SDK change prints warnings returned by /api/transforms; app publishing guidance is unaffected"
       }
     },
     "branches": {
@@ -676,8 +677,8 @@
         "backend/api/transforms/templates.py"
       ],
       "review": {
-        "sha256": "bc19a7279b55f91bb996d572499307934efa117bc9446d751071fe82308fc19f",
-        "reason": "Reread the pipeline section: it does not describe property_writeback row outcomes, which docs/source-writeback.md now covers; its steps are unchanged"
+        "sha256": "c52b8ec74cf28690166572614e4646601c823e06961859ce305a97a1c6ad9e18",
+        "reason": "Added the rule that every Python transform names its source rows, and update_transform, to the pipeline section; the other steps are unchanged"
       }
     },
     "connectors": {

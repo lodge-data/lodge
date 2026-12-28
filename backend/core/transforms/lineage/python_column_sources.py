@@ -17,6 +17,21 @@ from backend.models.tables.transactions import DataTableTransaction
 COLUMN_SOURCES = "__lodge_column_sources"
 
 
+def _table_id(ref: Any, snapshots) -> uuid.UUID:
+    """The table a reference names, by input name (as row sources do) or by id."""
+    if isinstance(ref, dict) and set(ref) == {"input", "column"}:
+        snapshot = snapshots.get(str(ref["input"]))
+        if snapshot is None:
+            raise TransformExecutionError("Column evidence names an unread source snapshot")
+        return snapshot[0]
+    if not isinstance(ref, dict) or set(ref) != {"table_id", "column"}:
+        raise TransformExecutionError("Column evidence requires a table and column")
+    try:
+        return uuid.UUID(str(ref["table_id"]))
+    except ValueError as exc:
+        raise TransformExecutionError("Column evidence names an invalid table") from exc
+
+
 def split_column_sources(session, frame, snapshots) -> tuple[Any, dict]:
     """Union declared dependencies; validate them against the inputs actually read.
 
@@ -49,12 +64,7 @@ def split_column_sources(session, frame, snapshots) -> tuple[Any, dict]:
                 raise TransformExecutionError("Column evidence names an invalid output column")
             targets = dependencies.setdefault(output_names[output], set())
             for ref in refs:
-                if not isinstance(ref, dict) or set(ref) != {"table_id", "column"}:
-                    raise TransformExecutionError("Column evidence requires a table and column")
-                try:
-                    table_id = uuid.UUID(str(ref["table_id"]))
-                except ValueError as exc:
-                    raise TransformExecutionError("Column evidence names an invalid table") from exc
+                table_id = _table_id(ref, snapshots)
                 if table_id not in allowed or allowed[table_id] is None:
                     raise TransformExecutionError("Column evidence names an unread source snapshot")
                 if not isinstance(ref["column"], str):

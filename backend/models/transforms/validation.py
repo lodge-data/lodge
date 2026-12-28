@@ -96,6 +96,43 @@ def _validate_python_source(source_code: str) -> None:
         )
 
 
+ROW_SOURCES_COLUMN = "__lodge_row_sources"
+
+UNTRACED_ROWS_WARNING = (
+    "SOURCES WILL NOT BE TRACEABLE: this Python transform never returns a "
+    "__lodge_row_sources column, so every value built from its output stops at this step "
+    "and nobody can click through to the row it came from. Return the column with, for "
+    'each output row, a JSON list of the input rows it was built from: [{"input": '
+    '"<input name>", "row_id": "<that input row\'s __row_id>"}]. Every input DataFrame '
+    "has __row_id."
+)
+
+
+def transform_source_warnings(
+    *, kind: str, source_code: str, inputs: list[dict[str, Any]]
+) -> list[str]:
+    """What a saved transform will do wrong without failing.
+
+    SQL is traced by Lodge. Python is traced only when the code names its own
+    sources, so code that never mentions the column cannot be. A transform with
+    no code yet, or no inputs to name, has nothing to say.
+    """
+    if kind != TransformKind.PYTHON.value or not source_code.strip() or not inputs:
+        return []
+    import ast
+
+    try:
+        tree = ast.parse(source_code)
+    except (SyntaxError, ValueError):
+        return []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and node.value == ROW_SOURCES_COLUMN:
+            return []
+        if isinstance(node, ast.keyword) and node.arg == ROW_SOURCES_COLUMN:
+            return []
+    return [UNTRACED_ROWS_WARNING]
+
+
 def _validate_operation_config(value: dict[str, Any]) -> dict[str, Any]:
     try:
         size = len(json.dumps(value).encode("utf-8"))

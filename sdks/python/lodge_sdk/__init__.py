@@ -24,7 +24,7 @@ Usage::
 from lodge_sdk.access import Access, AccessRequestError
 from lodge_sdk.app_client import LodgeAppClient, TokenProvider
 from lodge_sdk.assets import AssetReads, AssetRequestError, sniff_image_content_type
-from lodge_sdk.client import BinaryResponse, LodgeClient
+from lodge_sdk.client import BinaryResponse, LodgeClient, LodgeWarning
 from lodge_sdk.errors import ApiError
 from lodge_sdk.http_resilience import RetryPolicy
 from lodge_sdk.network import NetworkReads, NetworkRequestError
@@ -41,6 +41,7 @@ __all__ = [
     "BinaryResponse",
     "LodgeAppClient",
     "LodgeClient",
+    "LodgeWarning",
     "NetworkReads",
     "NetworkRequestError",
     "OntologyReads",

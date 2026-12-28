@@ -69,6 +69,12 @@ def create_transform(
 ) -> TransformRead:
     """Author a SQL or Python transform in a project.
 
+    A Python transform must return a ``__lodge_row_sources`` column: for each output
+    row, a JSON list of the input rows it was built from,
+    ``[{"input": "<input name>", "row_id": "<that row's __row_id>"}]``. Without it no
+    value built from the output can be traced to its source, and the response's
+    ``warnings`` says so. SQL is traced for you.
+
     ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table:
     ``[{"name": "machines", "kind": "datatable", "id": "<table id>"}]``; SQL reads
     an input by its ``name``. To run it in a pipeline, add a ``transform_run`` step
@@ -269,6 +275,7 @@ def run_transform(
             output_datatable_id=result.output_datatable_id,
             pg_table_name=result.pg_table_name,
             row_count=result.row_count,
+            warnings=TransformRead.model_validate(t).warnings,
         )
 
 
@@ -315,7 +322,13 @@ def update_transform(
     ),
     user: AuthUser = Depends(get_current_user),
 ) -> TransformRead:
-    """Edit a transform's content + scheduling config."""
+    """Edit a transform's code, inputs, name or schedule in place.
+
+    Its output table, pipeline steps and mappings stay as they are; the next run
+    writes the new result. On a branch, editing a Main transform makes a branch copy
+    with a new id. Read ``warnings`` in the response: Python code that does not return
+    ``__lodge_row_sources`` breaks source tracing for every value it produces.
+    """
     with get_session() as session:
         # A branch that already forked this transform holds it under a new id,
         # so a raw get would report the operator's own working copy missing.

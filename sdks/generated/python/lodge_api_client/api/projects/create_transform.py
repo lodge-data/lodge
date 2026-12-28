@@ -74,6 +74,12 @@ def sync_detailed(
 
      Author a SQL or Python transform in a project.
 
+    A Python transform must return a ``__lodge_row_sources`` column: for each output
+    row, a JSON list of the input rows it was built from,
+    ``[{"input": "<input name>", "row_id": "<that row's __row_id>"}]``. Without it no
+    value built from the output can be traced to its source, and the response's
+    ``warnings`` says so. SQL is traced for you.
+
     ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table:
     ``[{"name": "machines", "kind": "datatable", "id": "<table id>"}]``; SQL reads
     an input by its ``name``. To run it in a pipeline, add a ``transform_run`` step
@@ -115,6 +121,12 @@ def sync(
 
      Author a SQL or Python transform in a project.
 
+    A Python transform must return a ``__lodge_row_sources`` column: for each output
+    row, a JSON list of the input rows it was built from,
+    ``[{"input": "<input name>", "row_id": "<that row's __row_id>"}]``. Without it no
+    value built from the output can be traced to its source, and the response's
+    ``warnings`` says so. SQL is traced for you.
+
     ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table:
     ``[{"name": "machines", "kind": "datatable", "id": "<table id>"}]``; SQL reads
     an input by its ``name``. To run it in a pipeline, add a ``transform_run`` step
@@ -150,6 +162,12 @@ async def asyncio_detailed(
     """Create Transform
 
      Author a SQL or Python transform in a project.
+
+    A Python transform must return a ``__lodge_row_sources`` column: for each output
+    row, a JSON list of the input rows it was built from,
+    ``[{"input": "<input name>", "row_id": "<that row's __row_id>"}]``. Without it no
+    value built from the output can be traced to its source, and the response's
+    ``warnings`` says so. SQL is traced for you.
 
     ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table:
     ``[{"name": "machines", "kind": "datatable", "id": "<table id>"}]``; SQL reads
@@ -189,6 +207,12 @@ async def asyncio(
     """Create Transform
 
      Author a SQL or Python transform in a project.
+
+    A Python transform must return a ``__lodge_row_sources`` column: for each output
+    row, a JSON list of the input rows it was built from,
+    ``[{"input": "<input name>", "row_id": "<that row's __row_id>"}]``. Without it no
+    value built from the output can be traced to its source, and the response's
+    ``warnings`` says so. SQL is traced for you.
 
     ``kind`` is ``sql`` or ``python``. ``inputs`` names each input table:
     ``[{"name": "machines", "kind": "datatable", "id": "<table id>"}]``; SQL reads

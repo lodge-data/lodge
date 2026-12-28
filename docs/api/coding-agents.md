@@ -1976,6 +1976,32 @@ capability (`tenant.pipeline.manage` for pipelines and agent tasks,
 authority only inside its granted projects; a `403` naming the capability
 means the owner lacks it, not that the key is misconfigured.
 
+**Every Python transform must name its sources.** Return a `__lodge_row_sources`
+column holding, for each output row, a JSON list of the input rows it was built
+from. Every input DataFrame has a `__row_id` column to name them with:
+
+```python
+import json
+
+
+def transform(inputs):
+    leads = inputs["leads"]
+    out = leads[["lead_id", "title"]].copy()
+    out["__lodge_row_sources"] = [
+        json.dumps([{"input": "leads", "row_id": row_id}]) for row_id in leads["__row_id"]
+    ]
+    return out
+```
+
+For a row folded from several rows, list them all. To open a value at its exact
+column too, put `{"<output column>": [{"input": "leads", "column": "<input column>"}]}`
+as JSON in a `__lodge_column_sources` column on the first row. Without row sources,
+nobody can follow a value past this step to the row or spreadsheet cell it came from.
+`create_transform` and `update_transform` return the problem in `warnings`. Treat
+that warning as an error: fix the code with `update_transform`, which edits the
+transform in place and keeps its output table, pipeline steps and mappings, then
+run it again. SQL transforms are traced by Lodge and need nothing.
+
 Function source runs in an OS sandbox with no network access and no writable
 filesystem outside its own job directory. Lodge also checks the source when a
 function is created, edited, previewed, or run, and refuses code that reaches

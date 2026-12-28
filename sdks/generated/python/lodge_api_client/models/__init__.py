@@ -1001,6 +1001,9 @@ from .transform_create_operation_config import TransformCreateOperationConfig
 from .transform_read import TransformRead
 from .transform_read_inputs_item import TransformReadInputsItem
 from .transform_read_operation_config import TransformReadOperationConfig
+from .transform_update import TransformUpdate
+from .transform_update_inputs_type_0_item import TransformUpdateInputsType0Item
+from .transform_update_operation_config_type_0 import TransformUpdateOperationConfigType0
 from .transition_bin import TransitionBin
 from .transition_count_by import TransitionCountBy
 from .transition_sequence import TransitionSequence
@@ -2024,6 +2027,9 @@ __all__ = (
     "TransformRead",
     "TransformReadInputsItem",
     "TransformReadOperationConfig",
+    "TransformUpdate",
+    "TransformUpdateInputsType0Item",
+    "TransformUpdateOperationConfigType0",
     "TransitionBin",
     "TransitionCountBy",
     "TransitionSequence",

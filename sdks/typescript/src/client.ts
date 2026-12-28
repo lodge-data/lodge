@@ -441,6 +441,12 @@ export async function request<T>(
       res.headers.get("retry-after"),
     );
   }
+  if (init.path.startsWith("/api/transforms")) {
+    // Lodge saved it anyway, so nothing else would tell the author.
+    const warnings = (parsed as { warnings?: unknown } | null)?.warnings;
+    if (Array.isArray(warnings))
+      for (const message of warnings) console.warn(`[lodge] ${message}`);
+  }
   return parsed as T;
 }
 

@@ -448,7 +448,10 @@ snapshots to record which input rows built each output row, and checks that
 both runs return the same rows. A Python transform reports its sources by
 returning a `__lodge_row_sources` column whose value lists
 `{"input": <input name>, "row_id": <the input row's __row_id>}` for each
-source row. Without that column the trail stops at the Python step. Rows
+source row. Without that column the trail stops at the Python step, and saving
+or running the transform returns a warning that says so (`warnings` on the API
+and MCP responses; the Python SDK raises a `LodgeWarning` and the TypeScript SDK
+calls `console.warn`). Rows
 written before this was recorded show where the record ends, and a rerun of
 the transform, or the next sync of the sheet, fills it in.
 

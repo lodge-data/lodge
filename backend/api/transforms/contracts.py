@@ -34,6 +34,7 @@ class RunTransformResponse(BaseModel):
     output_datatable_id: uuid.UUID
     pg_table_name: str
     row_count: int
+    warnings: list[str] = Field(default_factory=list)
 
 
 class DebugTransformResponse(BaseModel):

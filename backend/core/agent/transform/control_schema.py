@@ -81,7 +81,11 @@ def build_transform_control_schema() -> dict[str, Any]:
                         "exactly `def transform(inputs): ...`, must "
                         "return a pandas DataFrame, and must read "
                         'upstream DataFrames with `inputs["name"]`; '
-                        "do not define one positional argument per input."
+                        "do not define one positional argument per input. "
+                        "They must also return a __lodge_row_sources column: for each "
+                        "output row, a JSON list of the input rows it was built from, "
+                        '[{"input": "name", "row_id": row["__row_id"]}]. Without it no '
+                        "value can be traced to its source and the result carries a warning."
                     ),
                 },
                 "inputs": {

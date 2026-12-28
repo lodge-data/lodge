@@ -36,6 +36,9 @@ class TransformRead:
         source_code (str):
         updated_at (datetime.datetime):
         version (int):
+        warnings (list[str]): Problems that do not stop the transform from saving or running. Python code that never
+            returns `__lodge_row_sources` is listed here: its values cannot be traced to the rows they came from. Fix the
+            code with `update_transform`.
         auto_rerun_on_upstream (bool | Unset):  Default: False.
         last_run_at (datetime.datetime | None | Unset):
         operation_config (TransformReadOperationConfig | Unset):
@@ -61,6 +64,7 @@ class TransformRead:
     source_code: str
     updated_at: datetime.datetime
     version: int
+    warnings: list[str]
     auto_rerun_on_upstream: bool | Unset = False
     last_run_at: datetime.datetime | None | Unset = UNSET
     operation_config: TransformReadOperationConfig | Unset = UNSET
@@ -117,6 +121,8 @@ class TransformRead:
         updated_at = self.updated_at.isoformat()
 
         version = self.version
+
+        warnings = self.warnings
 
         auto_rerun_on_upstream = self.auto_rerun_on_upstream
 
@@ -190,6 +196,7 @@ class TransformRead:
                 "source_code": source_code,
                 "updated_at": updated_at,
                 "version": version,
+                "warnings": warnings,
             }
         )
         if auto_rerun_on_upstream is not UNSET:
@@ -301,6 +308,8 @@ class TransformRead:
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
         version = d.pop("version")
+
+        warnings = cast(list[str], d.pop("warnings"))
 
         auto_rerun_on_upstream = d.pop("auto_rerun_on_upstream", UNSET)
 
@@ -422,6 +431,7 @@ class TransformRead:
             source_code=source_code,
             updated_at=updated_at,
             version=version,
+            warnings=warnings,
             auto_rerun_on_upstream=auto_rerun_on_upstream,
             last_run_at=last_run_at,
             operation_config=operation_config,

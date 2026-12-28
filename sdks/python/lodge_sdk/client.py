@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import time
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Optional
@@ -55,6 +56,10 @@ class BinaryResponse:
     content: bytes
     content_type: str
     headers: dict[str, Optional[str]]
+
+
+class LodgeWarning(UserWarning):
+    """Lodge accepted a request and says the result has a problem worth fixing."""
 
 
 class LodgeClient:
@@ -182,6 +187,10 @@ class LodgeClient:
             body = response.text
 
         if response.is_success:
+            if path.startswith("/api/transforms") and isinstance(body, dict):
+                # Lodge saved it anyway, so nothing else would tell the author.
+                for message in body.get("warnings") or []:
+                    warnings.warn(str(message), LodgeWarning, stacklevel=3)
             return body
         raise ApiError(
             response.status_code,

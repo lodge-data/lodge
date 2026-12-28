@@ -29,6 +29,7 @@ from backend.core.policies.project_policy import ProjectPolicyOperation
 from backend.models.assets.versions import AssetVersion
 from backend.models.transforms.schemas import TransformUpdate
 from backend.models.transforms.storage import Transform, TransformKind
+from backend.models.transforms.validation import transform_source_warnings
 from backend.modules.assets import AssetKind
 from backend.modules.events.bus import build_domain_event, publish_and_persist
 from backend.modules.project_branches.copy_on_write import ensure_working_copy
@@ -40,6 +41,14 @@ from backend.modules.transforms.input_contract import (
 from backend.modules.versions import TransformSnapshotError, snapshot_transform
 
 logger = logging.getLogger(__name__)
+
+
+def _source_warnings(transform: Transform) -> list[str]:
+    return transform_source_warnings(
+        kind=transform.kind,
+        source_code=transform.source_code or "",
+        inputs=transform.inputs or [],
+    )
 
 
 class TransformControlTool(Tool):
@@ -434,8 +443,10 @@ class TransformControlTool(Tool):
                 return {"error": f"Transform run failed: {exc}"}
 
             session.refresh(transform)
+            warnings = _source_warnings(transform)
             return {
                 "render_hint": "transform_run_result",
+                **({"warnings": warnings} if warnings else {}),
                 "transform": {
                     "id": str(transform.id),
                     "display_name": transform.display_name,
@@ -535,8 +546,10 @@ class TransformControlTool(Tool):
             "workspace_id": str(transform.id),
             "action": action,
         }
+        warnings = _source_warnings(transform)
         return {
             "render_hint": "transform_command",
+            **({"warnings": warnings} if warnings else {}),
             "command": command,
             "transform": {
                 "id": str(transform.id),

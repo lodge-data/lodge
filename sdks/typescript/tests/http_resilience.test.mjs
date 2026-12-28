@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createClient } from "../dist/client.js";
+import { createClient, request } from "../dist/client.js";
 import { retryDelayMs } from "../dist/http_resilience.js";
 
 const WORKSPACE = "00000000-0000-4000-8000-000000000002";
@@ -191,4 +191,18 @@ test("a POST write is retried after a 429, which the server sends before any wor
 
 test("the default timeout outlasts the gateway's 60 seconds", () => {
   assert.equal(client(async () => Response.json({})).ctx.timeoutMs, 65_000);
+});
+
+test("a transform saved with a problem warns the author", async () => {
+  const body = { id: "t-1", warnings: ["SOURCES WILL NOT BE TRACEABLE"] };
+  const { ctx } = client(async () => Response.json(body, { status: 201 }));
+  const seen = [];
+  const original = console.warn;
+  console.warn = (message) => seen.push(message);
+  try {
+    assert.deepEqual(await request(ctx, { method: "POST", path: "/api/transforms", body: {} }), body);
+  } finally {
+    console.warn = original;
+  }
+  assert.deepEqual(seen, ["[lodge] SOURCES WILL NOT BE TRACEABLE"]);
 });

@@ -157,6 +157,12 @@ export interface TransformRead {
      * @memberof TransformRead
      */
     version: number;
+    /**
+     * Problems that do not stop the transform from saving or running. Python code that never returns `__lodge_row_sources` is listed here: its values cannot be traced to the rows they came from. Fix the code with `update_transform`.
+     * @type {Array<string>}
+     * @memberof TransformRead
+     */
+    warnings: Array<string>;
 }
 
 /**
@@ -177,6 +183,7 @@ export function instanceOfTransformRead(value: object): value is TransformRead {
     if (!('sourceCode' in value) || value['sourceCode'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     if (!('version' in value) || value['version'] === undefined) return false;
+    if (!('warnings' in value) || value['warnings'] === undefined) return false;
     return true;
 }
 
@@ -213,6 +220,7 @@ export function TransformReadFromJSONTyped(json: any, ignoreDiscriminator: boole
         'sourceCode': json['source_code'],
         'updatedAt': (new Date(json['updated_at'])),
         'version': json['version'],
+        'warnings': json['warnings'],
     };
 }
 
@@ -250,5 +258,6 @@ export function TransformReadToJSONTyped(value?: TransformRead | null, ignoreDis
         'source_code': value['sourceCode'],
         'updated_at': ((value['updatedAt']).toISOString()),
         'version': value['version'],
+        'warnings': value['warnings'],
     };
 }

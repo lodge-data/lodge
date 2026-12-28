@@ -14,7 +14,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from lodge_sdk import ApiError, LodgeClient
+from lodge_sdk import ApiError, LodgeClient, LodgeWarning
 
 
 def _transport(handler) -> httpx.MockTransport:
@@ -272,3 +272,14 @@ class TestApiErrorRepr:
         text = repr(err)
         assert "404" in text
         assert "not found" in text
+
+
+class TestTransformWarnings:
+    def test_a_transform_saved_with_a_problem_warns_the_author(self) -> None:
+        body = {"id": "t-1", "warnings": ["SOURCES WILL NOT BE TRACEABLE"]}
+        with LodgeClient(
+            base_url="https://lodge.test",
+            transport=_transport(lambda _: httpx.Response(201, json=body)),
+        ) as client:
+            with pytest.warns(LodgeWarning, match="NOT BE TRACEABLE"):
+                assert client.post("/api/transforms", json_body={}) == body

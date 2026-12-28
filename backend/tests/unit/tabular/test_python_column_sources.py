@@ -49,3 +49,21 @@ def test_ambiguous_output_names_cannot_receive_column_evidence():
     frame = pd.DataFrame([["a", "b", {}]], columns=["result", "result", "__lodge_column_sources"])
     with pytest.raises(TransformExecutionError, match="distinct output"):
         split_column_sources(None, frame, {})
+
+
+def test_a_declaration_may_name_its_input_the_way_row_sources_do():
+    table, transaction = uuid.uuid4(), uuid.uuid4()
+    version = SimpleNamespace(
+        id=transaction, datatable_id=table, schema_snapshot=[{"name": "field"}]
+    )
+    session = SimpleNamespace(exec=lambda _: SimpleNamespace(all=lambda: [version]))
+    snapshots = {"src": (table, transaction)}
+
+    def declared(name):
+        refs = [{"input": name, "column": "field"}]
+        return pd.DataFrame({"result": ["one"], "__lodge_column_sources": [{"result": refs}]})
+
+    _, dependencies = split_column_sources(session, declared("src"), snapshots)
+    assert dependencies == {"result": [{"table_id": str(table), "column": "field"}]}
+    with pytest.raises(TransformExecutionError, match="unread source"):
+        split_column_sources(session, declared("other"), snapshots)

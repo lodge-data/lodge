@@ -39,6 +39,45 @@ class TestCreateTransform:
         assert body["version"] == 1
         assert body["output_asset_kind"] is None
 
+    def test_untraced_python_is_warned_about_until_an_edit_names_its_rows(
+        self,
+        admin_client: TestClient,
+        db_session: Session,
+        project: Project,
+    ) -> None:
+        source = seed_input_datatable(
+            db_session,
+            project,
+            pg_name=build_data_table_name(project.id, "untraced_src"),
+            rows=[{"id": 1}],
+        )
+        created = admin_client.post(
+            "/api/transforms",
+            json={
+                "project_id": str(project.id),
+                "display_name": "untraced",
+                "kind": "python",
+                "source_code": "def transform(inputs):\n    return inputs['src']\n",
+                "inputs": [{"name": "src", "kind": "datatable", "id": str(source.id)}],
+            },
+        )
+        assert created.status_code == 201, created.text
+        (warning,) = created.json()["warnings"]
+        assert "__lodge_row_sources" in warning
+
+        edited = admin_client.patch(
+            f"/api/transforms/{created.json()['id']}",
+            json={
+                "source_code": (
+                    "def transform(inputs):\n"
+                    "    return inputs['src'].assign(__lodge_row_sources='[]')\n"
+                )
+            },
+        )
+        assert edited.status_code == 200, edited.text
+        assert edited.json()["id"] == created.json()["id"]
+        assert edited.json()["warnings"] == []
+
     def test_duplicate_name_within_project_returns_409(
         self,
         admin_client: TestClient,

@@ -664,6 +664,7 @@ export * from './Title';
 export * from './TransactionId';
 export * from './TransformCreate';
 export * from './TransformRead';
+export * from './TransformUpdate';
 export * from './TransitionBin';
 export * from './TransitionCountBy';
 export * from './TransitionSequence';
