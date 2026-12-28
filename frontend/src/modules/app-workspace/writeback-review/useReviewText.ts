@@ -70,7 +70,17 @@ export function useReviewHeadline(review: WritebackReview) {
         "Your access does not show which sources this app’s edits reach.",
       ),
     };
-  if (!summary.blockedFields)
+  if (!summary.blockedFields) {
+    if (!summary.fields && summary.readOnlyFields > 0)
+      return {
+        summary,
+        steps,
+        title: i18nT(
+          "{count, plural, one {# source is read-only} other {All # sources are read-only}}",
+          { count: summary.sources },
+        ),
+        detail: readOnly,
+      };
     return {
       summary,
       steps,
@@ -89,6 +99,7 @@ export function useReviewHeadline(review: WritebackReview) {
         .filter(Boolean)
         .join(" "),
     };
+  }
   const reach = summary.spreadsheets
     ? i18nT(
         "{count, plural, one {Edits to # field don’t reach its spreadsheet yet.} other {Edits to # fields don’t reach their spreadsheets yet.}}",

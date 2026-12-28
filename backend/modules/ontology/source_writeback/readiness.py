@@ -16,10 +16,12 @@ from sqlalchemy import select as sa_select
 from sqlmodel import Session, col
 
 from backend.core.connectors.providers.erpnext_writeback import RECORD_TYPE, is_managed
+from backend.core.connectors.providers.rest_tables import SOURCE_JSON_COLUMN
 from backend.core.connectors.service_state import connection_in_service
 from backend.core.connectors.sources.erpnext import record_type_of
 from backend.core.connectors.writers import write_action
 from backend.core.ontology.branch_scope import branch_scope_clause
+from backend.core.tables.ingestion.column_schema import is_internal_column, sanitize_column_name
 from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig
 from backend.models.tables.data_tables import DataTable
@@ -36,6 +38,7 @@ from backend.modules.ontology.source_writeback.address_directory import (
 from backend.modules.ontology.source_writeback.address_erp import (
     _BAQ_DATA_PATH,
     _NETSUITE_ORDERS_PATH,
+    EPICOR_RESERVED,
     PAPERLESS_QUOTES_PATH,
 )
 from backend.modules.ontology.source_writeback.address_sheets import _sheet_of
@@ -79,6 +82,16 @@ _FIELDS = {
     "paperless_parts": ("status",),
 }
 
+#: Stored name of the complete provider record column kept beside synced rows.
+_SOURCE_JSON = sanitize_column_name(SOURCE_JSON_COLUMN)
+# Synced column names are sanitized on ingest (``updatedAt`` -> ``updatedat``).
+_HUBSPOT_READ_ONLY = (
+    HUBSPOT_READ_ONLY | {sanitize_column_name(c) for c in HUBSPOT_READ_ONLY} | {_SOURCE_JSON}
+)
+_SALESLOFT_READ_ONLY = (
+    SALESLOFT_READ_ONLY | {sanitize_column_name(c) for c in SALESLOFT_READ_ONLY} | {_SOURCE_JSON}
+)
+
 #: Sources whose records are things that happened (a sent email, a call). Lodge never edits them.
 _EVENT_SOURCES = frozenset({"gmail", "quo", "twilio", "whatsapp", "slack", "microsoft_outlook"})
 EVENT_REASON = (
@@ -109,20 +122,33 @@ class ReadOnly:
     reason: str
 
 
-def check_target(table: Any, column: str, conflict: str) -> Problem | ReadOnly | None:
-    """``None`` when an edit of ``column`` in synced ``table`` would be written."""
-    if table is None:
-        return Problem("Lodge can no longer see this source table.", "review")
-    if not table.connector_type:
-        return Problem("This table is not synced from a connection.", "pick_column")
-    if not connection_in_service(table.status, table.last_error_kind):
-        return Problem("The connection that syncs it needs reconnecting.", "reconnect")
-    if column not in {c.get("name") for c in table.columns or []}:
-        return Problem("The chosen column is no longer in this source.", "pick_column")
+def _column_read_only(table: Any, column: str) -> bool:
+    """Whether ``column`` of a writable synced ``table`` is inherently read-only in the source."""
+    kind = table.connector_type
+    if kind in _FIELDS and column not in _FIELDS[kind]:
+        return True
+    if kind == "hubspot" and column in _HUBSPOT_READ_ONLY:
+        return True
+    if kind == "salesloft" and column in _SALESLOFT_READ_ONLY:
+        return True
+    if kind == "erpnext" and (is_managed(column) or column == _SOURCE_JSON):
+        return True
+    if kind == "epicor":
+        keys = table.primary_keys if isinstance(table.primary_keys, list) else ()
+        key_names = {str(k) for k in keys} | {sanitize_column_name(str(k)) for k in keys}
+        if column.lower() in EPICOR_RESERVED or column == _SOURCE_JSON or column in key_names:
+            return True
+    return False
+
+
+def table_read_only(table: Any) -> ReadOnly | None:
+    """Why Lodge can never edit any column of synced ``table``, or ``None`` if it can."""
+    if table is None or not table.connector_type:
+        return None
     kind = table.connector_type
     path = table.source_path or ""
     try:
-        writer = addresser_for(kind)
+        addresser_for(kind)
         if kind == "google_drive":
             _sheet_of(table)
     except Unaddressable:
@@ -140,14 +166,60 @@ def check_target(table: Any, column: str, conflict: str) -> Problem | ReadOnly |
         if kind in _EVENT_SOURCES:
             return ReadOnly(EVENT_REASON)
         return ReadOnly("Lodge can read these records but never edits them.")
-    if (
-        (kind in _FIELDS and column not in _FIELDS[kind])
-        or (kind == "hubspot" and column in HUBSPOT_READ_ONLY)
-        or (kind == "salesloft" and column in SALESLOFT_READ_ONLY)
-        or (kind == "erpnext" and is_managed(column))
-    ):
+    names = [
+        str(c.get("name"))
+        for c in table.columns or []
+        if c.get("name") and not is_internal_column(str(c.get("name")))
+    ]
+    if names and all(_column_read_only(table, name) for name in names):
+        return ReadOnly("Lodge can read these records but never edits them.")
+    return None
+
+
+def target_read_only(table: Any, column: str) -> ReadOnly | None:
+    """Why Lodge can never edit ``column`` in ``table``, regardless of connection state."""
+    ro = table_read_only(table)
+    if ro is not None:
+        return ro
+    if table is not None and table.connector_type and _column_read_only(table, column):
         return ReadOnly("This field is read-only in the source.")
-    if kind == "epicor" and (not table.primary_keys or column in table.primary_keys):
+    return None
+
+
+def upstream_read_only(tables: Iterable[Any]) -> ReadOnly | None:
+    """Read-only reason when every upstream table is read-only; ``None`` if any is editable."""
+    found: list[ReadOnly] = []
+    for table in tables:
+        ro = table_read_only(table)
+        if ro is None:
+            return None
+        found.append(ro)
+    if not found:
+        return None
+    return next((ro for ro in found if ro.reason == EVENT_REASON), found[0])
+
+
+def check_target(table: Any, column: str, conflict: str) -> Problem | ReadOnly | None:
+    """``None`` when an edit of ``column`` in synced ``table`` would be written."""
+    if table is None:
+        return Problem("Lodge can no longer see this source table.", "review")
+    if not table.connector_type:
+        return Problem("This table is not synced from a connection.", "pick_column")
+    ro = table_read_only(table)
+    if ro is not None:
+        return ro
+    columns = {c.get("name") for c in table.columns or []}
+    if column in columns and _column_read_only(table, column):
+        return ReadOnly("This field is read-only in the source.")
+    if not connection_in_service(table.status, table.last_error_kind):
+        return Problem("The connection that syncs it needs reconnecting.", "reconnect")
+    if column not in columns:
+        return Problem("The chosen column is no longer in this source.", "pick_column")
+    kind = table.connector_type
+    path = table.source_path or ""
+    writer = addresser_for(kind)
+    record = HUBSPOT_RECORD_TYPES[path] if kind == "hubspot" else _RECORDS[kind]
+    if kind == "epicor" and not table.primary_keys:
         return Problem("Row keys are not set for this source.", "reconnect")
     if not writer.conflict_checked and conflict == "refuse":
         return Problem(
@@ -224,4 +296,7 @@ __all__ = [
     "check_target",
     "queues",
     "source_tables",
+    "table_read_only",
+    "target_read_only",
+    "upstream_read_only",
 ]

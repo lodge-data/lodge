@@ -19,6 +19,7 @@ from backend.core.tables.ingestion.column_schema import is_internal_column
 from backend.models.tables.data_tables import DataTable
 from backend.models.tables.tabular_ontology import TabularOntologyMapping
 from backend.modules.assets import AssetKind
+from backend.modules.ontology.source_writeback.readiness import source_tables, target_read_only
 from backend.modules.ontology.source_writeback.settings import (
     SourceWritebackSettingsError,
     parse_settings,
@@ -41,6 +42,10 @@ def _check_against_project(
 ) -> dict[str, Any]:
     settings = parse_settings(raw)
     mapped = mapped_properties(mapping)
+    source_ids = {
+        source.datatable_id for item in settings.properties.values() for source in item.sources
+    }
+    meta = source_tables(session, mapping.project_id, source_ids)
     for name, item in settings.properties.items():
         if name not in mapped:
             raise SourceWritebackSettingsError(
@@ -65,6 +70,12 @@ def _check_against_project(
             if source.column not in columns:
                 raise SourceWritebackSettingsError(
                     f"{table.display_name!r} has no column {source.column!r}."
+                )
+            ro = target_read_only(meta.get(source.datatable_id), source.column)
+            if ro is not None:
+                raise SourceWritebackSettingsError(
+                    f"{table.display_name!r}, column {source.column!r} cannot be edited: "
+                    f"{ro.reason}"
                 )
     return settings_payload(settings)
 

@@ -36,6 +36,7 @@
   "_No content yet._": "_No content yet._",
   "- {value0}": "- {value0}",
   "- default": "- default",
+  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# source is read-only} other {All # sources are read-only}}",
   "— column —": "— column —",
   "— none available —": "— none available —",
   "— pick a column —": "— pick a column —",

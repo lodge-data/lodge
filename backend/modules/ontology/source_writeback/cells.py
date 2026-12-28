@@ -200,12 +200,62 @@ def _mapping_rows(
     )
 
 
+class _SourceMeta:
+    """Cached ``source_tables`` lookup for read-only checks during cell resolution."""
+
+    def __init__(self, session: Session, project_id: uuid.UUID) -> None:
+        self._session = session
+        self._project_id = project_id
+        self._rows: dict[uuid.UUID, Any] = {}
+        self._loaded: set[uuid.UUID] = set()
+
+    def load(self, ids: set[uuid.UUID]) -> None:
+        missing = ids - self._loaded
+        if not missing:
+            return
+        from backend.modules.ontology.source_writeback.readiness import source_tables
+
+        self._rows.update(source_tables(self._session, self._project_id, missing))
+        self._loaded |= missing
+
+    def upstream_read_only(self, ids: set[uuid.UUID]) -> str | None:
+        if not ids:
+            return None
+        from backend.modules.ontology.source_writeback.readiness import upstream_read_only
+
+        self.load(ids)
+        ro = upstream_read_only(self._rows.get(table_id) for table_id in ids)
+        return ro.reason if ro is not None else None
+
+    def all_targets_read_only(self, cells: list[SourceCell]) -> str | None:
+        if not cells:
+            return None
+        from backend.modules.ontology.source_writeback.readiness import target_read_only
+
+        self.load({cell.table.id for cell in cells})
+        first: str | None = None
+        for cell in cells:
+            ro = target_read_only(self._rows.get(cell.table.id), cell.column)
+            if ro is None:
+                return None
+            first = first or ro.reason
+        return first
+
+
 def _settle(
-    source: PropertySource, candidates: list[SourceCell], *, declared: bool
+    source: PropertySource,
+    candidates: list[SourceCell],
+    *,
+    declared: bool,
+    meta: _SourceMeta,
 ) -> PropertySource:
     """Keep the candidate cells that hold the value Lodge read, or say why none can be written."""
     matching = _matching(source, candidates)
     if not matching:
+        ro = meta.all_targets_read_only(candidates)
+        if ro is not None:
+            source.unwritable = ro
+            return source
         shown = ", ".join(sorted({value_key(cell.read_value) or "(blank)" for cell in candidates}))
         source.unwritable = (
             f"The source cells for {source.property_name!r} hold {shown}, not the value Lodge "
@@ -216,7 +266,8 @@ def _settle(
     # Several matching columns of one row is a guess unless the mapping named the column.
     ambiguous = None if declared else _ambiguous(matching)
     if ambiguous is not None:
-        source.unwritable = ambiguous
+        ro = meta.all_targets_read_only(matching)
+        source.unwritable = ro if ro is not None else ambiguous
         return source
     source.cells = matching
     return source
@@ -225,6 +276,7 @@ def _settle(
 def _from_row_lineage(
     session: Session,
     lineage: Lineage,
+    meta: _SourceMeta,
     entity: Entity,
     contribution: EntityTabularContribution,
     source: PropertySource,
@@ -260,14 +312,16 @@ def _from_row_lineage(
         if same:
             columns[synced.id] = same
     if not columns:
-        source.unwritable = UNTRACED_REASON
+        ro = meta.upstream_read_only({synced.id for synced, _, _ in found})
+        source.unwritable = ro if ro is not None else UNTRACED_REASON
         return source
-    return _settle(source, _cells_in_rows(session, found, columns), declared=False)
+    return _settle(source, _cells_in_rows(session, found, columns), declared=False, meta=meta)
 
 
 def _resolve_contribution(
     session: Session,
     lineage: Lineage,
+    meta: _SourceMeta,
     entity: Entity,
     mapping: TabularOntologyMapping,
     contribution: EntityTabularContribution,
@@ -281,11 +335,16 @@ def _resolve_contribution(
     source = PropertySource(mapping, settings, property_name, read_value)
     if targets.lodge_owned:
         # No table-level lineage, but the rows may still say what built them.
-        return _from_row_lineage(session, lineage, entity, contribution, source, column)
+        return _from_row_lineage(session, lineage, meta, entity, contribution, source, column)
     if targets.read_only == COMPUTED_REASON:
         return _no_cell(source, COMPUTED_REASON)
     if targets.read_only is not None:
-        source.unwritable = targets.read_only
+        if targets.untraced:
+            upstream_ids = {t.id for t in lineage.synced_upstream(mapping.datatable_id)}
+            ro = meta.upstream_read_only(upstream_ids)
+            source.unwritable = ro if ro is not None else UNTRACED_REASON
+        else:
+            source.unwritable = targets.read_only
         return source
     table = lineage.table(mapping.datatable_id)
     if table is None:
@@ -331,7 +390,7 @@ def _resolve_contribution(
                 )
             )
             return _no_cell(source, f"No row of {names} feeds this record's {property_name!r}.")
-    return _settle(source, candidates, declared=targets.declared)
+    return _settle(source, candidates, declared=targets.declared, meta=meta)
 
 
 def deciding_sources(sources: list[PropertySource]) -> list[PropertySource]:
@@ -362,6 +421,7 @@ def property_sources(
     mappings: dict[uuid.UUID, TabularOntologyMapping | None] = {}
     resolved: dict[str, list[PropertySource]] = {}
     lineage = Lineage(session, entity.project_id, entity.tenant_id)
+    meta = _SourceMeta(session, entity.project_id)
     for contribution in contributions:
         if contribution.mapping_id not in mappings:
             mapping = visible_scoped_row_or_none(
@@ -378,7 +438,7 @@ def property_sources(
             if column is None or is_internal_column(column):
                 continue
             found = _resolve_contribution(
-                session, lineage, entity, mapping, contribution, name, column
+                session, lineage, meta, entity, mapping, contribution, name, column
             )
             if found is not None:
                 resolved.setdefault(name, []).append(found)

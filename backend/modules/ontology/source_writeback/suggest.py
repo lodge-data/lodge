@@ -26,6 +26,7 @@ from backend.models.tables.data_tables import DataTable
 from backend.models.tables.tabular_ontology import TabularOntologyMapping
 from backend.modules.ontology.source_writeback.cells import _Walk
 from backend.modules.ontology.source_writeback.configure import mapped_properties
+from backend.modules.ontology.source_writeback.readiness import source_tables, target_read_only
 from backend.modules.ontology.source_writeback.settings import value_key
 from backend.modules.ontology.tabular_mapping.common import _json_safe_scalar
 
@@ -137,11 +138,17 @@ def suggest_sources(
     if column is None or table is None:
         return []
     if table.connector_config_id is not None:
+        meta = source_tables(session, mapping.project_id, {table.id})
+        if target_read_only(meta.get(table.id), column) is not None:
+            return []
         # Read straight from a synced table: the mapped column is the source.
         return [Suggestion(table.id, table.display_name, column, {}, [], 1.0).as_dict()]
     pairs, tables = _pairs(session, mapping, table, column)
+    meta = source_tables(session, mapping.project_id, set(tables))
     ranked: dict[uuid.UUID, tuple[tuple[float, float, float], Suggestion]] = {}
     for (table_id, name), counter in pairs.items():
+        if target_read_only(meta.get(table_id), name) is not None:
+            continue
         judged = _judge(counter)
         if judged is None or judged[0] < MIN_AGREEMENT:
             continue

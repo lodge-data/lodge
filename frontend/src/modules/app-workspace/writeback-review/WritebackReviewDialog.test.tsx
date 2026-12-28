@@ -6,6 +6,7 @@ import { Dialog } from "@/components/ui/dialog";
 
 import { reviewField, reviewSource } from "./testReviews";
 import type { WritebackReview } from "./types";
+import { WritebackReviewButton } from "./WritebackReviewButton";
 import { WritebackReviewDialog } from "./WritebackReviewDialog";
 
 const COMPUTED =
@@ -183,4 +184,69 @@ it("keeps a field whose column is not named editable and says edits wait for it"
     "Edits are saved in Lodge and reach this source once its column is picked.",
   );
   expect(dialog.textContent).toContain("Pick column");
+});
+
+it("shows read-only sources honestly instead of claiming edits write back", async () => {
+  const readOnlyReview: WritebackReview = {
+    scope: "project",
+    can_configure: true,
+    sources: [
+      reviewSource(
+        [
+          reviewField({
+            key: "m:attack_direction",
+            property: "attack_direction",
+            label: "Attack direction",
+            status: "read_only",
+            queued: false,
+            problems: [],
+            note: "Lodge can read this source but never edits it.",
+            targets: [],
+          }),
+        ],
+        {
+          key: "connection:espn-1",
+          kind: "espn",
+          name: "ESPN play-by-play",
+        },
+      ),
+    ],
+  };
+
+  const dialog = await open(readOnlyReview);
+
+  expect(dialog.textContent).toContain("1 source is read-only");
+  expect(dialog.textContent).toContain(
+    "1 field is read-only in Lodge because its source can’t take edits.",
+  );
+  expect(dialog.textContent).not.toContain("Every edit made in this app is written back");
+  expect(dialog.textContent).not.toContain("Edits write back");
+  expect(dialog.textContent).not.toContain("Pick column");
+  expect(dialog.querySelector('[aria-label="Steps to fix"]')).toBeNull();
+  expect(dialog.querySelector("figure")!.textContent).toContain("Read-only");
+
+  // Publish-dialog inline button does not warn when every source is read-only.
+  await mount(
+    <WritebackReviewButton
+      review={readOnlyReview}
+      projectId="project-1"
+      reload={async () => undefined}
+    />,
+  );
+  expect(document.querySelector('[data-testid="writeback-review-open"]')).toBeNull();
+
+  // Toolbar button stays available with a neutral lock label.
+  await mount(
+    <WritebackReviewButton
+      review={readOnlyReview}
+      projectId="project-1"
+      reload={async () => undefined}
+      toolbar
+    />,
+  );
+  const trigger = document.querySelector<HTMLButtonElement>(
+    '[data-testid="writeback-review-open"]',
+  )!;
+  expect(trigger.getAttribute("aria-label")).toContain("1 source is read-only");
+  expect(trigger.className).toContain("text-muted-foreground");
 });

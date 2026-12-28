@@ -13692,5 +13692,6 @@
   "Yours: {value0}. {value1}: {value2}.": "Ваше: {value0}. {value1}: {value2}.",
   "Zoom in (+), or pinch": "Приблизить (+) или свести пальцы",
   "Zoom out (−)": "Отдалить (−)",
-  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending."
+  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
+  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# источник доступен только для чтения} few {Все # источника доступны только для чтения} many {Все # источников доступны только для чтения} other {Все # источника доступны только для чтения}}"
 }

@@ -23,7 +23,26 @@ function Node({ icon, label }: { icon: ReactNode; label: string }) {
   );
 }
 
-function Link({ broken, label }: { broken: boolean; label: string }) {
+function Link({
+  state,
+  label,
+}: {
+  state: "broken" | "writes" | "read_only";
+  label: string;
+}) {
+  if (state === "read_only")
+    return (
+      <div className="flex min-w-0 flex-col items-center gap-0.5 text-muted-foreground">
+        <span className="flex w-full items-center">
+          <span className="flex-1 border-t-2 border-border" />
+          <IconArrowRight size={14} aria-hidden className="shrink-0" />
+        </span>
+        <span className="text-center text-[11px] font-medium leading-tight">
+          {label}
+        </span>
+      </div>
+    );
+  const broken = state === "broken";
   const tone = broken
     ? "text-amber-700 dark:text-amber-400"
     : "text-emerald-700 dark:text-emerald-400";
@@ -64,6 +83,8 @@ export function ReviewFlow({
   const external = sources.filter(isVisible);
   const kinds = [...new Set(external.map((source) => source.kind))].slice(0, 3);
   const broken = summary.blockedFields > 0;
+  const readOnlyOnly =
+    !broken && summary.fields === 0 && summary.readOnlyFields > 0;
   return (
     <figure
       aria-label={i18nT("How edits travel from this app back to its sources")}
@@ -86,7 +107,7 @@ export function ReviewFlow({
         })}
       />
       <Link
-        broken={broken}
+        state={broken ? "broken" : readOnlyOnly ? "read_only" : "writes"}
         label={
           broken
             ? i18nT(
@@ -95,7 +116,9 @@ export function ReviewFlow({
                   count: summary.blockedFields,
                 },
               )
-            : i18nT("Edits write back")
+            : readOnlyOnly
+              ? i18nT("Read-only")
+              : i18nT("Edits write back")
         }
       />
       <Node

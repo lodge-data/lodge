@@ -1,4 +1,8 @@
-import { IconAlertTriangle, IconCircleCheck } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconLock,
+} from "@tabler/icons-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -21,12 +25,20 @@ function Trigger({
   toolbar: boolean;
 }) {
   const { t: i18nT } = useI18n();
-  const { title } = useReviewHeadline(review);
+  const { title, summary } = useReviewHeadline(review);
   const attention = reviewNeedsAttention(review);
-  const Icon = attention ? IconAlertTriangle : IconCircleCheck;
+  const readOnlyOnly =
+    !attention && summary.fields === 0 && summary.readOnlyFields > 0;
+  const Icon = attention
+    ? IconAlertTriangle
+    : readOnlyOnly
+      ? IconLock
+      : IconCircleCheck;
   const tone = attention
     ? "text-amber-700 dark:text-amber-400"
-    : "text-emerald-700 dark:text-emerald-400";
+    : readOnlyOnly
+      ? "text-muted-foreground"
+      : "text-emerald-700 dark:text-emerald-400";
   const button = (
     <DialogTrigger asChild>
       <Button

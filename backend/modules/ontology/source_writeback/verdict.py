@@ -27,12 +27,13 @@ from backend.models.tables.tabular_ontology import (
 )
 from backend.modules.ontology.source_writeback.configure import mapped_properties
 from backend.modules.ontology.source_writeback.readiness import (
-    EVENT_REASON,
     Problem,
     ReadOnly,
     all_queue,
     check_target,
     source_tables,
+    table_read_only,
+    upstream_read_only,
 )
 from backend.modules.ontology.source_writeback.settings import (
     SourceWritebackSettingsError,
@@ -102,19 +103,6 @@ class SourceTables:
         return self._checks[key]
 
 
-def _upstream_events(lineage: Lineage, tables: SourceTables, table_id: uuid.UUID) -> bool:
-    """Whether the value is built from records of past events (emails, calls, messages)."""
-    synced = lineage.synced_upstream(table_id)
-    tables.load({table.id for table in synced})
-    for table in synced:
-        row = tables.get(table.id)
-        columns = [c.get("name") for c in (row.columns if row is not None else None) or []]
-        found = check_target(row, str(columns[0]) if columns else "", "lodge_wins")
-        if isinstance(found, ReadOnly) and found.reason == EVENT_REASON:
-            return True
-    return False
-
-
 def verdict(
     lineage: Lineage,
     tables: SourceTables,
@@ -129,12 +117,19 @@ def verdict(
         return None
     upstream = tuple(table.id for table in lineage.synced_upstream(mapping.datatable_id))
     if targets.read_only is not None:
-        if targets.untraced and _upstream_events(lineage, tables, mapping.datatable_id):
-            # Built from emails, calls or messages in a way lineage cannot follow.
-            return Verdict("read_only", EVENT_REASON, upstream=upstream)
         if targets.untraced:
-            # Blocked until a person names the column: edits wait for it, like a permission.
-            return Verdict("blocked", targets.read_only, untraced=True, upstream=upstream)
+            tables.load(set(upstream))
+            ro = upstream_read_only(tables.get(table_id) for table_id in upstream)
+            if ro is not None:
+                # Every synced table upstream is read-only: picking a column can never write back.
+                return Verdict("read_only", ro.reason, upstream=upstream)
+            # Only writable upstream tables can have a column picked for write-back.
+            writable = tuple(
+                table_id for table_id in upstream if table_read_only(tables.get(table_id)) is None
+            )
+            return Verdict(
+                "blocked", targets.read_only, untraced=True, upstream=writable or upstream
+            )
         return Verdict("read_only", targets.read_only, upstream=upstream)
     tables.load(set(targets.columns))
     checks = tuple(

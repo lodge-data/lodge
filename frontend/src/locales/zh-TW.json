@@ -13692,5 +13692,6 @@
   "Yours: {value0}. {value1}: {value2}.": "您的：{value0}。{value1}：{value2}。",
   "Zoom in (+), or pinch": "放大（+），或雙指縮放",
   "Zoom out (−)": "縮小（−）",
-  "_meta.translation_status": "Traditional Chinese machine seed from Simplified Chinese with OpenCC s2twp; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending."
+  "_meta.translation_status": "Traditional Chinese machine seed from Simplified Chinese with OpenCC s2twp; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
+  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# 個資料來源為唯讀} other {全部 # 個資料來源皆為唯讀}}"
 }

@@ -13692,5 +13692,6 @@
   "Yours: {value0}. {value1}: {value2}.": "Le vôtre : {value0}. {value1} : {value2}.",
   "Zoom in (+), or pinch": "Zoom avant (+), ou pincez",
   "Zoom out (−)": "Zoom arrière (−)",
-  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending."
+  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
+  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# source est en lecture seule} other {Les # sources sont en lecture seule}}"
 }
