@@ -24,12 +24,21 @@ interface ThemeContextValue {
   tone: Tone;
   setTheme: (t: Theme) => void;
   setTone: (t: Tone) => void;
+  /** The organization's default, used until this person picks a theme. */
+  setDefaultTheme: (t: "light" | "dark" | null) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "lodge_theme";
 const TONE_KEY = "lodge_tone";
+/** The last organization default seen here, so the next load opens in it at once. */
+const DEFAULT_THEME_KEY = "lodge_default_theme";
+
+function storedDefaultTheme(): "light" | "dark" | null {
+  const stored = localStorage.getItem(DEFAULT_THEME_KEY);
+  return stored === "light" || stored === "dark" ? stored : null;
+}
 
 function getSystemTheme(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -56,12 +65,14 @@ export function normalizeStoredTone(stored: string | null): Tone {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  const [chosen, setChosen] = useState<Theme | null>(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "light" || stored === "dark" || stored === "system")
       return stored;
-    return "light";
+    return null;
   });
+  const [defaultTheme, setDefaultThemeState] = useState(storedDefaultTheme);
+  const theme: Theme = chosen ?? defaultTheme ?? "light";
 
   const [tone, setToneState] = useState<Tone>(() => {
     const stored = localStorage.getItem(TONE_KEY);
@@ -98,7 +109,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((t: Theme) => {
     localStorage.setItem(STORAGE_KEY, t);
-    setThemeState(t);
+    setChosen(t);
+  }, []);
+
+  const setDefaultTheme = useCallback((t: "light" | "dark" | null) => {
+    if (t) localStorage.setItem(DEFAULT_THEME_KEY, t);
+    else localStorage.removeItem(DEFAULT_THEME_KEY);
+    setDefaultThemeState(t);
   }, []);
 
   const setTone = useCallback((t: Tone) => {
@@ -107,8 +124,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ theme, resolved, tone, setTheme, setTone }),
-    [theme, resolved, tone, setTheme, setTone],
+    () => ({ theme, resolved, tone, setTheme, setTone, setDefaultTheme }),
+    [theme, resolved, tone, setTheme, setTone, setDefaultTheme],
   );
 
   return (
@@ -132,6 +149,7 @@ export function ScopedThemeProvider({
       tone,
       setTheme: () => undefined,
       setTone: () => undefined,
+      setDefaultTheme: () => undefined,
     }),
     [resolved, tone],
   );

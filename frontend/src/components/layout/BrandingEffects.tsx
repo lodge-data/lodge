@@ -6,6 +6,7 @@ import {
   primaryForeground,
   useBranding,
 } from "@/hooks/useBranding";
+import { useTheme } from "@/providers/ThemeProvider";
 
 const BRANDING_DEFAULT_LOCALE_EVENT = "lodge:branding-default-locale";
 const DEFAULT_TITLE = defineText("Lodge");
@@ -51,6 +52,7 @@ function publishBrandingDefaultLocale(locale: string | null): void {
 export function BrandingEffects() {
   const branding = useBranding();
   const { t: i18nT } = useI18n();
+  const { setDefaultTheme } = useTheme();
 
   useEffect(() => {
     document.title = branding?.display_name || i18nT(DEFAULT_TITLE);
@@ -59,6 +61,13 @@ export function BrandingEffects() {
   useEffect(() => {
     publishBrandingDefaultLocale(branding?.default_locale ?? null);
   }, [branding?.default_locale]);
+
+  useEffect(() => {
+    // Null means the branding has not loaded, not that there is no default.
+    if (!branding) return;
+    const theme = branding.default_theme;
+    setDefaultTheme(theme === "light" || theme === "dark" ? theme : null);
+  }, [branding, setDefaultTheme]);
 
   useEffect(() => {
     const root = document.documentElement;
