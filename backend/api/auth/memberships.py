@@ -33,11 +33,13 @@ def organizations(user_id: str) -> dict[uuid.UUID, str]:
 
 async def resolve_session(user: AuthUser, request: Request) -> AuthUser:
     host = await resolve_request_host_tenant_async(request)
-    if user.tenant_id is None or user.principal_kind != "user" or user.granted_scopes is not None:
+    if user.principal_kind != "user" or user.granted_scopes is not None:
         if host and host.tenant_id != user.tenant_id:
             raise HTTPException(
                 401, "This session belongs to a different organization. Sign in again."
             )
+        return user
+    if user.tenant_id is None and host is None:
         return user
     choices = await asyncio.to_thread(organizations, user.user_id)
     header = request.headers.get(HEADER_NAME) or None
