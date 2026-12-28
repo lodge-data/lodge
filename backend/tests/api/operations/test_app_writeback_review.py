@@ -207,6 +207,8 @@ def test_an_operation_named_through_a_variable_is_found_by_its_literal(world: Wo
     "source",
     [
         "const t = await listOperationTypes(); applyOperation(t[0].name, x);",
+        "const t = await listOperationTypes(); applyOperationById(id, x); 'mark_signed';",
+        "const t = await listOperationTypes(); run(t[0], x);",
         "const op = `mark_${kind}`; applyOperation(op, x);",
         'import { call } from "@lodge/sdk"; applyOperation(op, x);',
         "applyOperation(op, x);",
@@ -218,6 +220,16 @@ def test_an_operation_name_learned_at_run_time_falls_back_to_the_whole_project(
     ops = [_operation(world, "mark_signed")]
 
     assert _references({"a.tsx": source}, ops) is None
+
+
+def test_reading_definitions_does_not_hide_the_operations_an_app_names(world: World) -> None:
+    ops = [_operation(world, "mark_signed"), _operation(world, "mark_lost")]
+    read = "const types = await listOperationTypes();"
+    queue = "await applyOperation(save.operation, { targetEntityId });"
+    button = "save('mark_signed', athlete);"
+
+    assert _references({"q.ts": read + queue, "a.tsx": button}, ops) == {"mark_signed"}
+    assert _references({"a.tsx": read + "applyOperation('mark_lost', x);"}, ops) == {"mark_lost"}
 
 
 def test_a_link_pattern_for_another_site_is_not_a_record_edit(world: World) -> None:

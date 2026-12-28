@@ -34,10 +34,14 @@ _DYNAMIC = re.compile(
 _DIRECT = re.compile(
     r"\b(?:updateEntityProfile|patchEntityProfile|recordPropertyChange|update_entity_profile|record_entity_property_change)\b|/profile\b(?!\\)|/properties/[^/\s]+/changes"
 )
-# Operation names an app can learn at run time instead of spelling them out.
-_DISCOVERY = re.compile(
-    r"\b(?:listOperationTypes|getEntityOperations)\b"
-    r"""|\bimport\s*\{[^{};]*\bcall\b[^{};]*\}\s*from\s*["']@lodge/sdk["']"""
+# ``call`` reaches any SDK method, so an app importing it can run anything.
+_ANY_CALL = re.compile(r"""\bimport\s*\{[^{};]*\bcall\b[^{};]*\}\s*from\s*["']@lodge/sdk["']""")
+# Reading action definitions, usually to show what an action does before it runs.
+_DEFINITIONS = re.compile(r"\b(?:listOperationTypes|getEntityOperations)\b")
+# Running whichever action was read: ``applyOperation(action.name, ...)``.
+_RUNS_DEFINITION = re.compile(
+    r"""\bapplyOperation\s*\(\s*[^"'`,()]*\.\s*(?:name|id)\s*[,)]"""
+    r"""|\bapplyOperationById\s*\(\s*[^"'`\s]"""
 )
 _NAMED_IMPORT = re.compile(r"\bimport\s*\{[^{};]*\}\s*from\b")
 _LITERAL = re.compile(r"""(["'])((?:\\.|(?!\1)[^\\\n])*)\1|`([^`$\\]*)`""")
@@ -52,13 +56,17 @@ def _references(
     A call with a computed name (``applyOperation(name, ...)``) still names
     its operation somewhere in the app as text, so every literal that spells
     an operation counts. A name built at run time or fetched from Lodge
-    cannot be found this way.
+    cannot be found this way. Reading definitions alone does not hide a name:
+    an app may read them to describe the operations it spells out.
     """
     scripts = {path: source for path, source in files.items() if path.endswith(_SCRIPTS)}
     names: set[str] = set()
     computed = False
+    fetched = any(_DEFINITIONS.search(source) for source in scripts.values())
+    if fetched and any(_RUNS_DEFINITION.search(source) for source in scripts.values()):
+        return None
     for source in scripts.values():
-        if _DIRECT.search(source) or _DYNAMIC.search(source) or _DISCOVERY.search(source):
+        if _DIRECT.search(source) or _DYNAMIC.search(source) or _ANY_CALL.search(source):
             return None
         # A named SDK import is not an invocation. An alias still needs the full scan.
         source = _NAMED_IMPORT.sub(lambda m: m[0] if " as " in m[0] else "", source)
@@ -68,7 +76,7 @@ def _references(
             else:
                 computed = True
     if not computed:
-        return names
+        return names if names or not fetched else None
     refs = {ref for op in operations for ref in (op.name, str(op.id))}
     literals: set[str] = set()
     for source in scripts.values():
