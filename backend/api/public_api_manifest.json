@@ -504,8 +504,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "9ca739c9de8f84d284fdb38ff76575644c98c0ffd03c56e0d0a33b61efe9193a",
-        "reason": "0984 and grant_inputs change only which lock a branch save takes while copying a record's access; who can see or change what, holds, and the setup steps described are unchanged"
+        "sha256": "c21cbe18344e42ea7e336e4b0e9b6ecba852cd74be8d15649d1d3b4cad9295f0",
+        "reason": "Access change preview now lists people a drafted grant rule names directly. The guidance already says get_access_change returns before and after counts per person, which this makes true for them; no guidance change needed."
       }
     },
     "library": {

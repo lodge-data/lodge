@@ -9,7 +9,7 @@ window, never for the record scan that follows.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from sqlalchemy import text
@@ -67,6 +67,21 @@ def _affected(operations: list[ops.Operation]) -> tuple[set[tuple[str, str]], bo
     return people, every_role_holder
 
 
+def _named_by_rules(rules: list[StoredRule], changed: Iterable[uuid.UUID]) -> set[tuple[str, str]]:
+    """The people the changed grant rules give keys to by name."""
+    changed = set(changed)
+    return {
+        (stored.rule.selector.principal_kind, stored.rule.selector.principal_id)
+        for stored in rules
+        if stored.id in changed
+        and stored.enabled
+        and isinstance(stored.rule, GrantRule)
+        and stored.rule.selector.source == "direct"
+        and stored.rule.selector.principal_kind
+        and stored.rule.selector.principal_id
+    }
+
+
 def capture(
     session: Session, project: Project, operations: list[ops.Operation], drafter: uuid.UUID
 ) -> DraftState:
@@ -77,6 +92,8 @@ def capture(
             session, project, operations, Approver.for_validation(None, drafter)
         )
         rules = list_rules(session, project.id)
+        # Someone a drafted rule names may hold nothing here yet, so nothing else lists them.
+        named |= _named_by_rules(rules, applied.changed_rule_ids)
         affected = set(named)
         if every_role_holder:
             affected |= set(candidate_principals(session, project.id))

@@ -22,6 +22,7 @@ from backend.core.authz.capabilities import KNOWN_CAPABILITIES
 from backend.core.middleware.principal_context import principal_scope
 from backend.core.middleware.tenant_context import tenant_scope
 from backend.models.access.change_sets import AccessChangeSet
+from backend.models.access.guests import Guest
 from backend.models.access.users import User
 from backend.models.agent_input_requests import AgentInputRequest
 from backend.models.knowledge.entities import Entity, EntityRelationship
@@ -458,6 +459,43 @@ def test_preview_warns_about_rules_that_match_nothing(owner_engine, world):
     preview = _preview(owner_engine, f, change_id)
 
     assert [warning["code"] for warning in preview["warnings"]] == ["rule_matches_nothing"]
+
+
+def test_preview_counts_a_guest_only_the_drafted_rule_names(owner_engine, world):
+    f, ids, engine = world
+    with Session(owner_engine) as session:
+        guest = Guest(tenant_id=f.tenant, status="active", created_via="invite", display_name="Cam")
+        session.add(guest)
+        session.commit()
+        guest_id = str(guest.id)
+    private = ClassificationRule(
+        selector=RecordSelector(
+            asset_kinds=frozenset({AssetKind.ENTITY}), entity_types=frozenset({"athlete"})
+        ),
+        scopes=(
+            ClassificationScope(
+                dimension_id=f.dimension, values=ConstantValues(values=("everyone",))
+            ),
+        ),
+    )
+    named = GrantRule(
+        selector=PrincipalSelector(source="direct", principal_kind="guest", principal_id=guest_id),
+        scopes=(GrantScope(dimension_id=f.dimension, values=ConstantValues(values=("everyone",))),),
+    )
+    change_id, _ = _draft(
+        engine,
+        f,
+        [
+            ops.CreateKey(dimension_id=f.dimension, value="everyone", name="Everyone"),
+            ops.CreateRule(name="Athletes are private", definition=definition_of(private)),
+            ops.CreateRule(name="Cam sees everyone", definition=definition_of(named)),
+        ],
+    )
+
+    preview = _preview(owner_engine, f, change_id)
+
+    assert _counts(preview["people"], f"guest:{guest_id}")["entity:athlete"]["after"] == 3
+    assert "rule_gives_nobody_access" not in [w["code"] for w in preview["warnings"]]
 
 
 def _athletes_scoped_by(f: AccessFixture, values) -> ops.CreateRule:
