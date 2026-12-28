@@ -591,8 +591,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "3184269281dcdda5360beee90cb66d5630a8bd53b78979f90e5a12c5f63209b3",
-        "reason": "Reviewed after self-serve subdomains merged: faster app reads and saves change no route, permission or response shape; the instant-save rule reaches builders through the shared building rules."
+        "sha256": "2a2416875e567c467b7f3e55ed298d1e4db909c229c710573e7e86c58faea8b6",
+        "reason": "Host-cache clearing on subdomain change and unpublish now goes through the open-core bridge; publishing behaviour and the documented guidance are unchanged."
       }
     },
     "branches": {

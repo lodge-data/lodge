@@ -75,6 +75,7 @@ assert enterprise_hooks.enterprise_admin_entitled() is False
 assert enterprise_hooks.audit_destinations_entitled() is False
 assert enterprise_hooks.lodge_ai_scoring_entitled() is False
 assert len(enterprise_hooks.enterprise_routers()) == 1
+enterprise_hooks.forget_cached_hosts()
 
 from backend.main import app
 

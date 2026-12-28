@@ -416,7 +416,7 @@ def revoke_publication(
     session.add(publication)
     session.flush()
     if had_subdomain:
-        from backend.enterprise.tenants.request_host import forget_cached_hosts
+        from backend.core.enterprise_hooks import forget_cached_hosts
 
         forget_cached_hosts()
     return publication

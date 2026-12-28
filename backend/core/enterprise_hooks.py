@@ -254,6 +254,15 @@ def request_host(request: Request) -> Optional[str]:
     return _single_header_value(request.headers.get("host"))
 
 
+def forget_cached_hosts() -> None:
+    """Drop cached host answers; the community edition keeps none."""
+    if not enterprise_enabled():
+        return
+    from backend.enterprise.tenants.request_host import forget_cached_hosts as _impl
+
+    _impl()
+
+
 def resolve_request_host_tenant(request: Request) -> Any:
     if not enterprise_enabled():
         return None

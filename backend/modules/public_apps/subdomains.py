@@ -165,7 +165,7 @@ def slug_from_hostname(domain: str | None) -> str | None:
 
 
 def _forget_host_cache() -> None:
-    from backend.enterprise.tenants.request_host import forget_cached_hosts
+    from backend.core.enterprise_hooks import forget_cached_hosts
 
     forget_cached_hosts()
 
