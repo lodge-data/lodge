@@ -119,6 +119,7 @@ export function AppWorkspace({
     runId,
     runRevision,
     previewErrors,
+    previewFailedToOpen,
     previewStatus,
     runtimeContext,
     setRuntimeContext,
@@ -454,7 +455,7 @@ export function AppWorkspace({
       build={build}
       runId={runId}
       runRevision={runRevision}
-      previewErrors={previewErrors}
+      previewFailedToOpen={previewFailedToOpen}
       previewReady={previewStatus === "ready"}
       onPreviewDiagnostics={handlePreviewDiagnostics}
       onPreviewContext={setRuntimeContext}

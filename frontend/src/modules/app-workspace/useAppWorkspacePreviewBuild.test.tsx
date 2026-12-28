@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { reportAppDiagnostics } from "./api";
 import type { AppWorkspaceRead } from "./types";
 import { useAppWorkspacePreviewBuild } from "./useAppWorkspacePreviewBuild";
 
@@ -77,4 +78,21 @@ it("shows a save that throws as a failed build", async () => {
 
   expect(hook.build).toEqual({ status: "error", message: "Save failed." });
   expect(hook.previewStatus).toBe("error");
+});
+
+it("tells an app that never drew anything from one that is running with an error", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const settled = (elements: number) =>
+    ({ console: [], rendered: { element_count: elements }, screenshot: null }) as unknown as Parameters<
+      Hook["handlePreviewDiagnostics"]
+    >[1];
+  vi.mocked(reportAppDiagnostics).mockResolvedValue(undefined as never);
+  await act(async () => hook.handlePreviewReady());
+  await act(async () => hook.handlePreviewError("Request failed"));
+  await act(async () => hook.handlePreviewDiagnostics(7, settled(40)));
+  expect(hook.previewFailedToOpen).toBe(false);
+
+  await act(async () => hook.handlePreviewDiagnostics(7, settled(0)));
+  expect(hook.previewFailedToOpen).toBe(true);
+  expect(console.error).toHaveBeenCalledWith("Request failed");
 });

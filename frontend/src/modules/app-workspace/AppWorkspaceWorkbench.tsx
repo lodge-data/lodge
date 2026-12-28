@@ -46,7 +46,8 @@ interface AppWorkspaceWorkbenchProps {
   build: AppBuildState;
   runId: number;
   runRevision: number | null;
-  previewErrors: string[];
+  /** The app reported an error and never mounted, so its frame is blank. */
+  previewFailedToOpen: boolean;
   saving: boolean;
   canEdit: boolean;
   onViewChange: (view: AppWorkbenchView) => void;
@@ -69,21 +70,21 @@ interface AppWorkspaceWorkbenchProps {
   onPrivateDependenciesMoved: () => void;
 }
 
+/** What an editor can act on: a failed build, its warnings, and data other
+ *  people cannot open. Errors from the running app go to the browser console. */
 function Diagnostics({
   build,
-  previewErrors,
   workspace,
   onPrivateDependenciesMoved,
 }: Pick<
   AppWorkspaceWorkbenchProps,
-  "build" | "previewErrors" | "workspace" | "onPrivateDependenciesMoved"
+  "build" | "workspace" | "onPrivateDependenciesMoved"
 >) {
   const { t: i18nT } = useI18n();
   const warnings = build.status === "ready" ? build.result.warnings : [];
   const privateDependencies = workspace.private_dependencies ?? [];
   if (
     build.status !== "error" &&
-    !previewErrors.length &&
     !warnings.length &&
     !privateDependencies.length
   )
@@ -117,14 +118,6 @@ function Diagnostics({
             {warning}
           </div>
         ))}
-        {previewErrors.map((error, index) => (
-          <div
-            key={`preview-${index}`}
-            className="whitespace-pre-wrap text-destructive"
-          >
-            {error}
-          </div>
-        ))}
       </div>
     </div>
   );
@@ -143,7 +136,7 @@ export function AppWorkspaceWorkbench(props: AppWorkspaceWorkbenchProps) {
     view,
     build,
     runId,
-    previewErrors,
+    previewFailedToOpen,
     saving,
     canEdit,
     presentation,
@@ -368,7 +361,24 @@ export function AppWorkspaceWorkbench(props: AppWorkspaceWorkbenchProps) {
                 onDiagnostics={props.onPreviewDiagnostics}
                 onContext={props.onPreviewContext}
               />
-            ) : (
+            ) : null}
+            {build.status === "ready" && previewFailedToOpen ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background px-6 text-center">
+                <p className="text-sm text-foreground">
+                  {i18nT("This app did not open.")}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  disabled={saving}
+                  onClick={props.onRun}
+                >
+                  <IconPlayerPlay /> {i18nT("Try again")}
+                </Button>
+              </div>
+            ) : null}
+            {build.status === "ready" && props.runRevision !== null ? null : (
               <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
                 <p className="text-sm text-foreground">
                   {build.status === "building"
@@ -397,12 +407,13 @@ export function AppWorkspaceWorkbench(props: AppWorkspaceWorkbenchProps) {
               </div>
             )}
           </div>
-          <Diagnostics
-            build={build}
-            previewErrors={previewErrors}
-            workspace={workspace}
-            onPrivateDependenciesMoved={props.onPrivateDependenciesMoved}
-          />
+          {builder && canEdit ? (
+            <Diagnostics
+              build={build}
+              workspace={workspace}
+              onPrivateDependenciesMoved={props.onPrivateDependenciesMoved}
+            />
+          ) : null}
         </section>
       ) : null}
     </div>

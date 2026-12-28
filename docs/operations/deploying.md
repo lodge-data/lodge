@@ -519,7 +519,13 @@ certificate after successful renewals:
 sudo mkdir -p /etc/letsencrypt/renewal-hooks/deploy
 sudo tee /etc/letsencrypt/renewal-hooks/deploy/restart-lodge-nginx.sh >/dev/null <<'SH'
 #!/bin/sh
-docker compose --project-directory /opt/lodge restart nginx
+# Copy the files (nginx cannot follow links out of its mount), then reload.
+# A restart would cut off every request in flight.
+cp -L /etc/letsencrypt/live/<your-domain>/fullchain.pem /opt/lodge/nginx/certs/fullchain.pem
+cp -L /etc/letsencrypt/live/<your-domain>/privkey.pem /opt/lodge/nginx/certs/privkey.pem
+chmod 600 /opt/lodge/nginx/certs/privkey.pem
+docker exec lodge-nginx nginx -t -c /etc/lodge-nginx/nginx.conf &&
+  docker exec lodge-nginx nginx -c /etc/lodge-nginx/nginx.conf -s reload
 SH
 sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/restart-lodge-nginx.sh
 

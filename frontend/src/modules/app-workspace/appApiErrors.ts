@@ -88,6 +88,56 @@ export function isTransientApiFailure(error: unknown): boolean {
   return status === 429 || status === 503;
 }
 
+/** Waits before each repeat of a request whose connection was cut. Together
+ *  they outlast a web server restart or a release switching over. */
+export const DROPPED_REQUEST_DELAYS_MS = [300, 1_000, 2_500];
+
+/** The request never got an answer from Lodge: the connection was cut, or the
+ *  web server had no API to pass it to. It says nothing about the request. */
+export function isDroppedRequest(error: unknown): boolean {
+  // Every browser reports a cut fetch as a TypeError, each in its own words.
+  if (error instanceof TypeError)
+    return /failed to fetch|load failed|networkerror|network connection/i.test(
+      error.message,
+    );
+  const status =
+    error instanceof AppApiFailureError
+      ? error.status
+      : apiFailure(error)?.status;
+  return status === 502;
+}
+
+function abortableWait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, ms);
+    if (signal.aborted) stop();
+    else signal.addEventListener("abort", stop, { once: true });
+  });
+}
+
+/** Repeats a request that is safe to repeat while its connection is cut. */
+export async function repeatDropped<T>(
+  send: () => Promise<T>,
+  signal: AbortSignal,
+): Promise<T> {
+  for (const delay of DROPPED_REQUEST_DELAYS_MS) {
+    try {
+      return await send();
+    } catch (error) {
+      if (signal.aborted || !isDroppedRequest(error)) throw error;
+    }
+    await abortableWait(delay, signal);
+  }
+  return send();
+}
+
 export function apiFailureRpcError(error: AppApiFailureError): AppRpcError {
   return {
     message: error.message,

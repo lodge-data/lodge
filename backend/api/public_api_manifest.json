@@ -592,8 +592,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "1ae82a4c0265e09e62cdb06ddc48113cb9c02171ceaa8d875323668949cb2382",
-        "reason": "The only SDK change prints warnings returned by /api/transforms; app publishing guidance is unaffected"
+        "sha256": "a00fcf53d33bf075e5e369ffb6f16a9d067f28d92862136e5652744050176edd",
+        "reason": "The host repeats a read, or a creation with an idempotency key, only when its connection is cut or it gets a 502. Refusals, 429 and 503 reach the app as before. The SDK change only prints warnings returned by /api/transforms. The publishing guidance still holds."
       }
     },
     "branches": {

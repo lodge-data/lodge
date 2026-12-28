@@ -51,6 +51,7 @@ function render(
   } = {},
   canEdit = true,
   presentation: "workbench" | "app" = "workbench",
+  previewFailedToOpen = false,
 ): string {
   const session = ide.session === undefined ? ideSession : ide.session;
   return renderToStaticMarkup(
@@ -67,7 +68,7 @@ function render(
       build={build}
       runId={1}
       runRevision={1}
-      previewErrors={[]}
+      previewFailedToOpen={previewFailedToOpen}
       saving={false}
       canEdit={canEdit}
       onViewChange={vi.fn()}
@@ -107,6 +108,33 @@ describe("AppWorkspaceWorkbench preview gate", () => {
     expect(markup).not.toContain("Rerun");
     expect(markup).not.toContain("Source write-back");
     expect(markup).not.toContain("Edit");
+  });
+
+  it("shows build problems to editors only, never to people using the app", () => {
+    const build: AppBuildState = {
+      status: "ready",
+      result: {
+        javascript: "export {};",
+        css: "",
+        warnings: ["Unused import."],
+      },
+    };
+    expect(render(build)).toContain("Unused import.");
+    expect(render(build, "preview", {}, false)).not.toContain("Problems");
+    expect(render(build, "preview", {}, true, "app")).not.toContain("Problems");
+  });
+
+  it("offers another try when the app never opened", () => {
+    const build: AppBuildState = {
+      status: "ready",
+      result: { javascript: "export {};", css: "", warnings: [] },
+    };
+    const failed = render(build, "preview", {}, false, "app", true);
+    expect(failed).toContain("This app did not open.");
+    expect(failed).toContain("Try again");
+    expect(render(build, "preview", {}, false, "app")).not.toContain(
+      "This app did not open.",
+    );
   });
 
   it("does not expose the app editor to a read-only principal", () => {

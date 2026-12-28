@@ -42,6 +42,7 @@ export function useAppWorkspacePreviewBuild({
   const [runId, setRunId] = useState(0);
   const [runRevision, setRunRevision] = useState<number | null>(null);
   const [previewErrors, setPreviewErrors] = useState<string[]>([]);
+  const [previewOpened, setPreviewOpened] = useState(false);
   const [previewStatus, setPreviewStatus] =
     useState<AppPreviewStatus>("not_run");
   const [runtimeContext, setRuntimeContext] = useState<AppRuntimeContext>({});
@@ -51,6 +52,7 @@ export function useAppWorkspacePreviewBuild({
     buildGenerationRef.current += 1;
     setBuild({ status: "idle" });
     setPreviewErrors([]);
+    setPreviewOpened(false);
     setPreviewStatus("not_run");
     setRunRevision(null);
     setRuntimeContext({});
@@ -61,6 +63,7 @@ export function useAppWorkspacePreviewBuild({
       if (buildGenerationRef.current !== generation) return false;
       setBuild({ status: "building" });
       setPreviewErrors([]);
+      setPreviewOpened(false);
       setPreviewStatus("building");
       setRunRevision(workspace.revision);
       setRuntimeContext({});
@@ -208,6 +211,9 @@ export function useAppWorkspacePreviewBuild({
 
   const handlePreviewDiagnostics = useCallback(
     (revision: number, diagnostics: AppPreviewDiagnostics) => {
+      // "Ready" means the code loaded. An app that crashes on its first render
+      // leaves nothing on screen, which only the settled result can tell.
+      if (diagnostics.rendered?.element_count === 0) setPreviewOpened(false);
       if (!workspaceId) return;
       void reportAppDiagnostics(workspaceId, {
         revision,
@@ -226,6 +232,9 @@ export function useAppWorkspacePreviewBuild({
   );
 
   const handlePreviewError = useCallback((message: string) => {
+    // For whoever builds the app. The people using it see the app's own
+    // messages, and the agent reads these from the reported diagnostics.
+    console.error(message);
     const limitMessage = i18nT(PREVIEW_ERROR_LIMIT_MESSAGE);
     setPreviewStatus("error");
     setPreviewErrors((current) => {
@@ -244,6 +253,7 @@ export function useAppWorkspacePreviewBuild({
   }, [i18nT]);
 
   const handlePreviewReady = useCallback(() => {
+    setPreviewOpened(true);
     setPreviewStatus("ready");
   }, []);
 
@@ -252,6 +262,7 @@ export function useAppWorkspacePreviewBuild({
     runId,
     runRevision,
     previewErrors,
+    previewFailedToOpen: previewErrors.length > 0 && !previewOpened,
     previewStatus,
     runtimeContext,
     setRuntimeContext,

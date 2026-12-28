@@ -18,6 +18,7 @@ import {
   apiRequestRpcError,
   isRawJsonApiRequest,
   isTransientApiFailure,
+  repeatDropped,
   isAppApiRpcMethod,
   isAppApiWriteRequest,
 } from "./appApiProxyBridge";
@@ -80,6 +81,17 @@ function dataRequestFailure(error: unknown): string {
   return defineSourceText("App data request failed: {value0}", {
     value0: error.message,
   });
+}
+
+/** Safe to send again after a cut connection: a read, or a creation whose
+ *  idempotency key makes the server return the first run instead of a second. */
+function isRepeatableRequest(request: AppRpcRequest): boolean {
+  if (!isAppApiRpcMethod(request.method)) return false;
+  if (!isAppApiWriteRequest(request.args)) return true;
+  return (
+    typeof (request.args as { idempotencyKey?: unknown }).idempotencyKey ===
+    "string"
+  );
 }
 
 /** Answers one app request; a host's own replacement for the signed-in one. */
@@ -322,7 +334,7 @@ export function attachAppDataBridge(options: AppDataBridgeOptions): () => void {
               timed.attempt(observation),
             );
           }
-          const dispatchPromise =
+          const send = (): Promise<unknown> =>
             options.dispatch !== undefined
               ? options.dispatch(rpcRequest, controller.signal)
               : dispatchRpc(
@@ -341,6 +353,9 @@ export function attachAppDataBridge(options: AppDataBridgeOptions): () => void {
                       }
                     : undefined,
                 );
+          const dispatchPromise = isRepeatableRequest(rpcRequest)
+            ? repeatDropped(send, controller.signal)
+            : send();
           return dispatchPromise.finally(() => {
             releaseRequest();
             controllers.delete(controller);

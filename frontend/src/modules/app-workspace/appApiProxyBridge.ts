@@ -21,6 +21,7 @@ export {
   AppApiRequestError,
   apiRequestRpcError,
   isTransientApiFailure,
+  repeatDropped,
 } from "./appApiErrors";
 import { AppApiRequestError, appApiFailure } from "./appApiErrors";
 import { isRawJsonApiRequest, queryParams } from "./appApiRequestShape";
