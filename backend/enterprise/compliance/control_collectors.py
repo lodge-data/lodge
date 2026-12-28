@@ -58,6 +58,8 @@ def _collect_authentication() -> ControlReport:
                 "oidc_enabled": settings.oidc_enabled,
                 "saml_enabled": settings.saml_enabled,
                 "scim_enabled": bool((settings.scim_auth_token or "").strip()),
+                "oidc_require_mfa": settings.oidc_require_mfa,
+                "admin_require_mfa": settings.admin_require_mfa,
             },
         )
     return ControlReport(
@@ -74,6 +76,8 @@ def _collect_authentication() -> ControlReport:
             "oidc_enabled": False,
             "saml_enabled": False,
             "scim_enabled": bool((settings.scim_auth_token or "").strip()),
+            "oidc_require_mfa": settings.oidc_require_mfa,
+            "admin_require_mfa": settings.admin_require_mfa,
         },
     )
 

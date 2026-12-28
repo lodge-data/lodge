@@ -167,6 +167,53 @@ def _enforce_password_change_gate(user: AuthUser, request: Request) -> None:
     )
 
 
+_ADMIN_MFA_ENROLLMENT_ALLOWED_PREFIXES = (
+    "/api/auth/mfa",
+    "/api/auth/webauthn",
+    "/auth/mfa",
+    "/auth/webauthn",
+)
+
+
+def _enforce_admin_mfa_gate(user: AuthUser, request: Request) -> None:
+    if not settings.admin_require_mfa:
+        return
+    if user.principal_kind != "user" or not user.is_admin:
+        return
+    path = request.url.path
+    if path in _FORCE_PASSWORD_CHANGE_ALLOWED_PATHS or any(
+        path == prefix or path.startswith(f"{prefix}/")
+        for prefix in _ADMIN_MFA_ENROLLMENT_ALLOWED_PREFIXES
+    ):
+        return
+
+    import backend.core.auth.totp as _totp
+    import backend.core.auth.webauthn_passkey as _wa
+    from backend.api.deps import get_session
+    from backend.models.access.users import User
+
+    try:
+        user_id = uuid.UUID(user.user_id)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator MFA enrollment required",
+        ) from exc
+
+    with get_session() as session:
+        user_row = session.get(User, user_id)
+        if user_row is None or user_row.auth_provider != "local":
+            return
+        credential = _totp.get_credential(session, user_id=user_id)
+        has_totp = _totp.is_mfa_required_for(user_row, credential)
+        has_passkey = _wa.has_passkey(session, user_id=user_id)
+    if not (has_totp or has_passkey):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator MFA enrollment required",
+        )
+
+
 HOST_TENANT_MISMATCH_DETAIL = "This session belongs to a different organization. Sign in again."
 
 
@@ -299,6 +346,7 @@ async def get_current_user(
         # tenant's request ceiling; the tenant's allowances still count them.
         await admit_request(request, lanes=api_key_lanes(key_id, key_concurrency))
         _enforce_password_change_gate(api_key_user, request)
+        _enforce_admin_mfa_gate(api_key_user, request)
         from backend.core.auth.request_identity import stamp_verified_http_caller
 
         stamp_verified_http_caller(api_key_user)
@@ -328,6 +376,7 @@ async def get_current_user(
 
     await admit_request(request)
     _enforce_password_change_gate(user, request)
+    _enforce_admin_mfa_gate(user, request)
     from backend.core.auth.request_identity import stamp_verified_http_caller
 
     stamp_verified_http_caller(user)

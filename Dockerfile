@@ -21,7 +21,7 @@ RUN --mount=type=bind,source=.,target=/ctx \
 # ---------------------------------------------------------------------------
 # Stage 1 -- Build the frontend
 # ---------------------------------------------------------------------------
-FROM node:25-alpine AS frontend
+FROM node:24-alpine AS frontend
 
 WORKDIR /build/frontend
 
@@ -235,7 +235,7 @@ CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--wo
 
 # The live-editing server for docker-compose.core.yml, which runs it from this
 # image; the full stack builds docker/realtime/Dockerfile instead.
-FROM node:25-alpine AS realtime-service
+FROM node:24-alpine AS realtime-service
 WORKDIR /realtime
 COPY services/realtime/package.json services/realtime/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts

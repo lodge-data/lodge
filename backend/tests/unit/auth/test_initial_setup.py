@@ -185,7 +185,19 @@ def test_setup_rejects_weak_password_and_invalid_email(client: TestClient) -> No
         },
     )
     assert weak.status_code == 400
-    assert "at least 8 characters" in weak.json()["detail"]
+    assert "at least 12 characters" in weak.json()["detail"]
+
+    low_complexity = client.post(
+        "/api/auth/setup",
+        json={
+            "email": "admin@acme.io",
+            "display_name": "Admin",
+            "password": "alllowercasepw",
+            "setup_code": setup_code(),
+        },
+    )
+    assert low_complexity.status_code == 400
+    assert "at least three" in low_complexity.json()["detail"]
 
     bad_email = client.post(
         "/api/auth/setup",

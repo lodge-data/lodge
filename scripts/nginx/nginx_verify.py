@@ -118,6 +118,10 @@ def build_config(
         (NGINX_CONF.parent / "model-inference.conf").read_text(),
     )
     conf = conf.replace(
+        "include /etc/lodge-nginx/auth-rate-limit.conf;",
+        (NGINX_CONF.parent / "auth-rate-limit.conf").read_text(),
+    )
+    conf = conf.replace(
         "/etc/lodge-nginx/malware-scan.conf", str(NGINX_CONF.parent / "malware-scan.conf")
     )
 

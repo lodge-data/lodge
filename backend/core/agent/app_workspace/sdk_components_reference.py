@@ -267,8 +267,9 @@ COMPONENT_REFERENCE: dict[str, Any] = {
             "selectedEventId and seekTo driven by the list, and "
             "onFrame(state).time written back through a "
             "governed operation when the reviewer confirms or "
-            "corrects a moment. Not available in published "
-            "apps, which serve no project files.",
+            "corrects a moment. In published apps, authenticated "
+            "organization members get full video and storyboard access "
+            "under their live project permissions.",
         },
     },
     "in_app_approval": [

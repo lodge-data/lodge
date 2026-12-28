@@ -24,6 +24,11 @@ import {
 } from "./publicAppSourceProject";
 import { AppApiFailureError, appApiFailure } from "./appApiErrors";
 import { observePublicOperation } from "./publicAppReviewRequest";
+import {
+  dispatchPublicAppFetch,
+  dispatchPublicAppUpload,
+  publicApiRequestObject,
+} from "./publicAppUploadBridge";
 
 export type { PublicAppRoute } from "./publicAppRoutes";
 export { publicFrameFetch } from "./publicAppFrameFetch";
@@ -39,10 +44,10 @@ export { publicFrameFetch } from "./publicAppFrameFetch";
  * user's token (which the app frame never sees) and, when the server refuses
  * it, asks the page for a fresh one and retries once. Embedded network panes
  * are mounted through the page's `networkHost`, and their frames read through
- * `createPublicAppTransport` too. Operations use only the first-party Lodge
- * exchange, never a publisher's IdP token. Mutations retain their method/body
- * and are never replayed. Uploads, outbound fetches and capabilities remain
- * unavailable through this transport.
+ * `createPublicAppTransport` too. Operations, uploads, videos, allowlisted
+ * fetches, and app-approved pipelines use only the first-party Lodge exchange,
+ * never a publisher's IdP token. Mutations retain their method/body and are
+ * never replayed. Capabilities remain unavailable through this transport.
  */
 
 /** The project an embedded pane's frame is told it reads in a published app.
@@ -73,23 +78,6 @@ export function base64UrlEncode(text: string): string {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
-}
-
-function requestObject(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    refuse("api requests must be an object.");
-  }
-  const request = value as Record<string, unknown>;
-  for (const key of Object.keys(request)) {
-    if (!["method", "path", "query", "body", "approval"].includes(key)) {
-      refuse(`Unknown api option: ${key}`);
-    }
-  }
-  if (request.approval !== undefined && (request.approval !== "app" ||
-      request.method !== "POST" || request.path !== "/ontology/operation-runs")) {
-    refuse('api approval must be "app" and only on operation run creation.');
-  }
-  return request;
 }
 
 /** The signed-in user's token, for an app whose users sign in. */
@@ -318,7 +306,7 @@ export function createPublicAppDispatcher({
   }
 
   async function api(rawArgs: unknown, signal: AbortSignal): Promise<unknown> {
-    const request = requestObject(rawArgs);
+    const request = publicApiRequestObject(rawArgs);
     const method =
       request.method == null || request.method === "GET"
         ? "GET"
@@ -326,11 +314,13 @@ export function createPublicAppDispatcher({
           ? "POST"
           : request.method === "PATCH"
             ? "PATCH"
-            : refuse("api method must be GET, POST, or PATCH.");
+            : request.method === "DELETE"
+              ? "DELETE"
+              : refuse("api method must be GET, POST, PATCH, or DELETE.");
     const path = signedInPath(request.path, "api");
     const operationPath = transport.operationRoutes.resolve(method, path);
     const isOperation = operationPath !== null;
-    const publicPath = operationPath ?? table.resolve(method, path);
+    const publicPath = operationPath ?? (method === "DELETE" ? null : table.resolve(method, path));
     if (publicPath === null) {
       refuse(`This read is not available in a public app: ${method} ${path}`);
     }
@@ -341,11 +331,19 @@ export function createPublicAppDispatcher({
     const source = isOperation ? null : namedSourceProject(table, method, path, request.query);
     if (source !== null) params.set("project_id", source);
     const raw = isRawJsonApiRequest("api", request);
+    const extraHeaders: Record<string, string> = {};
+    if (typeof request.folderId === "string") {
+      extraHeaders["X-Lodge-Library-Folder"] = request.folderId;
+    }
+    if (typeof request.idempotencyKey === "string") {
+      extraHeaders["Idempotency-Key"] = request.idempotencyKey;
+    }
     let init: RequestInit = { signal };
-    if (method === "GET") {
+    if (method === "GET" || method === "DELETE") {
       if (request.body !== undefined) {
-        refuse("api GET requests cannot carry a body.");
+        refuse(`api ${method} requests cannot carry a body.`);
       }
+      if (method === "DELETE") init = { ...init, method };
     } else {
       const body = canonicalJson(isOperation ? (request.body ?? {}) : bodyWithProject(request.body ?? {}));
       if (new TextEncoder().encode(body).byteLength > MAX_BODY_BYTES) {
@@ -359,7 +357,7 @@ export function createPublicAppDispatcher({
         init = {
           ...init,
           method,
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...extraHeaders },
           body,
         };
       }
@@ -393,33 +391,26 @@ export function createPublicAppDispatcher({
       if (!["path", "query"].includes(key)) refuse(`Unknown apiBinary option: ${key}`);
     }
     const path = signedInPath(request.path, "apiBinary");
-    const publicPath = table.resolve("GET", path);
-    if (publicPath === null) {
-      refuse(`This read is not available in a public app: GET ${path}`);
-    }
+    const operationPath = transport.operationRoutes.resolve("GET", path);
+    const isOperation = operationPath !== null;
+    const publicPath = operationPath ?? table.resolve("GET", path);
+    if (publicPath === null) refuse(`This read is not available in a public app: GET ${path}`);
     const params = queryParams(CURRENT_PROJECT, request.query);
     params.delete("project_id");
-    const source = namedSourceProject(table, "GET", path, request.query);
+    const source = isOperation ? null : namedSourceProject(table, "GET", path, request.query);
     if (source !== null) params.set("project_id", source);
-    const response = await transport.send(`${publicPath}?${params}`, {
-      signal,
-      headers: { Accept: "*/*" },
-    });
+    const init: RequestInit = { signal, headers: { Accept: "*/*" } };
+    const response = isOperation
+      ? await transport.sendOperation(`${publicPath}?${params}`, init)
+      : await transport.send(`${publicPath}?${params}`, init);
     if (!response.ok && !BINARY_CONTROL_STATUSES.has(response.status)) {
-      await handleResponse<never>(response);
-    }
-    if (response.status === 404) {
-      return {
-        status: 404,
-        buffer: new ArrayBuffer(0),
-        contentType: "",
-        headers: exposedHeaders(response.headers),
-      };
+      try { await handleResponse<never>(response); }
+      catch (error) { throw isOperation ? appApiFailure(error) : error; }
     }
     return {
       status: response.status,
-      buffer: await response.arrayBuffer(),
-      contentType: response.headers.get("content-type") ?? "",
+      buffer: response.status === 404 ? new ArrayBuffer(0) : await response.arrayBuffer(),
+      contentType: response.status === 404 ? "" : (response.headers.get("content-type") ?? ""),
       headers: exposedHeaders(response.headers),
     };
   }
@@ -447,9 +438,9 @@ export function createPublicAppDispatcher({
         await credentials.signOut();
         return null;
       case "apiUpload":
-        return refuse("Uploads are not available in a public app.");
+        return dispatchPublicAppUpload(transport, request.args, signal);
       case "fetch":
-        return refuse("Outbound requests are not available in a public app.");
+        return dispatchPublicAppFetch(transport, request.args, signal);
       case "capabilities":
       case "describe":
       case "call":

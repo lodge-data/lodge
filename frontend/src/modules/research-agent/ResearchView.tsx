@@ -11,13 +11,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigationType, useParams } from "react-router-dom";
 import { Group, type PanelImperativeHandle } from "react-resizable-panels";
 import { ResizeHandle } from "@/components/ui/resize-handle";
 import { useResearchStream } from "@/hooks/useResearchStream";
 import { toast } from "sonner";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import { useLatest } from "@/hooks/useLatest";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { handedPromptOf } from "./handedPrompt";
 import { useConversations } from "@/providers/ConversationsProvider";
 import {
@@ -136,6 +137,8 @@ function ResearchWorkbench() {
       searchParams.get("library") === "1" ||
       Boolean(urlWorkspaceKind && urlWorkspaceId),
   });
+  const location = useLocation();
+  const onePane = useIsMobile();
   const groupRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatPanelRef = useRef<PanelImperativeHandle>(null);
@@ -409,13 +412,26 @@ function ResearchWorkbench() {
     workspacePanelRef,
     tabsOpen: tabsOpen || workspacePending,
     pickerOpen,
+    onePane,
   });
   const { closeAgentPanel, openAgentPanel } = useAgentPanelControl({
     groupRef,
     chatPanelRef,
     directWorkspaceLaunchRef,
     tabsOpen,
+    onePane,
   });
+  // With one pane on screen, a page the person goes to replaces the chat, or
+  // their tap would change something they cannot see. A tab the agent opens
+  // is not a navigation, so it leaves the chat they are reading in place.
+  const navigationType = useNavigationType();
+  const wentToWorkspace =
+    navigationType === "PUSH" &&
+    (searchParams.has("page") || Boolean(urlWorkspaceId));
+  const wentToWorkspaceLatest = useLatest(wentToWorkspace);
+  useEffect(() => {
+    if (onePane && wentToWorkspaceLatest.current) closeAgentPanel();
+  }, [closeAgentPanel, location.key, onePane, wentToWorkspaceLatest]);
 
   // A prompt handed over by a link (the project home's ask bar, Setup):
   // ``?q=`` is consumed exactly once and stripped from the URL, so a
@@ -435,7 +451,6 @@ function ResearchWorkbench() {
   // site, only fills the composer: the person reads it and sends it.
   // The handed prompt is remembered from the navigation that carried it,
   // since rewriting the URL (selecting a chat) drops history state.
-  const location = useLocation();
   const handedPromptRef = useRef<string | null>(null);
   useEffect(() => {
     const handed = handedPromptOf(location.state);
@@ -575,19 +590,23 @@ function ResearchWorkbench() {
         isStreaming={isStreaming}
         isStopping={isStopping}
         conversationId={conversationId}
-        onExpand={handleExpand}
+        onExpand={(type, data) => {
+          handleExpand(type, data);
+          if (onePane) closeAgentPanel();
+        }}
         onWorkspaceCommand={handleWorkspaceCommand}
         onRetry={handleRetryMessage}
         onEdit={handleEditMessage}
         onStop={handleStopResearch}
       />
 
-      <ResizeHandle />
+      {!onePane && <ResizeHandle />}
 
       <ResearchWorkspacePane
         panelRef={workspacePanelRef}
         defaultSize={workspaceDefaultSize}
         groupRef={groupRef}
+        keepOpen={tabsOpen && (!onePane || chatCollapsed)}
         tabsOpen={tabsOpen}
         openingWorkspace={openingWorkspace}
         libraryRequested={libraryRequested}

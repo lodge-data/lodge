@@ -31,6 +31,7 @@ import {
 import { providerPreset, type AccessRead } from "./publicAppAccess";
 import { PublishedAppEvidenceDocuments } from "./PublicAppEvidenceDocuments";
 import { PublishedAppSources } from "./PublicAppSources";
+import { PublishedAppAddress } from "./PublishedAppAddress";
 import { PublishedAppBadgeSetting } from "./PublishedAppBadgeSetting";
 import { PublishedAppLook } from "./PublishedAppLook";
 import type { PublishedAppLook as Look } from "./usePublishedAppLook";
@@ -60,6 +61,7 @@ export function PublicAppLinkDialog({
   onRepublish,
   onRevoke,
   onUpdatePublication,
+  onRenamed,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -79,6 +81,7 @@ export function PublicAppLinkDialog({
   onRepublish: () => void;
   onRevoke: () => void;
   onUpdatePublication: (next: PublicAppPublicationState) => void;
+  onRenamed?: () => void;
 }) {
   const { t: i18nT, formatDateTime } = useI18n();
   const tabIdPrefix = useId();
@@ -110,7 +113,10 @@ export function PublicAppLinkDialog({
     );
   };
 
-  const link = publication.token ? publicAppLink(publication.token) : null;
+  const fallbackLink = publication.token
+    ? publicAppLink(publication.token)
+    : null;
+  const link = publication.subdomain_url ?? fallbackLink;
   const hasUnpublishedChanges = publication.revision !== currentRevision;
   const guestLink = access?.mode === "guest_link";
   const organization = access?.mode === "organization";
@@ -337,6 +343,15 @@ export function PublicAppLinkDialog({
                   )}
                 </div>
               )}
+
+              <PublishedAppAddress
+                workspaceId={workspaceId}
+                appName={appName}
+                publication={publication}
+                disabled={busy}
+                onSaved={onUpdatePublication}
+                onRenamed={onRenamed}
+              />
 
               <div className="divide-y divide-border/60 rounded-xl border border-border/60 bg-background">
                 <div className="flex items-start justify-between gap-4 px-3.5 py-3">

@@ -351,6 +351,78 @@ class TestLoginGate:
         assert refreshed is not None
         assert refreshed.sign_count == 1
 
+    def test_login_verify_survives_closing_expiring_session(
+        self,
+        client: TestClient,
+        db_session: Session,
+        local_user: User,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from contextlib import contextmanager
+
+        import backend.api.auth.webauthn as webauthn_api
+        import backend.core.auth.webauthn_passkey as webauthn_passkey
+
+        cred = WebauthnCredential(
+            id=uuid.uuid4(),
+            user_id=local_user.id,
+            credential_id=_b64url(b"detached-cred-bytes"),
+            public_key=_b64url(b"detached-pub-bytes"),
+            sign_count=0,
+            friendly_name="DetachedVerify",
+        )
+        db_session.add(cred)
+        db_session.commit()
+        expected_email = local_user.email
+        client.headers.pop("Authorization", None)
+        login = client.post(
+            "/api/auth/login",
+            json={"email": expected_email, "password": _PASSWORD},
+        ).json()
+        opts = client.post(
+            "/api/auth/webauthn/login/options",
+            json={"challenge_token": login["challenge_token"]},
+        ).json()
+
+        class _StubAuth:
+            new_sign_count = 1
+
+        real_get_session = webauthn_api.get_session
+
+        @contextmanager
+        def _expiring_session():
+            with real_get_session() as session:
+                yield session
+                session.expire_all()
+                session.expunge_all()
+
+        monkeypatch.setattr(webauthn_api, "get_session", _expiring_session)
+        with patch.object(
+            webauthn_passkey,
+            "verify_authentication_response",
+            return_value=_StubAuth(),
+        ):
+            verify = client.post(
+                "/api/auth/webauthn/login/verify",
+                json={
+                    "mfa_challenge_token": login["challenge_token"],
+                    "webauthn_challenge_token": opts["webauthn_challenge_token"],
+                    "response": {
+                        "id": _b64url(b"detached-cred-bytes"),
+                        "rawId": _b64url(b"detached-cred-bytes"),
+                        "type": "public-key",
+                        "response": {
+                            "clientDataJSON": _b64url(b"{}"),
+                            "authenticatorData": _b64url(b"\x00"),
+                            "signature": _b64url(b"\x00"),
+                        },
+                    },
+                },
+            )
+        assert verify.status_code == 200, verify.text
+        assert "access_token" in verify.cookies
+        assert verify.json()["email"] == expected_email
+
     def test_login_verify_replay_rejected(
         self,
         client: TestClient,

@@ -18,6 +18,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useProjectOwnerNames } from "@/modules/workspace/useProjectOwnerNames";
 import type { AssetKind } from "@/modules/workspace/api";
 import { useI18n } from "@/lib/i18n";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { libraryApi, type LibraryItem } from "./api";
 import { itemKey, selectItem } from "./selection";
 import { useLibraryData } from "./useLibraryData";
@@ -72,7 +73,11 @@ export function LibraryBrowser({ projectId }: { projectId: string }) {
   const [comfortable, setComfortable] = useState(
     () => localStorage.getItem("lodge.library.density") === "comfortable",
   );
-  const [tree, setTree] = useState(true);
+  // Beside the files on a wide screen; on a phone it would take half of it, so
+  // it opens over them from the Folders button instead.
+  const phone = useIsMobile();
+  const [treeChoice, setTree] = useState<boolean | null>(null);
+  const tree = treeChoice ?? !phone;
   const [details, setDetails] = useState(false);
   const [selected, setSelected] = useState(new Set<string>());
   const [focused, setFocused] = useState<string | null>(null);
@@ -298,7 +303,7 @@ export function LibraryBrowser({ projectId }: { projectId: string }) {
     <div
       ref={root}
       data-library-selection-surface
-      className="@container flex h-full min-h-0 min-w-0"
+      className="@container relative flex h-full min-h-0 min-w-0"
     >
       {tree && (
         <LibraryTree
@@ -306,7 +311,12 @@ export function LibraryBrowser({ projectId }: { projectId: string }) {
           folderId={folderId}
           view={view}
           revision={revision}
-          navigate={visit}
+          overlay={phone}
+          onDismiss={() => setTree(false)}
+          navigate={(...args) => {
+            if (phone) setTree(false);
+            visit(...args);
+          }}
           onDrop={drop}
           newMenu={canWrite && !trash ? newMenu() : null}
         />
@@ -321,7 +331,7 @@ export function LibraryBrowser({ projectId }: { projectId: string }) {
           grid={grid}
           onGrid={chooseGrid}
           treeOpen={tree}
-          onTree={() => setTree((value) => !value)}
+          onTree={() => setTree(!tree)}
           details={details}
           onDetails={() => setDetails((value) => !value)}
           onNavigate={visit}

@@ -213,12 +213,16 @@ async def resolve_request_host_tenant_async(request: Request) -> Optional[HostTe
 def _lookup(domain: str) -> Optional[_Binding]:
     from backend.core.db.session import get_session
     from backend.enterprise.tenants.domains import resolve_domain_by_host
+    from backend.modules.public_apps.subdomains import resolve_subdomain_publication
 
     with tenant_scope(None), get_session() as session:
         row = resolve_domain_by_host(session, host=domain)
-        if row is None:
-            return None
-        return _Binding(tenant_id=row.tenant_id, domain_id=row.id, domain=row.domain)
+        if row is not None:
+            return _Binding(tenant_id=row.tenant_id, domain_id=row.id, domain=row.domain)
+        pub = resolve_subdomain_publication(session, domain=domain)
+        if pub is not None and pub.tenant_id is not None:
+            return _Binding(tenant_id=pub.tenant_id, domain_id=pub.id, domain=domain)
+        return None
 
 
 def configured_frontend_origin() -> Optional[str]:

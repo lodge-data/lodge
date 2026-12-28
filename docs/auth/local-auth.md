@@ -92,27 +92,19 @@ the SSO button appears.
 
 ## Security notes
 
-- Passwords are hashed with bcrypt (work factor 12).
-- Sessions are httpOnly, Secure, SameSite=Lax cookies. The
+- Passwords are hashed with bcrypt (work factor 12) and require at least
+  12 characters with mixed character types (at least three of uppercase,
+  lowercase, number, and symbol; or a 16+ character passphrase with at
+  least two character types).
+- Sessions are httpOnly, Secure, SameSite=Strict cookies by default. The
   `LODGE_COOKIE_SECURE` env var controls the Secure flag —
   set to `false` only for local development over HTTP.
-- There is no rate limiting on the login endpoint beyond what
-  bcrypt's work factor provides. For production deployments
-  facing the internet, rate-limit at the reverse proxy (nginx)
-  layer:
-
-  ```nginx
-  location /api/auth/login {
-      limit_req zone=login burst=5 nodelay;
-      proxy_pass http://api:8000;
-  }
-  ```
-
-  Define the zone in the `http {}` block:
-
-  ```nginx
-  limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
-  ```
+- Login, MFA verification, and password-reset endpoints are rate-limited
+  both in the API (`10` attempts per minute per IP) and in the bundled
+  nginx config (`auth_login_limit` in `nginx/auth-rate-limit.conf`).
+- Set `LODGE_ADMIN_REQUIRE_MFA=true` in production to require all
+  local-auth administrators to enroll TOTP MFA or a WebAuthn passkey
+  before accessing non-auth API routes.
 
 ## Troubleshooting
 

@@ -142,6 +142,13 @@ def rename_asset(
 
         setattr(asset, info.name_column, new_name)
         session.add(asset)
+        if kind == AssetKind.APP_WORKSPACE:
+            from backend.modules.public_apps.service import live_publication
+
+            publication = live_publication(session, asset.id)
+            if publication is not None:
+                publication.display_name = new_name
+                session.add(publication)
         profile_projection_run_id: uuid.UUID | None = None
         profile_value_fingerprints: dict[str, dict[str, object]] | None = None
         if kind == AssetKind.ENTITY:

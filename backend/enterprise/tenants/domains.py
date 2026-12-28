@@ -47,10 +47,7 @@ Resolution:
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import ipaddress
-import json
 import logging
 import re
 import secrets
@@ -58,14 +55,28 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-import dns.exception
-import dns.resolver
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 
+from backend.enterprise.tenants.domain_verification import (
+    PROOF_PATH,
+    RECHECK_PENDING_ERROR,
+    DomainNotServedError,
+    DomainNotVerifiedError,
+    _resolve_txt_records,
+    check_domain_challenge,
+    domain_proof,
+    prove_domain_serves_lodge,
+    recheck_verified_domain,
+    valid_proof_nonce,
+)
 from backend.enterprise.tenants.request_host import configured_frontend_origin, forget_cached_hosts
 from backend.models.tenants.custom_domains import TenantCustomDomain
 from backend.models.tenants.tenants import Tenant
+from backend.modules.public_apps.subdomains import (
+    domain_conflicts_with_live_subdomain,
+    live_subdomain_hostnames,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -224,6 +235,8 @@ def add_domain(
         if existing.tenant_id == tenant_id:
             return existing
         raise DomainCollisionError(f"domain {canonical!r} is already bound to a different tenant")
+    if domain_conflicts_with_live_subdomain(session, domain=canonical, tenant_id=tenant_id):
+        raise DomainCollisionError(f"domain {canonical!r} is already bound to a different tenant")
     row = TenantCustomDomain(
         id=uuid.uuid4(),
         tenant_id=tenant_id,
@@ -242,173 +255,6 @@ def add_domain(
         raise DomainCollisionError(f"domain {canonical!r} is already bound") from exc
     forget_cached_hosts()
     return row
-
-
-def _resolve_txt_records(record_name: str) -> list[str]:
-    resolver = dns.resolver.Resolver()
-    resolver.lifetime = _DNS_LOOKUP_TIMEOUT_SECONDS
-    resolver.timeout = _DNS_LOOKUP_TIMEOUT_SECONDS
-    answers = resolver.resolve(record_name, "TXT")
-    values: list[str] = []
-    for rdata in answers:
-        if len(values) >= _MAX_TXT_RECORDS:
-            break
-        joined = b"".join(rdata.strings)[:_MAX_TXT_VALUE_BYTES]
-        values.append(joined.decode("utf-8", errors="replace"))
-    return values
-
-
-def check_domain_challenge(
-    session: Session,
-    *,
-    tenant_id: uuid.UUID,
-    domain_id: uuid.UUID,
-    resolver: Optional[object] = None,
-) -> TenantCustomDomain:
-    row = session.get(TenantCustomDomain, domain_id)
-    if row is None or row.tenant_id != tenant_id:
-        raise LookupError("domain not found")
-
-    record_name = challenge_record_name(row.domain)
-    now = datetime.now(timezone.utc)
-    try:
-        if resolver is not None:
-            values = list(resolver(record_name))  # type: ignore[operator]
-        else:
-            values = _resolve_txt_records(record_name)
-    except dns.exception.DNSException as exc:
-        row.verification_status = "failed"
-        row.last_error = type(exc).__name__
-        row.last_checked_at = now
-        row.verified_at = None
-        row.use_for_links = False
-        session.add(row)
-        session.flush()
-        forget_cached_hosts()
-        return row
-
-    if row.verification_token in values:
-        row.verification_status = "verified"
-        row.last_error = None
-        row.verified_at = now
-    else:
-        row.verification_status = "failed"
-        row.last_error = "TokenMismatch"
-        row.verified_at = None
-        row.use_for_links = False
-    row.last_checked_at = now
-    session.add(row)
-    session.flush()
-    forget_cached_hosts()
-    return row
-
-
-#: ``last_error`` a verified domain carries after one failed re-check.
-RECHECK_PENDING_ERROR = "RecheckFailed"
-#: DNS answers that say the record is really gone; anything else (timeouts,
-#: unreachable name servers) says nothing about the record and changes nothing.
-_DEFINITIVE_DNS_FAILURES = (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer)
-
-
-def recheck_verified_domain(
-    session: Session, row: TenantCustomDomain, *, resolver: Optional[object] = None
-) -> str:
-    """Re-run a verified domain's TXT challenge; ``"ok"``, ``"warned"``,
-    ``"unverified"`` or ``"inconclusive"``. The caller commits.
-
-    Verification is not forever: a domain whose record is gone (it lapsed, or
-    changed hands) must stop naming the tenant. One definitive failure is
-    recorded as a warning; a second consecutive one unverifies the domain,
-    which also stops its emailed links. A transient DNS failure changes
-    nothing, so a resolver outage never takes tenants' domains offline.
-    """
-    record_name = challenge_record_name(row.domain)
-    now = datetime.now(timezone.utc)
-    try:
-        if resolver is not None:
-            values = list(resolver(record_name))  # type: ignore[operator]
-        else:
-            values = _resolve_txt_records(record_name)
-        present = row.verification_token in values
-    except _DEFINITIVE_DNS_FAILURES:
-        present = False
-    except dns.exception.DNSException as exc:
-        logger.warning("custom domain %s re-check inconclusive: %s", row.domain, type(exc).__name__)
-        row.last_checked_at = now
-        session.add(row)
-        session.flush()
-        return "inconclusive"
-    row.last_checked_at = now
-    if present:
-        row.last_error = None
-        outcome = "ok"
-    elif row.last_error == RECHECK_PENDING_ERROR:
-        row.verification_status = "failed"
-        row.last_error = "TokenMissing"
-        row.verified_at = None
-        row.use_for_links = False
-        outcome = "unverified"
-    else:
-        row.last_error = RECHECK_PENDING_ERROR
-        outcome = "warned"
-    session.add(row)
-    session.flush()
-    if outcome == "unverified":
-        forget_cached_hosts()
-    return outcome
-
-
-class DomainNotVerifiedError(ValueError):
-    """Raised when an action needs a verified domain. Endpoint maps to 409."""
-
-
-class DomainNotServedError(ValueError):
-    """The domain does not reach this deployment over HTTPS. Endpoint maps to 409."""
-
-
-#: Path a verified domain answers on, proving it reaches this deployment.
-PROOF_PATH = "/api/custom-domain-proof/"
-_NONCE_SHAPE = re.compile(r"^[0-9a-f]{32}$")
-
-
-def domain_proof(domain: str, nonce: str) -> str:
-    """What this deployment answers for ``nonce`` on ``domain``; only it holds the key."""
-    from backend.config import settings
-
-    message = f"lodge-custom-domain-proof:{domain}:{nonce}".encode()
-    return hmac.new(settings.secret_key.encode(), message, hashlib.sha256).hexdigest()
-
-
-def valid_proof_nonce(nonce: str) -> bool:
-    return bool(_NONCE_SHAPE.fullmatch(nonce))
-
-
-async def prove_domain_serves_lodge(domain: str) -> None:
-    """Fetch the domain's proof over HTTPS and check it, or raise :class:`DomainNotServedError`.
-
-    Emailed links carry password-setup and sign-in secrets, so they may only
-    point at a domain that answers as this deployment, with a valid
-    certificate, right now. The fetch goes through the egress guard (public
-    addresses only, every redirect re-checked). ``.localhost``/``.test``
-    domains, admitted only for local runs, cannot be fetched that way and are
-    taken as served.
-    """
-    from lodge_egress import EgressError, fetch_public_url
-
-    if domain.rsplit(".", 1)[-1] in _LOCAL_TLDS and _local_tlds_allowed():
-        return
-    nonce = secrets.token_hex(16)
-    try:
-        body, _content_type = await fetch_public_url(
-            f"https://{domain}{PROOF_PATH}{nonce}", timeout_seconds=10, max_bytes=4096
-        )
-        answer = json.loads(body).get("proof")
-    except (EgressError, ValueError, AttributeError) as exc:
-        raise DomainNotServedError(
-            f"{domain} does not answer as this Lodge deployment over HTTPS yet"
-        ) from exc
-    if not isinstance(answer, str) or not hmac.compare_digest(answer, domain_proof(domain, nonce)):
-        raise DomainNotServedError(f"{domain} answers, but not as this Lodge deployment")
 
 
 def set_link_domain(
@@ -536,7 +382,7 @@ def resolve_domain_by_host(
 
 
 def verified_hostnames(session: Session) -> list[str]:
-    """Every verified domain of a live tenant, sorted.
+    """Every verified tenant custom domain and live self-serve app subdomain, sorted.
 
     The TLS reconciler issues certificates for exactly this list.
     """
@@ -549,15 +395,17 @@ def verified_hostnames(session: Session) -> list[str]:
         )
         .order_by(col(TenantCustomDomain.domain))
     ).all()
-    return list(rows)
+    return sorted(set(rows) | set(live_subdomain_hostnames(session)))
 
 
 __all__ = [
     "PROOF_PATH",
+    "RECHECK_PENDING_ERROR",
     "DomainCollisionError",
     "DomainNotServedError",
     "DomainNotVerifiedError",
     "InvalidDomainError",
+    "_resolve_txt_records",
     "add_domain",
     "challenge_record_name",
     "domain_proof",

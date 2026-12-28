@@ -41,6 +41,10 @@ class PublicAppPublicationRead:
         evidence_documents (list[PublicAppEvidenceDocumentRead] | Unset):
         logo (None | str | Unset): The brand logo on the sign-in page, as a data: URL, or null for none.
         sources (list[PublicAppSourceRead] | Unset):
+        subdomain_base (None | str | Unset): Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if
+            disabled.
+        subdomain_slug (None | str | Unset): Self-serve subdomain label under subdomain_base, or null if unset.
+        subdomain_url (None | str | Unset): Full https://<slug>.<base> address when a subdomain is configured.
         viewer_source_project_ids (list[UUID] | Unset):
     """
 
@@ -57,6 +61,9 @@ class PublicAppPublicationRead:
     evidence_documents: list[PublicAppEvidenceDocumentRead] | Unset = UNSET
     logo: None | str | Unset = UNSET
     sources: list[PublicAppSourceRead] | Unset = UNSET
+    subdomain_base: None | str | Unset = UNSET
+    subdomain_slug: None | str | Unset = UNSET
+    subdomain_url: None | str | Unset = UNSET
     viewer_source_project_ids: list[UUID] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -114,6 +121,24 @@ class PublicAppPublicationRead:
                 sources_item = sources_item_data.to_dict()
                 sources.append(sources_item)
 
+        subdomain_base: None | str | Unset
+        if isinstance(self.subdomain_base, Unset):
+            subdomain_base = UNSET
+        else:
+            subdomain_base = self.subdomain_base
+
+        subdomain_slug: None | str | Unset
+        if isinstance(self.subdomain_slug, Unset):
+            subdomain_slug = UNSET
+        else:
+            subdomain_slug = self.subdomain_slug
+
+        subdomain_url: None | str | Unset
+        if isinstance(self.subdomain_url, Unset):
+            subdomain_url = UNSET
+        else:
+            subdomain_url = self.subdomain_url
+
         viewer_source_project_ids: list[str] | Unset = UNSET
         if not isinstance(self.viewer_source_project_ids, Unset):
             viewer_source_project_ids = []
@@ -146,6 +171,12 @@ class PublicAppPublicationRead:
             field_dict["logo"] = logo
         if sources is not UNSET:
             field_dict["sources"] = sources
+        if subdomain_base is not UNSET:
+            field_dict["subdomain_base"] = subdomain_base
+        if subdomain_slug is not UNSET:
+            field_dict["subdomain_slug"] = subdomain_slug
+        if subdomain_url is not UNSET:
+            field_dict["subdomain_url"] = subdomain_url
         if viewer_source_project_ids is not UNSET:
             field_dict["viewer_source_project_ids"] = viewer_source_project_ids
 
@@ -236,6 +267,33 @@ class PublicAppPublicationRead:
 
                 sources.append(sources_item)
 
+        def _parse_subdomain_base(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        subdomain_base = _parse_subdomain_base(d.pop("subdomain_base", UNSET))
+
+        def _parse_subdomain_slug(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        subdomain_slug = _parse_subdomain_slug(d.pop("subdomain_slug", UNSET))
+
+        def _parse_subdomain_url(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        subdomain_url = _parse_subdomain_url(d.pop("subdomain_url", UNSET))
+
         _viewer_source_project_ids = d.pop("viewer_source_project_ids", UNSET)
         viewer_source_project_ids: list[UUID] | Unset = UNSET
         if _viewer_source_project_ids is not UNSET:
@@ -259,6 +317,9 @@ class PublicAppPublicationRead:
             evidence_documents=evidence_documents,
             logo=logo,
             sources=sources,
+            subdomain_base=subdomain_base,
+            subdomain_slug=subdomain_slug,
+            subdomain_url=subdomain_url,
             viewer_source_project_ids=viewer_source_project_ids,
         )
 

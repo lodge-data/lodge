@@ -101,6 +101,24 @@ export interface PublicAppPublicationRead {
      */
     sources?: Array<PublicAppSourceRead>;
     /**
+     *
+     * @type {string}
+     * @memberof PublicAppPublicationRead
+     */
+    subdomainBase?: string | null;
+    /**
+     *
+     * @type {string}
+     * @memberof PublicAppPublicationRead
+     */
+    subdomainSlug?: string | null;
+    /**
+     *
+     * @type {string}
+     * @memberof PublicAppPublicationRead
+     */
+    subdomainUrl?: string | null;
+    /**
      * 'system' when each viewer chooses light or dark in Lodge's colors; 'light' or 'dark' when the publisher pinned the app to that mode and its colors.
      * @type {string}
      * @memberof PublicAppPublicationRead
@@ -177,6 +195,9 @@ export function PublicAppPublicationReadFromJSONTyped(json: any, ignoreDiscrimin
         'publishedBy': json['published_by'],
         'revision': json['revision'],
         'sources': json['sources'] == null ? undefined : ((json['sources'] as Array<any>).map(PublicAppSourceReadFromJSON)),
+        'subdomainBase': json['subdomain_base'] == null ? undefined : json['subdomain_base'],
+        'subdomainSlug': json['subdomain_slug'] == null ? undefined : json['subdomain_slug'],
+        'subdomainUrl': json['subdomain_url'] == null ? undefined : json['subdomain_url'],
         'themeMode': json['theme_mode'],
         'token': json['token'],
         'viewerSourceProjectIds': json['viewer_source_project_ids'] == null ? undefined : json['viewer_source_project_ids'],
@@ -205,6 +226,9 @@ export function PublicAppPublicationReadToJSONTyped(value?: PublicAppPublication
         'published_by': value['publishedBy'],
         'revision': value['revision'],
         'sources': value['sources'] == null ? undefined : ((value['sources'] as Array<any>).map(PublicAppSourceReadToJSON)),
+        'subdomain_base': value['subdomainBase'],
+        'subdomain_slug': value['subdomainSlug'],
+        'subdomain_url': value['subdomainUrl'],
         'theme_mode': value['themeMode'],
         'token': value['token'],
         'viewer_source_project_ids': value['viewerSourceProjectIds'],

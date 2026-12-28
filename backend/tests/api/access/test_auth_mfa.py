@@ -81,6 +81,7 @@ class TestSetupAndConfirm:
         body = res.json()
         assert len(body["secret"]) >= 16  # base32, 32 chars
         assert body["provisioning_uri"].startswith("otpauth://totp/")
+        assert body["qr_svg_data_url"].startswith("data:image/svg+xml")
         assert len(body["recovery_codes"]) == 10
         for code in body["recovery_codes"]:
             assert len(code) == 10
@@ -198,6 +199,51 @@ class TestLoginMfaChallenge:
         body = verify.json()
         assert body["email"] == local_user.email
         assert body["tenant_id"] == str(tenant_id)
+
+    def test_verify_totp_survives_closing_expiring_session(
+        self,
+        mfa_client: TestClient,
+        client: TestClient,
+        db_session: Session,
+        local_user: User,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Production get_session() closes and expires ORM objects on exit.
+
+        Verify /auth/mfa/verify never reads attributes from a detached User
+        after its session block closes (regression for DetachedInstanceError).
+        """
+        from contextlib import contextmanager
+
+        import backend.api.auth.mfa as mfa_api
+
+        secret, _ = _enroll_and_confirm(mfa_client, db_session, local_user)
+        expected_email = local_user.email
+        client.headers.pop("Authorization", None)
+        login = client.post(
+            "/api/auth/login",
+            json={"email": expected_email, "password": _PASSWORD},
+        )
+        challenge = login.json()["challenge_token"]
+        code = pyotp.TOTP(secret).now()
+
+        real_get_session = mfa_api.get_session
+
+        @contextmanager
+        def _expiring_session():
+            with real_get_session() as session:
+                yield session
+                session.expire_all()
+                session.expunge_all()
+
+        monkeypatch.setattr(mfa_api, "get_session", _expiring_session)
+        verify = client.post(
+            "/api/auth/mfa/verify",
+            json={"challenge_token": challenge, "code": code},
+        )
+        assert verify.status_code == 200, verify.text
+        assert "access_token" in verify.cookies
+        assert verify.json()["email"] == expected_email
 
     def test_verify_with_recovery_code_consumes_it(
         self,
@@ -321,3 +367,41 @@ class TestSecretSafety:
         assert cred.secret_encrypted != secret
         for c in codes:
             assert c not in cred.recovery_codes_hashed
+
+
+class TestAdminMfaEnforcement:
+    def test_unenrolled_local_admin_blocked_until_mfa_confirmed(
+        self,
+        client: TestClient,
+        db_session: Session,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        import backend.core.auth.tokens as tokens
+        from backend.config import settings
+
+        monkeypatch.setattr(settings, "admin_require_mfa", True)
+        admin = User(
+            id=uuid.uuid4(),
+            email=f"mfa-admin-{uuid.uuid4().hex[:8]}@k05.test",
+            display_name="MFA Admin",
+            hashed_password=hash_password(_PASSWORD),
+            is_active=True,
+            is_admin=True,
+        )
+        db_session.add(admin)
+        db_session.commit()
+        db_session.refresh(admin)
+
+        pair = tokens.issue_token_pair(admin)
+        client.headers.update({"Authorization": f"Bearer {pair.access_token}"})
+
+        # Unenrolled admin is blocked from normal routes, but can check /me and enroll MFA.
+        assert client.get("/api/auth/me").status_code == 200
+        blocked = client.get("/api/auth/me/projects")
+        assert blocked.status_code == 403
+        assert blocked.json()["detail"] == "Administrator MFA enrollment required"
+
+        _enroll_and_confirm(client, db_session, admin)
+
+        allowed = client.get("/api/auth/me/projects")
+        assert allowed.status_code == 200, allowed.text

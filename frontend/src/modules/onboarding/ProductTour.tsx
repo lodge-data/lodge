@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -11,6 +12,7 @@ import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { padded, placeCard, TOUR_LAYER, type Box } from "./tourGeometry";
 import { stopTour } from "./tourStore";
 import { SETUP_NAV, TOUR_STEPS } from "./tourSteps";
@@ -53,14 +55,19 @@ function Spotlight({ hole, clickable }: { hole: Box | null; clickable: boolean }
 
 export function ProductTour() {
   const { t } = useI18n();
+  const phone = useIsMobile();
+  const steps = useMemo(
+    () => (phone ? TOUR_STEPS.filter((item) => !item.wideOnly) : TOUR_STEPS),
+    [phone],
+  );
   const [index, setIndex] = useState(0);
   const forward = useRef(true);
   const cardRef = useRef<HTMLDivElement>(null);
   const [cardSize, setCardSize] = useState(CARD_FALLBACK);
   const [view, setView] = useState(viewport);
   const titleId = useId();
-  const step = TOUR_STEPS[index];
-  const last = index === TOUR_STEPS.length - 1;
+  const step = steps[Math.min(index, steps.length - 1)];
+  const last = index >= steps.length - 1;
   const [setupPending, setSetupPending] = useState(false);
 
   const { box, state } = useTourTarget(step);
@@ -70,10 +77,10 @@ export function ProductTour() {
     (delta: 1 | -1) => {
       forward.current = delta === 1;
       const next = index + delta;
-      if (next >= TOUR_STEPS.length) end();
+      if (next >= steps.length) end();
       else setIndex(Math.max(next, 0));
     },
-    [end, index],
+    [end, index, steps.length],
   );
 
   // Next on a "click this" step clicks it, so the place opens exactly as a
@@ -170,7 +177,7 @@ export function ProductTour() {
           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
             {t("{value0} of {value1}", {
               value0: index + 1,
-              value1: TOUR_STEPS.length,
+              value1: steps.length,
             })}
           </span>
         </div>

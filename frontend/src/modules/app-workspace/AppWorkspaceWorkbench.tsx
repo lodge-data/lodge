@@ -244,6 +244,7 @@ export function AppWorkspaceWorkbench(props: AppWorkspaceWorkbenchProps) {
             appName={workspace.name}
             currentRevision={workspace.revision}
             colorScheme={colorScheme}
+            onRenamed={props.onReload}
           />
           <Button
             type="button"

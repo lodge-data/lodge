@@ -76,7 +76,7 @@ class StepResult:
 class AdminUserSpec(BaseModel):
     email: str
     display_name: str
-    password: str = Field(min_length=8, max_length=256)
+    password: str = Field(min_length=12, max_length=256)
 
 
 class ProjectSpec(BaseModel):

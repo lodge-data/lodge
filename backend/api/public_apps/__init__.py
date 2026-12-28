@@ -35,11 +35,15 @@ from backend.api.public_apps.guest_google_routes import router as guest_google_r
 from backend.api.public_apps.guest_password_routes import router as guest_password_router
 from backend.api.public_apps.guest_routes import router as guest_router
 from backend.api.public_apps.manifest import router as manifest_router
+from backend.api.public_apps.member_capabilities import router as member_capabilities_router
 from backend.api.public_apps.network import router as network_router
 from backend.api.public_apps.ontology import router as ontology_router
 from backend.api.public_apps.operations import router as operations_router
 from backend.api.public_apps.organization_sessions import router as organization_sessions_router
 from backend.api.public_apps.publication_badge import router as publication_badge_router
+from backend.api.public_apps.publication_subdomain import (
+    router as publication_subdomain_router,
+)
 from backend.api.public_apps.publishing import router as app_publishing_router
 from backend.api.public_apps.realtime import router as realtime_router
 from backend.api.public_apps.source_routes import router as source_requests_router
@@ -85,6 +89,7 @@ public_router.include_router(value_source_router)
 public_router.include_router(value_breakdown_router)
 public_router.include_router(value_history_router)
 public_router.include_router(operations_router)
+public_router.include_router(member_capabilities_router)
 public_router.include_router(network_router)
 public_router.include_router(realtime_router)
 public_router.include_router(viewer_router)
@@ -99,6 +104,7 @@ assert_no_lodge_credentials(public_router)
 publishing_router = APIRouter()
 publishing_router.include_router(app_publishing_router)
 publishing_router.include_router(publication_badge_router)
+publishing_router.include_router(publication_subdomain_router)
 publishing_router.include_router(builds_router)
 publishing_router.include_router(app_data_router)
 publishing_router.include_router(access_router)

@@ -39,12 +39,14 @@ export function AppPublishControl({
   appName,
   currentRevision,
   colorScheme,
+  onRenamed,
 }: {
   workspaceId: string;
   projectId: string;
   appName: string;
   currentRevision: number;
   colorScheme: "light" | "dark";
+  onRenamed?: () => void;
 }) {
   const { t: i18nT } = useI18n();
   const confirm = useConfirm();
@@ -274,6 +276,7 @@ export function AppPublishControl({
           onRepublish={() => void republish()}
           onRevoke={() => void revoke()}
           onUpdatePublication={updatePublication}
+          onRenamed={onRenamed}
         />
       ) : null}
 

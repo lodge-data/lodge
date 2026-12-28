@@ -169,11 +169,11 @@ export function SetupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
-                minLength={8}
+                minLength={12}
                 required
               />
               <span className="text-xs text-muted-foreground">
-                {t("At least 8 characters")}
+                {t("At least 12 characters with mixed character types")}
               </span>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}

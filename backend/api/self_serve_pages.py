@@ -76,7 +76,7 @@ def choose_password_page(
         '<label for="password">Password</label>'
         '<input id="password" name="password" type="password" autocomplete="new-password" '
         f'minlength="{MIN_PASSWORD_LENGTH}" required>'
-        f"<small>At least {MIN_PASSWORD_LENGTH} characters.</small>"
+        f"<small>At least {MIN_PASSWORD_LENGTH} characters with mixed character types.</small>"
         '<button type="submit">Open my workspace</button></form>'
     )
     return page("Choose a password for Lodge", body, status_code=status_code)

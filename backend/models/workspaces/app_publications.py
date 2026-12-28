@@ -56,9 +56,20 @@ class PublicAppPublication(UUIDMixin, TimestampMixin, TenantMixin, SQLModel, tab
             unique=True,
             postgresql_where=text("revoked_at IS NULL"),
         ),
+        # One live publication per self-serve subdomain slug across the installation.
+        Index(
+            "uq_public_app_publications_live_subdomain_slug",
+            "subdomain_slug",
+            unique=True,
+            postgresql_where=text("revoked_at IS NULL AND subdomain_slug IS NOT NULL"),
+        ),
         CheckConstraint("revision >= 1", name="ck_public_app_publications_revision"),
         CheckConstraint(
             "length(bundle_sha256) = 64", name="ck_public_app_publications_bundle_sha256"
+        ),
+        CheckConstraint(
+            "subdomain_slug IS NULL OR subdomain_slug ~ '^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$'",
+            name="ck_public_app_publications_subdomain_slug",
         ),
     )
 
@@ -75,6 +86,10 @@ class PublicAppPublication(UUIDMixin, TimestampMixin, TenantMixin, SQLModel, tab
     #: Random input the link token is derived from; never the token itself.
     token_nonce: str = Field(max_length=64, sa_column_kwargs={"nullable": False})
     display_name: str = Field(max_length=512, sa_column_kwargs={"nullable": False})
+    #: Optional self-serve subdomain label under ``LODGE_PUBLIC_APP_SUBDOMAIN_BASE``.
+    subdomain_slug: Optional[str] = Field(
+        default=None, max_length=63, sa_column_kwargs={"nullable": True}
+    )
     #: The app workspace revision the current bundle was compiled from.
     revision: int = Field(sa_column=Column(Integer, nullable=False))
     bundle_sha256: str = Field(max_length=64, sa_column_kwargs={"nullable": False})

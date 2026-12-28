@@ -78,8 +78,12 @@ interface GuestCredentialView {
 }
 
 export function PublicAppPage() {
-  const { t: i18nT } = useI18n();
   const { token } = useParams<{ token: string }>();
+  return <PublicAppView token={token} />;
+}
+
+export function PublicAppView({ token }: { token?: string }) {
+  const { t: i18nT } = useI18n();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [guestCredential, setGuestCredential] = useState<GuestCredentialView | null>(null);
   const tokenRef = useRef<string | null>(null);

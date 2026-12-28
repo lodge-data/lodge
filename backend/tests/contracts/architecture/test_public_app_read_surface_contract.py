@@ -20,11 +20,13 @@ from fastapi.routing import APIRoute
 from backend.api.public_apps.action_scope import authenticated_public_app_action
 from backend.api.public_apps.catalog import PUBLIC_READS
 from backend.api.public_apps.documents import router as documents_router
+from backend.api.public_apps.member_capabilities import _ENDPOINTS as _MEMBER_ENDPOINTS
+from backend.api.public_apps.member_capabilities import router as member_capabilities_router
 from backend.api.public_apps.network import router as network_router
 from backend.api.public_apps.ontology import router as ontology_router
 from backend.api.public_apps.operations import _ENDPOINTS
 from backend.api.public_apps.operations import router as operation_router
-from backend.api.public_apps.reads import PUBLIC_APP_PREFIX, source_route
+from backend.api.public_apps.reads import PUBLIC_APP_PREFIX, public_path, source_route
 from backend.api.public_apps.scope import (
     admitted_public_app,
     public_app_project_id,
@@ -78,6 +80,37 @@ def test_authenticated_operation_aliases_keep_reviewed_source_authorization() ->
         )
         parameters = inspect.signature(alias.endpoint).parameters
         assert not {"user", "project_id", "app_workspace_id"}.intersection(parameters)
+        assert any(
+            dependency.call is authenticated_public_app_action
+            for dependency in alias.dependant.dependencies
+        ), alias.path
+
+
+def test_authenticated_member_capability_aliases_keep_reviewed_source_authorization() -> None:
+    from backend.main import app
+
+    mounted = {
+        (method, route.endpoint): route.path.removeprefix("/api")
+        for route in app.routes
+        if isinstance(route, APIRoute)
+        for method in route.methods
+    }
+    for method, source_router, endpoint, source_path in _MEMBER_ENDPOINTS:
+        source = original_route(source_router, endpoint, method)
+        entry = _INVENTORY[_inventory_key(source_router, source, method)]
+        assert _PROJECT_GATES & set(entry["requirements"]), entry
+        assert mounted.get((method, source.endpoint)) == source_path, (
+            f"{method} {source_path} != {mounted.get((method, source.endpoint))}"
+        )
+        alias = next(
+            route
+            for route in member_capabilities_router.routes
+            if isinstance(route, APIRoute)
+            and route.path == PUBLIC_APP_PREFIX + public_path(source_path)
+            and method in route.methods
+        )
+        parameters = inspect.signature(alias.endpoint).parameters
+        assert not {"user", "project_id"}.intersection(parameters)
         assert any(
             dependency.call is authenticated_public_app_action
             for dependency in alias.dependant.dependencies

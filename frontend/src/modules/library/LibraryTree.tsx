@@ -37,6 +37,8 @@ export function LibraryTree({
   view,
   revision,
   navigate,
+  overlay = false,
+  onDismiss,
   onDrop,
   newMenu,
 }: {
@@ -45,6 +47,9 @@ export function LibraryTree({
   view: LibraryView;
   revision: number;
   navigate: (folder: string, view?: LibraryView) => void;
+  /** Drawn over the files instead of beside them. */
+  overlay?: boolean;
+  onDismiss?: () => void;
   onDrop: (event: React.DragEvent, folder: string) => void;
   /** Present when the person can create in the current folder. */
   newMenu: ReactNode | null;
@@ -235,7 +240,25 @@ export function LibraryTree({
     </div>
   );
   return (
-    <div className="flex w-60 min-w-40 shrink-0 flex-col @max-[700px]:w-48">
+    <>
+    {overlay && (
+      <div
+        aria-hidden
+        data-library-tree-backdrop
+        onClick={onDismiss}
+        className="absolute inset-0 z-20 bg-black/40"
+      />
+    )}
+    <div
+      onKeyDown={(event) => {
+        if (overlay && event.key === "Escape") onDismiss?.();
+      }}
+      className={
+        overlay
+          ? "absolute inset-y-0 left-0 z-20 flex w-64 max-w-[85%] flex-col border-r border-border bg-background shadow-xl"
+          : "flex w-60 min-w-40 shrink-0 flex-col @max-[700px]:w-48"
+      }
+    >
       {newMenu !== null && (
         <div className="px-3 pb-3 pt-3">
           <DropdownMenu>
@@ -301,5 +324,6 @@ export function LibraryTree({
         )}
       </nav>
     </div>
+    </>
   );
 }

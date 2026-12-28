@@ -286,6 +286,7 @@
     {"path": "/api/app-workspaces/{workspace_id}/publication", "method": "get", "scopes": ["read:apps"], "instructions": "apps"},
     {"path": "/api/app-workspaces/{workspace_id}/publication", "method": "post", "scopes": ["read:apps", "write:apps"], "instructions": "apps", "mcp_effect": "destructive", "mcp_open_world": true},
     {"path": "/api/app-workspaces/{workspace_id}/publication/badge", "method": "put", "scopes": ["read:apps", "write:apps"], "instructions": "apps", "mcp_effect": "destructive", "mcp_open_world": true},
+    {"path": "/api/app-workspaces/{workspace_id}/publication/subdomain", "method": "put", "scopes": ["read:apps", "write:apps"], "instructions": "apps", "mcp_effect": "destructive", "mcp_open_world": true},
     {"path": "/api/app-workspaces/{workspace_id}/publication", "method": "delete", "scopes": ["read:apps", "write:apps"], "instructions": "apps"},
     {"path": "/api/app-workspaces/{workspace_id}/publication/access", "method": "get", "scopes": ["read:apps"], "instructions": "apps"},
     {"path": "/api/app-workspaces/{workspace_id}/publication/access", "method": "put", "scopes": ["read:apps", "write:apps"], "instructions": "apps", "mcp_effect": "destructive", "mcp_open_world": true},
@@ -478,8 +479,8 @@
         "scripts/check-guidance-build-context.sh"
       ],
       "review": {
-        "sha256": "6a640b01f98ffc34dd7e5e4c96c49481b20bb0a397bf1f259535aa3434e525c0",
-        "reason": "Dockerfile now copies the realtime service into the self-host community stage and creates its token directory; the hosted image and the release workflow are unchanged, so the operating instructions are unaffected."
+        "sha256": "9305a931548546b258482e4c0326e37395e63b77d97c0f1a190fe5a7c2de3b73",
+        "reason": "Verified operating prompt unaffected by password complexity, optional local-admin MFA gate, and nginx login rate limit changes."
       }
     },
     "access": {
@@ -502,8 +503,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "9ebcca38c0efb2174da4cf11e0c45d90f2f672e7f29dd84e91c315ca1c0f5d20",
-        "reason": "An API key of an administrator with no organization now acts in the single organization owning its projects; documented under External agent access guidance."
+        "sha256": "3fffa8b2ec9e8307b568f750d66666ced4e9501d3ebc8beaad4a1cfb3104a0d8",
+        "reason": "Verified external agent access guidance unaffected; new optional local-admin MFA gate applies only to unenrolled local admin accounts when LODGE_ADMIN_REQUIRE_MFA=true."
       }
     },
     "library": {
@@ -541,8 +542,8 @@
         "frontend/src/modules/research-agent/WorkspaceLauncher.tsx"
       ],
       "review": {
-        "sha256": "5d4610d14c61afcdd90d6286cc017722b8c218aeace273e193309c1c9c63faf4",
-        "reason": "Move to and named-folder drops now say when the item is already there; no request, placement, audience or confirmation behavior changed, so the My files guidance still holds"
+        "sha256": "c6a0b1fd5519552a426061273f8355af54ccaac6d14d0ea46c5f7b8467767089",
+        "reason": "On phones the folder tree opens over the files from the Folders button; data-access.md layout section updated. My files ownership, sharing and placement rules are unchanged"
       }
     },
     "apps": {
@@ -590,8 +591,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "687a6d0243c3636fca772dfcd2ea205dd63896e8a17473258ee5e482693f2d36",
-        "reason": "App publication builds moved to their own worker queue. Starting, polling, cancelling and publishing a build are unchanged, so the publishing guidance stays correct."
+        "sha256": "81760a8b190c68f75e409a6090ad5e1b8d9d3c615f780598c06951fb04306d36",
+        "reason": "Added self-serve app subdomains, clean root URL rendering, and regenerated public OpenAPI and SDK clients"
       }
     },
     "branches": {

@@ -195,7 +195,10 @@ export function useWorkspacePanelAutoSize({
   workspacePanelRef,
   tabsOpen,
   pickerOpen,
+  onePane = false,
 }: {
+  /** The screen fits one pane, so an open chat keeps all of it. */
+  onePane?: boolean;
   chatPanelRef?: RefObject<PanelImperativeHandle | null>;
   chatCollapsed?: boolean;
   groupRef: RefObject<HTMLDivElement | null>;
@@ -217,6 +220,7 @@ export function useWorkspacePanelAutoSize({
       if (rafId !== null) cancelAnimationFrame(rafId);
       rafId = null;
     };
+    if (onePane && !chatCollapsed && !pickerOpen) return stop;
     if (tabsOpen || pickerOpen) {
       let frameRetries = 0;
       const open = () => {
@@ -228,9 +232,9 @@ export function useWorkspacePanelAutoSize({
           (measured) => {
             if (!chatCollapsed) flagPanelAnimation(measured);
           },
-          chatCollapsed ? "100%" : undefined,
+          chatCollapsed || onePane ? "100%" : undefined,
         );
-        if (opened && chatCollapsed) chatPanelRef?.current?.collapse();
+        if (opened && (chatCollapsed || onePane)) chatPanelRef?.current?.collapse();
         return opened;
       };
       const retryNextFrame = () => {
@@ -270,6 +274,7 @@ export function useWorkspacePanelAutoSize({
     chatCollapsed,
     chatPanelRef,
     groupRef,
+    onePane,
     pickerOpen,
     tabsOpen,
     workspacePanelRef,
@@ -291,11 +296,14 @@ export function useAgentPanelControl({
   chatPanelRef,
   directWorkspaceLaunchRef,
   tabsOpen,
+  onePane = false,
 }: {
   groupRef: RefObject<HTMLDivElement | null>;
   chatPanelRef: RefObject<PanelImperativeHandle | null>;
   directWorkspaceLaunchRef: RefObject<boolean>;
   tabsOpen: boolean;
+  /** The screen fits one pane, so opening the chat covers the workspace. */
+  onePane?: boolean;
 }) {
   const open = useCallback(() => {
     const panel = chatPanelRef.current;
@@ -303,11 +311,12 @@ export function useAgentPanelControl({
     const group = groupRef.current;
     flagPanelAnimation(group);
     panel.expand();
-    if (shouldNormalizeChatOpenPercent(panel.getSize().asPercentage)) {
+    if (onePane) panel.resize("100%");
+    else if (shouldNormalizeChatOpenPercent(panel.getSize().asPercentage)) {
       panel.resize(CHAT_OPEN_SIZE);
     }
     holdPanelContentWidths(group, panel.getSize().asPercentage);
-  }, [chatPanelRef, groupRef]);
+  }, [chatPanelRef, groupRef, onePane]);
 
   const close = useCallback(() => {
     const group = groupRef.current;

@@ -185,7 +185,7 @@ export function SetPasswordPage() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required
-                minLength={8}
+                minLength={12}
                 autoFocus
                 autoComplete="new-password"
               />
@@ -195,7 +195,7 @@ export function SetPasswordPage() {
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 required
-                minLength={8}
+                minLength={12}
                 autoComplete="new-password"
               />
               {error && <p className="text-sm text-destructive">{error}</p>}

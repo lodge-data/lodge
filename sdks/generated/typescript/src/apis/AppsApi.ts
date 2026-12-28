@@ -48,6 +48,7 @@ import type {
   PublicAppPublicationState,
   PublicAppPublishRequest,
   PublicAppSourcesUpdate,
+  PublicAppSubdomainUpdate,
 } from '../models/index';
 import {
     AppBuildPublicationReadFromJSON,
@@ -116,6 +117,8 @@ import {
     PublicAppPublishRequestToJSON,
     PublicAppSourcesUpdateFromJSON,
     PublicAppSourcesUpdateToJSON,
+    PublicAppSubdomainUpdateFromJSON,
+    PublicAppSubdomainUpdateToJSON,
 } from '../models/index';
 
 export interface ApplyAppTemplateUpdateRequest {
@@ -254,6 +257,11 @@ export interface UpdatePublicationEvidenceDocumentsRequest {
 export interface UpdatePublicationSourcesRequest {
     workspaceId: string;
     publicAppSourcesUpdate: PublicAppSourcesUpdate;
+}
+
+export interface UpdatePublicationSubdomainRequest {
+    workspaceId: string;
+    publicAppSubdomainUpdate: PublicAppSubdomainUpdate;
 }
 
 /**
@@ -1771,6 +1779,63 @@ export class AppsApi extends runtime.BaseAPI {
      */
     async updatePublicationSources(requestParameters: UpdatePublicationSourcesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PublicAppPublicationState> {
         const response = await this.updatePublicationSourcesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Assign or clear a self-serve ``<slug>.<base>`` address for a live published app.
+     * Update Publication Subdomain
+     */
+    async updatePublicationSubdomainRaw(requestParameters: UpdatePublicationSubdomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PublicAppPublicationState>> {
+        if (requestParameters['workspaceId'] == null) {
+            throw new runtime.RequiredError(
+                'workspaceId',
+                'Required parameter "workspaceId" was null or undefined when calling updatePublicationSubdomain().'
+            );
+        }
+
+        if (requestParameters['publicAppSubdomainUpdate'] == null) {
+            throw new runtime.RequiredError(
+                'publicAppSubdomainUpdate',
+                'Required parameter "publicAppSubdomainUpdate" was null or undefined when calling updatePublicationSubdomain().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("ApiKeyBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/app-workspaces/{workspace_id}/publication/subdomain`;
+        urlPath = urlPath.replace(`{${"workspace_id"}}`, encodeURIComponent(String(requestParameters['workspaceId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PublicAppSubdomainUpdateToJSON(requestParameters['publicAppSubdomainUpdate']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PublicAppPublicationStateFromJSON(jsonValue));
+    }
+
+    /**
+     * Assign or clear a self-serve ``<slug>.<base>`` address for a live published app.
+     * Update Publication Subdomain
+     */
+    async updatePublicationSubdomain(requestParameters: UpdatePublicationSubdomainRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PublicAppPublicationState> {
+        const response = await this.updatePublicationSubdomainRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

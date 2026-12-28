@@ -56,6 +56,12 @@ export interface PublicAppPublication {
   logo: string | null;
   /** Whether the app shows the "Built with Lodge" badge and its sign-in line. */
   badge_shown: boolean;
+  /** Self-serve subdomain label under ``subdomain_base``, or null. */
+  subdomain_slug?: string | null;
+  /** Full ``https://<slug>.<base>`` URL when a subdomain is configured. */
+  subdomain_url?: string | null;
+  /** Base domain for self-serve app subdomains (e.g. ``lodge.ac``), or null. */
+  subdomain_base?: string | null;
 }
 
 export interface PublicAppPublicationState {
@@ -118,6 +124,20 @@ export function updatePublicAppBadge(
     {
       method: "PUT",
       body: JSON.stringify({ shown }),
+    },
+  );
+}
+
+/** Assign or clear the app's self-serve subdomain. Applies without republishing. */
+export function updatePublicAppSubdomain(
+  workspaceId: string,
+  slug: string | null,
+): Promise<PublicAppPublicationState> {
+  return apiFetch<PublicAppPublicationState>(
+    `${publicationPath(workspaceId)}/subdomain`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ slug }),
     },
   );
 }

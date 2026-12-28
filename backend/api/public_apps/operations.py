@@ -22,6 +22,7 @@ from backend.api.ontology import operations as operation_api
 from backend.api.ontology.operations_schemas import OperationRunCreate
 from backend.api.public_apps.action_scope import PublicAppAction, authenticated_public_app_action
 from backend.api.public_apps.caching import payload_encoder
+from backend.api.public_apps.member_capabilities import member_capability_routes
 from backend.api.public_apps.reads import PUBLIC_APP_PREFIX
 from backend.api.public_apps.scope import NO_STORE_HEADERS, public_budget_exceeded, public_not_found
 from backend.api.public_apps.wrapping import original_route
@@ -148,7 +149,7 @@ def operation_routes() -> list[dict[str, str]]:
         }
         for method, source, endpoint in _ENDPOINTS
         for route in [original_route(source, endpoint, method)]
-    ]
+    ] + member_capability_routes()
 
 
 for method, source, endpoint in _ENDPOINTS:

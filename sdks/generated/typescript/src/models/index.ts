@@ -483,6 +483,7 @@ export * from './PublicAppSignInSettings';
 export * from './PublicAppSigningKeyRead';
 export * from './PublicAppSourceRead';
 export * from './PublicAppSourcesUpdate';
+export * from './PublicAppSubdomainUpdate';
 export * from './PublicAppViewer';
 export * from './QuoteVerificationRead';
 export * from './RasterOverlayLegend';

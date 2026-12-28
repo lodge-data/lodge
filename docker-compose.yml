@@ -89,6 +89,7 @@ services:
       - LODGE_REALTIME_HOCUSPOCUS_HEALTH_URL=${LODGE_REALTIME_HOCUSPOCUS_HEALTH_URL:-http://realtime:1234/health}
       - LODGE_APP_IDE_SHARED_ROOT=/app-ide-sessions
       - LODGE_APP_IDE_PUBLIC_ORIGIN=${LODGE_APP_IDE_PUBLIC_ORIGIN:-}
+      - LODGE_PUBLIC_APP_SUBDOMAIN_BASE=${LODGE_PUBLIC_APP_SUBDOMAIN_BASE:-lodge.ac}
     volumes:
       - backupdata:/backups
       # Original document blobs (PDFs, uploaded files) the worker
@@ -200,7 +201,7 @@ services:
       start_period: 10s
   storage-init:
     logging: *rotated-logging
-    image: alpine:3.20
+    image: alpine:3.22
     container_name: lodge-storage-init
     user: root
     command: ["sh", "-c", "chown -R 1000:1000 /app/data && chown 1000:1000 /agent-sessions"]
@@ -1080,7 +1081,7 @@ services:
   # / LODGE_OPENSEARCH_PASSWORD.
   opensearch:
     logging: *rotated-logging
-    image: opensearchproject/opensearch:2.17.0
+    image: opensearchproject/opensearch:2.19.9
     container_name: lodge-opensearch
     environment:
       - cluster.name=lodge-cluster

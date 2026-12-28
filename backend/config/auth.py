@@ -164,6 +164,10 @@ class CoreSettings(BaseModel):
     cookie_secure: bool = True
     cookie_domain: str = ""
     cookie_samesite: str = "strict"
+    # When True, local-auth administrators must enroll TOTP or a passkey
+    # before calling non-auth API routes. OIDC/SAML admins enforce MFA at
+    # the identity provider via ``LODGE_OIDC_REQUIRE_MFA``.
+    admin_require_mfa: bool = False
 
     # When True, the public branding endpoint honors
     # the ``X-Forwarded-Host`` header for tenant resolution.
@@ -190,6 +194,11 @@ class CoreSettings(BaseModel):
     # The hostname a tenant points its custom domain's CNAME at, shown in the
     # custom-domains admin page. Empty means the host of LODGE_FRONTEND_URL.
     custom_domain_routing_target: str = ""
+
+    # Base domain for self-serve hosted app subdomains (e.g. ``lodge.ac`` so
+    # an app can claim ``my-app.lodge.ac``). Empty disables self-serve
+    # subdomains on deployments without a wildcard DNS zone.
+    public_app_subdomain_base: str = ""
 
     # OpenAI
     openai_api_key: str = ""

@@ -53,6 +53,7 @@ class MfaSetupResponse(SQLModel):
 
     secret: str
     provisioning_uri: str
+    qr_svg_data_url: str = ""
     recovery_codes: list[str]
 
 

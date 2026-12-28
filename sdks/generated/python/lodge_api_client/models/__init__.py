@@ -763,6 +763,7 @@ from .public_app_sign_in_settings_provider_input import PublicAppSignInSettingsP
 from .public_app_signing_key_read import PublicAppSigningKeyRead
 from .public_app_source_read import PublicAppSourceRead
 from .public_app_sources_update import PublicAppSourcesUpdate
+from .public_app_subdomain_update import PublicAppSubdomainUpdate
 from .public_app_viewer import PublicAppViewer
 from .public_app_viewer_claims import PublicAppViewerClaims
 from .public_app_viewer_tiles import PublicAppViewerTiles
@@ -1797,6 +1798,7 @@ __all__ = (
     "PublicAppSignInSettingsProviderInput",
     "PublicAppSourceRead",
     "PublicAppSourcesUpdate",
+    "PublicAppSubdomainUpdate",
     "PublicAppViewer",
     "PublicAppViewerClaims",
     "PublicAppViewerTiles",

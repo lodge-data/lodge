@@ -1780,6 +1780,8 @@ Each item below is an exact match of Drive's behavior.
 **Layout**
 - Left rail: the Library folder tree and the person's My files tree, with
   Shared with me, Recent, Starred and Trash under them.
+  On a phone it is closed until the person taps Folders, then opens over the
+  files.
 - Main area: breadcrumbs, then the current folder's contents in list or grid.
   Folders are listed before other items in both views.
 - Right: the details panel, toggled with the info button. It shows details and

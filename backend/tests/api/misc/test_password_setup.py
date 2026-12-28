@@ -324,3 +324,42 @@ def test_email_configured_but_no_frontend_url_falls_back_to_link(
     body = res.json()
     assert body["setup_email_sent"] is False
     assert body["setup_email_error"] is None
+
+
+def test_password_setup_enforces_length_and_complexity(
+    admin_client: TestClient,
+) -> None:
+    email = f"complexity-{uuid.uuid4().hex[:8]}@test.local"
+    created = admin_client.post(
+        "/api/admin/users",
+        json={"email": email, "display_name": "Complexity User"},
+    )
+    assert created.status_code == 201, created.text
+    token = _token_from_setup_path(created.json()["password_setup_path"])
+
+    too_short = admin_client.post(
+        "/api/auth/password-setup",
+        json={"token": token, "password": "Short1!a"},
+    )
+    assert too_short.status_code == 400
+    assert "at least 12 characters" in too_short.json()["detail"]
+
+    weak_classes = admin_client.post(
+        "/api/auth/password-setup",
+        json={"token": token, "password": "onlylowercase"},
+    )
+    assert weak_classes.status_code == 400
+    assert "at least three" in weak_classes.json()["detail"]
+
+    repeated = admin_client.post(
+        "/api/auth/password-setup",
+        json={"token": token, "password": "aaaaaaaaaaaa"},
+    )
+    assert repeated.status_code == 400
+    assert "distinct characters" in repeated.json()["detail"]
+
+    accepted = admin_client.post(
+        "/api/auth/password-setup",
+        json={"token": token, "password": "StrongPass12!"},
+    )
+    assert accepted.status_code == 200, accepted.text

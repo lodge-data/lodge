@@ -120,7 +120,9 @@ def test_public_operation_transport_requires_app_bound_real_user(
     _, link, user, _ = app_actor
     manifest = visitor.get(f"/api/public-apps/{link}").json()
     routes = manifest["operation_routes"]
-    assert len(routes) == 12
+    ontology_routes = [route for route in routes if route["path"].startswith("/ontology/")]
+    assert len(ontology_routes) == 12
+    assert len(routes) == 32
     assert all(route not in manifest["routes"] for route in routes)
     for headers in ({}, _lodge(user)):
         read = visitor.get(_path(link), headers=headers)

@@ -8,11 +8,15 @@ import {
   useState,
   type ElementType,
   type FocusEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { useLocation } from "react-router-dom";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import {
   shellTooltipPosition,
   type ShellTooltipPosition,
@@ -81,7 +85,8 @@ export function ShellTooltip({
   }, [hide, position]);
 
   function handleFocus(event: FocusEvent<HTMLElement>) {
-    if (event.currentTarget.contains(event.target)) place();
+    // A tap focuses too, and the label would then stay over the page it opened.
+    if (event.target.matches(":focus-visible")) place();
   }
 
   function handleBlur(event: FocusEvent<HTMLElement>) {
@@ -93,7 +98,9 @@ export function ShellTooltip({
       ref={triggerRef}
       className={cn("relative inline-flex", className)}
       aria-describedby={position ? tooltipId : undefined}
-      onPointerEnter={place}
+      onPointerEnter={(event: PointerEvent<HTMLElement>) => {
+        if (event.pointerType !== "touch") place();
+      }}
       onPointerLeave={hide}
       onFocusCapture={handleFocus}
       onBlurCapture={handleBlur}
@@ -156,7 +163,61 @@ function readStoredPercent(
   }
 }
 
-export function ShellSplitLayout({
+export function ShellSplitLayout(props: ShellSplitLayoutProps) {
+  return useIsMobile() ? (
+    <PhoneShellLayout sidebar={props.sidebar}>{props.children}</PhoneShellLayout>
+  ) : (
+    <ResizableShellLayout {...props} />
+  );
+}
+
+/** A phone has no room for a sidebar beside the page: any share of its width
+ * is too narrow for labels. The icons stay, and expanding opens the full
+ * sidebar over the page until the person goes somewhere or dismisses it. */
+function PhoneShellLayout({
+  sidebar,
+  children,
+}: Pick<ShellSplitLayoutProps, "sidebar" | "children">) {
+  const { t: i18nT } = useI18n();
+  const { key } = useLocation();
+  // Remembers where it was opened, so any navigation closes it.
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const close = () => setOpenedAt(null);
+  return (
+    <div className="grid h-full min-h-0 w-full min-w-0 grid-cols-[3rem_minmax(0,1fr)]">
+      <div className="min-h-0 min-w-0 overflow-hidden border-r border-border">
+        {sidebar(true, () => setOpenedAt(key))}
+      </div>
+      <div className="min-h-0 min-w-0 overflow-hidden">{children}</div>
+      <DialogPrimitive.Root
+        open={openedAt === key}
+        onOpenChange={(next) => {
+          if (!next) close();
+        }}
+      >
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <DialogPrimitive.Content
+            aria-describedby={undefined}
+            onOpenAutoFocus={(event) => {
+              // Focusing the first button would open its tooltip.
+              event.preventDefault();
+              (event.currentTarget as HTMLElement).focus();
+            }}
+            className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-hidden border-r border-border shadow-xl outline-none"
+          >
+            <DialogPrimitive.Title className="sr-only">
+              {i18nT("Lodge")}
+            </DialogPrimitive.Title>
+            {sidebar(false, close)}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </div>
+  );
+}
+
+function ResizableShellLayout({
   id,
   sidebar,
   children,
@@ -216,7 +277,7 @@ export function ShellSplitLayout({
       if (event.button !== 0) return;
       event.preventDefault();
       resizeFromClientX(event.clientX);
-      const onMove = (moveEvent: PointerEvent) => {
+      const onMove = (moveEvent: globalThis.PointerEvent) => {
         resizeFromClientX(moveEvent.clientX);
       };
       const onUp = () => {

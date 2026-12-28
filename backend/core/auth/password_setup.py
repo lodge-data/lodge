@@ -12,7 +12,9 @@ from backend.models.access.password_tokens import PasswordSetupToken
 from backend.models.access.users import User
 
 PASSWORD_SETUP_TOKEN_TTL = timedelta(hours=24)
-MIN_PASSWORD_LENGTH = 8
+MIN_PASSWORD_LENGTH = 12
+PASSPHRASE_LENGTH = 16
+MAX_PASSWORD_LENGTH = 256
 
 
 class PasswordSetupError(ValueError):
@@ -50,6 +52,24 @@ def absolute_password_setup_url(setup_path: str, *, tenant_id: uuid.UUID | None)
 def validate_new_password(password: str) -> None:
     if len(password) < MIN_PASSWORD_LENGTH:
         raise PasswordPolicyError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
+    if len(password) > MAX_PASSWORD_LENGTH:
+        raise PasswordPolicyError(f"Password must be at most {MAX_PASSWORD_LENGTH} characters.")
+    if len(set(password)) < 4:
+        raise PasswordPolicyError("Password must use at least 4 distinct characters.")
+    classes = sum(
+        (
+            any(ch.isupper() for ch in password),
+            any(ch.islower() for ch in password),
+            any(ch.isdigit() for ch in password),
+            any(not ch.isalnum() for ch in password),
+        )
+    )
+    required_classes = 2 if len(password) >= PASSPHRASE_LENGTH else 3
+    if classes < required_classes:
+        raise PasswordPolicyError(
+            "Password must include at least three of: uppercase letter, lowercase letter, "
+            "number, and symbol (or be a 16+ character passphrase with at least two)."
+        )
 
 
 def invalidate_password_links(session: Session, user_id: uuid.UUID, now: datetime) -> None:

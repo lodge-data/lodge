@@ -37,8 +37,21 @@ def receive_upload(handler, started: threading.Event) -> None:
         if chunked:
             handler.rfile.read(2)
     body = json.dumps({"bytes": size, "sha256": digest.hexdigest()}).encode()
+    forwarded = [
+        name
+        for name in (
+            "Cookie",
+            "Authorization",
+            "Referer",
+            "X-Tenant-Id",
+            "X-Lodge-Branch-Id",
+        )
+        if handler.headers.get(name)
+    ]
     handler.send_response(200)
     handler.send_header("Content-Type", "application/json")
+    handler.send_header("X-Stub-Forwarded", ",".join(forwarded) or "none")
+    handler.send_header("X-Stub-Forwarded-For", handler.headers.get("X-Forwarded-For", ""))
     handler.send_header("Content-Length", str(len(body)))
     handler.end_headers()
     handler.wfile.write(body)

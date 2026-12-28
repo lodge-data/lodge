@@ -9868,7 +9868,7 @@
   },
   "backend/api/auth/mfa.py:confirm_mfa:post:/confirm": {
     "function": "confirm_mfa",
-    "line": 136,
+    "line": 143,
     "method": "post",
     "module": "backend/api/auth/mfa.py",
     "path": "/confirm",
@@ -9888,7 +9888,7 @@
   },
   "backend/api/auth/mfa.py:disable_mfa:delete:": {
     "function": "disable_mfa",
-    "line": 195,
+    "line": 202,
     "method": "delete",
     "module": "backend/api/auth/mfa.py",
     "path": "",
@@ -9908,7 +9908,7 @@
   },
   "backend/api/auth/mfa.py:setup_mfa:post:/setup": {
     "function": "setup_mfa",
-    "line": 108,
+    "line": 109,
     "method": "post",
     "module": "backend/api/auth/mfa.py",
     "path": "/setup",
@@ -9928,7 +9928,7 @@
   },
   "backend/api/auth/mfa.py:status_mfa:get:/status": {
     "function": "status_mfa",
-    "line": 176,
+    "line": 183,
     "method": "get",
     "module": "backend/api/auth/mfa.py",
     "path": "/status",
@@ -9948,7 +9948,7 @@
   },
   "backend/api/auth/mfa.py:verify_login_mfa:post:/verify": {
     "function": "verify_login_mfa",
-    "line": 281,
+    "line": 288,
     "method": "post",
     "module": "backend/api/auth/mfa.py",
     "path": "/verify",
@@ -32939,6 +32939,42 @@
       "user_scope"
     ],
     "review_rationale": "Showing or hiding a published app's Built with Lodge badge takes the authority publishing takes (_require_manage), from Main only. It changes one flag on the app's badge row and is audited."
+  },
+  "backend/api/public_apps/publication_subdomain.py:update_publication_subdomain:put:/{workspace_id}/publication/subdomain": {
+    "function": "update_publication_subdomain",
+    "line": 44,
+    "method": "put",
+    "module": "backend/api/public_apps/publication_subdomain.py",
+    "path": "/{workspace_id}/publication/subdomain",
+    "proof_helpers": {
+      "authenticated_user": [
+        "get_current_user"
+      ],
+      "project_access": [
+        "_require_manage"
+      ],
+      "project_policy": [
+        "_require_manage"
+      ],
+      "project_role": [
+        "_require_manage"
+      ],
+      "tenant_capability": [
+        "_require_manage"
+      ],
+      "user_scope": [
+        "_require_manage"
+      ]
+    },
+    "requirements": [
+      "authenticated_user",
+      "project_access",
+      "project_role",
+      "project_policy",
+      "tenant_capability",
+      "user_scope"
+    ],
+    "review_rationale": "Assigning or clearing a published app's self-serve subdomain takes the same authority publishing takes (_require_manage), from Main only. Uniqueness is checked globally across live publications and tenant custom domains, and every update is audited."
   },
   "backend/api/connectors/sync_schedules.py:list_project_sync_schedules:get:": {
     "function": "list_project_sync_schedules",

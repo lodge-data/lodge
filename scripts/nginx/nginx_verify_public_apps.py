@@ -6,7 +6,10 @@ which answers the frame-policy subrequest with these values.
 
 from __future__ import annotations
 
+import http.client
+import json
 import re
+import ssl
 from collections.abc import Callable
 from typing import Any
 
@@ -105,6 +108,63 @@ def check_public_app_api(checks: Any, request: Request, host: str, port: int) ->
         status == 200,
         "a public app GET query body at the 4 KiB bridge cap fits nginx header buffers",
         f"status={status}",
+    )
+    chunk_path = (
+        f"/api/public-apps/exapp_{'0' * 48}/files/upload/sessions/"
+        "00000000-0000-4000-8000-000000000002/chunks/0"
+    )
+    payload = b"a" * (512 * 1024)
+    conn = http.client.HTTPSConnection(
+        "127.0.0.1", port, context=ssl._create_unverified_context(), timeout=10
+    )
+    try:
+        conn.request(
+            "PUT",
+            chunk_path,
+            body=payload,
+            headers={
+                "Host": host,
+                "Cookie": "access_token=session; session=oidc",
+                "Authorization": "Bearer lov_member",
+                "X-Tenant-Id": "00000000-0000-4000-8000-000000000001",
+                "X-Lodge-Branch-Id": "00000000-0000-4000-8000-000000000002",
+                "X-Forwarded-For": "203.0.113.9",
+                "Content-Type": "application/octet-stream",
+            },
+        )
+        resp = conn.getresponse()
+        body = json.loads(resp.read())
+        chunk_headers = {k.lower(): v for k, v in resp.getheaders()}
+    finally:
+        conn.close()
+    checks.check(
+        resp.status == 200
+        and body.get("bytes") == len(payload)
+        and chunk_headers.get("x-stub-forwarded") == "Authorization"
+        and chunk_headers.get("x-stub-forwarded-for") == "127.0.0.1",
+        "a public app upload chunk streams above 256 KiB while stripping Lodge headers",
+        f"status={resp.status} bytes={body.get('bytes')} "
+        f"forwarded={chunk_headers.get('x-stub-forwarded')} "
+        f"xff={chunk_headers.get('x-stub-forwarded-for')}",
+    )
+    conn = http.client.HTTPSConnection(
+        "127.0.0.1", port, context=ssl._create_unverified_context(), timeout=10
+    )
+    try:
+        conn.request(
+            "POST",
+            f"/api/public-apps/exapp_{'0' * 48}/ontology/entities/page",
+            body=payload,
+            headers={"Host": host, "Content-Type": "application/json"},
+        )
+        oversized = conn.getresponse()
+        oversized.read()
+    finally:
+        conn.close()
+    checks.check(
+        oversized.status == 413,
+        "ordinary public app JSON endpoints still reject bodies above 256 KiB",
+        f"status={oversized.status}",
     )
 
 

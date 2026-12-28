@@ -18,6 +18,7 @@ import uuid
 from datetime import timedelta
 from typing import Any, Optional
 
+import segno
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
@@ -125,7 +126,13 @@ def setup_mfa(user: User = Depends(_require_authed_user)) -> MfaSetupResponse:
         "http://", ""
     ) or "Lodge"
     uri = totp.provisioning_uri(secret=secret, account_email=user.email, issuer=issuer)
-    return MfaSetupResponse(secret=secret, provisioning_uri=uri, recovery_codes=codes)
+    qr_svg_data_url = segno.make(uri, error="m").svg_data_uri(scale=5, border=2)
+    return MfaSetupResponse(
+        secret=secret,
+        provisioning_uri=uri,
+        qr_svg_data_url=qr_svg_data_url,
+        recovery_codes=codes,
+    )
 
 
 class _ConfirmBody(BaseModel):
@@ -335,12 +342,22 @@ async def verify_login_mfa(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid TOTP or recovery code.",
             )
+        token = tokens.issue_token_pair(user)
+        verified_user_id = user.id
+        verify_response = _VerifyResponse(
+            user_id=str(user.id),
+            email=user.email,
+            display_name=user.display_name,
+            is_admin=user.is_admin,
+            tenant_id=user.tenant_id,
+            force_password_change=bool(user.force_password_change),
+        )
         record_event(
             session=session,
             event_type="login.mfa_success",
-            actor_email=user.email,
+            actor_email=verify_response.email,
             target_type="user",
-            target_id=str(user.id),
+            target_id=verify_response.user_id,
             ip_address=client_ip,
             user_agent=user_agent,
         )
@@ -349,7 +366,6 @@ async def verify_login_mfa(
     await tokens.revoke_token(
         body.challenge_token, ttl_seconds=int(_MFA_CHALLENGE_TTL.total_seconds())
     )
-    token = tokens.issue_token_pair(user)
     _set_auth_cookies(response, token, request)
     # Persist the visible session row.
     with get_session() as _sess_db:
@@ -357,20 +373,13 @@ async def verify_login_mfa(
 
         _sessions.record_session(
             _sess_db,
-            user_id=user.id,
+            user_id=verified_user_id,
             refresh_token=token.refresh_token,
             user_agent=user_agent,
             ip_address=client_ip,
             auth_method="totp",
         )
-    return _VerifyResponse(
-        user_id=str(user.id),
-        email=user.email,
-        display_name=user.display_name,
-        is_admin=user.is_admin,
-        tenant_id=user.tenant_id,
-        force_password_change=bool(user.force_password_change),
-    )
+    return verify_response
 
 
 __all__: list[Any] = ["router", "issue_challenge_token_for"]

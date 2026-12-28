@@ -8,9 +8,18 @@ Lodge workspace:
   Clerk, Firebase Auth, Amazon Cognito, any OpenID Connect provider, or your
   own backend), and the SDK reads the project as them.
 - **A hosted link.** An App Workspace app published at
-  `https://<your-lodge-host>/a/<link>`. Open to the people of your own
-  organization signed in to Lodge (the default), to your app's signed-in users,
-  to guests you invite, or to anyone with the link.
+  `https://<your-lodge-host>/a/<link>`, or at a clean self-serve subdomain
+  `https://<slug>.<base>/` (such as `https://basketball.lodge.ac/`) when
+  `LODGE_PUBLIC_APP_SUBDOMAIN_BASE` is configured. Open to the people of your
+  own organization signed in to Lodge (the default), to your app's signed-in
+  users, to guests you invite, or to anyone with the link.
+
+Publishers with manage authority can claim or clear a self-serve subdomain via
+`PUT /api/app-workspaces/{workspace_id}/publication/subdomain` without
+republishing. Slugs are unique across live publications and tenant custom
+domains, included automatically in `verified_hostnames` so the host TLS
+reconciler provisions and withdraws certificates, and rendered in place at `/`
+on the subdomain without redirecting to `/a/<link>`.
 
 A hosted app is published for your organization unless you choose otherwise.
 Publishing records that choice as the app's access policy, so the audit log
@@ -56,7 +65,12 @@ access stops at the next range. An administrator viewing the app as someone
 gets a 403 instead of a playback URL, because a view-as session has no viewer
 session to redeem it under.
 Hosted apps can submit governed
-operations as an authenticated Lodge user through the separate operation transport.
+operations—and for authenticated Lodge organization members, read project videos
+and storyboards, run resumable or direct file uploads and promotions, make
+project-egress-allowlisted outbound fetches, and start or monitor app-approved
+pipelines—through the separate authenticated operation transport. Anonymous
+visitors, invited guests, and external identity-provider tokens cannot call
+these member routes.
 
 The operational projection, `GET /api/public-apps/{token}/ontology/operational-runtime`,
 returns the viewer's permitted operational records, properties, states and

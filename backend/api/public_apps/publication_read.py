@@ -33,6 +33,7 @@ from backend.modules.public_apps.content import (
     stored_theme_mode,
 )
 from backend.modules.public_apps.sources import hosted_owner
+from backend.modules.public_apps.subdomains import public_app_subdomain_base, subdomain_url
 
 
 class PublicAppPublicationRead(BaseModel):
@@ -85,6 +86,20 @@ class PublicAppPublicationRead(BaseModel):
         default=None,
         description="The utm_campaign the badge link carries, or null for the app's id.",
     )
+    subdomain_slug: Optional[str] = Field(
+        default=None,
+        description="Self-serve subdomain label under subdomain_base, or null if unset.",
+    )
+    subdomain_url: Optional[str] = Field(
+        default=None,
+        description="Full https://<slug>.<base> address when a subdomain is configured.",
+    )
+    subdomain_base: Optional[str] = Field(
+        default=None,
+        description=(
+            "Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if disabled."
+        ),
+    )
 
 
 class PublicAppPublicationState(BaseModel):
@@ -114,6 +129,9 @@ def publication_read(
         badge_shown=badge.shown,
         badge_utm_source=badge.utm_source,
         badge_utm_campaign=badge.utm_campaign,
+        subdomain_slug=row.subdomain_slug if with_token else None,
+        subdomain_url=subdomain_url(row.subdomain_slug) if with_token else None,
+        subdomain_base=public_app_subdomain_base() if with_token else None,
     )
 
 

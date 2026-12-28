@@ -11,6 +11,8 @@ export interface TourStep {
   advanceOnClick?: boolean;
   /** Skipped quietly when the target never appears (hidden by role or state). */
   optional?: boolean;
+  /** Points at something a phone keeps closed, so a phone passes it over. */
+  wideOnly?: boolean;
   title: LocalizedText;
   body: LocalizedText;
 }
@@ -48,6 +50,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: "library-new",
     target: "[data-library-new]",
+    wideOnly: true,
     via: LIBRARY_NAV,
     title: defineText("Add things here"),
     body: defineText(
@@ -57,6 +60,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: "library-folders",
     target: "[data-library-tree]",
+    wideOnly: true,
     via: LIBRARY_NAV,
     title: defineText("Folders"),
     body: defineText(

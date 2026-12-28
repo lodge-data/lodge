@@ -38,10 +38,13 @@ from backend.api.deps import get_session, require_tenant_context
 from backend.core.auth.base import AuthUser
 from backend.core.middleware.tenant_context import tenant_scope
 from backend.enterprise.tenants.domain_landings import resolve_landings
-from backend.enterprise.tenants.request_host import resolve_request_host_tenant
+from backend.enterprise.tenants.domains import host_to_domain
+from backend.enterprise.tenants.request_host import request_host, resolve_request_host_tenant
 from backend.models.tenants.tenants import Tenant
 from backend.modules.object_storage import get_object_storage
 from backend.modules.object_storage.base import ObjectNotFoundError
+from backend.modules.public_apps.service import publication_link_token
+from backend.modules.public_apps.subdomains import resolve_subdomain_publication
 from backend.modules.tenants.branding import (
     BrandingSettings,
     PublicBrandingRead,
@@ -203,22 +206,57 @@ def get_public_branding_endpoint(
     with tenant_scope(None), get_session() as session:
         tenant = session.get(Tenant, host_tenant.tenant_id) if host_tenant else None
         if tenant is not None and host_tenant is not None:
+            landings = [
+                PublicLandingRead(
+                    path=landing.path,
+                    opens=landing.opens,  # type: ignore[arg-type]
+                    link=landing.link,
+                )
+                for landing in resolve_landings(session, domain_id=host_tenant.domain_id)
+            ]
+            if not landings:
+                sub_pub = resolve_subdomain_publication(session, domain=host_tenant.domain)
+                if sub_pub is not None:
+                    token = publication_link_token(sub_pub)
+                    if token:
+                        landings = [PublicLandingRead(path="/", opens="app", link=token)]
             result = public_branding_from_tenant(tenant).model_copy(
                 update={
                     "custom_domain": host_tenant.domain,
                     "organization_slug": tenant.slug,
-                    "landings": [
-                        PublicLandingRead(
-                            path=landing.path,
-                            opens=landing.opens,  # type: ignore[arg-type]
-                            link=landing.link,
-                        )
-                        for landing in resolve_landings(session, domain_id=host_tenant.domain_id)
-                    ],
+                    "landings": landings,
                 }
             )
-        elif slug is not None:
-            result = get_public_branding(session, slug=slug)
+        else:
+            host_domain = host_to_domain(request_host(request))
+            sub_pub = (
+                resolve_subdomain_publication(session, domain=host_domain)
+                if host_domain is not None
+                else None
+            )
+            if sub_pub is not None:
+                token = publication_link_token(sub_pub)
+                if token:
+                    result = PublicBrandingRead(
+                        display_name=sub_pub.display_name,
+                        logo_url=None,
+                        primary_color=None,
+                        accent_color=None,
+                        background_color=None,
+                        foreground_color=None,
+                        card_color=None,
+                        muted_color=None,
+                        border_color=None,
+                        destructive_color=None,
+                        support_email=None,
+                        default_locale=None,
+                        default_theme=None,
+                        custom_domain=host_domain,
+                        organization_slug=None,
+                        landings=[PublicLandingRead(path="/", opens="app", link=token)],
+                    )
+            if result is None and slug is not None:
+                result = get_public_branding(session, slug=slug)
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="tenant not found")
     return result

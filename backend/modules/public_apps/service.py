@@ -410,10 +410,15 @@ def revoke_publication(
     publication = live_publication(session, app_workspace_id)
     if publication is None:
         return None
+    had_subdomain = bool(publication.subdomain_slug)
     publication.revoked_at = utc_now()
     publication.revoked_by = actor_id
     session.add(publication)
     session.flush()
+    if had_subdomain:
+        from backend.enterprise.tenants.request_host import forget_cached_hosts
+
+        forget_cached_hosts()
     return publication
 
 

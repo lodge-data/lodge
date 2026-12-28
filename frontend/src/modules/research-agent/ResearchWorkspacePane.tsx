@@ -31,6 +31,8 @@ interface ResearchWorkspacePaneProps {
   panelRef: RefObject<PanelImperativeHandle | null>;
   groupRef: RefObject<HTMLDivElement | null>;
   tabsOpen: boolean;
+  /** Reopen the pane when a drag collapses it. */
+  keepOpen: boolean;
   /** Initial size paired with the chat panel's initial size. */
   defaultSize: string;
   tabs: TabState[];
@@ -64,6 +66,7 @@ export function ResearchWorkspacePane({
   onPageState,
   openingWorkspace,
   groupRef,
+  keepOpen,
   tabsOpen,
   tabs,
   activeTabId,
@@ -120,7 +123,7 @@ export function ResearchWorkspacePane({
       // tab bodies own their own scrolling.
       style={{ overflow: "clip" }}
       onResize={(size) => {
-        if (size.asPercentage !== 0 || !tabsOpen) return;
+        if (size.asPercentage !== 0 || !keepOpen) return;
         // A drag past ``minSize`` collapses the pane while it still has
         // tabs. Re-open it once the library has finished the update that
         // collapsed it: a write made inside this callback is overwritten by

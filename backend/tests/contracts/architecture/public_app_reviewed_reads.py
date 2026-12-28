@@ -51,7 +51,6 @@ REVIEWED_EXCLUSIONS: dict[tuple[str, str], str] = {
     ): "native account credential repair; refused by both frame transports",
     # Writes.
     ("POST", "/ontology/entities"): _WRITE,
-    ("POST", "/projects/{param}/files/upload"): _WRITE,
     ("POST", "/documents/upload"): _WRITE,
     ("POST", "/app-workspaces/capabilities"): (
         "capability calls run governed tools as a Lodge member; not a read"
@@ -116,10 +115,6 @@ REVIEWED_EXCLUSIONS: dict[tuple[str, str], str] = {
     ("GET", "/tables/{param}/transactions"): _SOURCES,
     ("GET", "/tables/{param}/derived-from"): _SOURCES,
     ("GET", "/ontology/tabular/mappings/{param}"): _MAPPING,
-    ("GET", "/projects/{param}/files/{param}/storyboard"): _SOURCES,
-    ("GET", "/projects/{param}/files/{param}/storyboard/{param}"): _SOURCES,
-    ("GET", "/projects/{param}/videos"): _SOURCES,
-    ("GET", "/projects/{param}/videos/{param}"): _SOURCES,
     ("GET", "/publications/{param}"): _SOURCES,
     ("GET", "/publications/{param}/lineage"): _SOURCES,
     ("GET", "/citations/edge-types"): _SOURCES,
@@ -132,19 +127,6 @@ REVIEWED_EXCLUSIONS: dict[tuple[str, str], str] = {
     ),
     ("GET", "/network/workspaces"): _MEMBER + " (saved network views)",
     ("GET", "/network/workspaces/{param}"): _MEMBER + " (saved network views)",
-    # App Workspace file uploads and pipeline triggers (sdks/typescript
-    # file_uploads.ts, pipelines.ts) run as the signed-in member.
-    ("GET", "/projects/{param}/files/upload/limits"): _APP_MEMBER,
-    ("GET", "/projects/{param}/files/upload/sessions"): _APP_MEMBER,
-    ("POST", "/projects/{param}/files/upload/sessions"): _APP_MEMBER,
-    ("GET", "/projects/{param}/files/upload/sessions/{param}"): _APP_MEMBER,
-    ("GET", "/projects/{param}/files/upload/sessions/{param}/checksums"): _APP_MEMBER,
-    ("POST", "/projects/{param}/files/upload/sessions/{param}/finalize"): _APP_MEMBER,
-    ("GET", "/projects/{param}/pipeline-triggers"): _APP_MEMBER,
-    ("POST", "/projects/{param}/pipeline-triggers/{param}/{param}/runs"): _APP_MEMBER,
-    ("GET", "/projects/{param}/pipeline-runs"): _APP_MEMBER,
-    ("GET", "/projects/{param}/pipeline-runs/{param}"): _APP_MEMBER,
-    ("POST", "/projects/{param}/pipeline-runs/{param}/cancel"): _APP_MEMBER,
     # Project authoring: the ontology catalog, functions and mapping runs.
     ("GET", "/ontology/catalog"): _AUTHORING,
     ("GET", "/ontology/functions/by-definition/{param}"): _AUTHORING,
@@ -160,7 +142,6 @@ REVIEWED_EXCLUSIONS: dict[tuple[str, str], str] = {
     ("POST", "/ontology/tabular/mapping-purge-runs/{param}/cancel"): _AUTHORING,
     ("POST", "/ontology/tabular/proposals/{param}/approve"): _AUTHORING,
     ("POST", "/ontology/entities/{param}/properties/{param}/document-evidence"): _WRITE,
-    ("POST", "/projects/{param}/files/{param}/promote"): _WRITE,
     ("GET", "/tables/{param}/ontology/aggregation-options"): _SOURCES,
     ("POST", "/tables/{param}/live-source-row"): _SOURCES,
     # Raw table rows.

@@ -25793,6 +25793,42 @@
             "title": "Sources",
             "type": "array"
           },
+          "subdomain_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if disabled.",
+            "title": "Subdomain Base"
+          },
+          "subdomain_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Self-serve subdomain label under subdomain_base, or null if unset.",
+            "title": "Subdomain Slug"
+          },
+          "subdomain_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Full https://<slug>.<base> address when a subdomain is configured.",
+            "title": "Subdomain Url"
+          },
           "theme_mode": {
             "description": "'system' when each viewer chooses light or dark in Lodge's colors; 'light' or 'dark' when the publisher pinned the app to that mode and its colors.",
             "enum": [
@@ -26324,6 +26360,26 @@
           "source_project_ids"
         ],
         "title": "PublicAppSourcesUpdate",
+        "type": "object"
+      },
+      "PublicAppSubdomainUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 63,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Subdomain label under the deployment's app subdomain base, or null to clear.",
+            "title": "Slug"
+          }
+        },
+        "title": "PublicAppSubdomainUpdate",
         "type": "object"
       },
       "PublicAppViewer": {
@@ -44643,6 +44699,70 @@
           }
         ],
         "summary": "Update Publication Sources",
+        "tags": [
+          "Apps"
+        ],
+        "x-lodge-project-scoped": true,
+        "x-lodge-required-scopes": [
+          "read:apps",
+          "write:apps"
+        ]
+      }
+    },
+    "/api/app-workspaces/{workspace_id}/publication/subdomain": {
+      "put": {
+        "description": "Assign or clear a self-serve ``<slug>.<base>`` address for a live published app.",
+        "operationId": "update_publication_subdomain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicAppSubdomainUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAppPublicationState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyBearer": []
+          }
+        ],
+        "summary": "Update Publication Subdomain",
         "tags": [
           "Apps"
         ],

@@ -1,4 +1,4 @@
-FROM node:25-alpine AS openvscode-patches
+FROM node:24-alpine AS openvscode-patches
 
 WORKDIR /patches
 COPY docker/app-ide/node-patches/package.json docker/app-ide/node-patches/package-lock.json ./
