@@ -246,7 +246,7 @@ export function PublicAppLinkDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[85vh] grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-xl"
+        className="h-[min(85dvh,40rem)] grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-xl"
         // Focus the dialog itself rather than its first control: the copy
         // button would otherwise open its tooltip mid-animation, measured
         // against a position the dialog is still zooming away from.
@@ -279,7 +279,7 @@ export function PublicAppLinkDialog({
           />
         </div>
 
-        <div className="min-h-[260px] overflow-y-auto px-5 py-4 text-sm">
+        <div className="min-h-0 overflow-y-auto px-5 py-4 text-sm">
           {tab === "overview" ? (
             <div
               role="tabpanel"

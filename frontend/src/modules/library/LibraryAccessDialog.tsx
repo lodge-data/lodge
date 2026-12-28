@@ -182,7 +182,7 @@ export function LibraryAccessDialog({
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent className="flex max-h-[85dvh] flex-col gap-0 p-0 sm:max-w-lg">
+      <DialogContent className="flex h-[min(85dvh,38rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <DialogHeader className="shrink-0 px-5 pt-5 pb-3 pr-10 text-left">
           <DialogTitle className="text-[22px] font-normal leading-7">
             {i18nT("Share {name}", { name: item.name })}
@@ -192,18 +192,20 @@ export function LibraryAccessDialog({
           </DialogDescription>
         </DialogHeader>
         {!access ? (
-          !error && (
-            <div role="status" className="space-y-3 px-5 pb-4">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-12 w-full" />
-              <span className="sr-only">{i18nT("Loading access")}</span>
-            </div>
-          )
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+            {!error && (
+              <div role="status" className="space-y-3">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-12 w-full" />
+                <span className="sr-only">{i18nT("Loading access")}</span>
+              </div>
+            )}
+          </div>
         ) : (
           <Tabs.Root
             value={tab}
             onValueChange={setTab}
-            className="flex min-h-0 flex-col text-meta"
+            className="flex min-h-0 flex-1 flex-col text-meta"
           >
             {(settings || canCheck) && (
               <Tabs.List
@@ -225,7 +227,7 @@ export function LibraryAccessDialog({
                 )}
               </Tabs.List>
             )}
-            <div className="min-h-0 overflow-y-auto px-5 py-4">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
               <Tabs.Content value="overview" forceMount className={panelClass}>
                 {sharing ? (
                   <AssetSharingEditor

@@ -119,13 +119,13 @@ export function LibraryJobsButton({
         )}
       </IconAction>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl gap-3 p-4">
-          <DialogHeader>
+        <DialogContent className="flex h-[min(85dvh,40rem)] max-w-2xl flex-col gap-3 overflow-hidden p-4">
+          <DialogHeader className="shrink-0">
             <DialogTitle>{i18nT("Running tasks")}</DialogTitle>
           </DialogHeader>
           <TabStrip<View>
             label={i18nT("Job type")}
-            className="border-b border-border/60"
+            className="shrink-0 border-b border-border/60"
             value={view}
             onChange={(next) => {
               setKind(next);
@@ -151,10 +151,12 @@ export function LibraryJobsButton({
             ]}
           />
           {view === "health" ? (
-            <RunHealthPanel projectId={projectId} attention={attention} />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <RunHealthPanel projectId={projectId} attention={attention} />
+            </div>
           ) : (
-            <>
-              <div className="max-h-[60vh] min-h-16 overflow-auto rounded-xl border">
+            <div className="flex min-h-0 flex-1 flex-col gap-3">
+              <div className="min-h-0 flex-1 overflow-auto rounded-xl border">
                 <table className={cn(dataTable.root, "table-fixed")}>
                   <thead className={dataTable.head}>
                     <tr>
@@ -257,7 +259,7 @@ export function LibraryJobsButton({
                   </Button>
                 )}
               </div>
-            </>
+            </div>
           )}
         </DialogContent>
       </Dialog>

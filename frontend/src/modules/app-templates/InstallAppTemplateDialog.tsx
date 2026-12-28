@@ -198,10 +198,10 @@ export function InstallAppTemplateDialog({
       }}
     >
       <DialogContent
-        className="sm:max-w-3xl"
+        className="flex h-[min(85dvh,44rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
         data-testid="install-app-template-dialog"
       >
-        <DialogHeader>
+        <DialogHeader className="shrink-0 border-b border-border/60 px-6 pt-5 pb-3 pr-12">
           <div className="flex min-w-0 items-center gap-1">
             {step.kind === "detail" || step.kind === "bind" ? (
               <IconAction
@@ -224,16 +224,16 @@ export function InstallAppTemplateDialog({
           <DialogDescription>{description[step.kind]}</DialogDescription>
         </DialogHeader>
 
-        {step.kind === "pick" ? (
-          <TemplateStore
-            projectId={projectId}
-            templates={catalog.templates}
-            error={catalog.error}
-            onRetry={catalog.retry}
-            onPick={pick}
-            gridClassName="max-h-[60vh]"
-          />
-        ) : null}
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+          {step.kind === "pick" ? (
+            <TemplateStore
+              projectId={projectId}
+              templates={catalog.templates}
+              error={catalog.error}
+              onRetry={catalog.retry}
+              onPick={pick}
+            />
+          ) : null}
 
         {step.kind === "detail" ? (
           <TemplateDetail projectId={projectId} template={step.template} />
@@ -269,10 +269,15 @@ export function InstallAppTemplateDialog({
         {step.kind === "report" ? (
           <InstallReportView report={step.report} />
         ) : null}
+        </div>
 
-        <ErrorNote>{error}</ErrorNote>
+        {error ? (
+          <div className="shrink-0 px-6 pb-3">
+            <ErrorNote>{error}</ErrorNote>
+          </div>
+        ) : null}
 
-        <DialogFooter className="items-center">
+        <DialogFooter className="shrink-0 items-center border-t border-border/60 px-6 py-3">
           {remaining !== null && remaining > 0 ? (
             <span
               className="mr-auto text-label text-muted-foreground"

@@ -133,8 +133,8 @@ export function LibraryFolderPicker({
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent className="max-w-md">
-        <DialogHeader>
+      <DialogContent className="flex h-[min(85dvh,34rem)] max-w-md flex-col gap-3 overflow-hidden">
+        <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {i18nT("Choose a destination folder")}
@@ -191,7 +191,7 @@ export function LibraryFolderPicker({
           aria-activedescendant={
             selected ? `destination-${selected}` : undefined
           }
-          className="h-64 overflow-auto border-y"
+          className="min-h-0 flex-1 overflow-auto border-y"
           onKeyDown={(event) => {
             if (event.key === "Enter" && selected) {
               event.preventDefault();

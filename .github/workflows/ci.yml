@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Each sync goes to sync-check first and reaches main only after this passes there.
+    branches: [main, sync-check]
   pull_request:
 
 permissions:
