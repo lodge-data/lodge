@@ -216,3 +216,51 @@ def test_launcher_campaign_context_ignores_release_image_and_rotates_on_storage_
     assert c1 == c2
     assert c1 != c_storage
     assert c1 != c_week
+
+
+def _finish(directory, status, verdicts):
+    run = next(path for path in (directory / "runs").iterdir())
+    (run / "objects.jsonl").write_text("{}\n")
+    for folder in (directory, run):
+        path = folder / "summary.json"
+        path.write_text(json.dumps({"status": status, "verdicts": verdicts}))
+        path.chmod(0o600)
+    return run / "objects.jsonl"
+
+
+@pytest.mark.parametrize(
+    ("status", "verdicts", "journal_kept"),
+    [
+        ("batch-limit", {"clean": 5, "cancelled": 1}, False),
+        ("batch-limit", {"clean": 5, "scanner-refused": 1}, True),
+        ("completed-with-findings", {"clean": 5, "oversized": 1}, True),
+    ],
+)
+def test_new_campaign_drops_superseded_working_files_but_keeps_evidence(
+    tmp_path, status, verdicts, journal_kept
+):
+    with state.campaign(tmp_path, CONTEXT, False) as (old, _, _):
+        journal = _finish(old, status, verdicts)
+    unrelated = tmp_path / "operator-notes"
+    unrelated.mkdir()
+    (unrelated / "checkpoint.sqlite3").write_text("keep")
+    with state.campaign(tmp_path, "b" * 64, False) as (new, _, _):
+        assert new != old
+        assert (new / "checkpoint.sqlite3").exists()
+    assert not (old / "checkpoint.sqlite3").exists()
+    assert (old / "summary.json").exists()
+    assert journal.exists() is journal_kept
+    assert (unrelated / "checkpoint.sqlite3").exists()
+
+
+def test_resuming_keeps_the_active_checkpoint_and_unreadable_reports_do_not_stop_it(tmp_path):
+    broken = tmp_path / "00000000-0000-0000-0000-000000000001"
+    broken.mkdir()
+    (broken / "summary.json").write_text("not json")
+    with state.campaign(tmp_path, CONTEXT, False) as (first, _, checkpoint):
+        checkpoint.save("key", "v1", {"status": "clean"})
+        journal = _finish(first, "batch-limit", {"clean": 1})
+    with state.campaign(tmp_path, CONTEXT, True) as (resumed, _, checkpoint):
+        assert resumed == first
+        assert checkpoint.get("key", "v1") == {"status": "clean"}
+    assert journal.exists() and (broken / "summary.json").exists()

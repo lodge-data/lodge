@@ -98,6 +98,37 @@ class Checkpoint:
         self.db.close()
 
 
+def prune_superseded(root: Path, current: str) -> None:
+    """Drop bulky working files that no later campaign can read.
+
+    Verdicts are never reused across campaigns, so an old checkpoint is dead
+    weight. Every summary stays, as does the journal that completed a campaign
+    and every journal of a campaign with a scanner refusal. The caller holds the
+    campaign lock. Audits run without a campaign keep no such files.
+    """
+    for directory in root.iterdir():
+        try:
+            if directory.is_symlink() or not directory.is_dir() or directory.name == current:
+                continue
+            if str(uuid.UUID(directory.name)) != directory.name:
+                continue
+            for name in ("checkpoint.sqlite3", "checkpoint.sqlite3-journal"):
+                (directory / name).unlink(missing_ok=True)
+            summary = json.loads((directory / "summary.json").read_text())
+            runs = directory / "runs"
+            if summary["verdicts"].get("scanner-refused") or runs.is_symlink():
+                continue
+            for run in runs.iterdir() if runs.is_dir() else ():
+                if run.is_symlink():
+                    continue
+                status = json.loads((run / "summary.json").read_text())["status"]
+                if not status.startswith("completed-"):
+                    (run / "objects.jsonl").unlink(missing_ok=True)
+        except (OSError, ValueError, KeyError):
+            # Unreadable reports stay for an operator; cleanup never stops a scan.
+            continue
+
+
 @contextmanager
 def campaign(
     root: Path, context: str | None, continue_only: bool
@@ -147,6 +178,7 @@ def campaign(
                     os.fsync(directory_fd)
                 finally:
                     os.close(directory_fd)
+                prune_superseded(root, directory.name)
             checkpoint = Checkpoint(directory)
             runs = directory / "runs"
             private_path(runs)
