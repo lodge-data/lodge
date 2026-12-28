@@ -95,6 +95,8 @@ prove the requested app is ready. Inspect the results and continue the task.
 
 When the person can inspect an app, MCP clients call `get_app_preview_link` with
 the exact project, workspace, and test branch, then give them the returned link.
+When they ask to see it as someone else, pass that person's name as `view_as`;
+the link opens for people allowed to view as others.
 Other clients can use the authenticated run route documented in Public apps after
 verifying the app and branch. Describe
 it as a test version and explain what remains before it is ready. Do not guess

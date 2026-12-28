@@ -88,6 +88,11 @@ const WorkspaceStandalonePage = lazy(() =>
     default: module.WorkspaceStandalonePage,
   })),
 );
+const AppViewAsPage = lazy(() =>
+  import("@/pages/AppViewAsPage").then((module) => ({
+    default: module.AppViewAsPage,
+  })),
+);
 const AppRunPage = lazy(() =>
   import("@/pages/AppRunPage").then((module) => ({
     default: module.AppRunPage,
@@ -248,6 +253,14 @@ function SignedInApp() {
                             element={
                               <RequireAuth>
                                 <AppRunPage />
+                              </RequireAuth>
+                            }
+                          />
+                          <Route
+                            path="/projects/:projectId/apps/:workspaceId/view-as"
+                            element={
+                              <RequireAuth>
+                                <AppViewAsPage />
                               </RequireAuth>
                             }
                           />

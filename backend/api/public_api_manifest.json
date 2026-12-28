@@ -480,8 +480,8 @@
         "scripts/check-guidance-build-context.sh"
       ],
       "review": {
-        "sha256": "9305a931548546b258482e4c0326e37395e63b77d97c0f1a190fe5a7c2de3b73",
-        "reason": "Verified operating prompt unaffected by password complexity, optional local-admin MFA gate, and nginx login rate limit changes."
+        "sha256": "cf02cb69c361c07f30adc3346a25f2a9631c7dedaa551c2faac06c9ed39ee76e",
+        "reason": "Reviewed the operating prompt against the new view_as argument and added how to pass it; branch and preview guidance is unchanged and still correct."
       }
     },
     "access": {
@@ -504,8 +504,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "c21cbe18344e42ea7e336e4b0e9b6ecba852cd74be8d15649d1d3b4cad9295f0",
-        "reason": "Access change preview now lists people a drafted grant rule names directly. The guidance already says get_access_change returns before and after counts per person, which this makes true for them; no guidance change needed."
+        "sha256": "1a38df5219f40d0f1682da936ebe156f4fd0065d39a31cc88b3470f00042b16a",
+        "reason": "Reviewed the access guidance: View as sessions still start only from a signed-in browser. Added the link that opens an app that way; the link carries no access."
       }
     },
     "library": {
@@ -592,8 +592,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "6696e1fdebc6f398e38a088e7dc5223d7bd28a0b9bd75582ef26623d10ff78cd",
-        "reason": "Reviewed Agent publishing guidance in docs/api/public-apps.md: optional subdomain_slug on POST /publication and subdomain_base/can_manage_custom_domains on publication state do not change required writeback, audience, or badge steps."
+        "sha256": "d29c116e743fd2eca0e8e9884e51da48258328fbced8c30750b901e79c1613df",
+        "reason": "Reviewed publishing guidance after merging the app subdomain picker with the view-as link: neither changes the required publishing, audience, guest or badge steps."
       }
     },
     "branches": {

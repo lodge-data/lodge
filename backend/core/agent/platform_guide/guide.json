@@ -97,8 +97,8 @@
       "frontend/src/appRouteComponents.ts"
     ],
     "review": {
-      "sha256": "0139f0e623f4af88a923ed979abe3c37555303eed9b4307c4056d4f6f7de211f",
-      "reason": "Added public /setup route for first-run administrator creation on uninitialized instances"
+      "sha256": "585c72e42b362e64123def34509f49ad6bd24d5913f95ad804cfcd40d77f106a",
+      "reason": "Added the view-as page under an app, checked against App.tsx: signed-in only, outside the workspace layout, reads as and branch from the query."
     }
   },
   "routes": [
@@ -164,6 +164,7 @@
     {"path": "/projects/:projectId/apps/:workspaceId", "name": "App", "audience": "member", "purpose": "An app inside Lodge, opened as a workspace beside the project chat."},
     {"path": "/projects/:projectId/apps/:workspaceId/data", "name": "App data", "audience": "member", "purpose": "For project admins: every record and link type an app reads, in its project and approved source projects, with the tables, connections and sheets they come from, last refresh and open alerts."},
     {"path": "/projects/:projectId/apps/:workspaceId/run", "name": "Run app", "audience": "member", "purpose": "Opens only the app for a member with app.read, below a thin Apps bar that leads back to the Apps page, with no chat or navigation. ?branch={id} opens a test version."},
+    {"path": "/projects/:projectId/apps/:workspaceId/view-as", "name": "Open app as someone", "audience": "member", "purpose": "Starts a read-only View as session and opens the app in it, for people who may view as others. ?as={name, user:id or guest:id} names the person and ?branch={id} opens a test version. A guest opens the published app, which has no test version."},
     {"path": "/projects/:projectId/automations/:workspaceId", "name": "Automation", "audience": "member", "purpose": "An automation workspace."},
     {"path": "/projects/:projectId/workspaces/:type/:workspaceId/standalone", "name": "Workspace (standalone)", "audience": "member", "purpose": "Older standalone workspace links."},
     {"path": "/foundry/corpus", "name": "Corpus foundry", "audience": "system", "purpose": "Internal control-plane page for Lodge's own operators; system administrators only and only where the internal control plane is enabled."},

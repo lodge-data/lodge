@@ -75,6 +75,7 @@
 - /projects/:projectId/apps/:workspaceId (App): An app inside Lodge, opened as a workspace beside the project chat.
 - /projects/:projectId/apps/:workspaceId/data (App data): For project admins: every record and link type an app reads, in its project and approved source projects, with the tables, connections and sheets they come from, last refresh and open alerts.
 - /projects/:projectId/apps/:workspaceId/run (Run app): Opens only the app for a member with app.read, below a thin Apps bar that leads back to the Apps page, with no chat or navigation. ?branch={id} opens a test version.
+- /projects/:projectId/apps/:workspaceId/view-as (Open app as someone): Starts a read-only View as session and opens the app in it, for people who may view as others. ?as={name, user:id or guest:id} names the person and ?branch={id} opens a test version. A guest opens the published app, which has no test version.
 - /projects/:projectId/automations/:workspaceId (Automation): An automation workspace.
 - /projects/:projectId/workspaces/:type/:workspaceId/standalone (Workspace (standalone)): Older standalone workspace links.
 

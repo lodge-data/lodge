@@ -189,6 +189,8 @@ def _instructions(call: McpCall) -> str:
         "When available, use get_app_preview_link to give the person a link to the correct "
         "app version; "
         "never guess where to find it or imply a test version is published. "
+        "When they ask to see an app, on a branch or as someone else, look up the ids yourself "
+        "and answer with that one link instead of steps to click through. "
         "A running or queued job is not a ready app; "
         "do not promise continuation when the client cannot provide it."
         f"{credential_note}{_unapproved(call)}"

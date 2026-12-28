@@ -131,7 +131,10 @@ To show a person what someone else would see, point them to **View as** in
 Access control, or to the "View as" button beside each person on an access
 change's card. View-as is a signed-in, read-only session for people with
 `access.rules.write`. It is not available to API keys, MCP or service
-accounts. Use `get_access_change` and `start_who_sees_what` for the same
+accounts. To show an app that way, give them the link
+`get_app_preview_link` returns with `view_as`: it opens the app, on a branch if
+you name one, and starts the session as the signed-in person who opens it. Use
+`get_access_change` and `start_who_sees_what` for the same
 answers as data. Persona checks (expectations per persona, drift from what
 was accepted, and alerts) are signed-in only too. Point a person to
 **Persona checks** in Access control, where each record a persona gained or

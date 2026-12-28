@@ -78,6 +78,11 @@ so, and the AI reads the new revision before it tries again.
 
 It calls `get_app_preview_link` and returns a link to the running app.
 
+> Show me the app on the Returns branch as Maria.
+
+The same tool returns one link that opens that branch of the app as Maria sees
+it, read only. It works for people who can use View as.
+
 > Reroute EXC-1042 via El Paso, the same as the app's button.
 
 It calls `create_operation_run` for the Reroute via El Paso action, then

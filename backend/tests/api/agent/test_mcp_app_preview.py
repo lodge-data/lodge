@@ -8,10 +8,11 @@ from datetime import datetime, timezone
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from backend.api.mcp.app_preview import TOOL_NAME
 from backend.config import settings
+from backend.models.access.view_as import AccessViewSession
 from backend.models.project_branches import ProjectBranch
 from backend.models.workspaces.app import AppWorkspace
 from backend.tests.api.access.oauth_mcp_support import (
@@ -76,6 +77,38 @@ def test_links_use_the_real_app_and_requested_version(
     restricted = _link(client, apps_only, project, workspace, branch)
     assert restricted["isError"]
     assert "project-read access" in restricted["content"][0]["text"]
+
+
+def test_view_as_link_names_the_person_and_starts_nothing(
+    client: TestClient, db_session: Session, monkeypatch
+):
+    monkeypatch.setattr(settings, "frontend_url", ORIGIN)
+    user = make_user(db_session, is_admin=True)
+    project = make_project(db_session, user)
+    workspace = AppWorkspace(project_id=project.id, tenant_id=project.tenant_id, name="Boards")
+    db_session.add(workspace)
+    db_session.commit()
+    key = issue_key(db_session, user, ["read:apps"], [project.id])
+    args = {"project_id": str(project.id), "workspace_id": str(workspace.id)}
+
+    def call(view_as):
+        return _rpc(
+            client,
+            key,
+            "tools/call",
+            {"name": TOOL_NAME, "arguments": {**args, "view_as": view_as}},
+        )
+
+    result = call(" Ana & Co ")
+    assert not result["isError"], result
+    data = json.loads(result["content"][0]["text"])
+    assert data["url"] == (
+        f"{ORIGIN}/projects/{project.id}/apps/{workspace.id}/view-as?branch=main&as=Ana+%26+Co"
+    )
+    assert data["view_as"] == "Ana & Co"
+    assert db_session.exec(select(AccessViewSession)).all() == []
+    for bad in ("  ", 7, "x" * 201):
+        assert call(bad)["isError"]
 
 
 def test_links_cannot_cross_projects_or_app_scope(

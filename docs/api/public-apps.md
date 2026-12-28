@@ -257,6 +257,14 @@ the viewer’s saved branch selection or publish the app. Over MCP, use
 link also requires project-read access for the MCP connection and branch-read
 access for the viewer.
 
+Pass `view_as` to get a link that opens the app as someone else sees it, at
+`/projects/{project_id}/apps/{app_id}/view-as?as=<person>&branch=<branch UUID>`.
+`as` is a person's name, `user:<id>` or `guest:<id>`. Opening the link starts a
+read-only View as session for the signed-in person, so it needs
+`access.rules.write`; the MCP connection cannot start one itself, and the link
+carries no access. When several people match, the page asks which one. A guest
+only uses published apps, so a guest link opens the published version.
+
 A published app can submit governed operations as a signed-in Lodge user,
 with that person's current capabilities, approval policy and audit identity.
 Anonymous access, verified guest identity and a publisher-configured identity

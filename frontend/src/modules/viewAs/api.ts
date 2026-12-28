@@ -113,7 +113,7 @@ export interface LinkedGuest {
 export const listSessions = (context: AccessContext) =>
   accessRequest<{
     sessions: ViewSession[];
-    apps: { id: string; name: string }[];
+    apps: { id: string; name: string; workspace_id: string }[];
     guests: LinkedGuest[];
   }>(context, "/view-as");
 
@@ -202,14 +202,22 @@ export const viewStateOf = (
   withheld: ready.withheld,
 });
 
-/** Make this tab view the project as the started session's person, then reload. */
+/** Make this tab view the project as the started session's person, then reload.
+ *
+ * ``path`` opens a page of the project other than its entry, in place of the
+ * current address, so Back does not start the view again. */
 export function enterSession(
   context: AccessContext,
   started: StartedSession,
   ready: ViewSession,
+  path?: string,
 ): void {
   setViewAs(viewStateOf(context, started, ready));
-  window.location.assign(`/projects/${encodeURIComponent(context.projectId)}`);
+  if (path) window.location.replace(path);
+  else
+    window.location.assign(
+      `/projects/${encodeURIComponent(context.projectId)}`,
+    );
 }
 
 /** End a view, in the tenant it was started in. Already ended counts as ended. */

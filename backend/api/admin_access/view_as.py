@@ -194,7 +194,10 @@ def list_view_as(
         guests = linked_guests(session, project_id, project.tenant_id)
     return {
         "sessions": listed,
-        "apps": [{"id": str(app.id), "name": app.display_name} for app in apps],
+        "apps": [
+            {"id": str(app.id), "name": app.display_name, "workspace_id": str(app.app_workspace_id)}
+            for app in apps
+        ],
         "guests": guests,
     }
 
