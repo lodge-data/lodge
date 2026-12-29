@@ -39,13 +39,13 @@ PROVIDERS: dict[str, Provider] = {
         api_key_setting="provider_openai_api_key",
         api_base_setting="provider_openai_api_base",
     ),
-    "minimax": Provider(
-        name="minimax",
-        display_name="MiniMax",
-        default_api_base="https://api.minimaxi.chat/v1",
+    "anthropic": Provider(
+        name="anthropic",
+        display_name="Anthropic",
+        default_api_base="https://api.anthropic.com/v1",
         client_type="openai_compat",
-        api_key_setting="provider_minimax_api_key",
-        api_base_setting="provider_minimax_api_base",
+        api_key_setting="provider_anthropic_api_key",
+        api_base_setting="provider_anthropic_api_base",
     ),
     "google_ai_studio": Provider(
         name="google_ai_studio",
@@ -54,6 +54,38 @@ PROVIDERS: dict[str, Provider] = {
         client_type="openai_compat",
         api_key_setting="provider_google_ai_studio_api_key",
         api_base_setting="provider_google_ai_studio_api_base",
+    ),
+    "xai": Provider(
+        name="xai",
+        display_name="xAI (Grok)",
+        default_api_base="https://api.x.ai/v1",
+        client_type="openai_compat",
+        api_key_setting="provider_xai_api_key",
+        api_base_setting="provider_xai_api_base",
+    ),
+    "mistral": Provider(
+        name="mistral",
+        display_name="Mistral",
+        default_api_base="https://api.mistral.ai/v1",
+        client_type="openai_compat",
+        api_key_setting="provider_mistral_api_key",
+        api_base_setting="provider_mistral_api_base",
+    ),
+    "deepseek": Provider(
+        name="deepseek",
+        display_name="DeepSeek",
+        default_api_base="https://api.deepseek.com/v1",
+        client_type="openai_compat",
+        api_key_setting="provider_deepseek_api_key",
+        api_base_setting="provider_deepseek_api_base",
+    ),
+    "minimax": Provider(
+        name="minimax",
+        display_name="MiniMax",
+        default_api_base="https://api.minimaxi.chat/v1",
+        client_type="openai_compat",
+        api_key_setting="provider_minimax_api_key",
+        api_base_setting="provider_minimax_api_base",
     ),
     "openrouter": Provider(
         name="openrouter",
@@ -286,12 +318,27 @@ def configured_providers() -> list[str]:
 # The custom provider's URL is validated separately (must be https + non-private host).
 _PROVIDER_HOST_ALLOWLIST: dict[str, set[str]] = {
     "openai": {"api.openai.com"},
-    "minimax": {"api.minimaxi.chat", "api.minimax.chat", "api.minimax.io"},
+    "anthropic": {"api.anthropic.com"},
     "google_ai_studio": {"generativelanguage.googleapis.com"},
+    "xai": {"api.x.ai"},
+    "mistral": {"api.mistral.ai"},
+    "deepseek": {"api.deepseek.com"},
+    "minimax": {"api.minimaxi.chat", "api.minimax.chat", "api.minimax.io"},
     "openrouter": {"openrouter.ai"},
     "chatgpt_codex": {"chatgpt.com"},
     "azure_openai": {".openai.azure.com", ".cognitiveservices.azure.com", ".services.ai.azure.com"},
 }
+
+#: Anthropic's ``GET /v1/models`` requires ``x-api-key`` + ``anthropic-version``
+#: rather than a bare bearer token.
+ANTHROPIC_API_VERSION = "2023-06-01"
+
+
+def provider_models_auth_headers(provider_name: str, api_key: str) -> dict[str, str]:
+    """Authentication headers for ``GET {base}/models`` on a keyed provider."""
+    if provider_name == "anthropic":
+        return {"x-api-key": api_key, "anthropic-version": ANTHROPIC_API_VERSION}
+    return {"Authorization": f"Bearer {api_key}"}
 
 
 def _host_allowed(host: str, patterns: set[str]) -> bool:

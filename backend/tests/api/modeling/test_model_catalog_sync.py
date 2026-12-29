@@ -89,17 +89,103 @@ OPENROUTER_PRICED = ListedModel(
 
 class TestAddingModels:
     def test_new_chat_model_is_added_without_inventing_a_price(self, db_session: Session):
+        unpriced = ListedModel(model_id="gpt-7.0-unpriced", mode="chat")
         result = sync_model_catalog(
             db_session,
-            list_models=_lists(openai=[CHAT], openrouter=[OPENROUTER_PRICED]),
+            list_models=_lists(openai=[unpriced], openrouter=[OPENROUTER_PRICED]),
         )
 
-        added = _get(db_session, "openai", "gpt-6.2-sol")
+        added = _get(db_session, "openai", "gpt-7.0-unpriced")
         assert added.enabled is True
+        assert added.supports_tools is True
+        assert added.client_type == "responses_websocket"
         assert added.input_price_per_1m is None
         assert added.output_price_per_1m is None
-        assert "openai:gpt-6.2-sol" in result["added"]
-        assert "openai:gpt-6.2-sol" in result["pricing_needed"]
+        assert "openai:gpt-7.0-unpriced" in result["added"]
+        assert "openai:gpt-7.0-unpriced" in result["pricing_needed"]
+
+    def test_azure_deployment_inherits_official_azure_pricing_via_base_model(
+        self,
+        db_session: Session,
+        mock_httpx: respx.MockRouter,
+        _listable: set[str],
+    ):
+        _listable.add("azure_openai")
+        mock_catalogs(
+            mock_httpx,
+            models_dev={
+                "azure": {
+                    "models": {
+                        "gpt-6.2-sol": {
+                            "id": "gpt-6.2-sol",
+                            "name": "GPT-6.2 Sol",
+                            "tool_call": True,
+                            "reasoning": True,
+                            "cost": {
+                                "input": 2.0,
+                                "output": 10.0,
+                                "cache_read": 0.1,
+                                "tiers": [
+                                    {
+                                        "input": 4.0,
+                                        "output": 15.0,
+                                        "tier": {"type": "context", "size": 272_000},
+                                    }
+                                ],
+                            },
+                            "limit": {"context": 1_050_000},
+                            "modalities": {"input": ["text", "image"], "output": ["text"]},
+                        },
+                        "deepseek-v4-flash": {
+                            "id": "deepseek-v4-flash",
+                            "name": "DeepSeek V4 Flash",
+                            "tool_call": True,
+                            "reasoning": True,
+                            "cost": {"input": 0.19, "output": 0.51, "cache_read": 0.028},
+                            "limit": {"context": 1_048_576},
+                            "modalities": {"input": ["text"], "output": ["text"]},
+                        },
+                    }
+                }
+            },
+        )
+        azure_sol = ListedModel(
+            model_id="prod-sol-deployment", mode="chat", base_model="gpt-6.2-sol"
+        )
+        azure_deepseek = ListedModel(
+            model_id="DeepSeek-V4-Flash", mode="chat", base_model="DeepSeek-V4-Flash"
+        )
+
+        result = sync_model_catalog(
+            db_session,
+            list_models=_lists(
+                openai=[CHAT],
+                openrouter=[OPENROUTER_PRICED],
+                azure_openai=[azure_sol, azure_deepseek],
+            ),
+        )
+
+        row = _get(db_session, "azure_openai", "prod-sol-deployment")
+        assert row.display_name == "GPT-6.2 Sol (Azure)"
+        # Capped to the 272K short-context tier threshold to match base rates.
+        assert row.context_window == 272_000
+        assert (row.input_price_per_1m, row.output_price_per_1m) == (2.0, 10.0)
+        assert row.cached_input_price_per_1m == pytest.approx(0.1)
+        assert row.supports_tools is True
+        assert row.supports_vision is True
+        assert row.supports_reasoning is True
+        assert row.client_type == "responses_websocket"
+        assert "azure_openai:prod-sol-deployment" not in result["pricing_needed"]
+
+        # Mixed-case non-OpenAI Azure AI Services deployment matches case-insensitively
+        # and stays on openai_compat rather than OpenAI Responses transport.
+        ds = _get(db_session, "azure_openai", "DeepSeek-V4-Flash")
+        assert ds.display_name == "DeepSeek V4 Flash (Azure)"
+        assert ds.context_window == 1_048_576
+        assert (ds.input_price_per_1m, ds.output_price_per_1m) == (0.19, 0.51)
+        assert ds.cached_input_price_per_1m == pytest.approx(0.028)
+        assert ds.client_type == "openai_compat"
+        assert "azure_openai:DeepSeek-V4-Flash" not in result["pricing_needed"]
 
     def test_provider_published_prices_are_used(self, db_session: Session):
         result = sync_model_catalog(
@@ -287,7 +373,7 @@ class TestRetiringModels:
         self, db_session: Session, _listable: set[str]
     ):
         _listable.add("chatgpt_codex")
-        _row(db_session, "chatgpt_codex", "gpt-5.6-luna", supports_tools=True)
+        _row(db_session, "chatgpt_codex", "gpt-6.3-astra", supports_tools=True)
         _row(db_session, "chatgpt_codex", "gpt-5.4", supports_tools=True)
         codex_list = [ListedModel(model_id="gpt-6.2-sol", mode="chat", supports_tools=True)]
 
@@ -298,9 +384,9 @@ class TestRetiringModels:
             ),
         )
 
-        assert _get(db_session, "chatgpt_codex", "gpt-5.6-luna").enabled is True
+        assert _get(db_session, "chatgpt_codex", "gpt-6.3-astra").enabled is True
         assert _get(db_session, "chatgpt_codex", "gpt-5.4").enabled is False
-        assert "chatgpt_codex:gpt-5.6-luna" in result["pinned_unlisted"]
+        assert "chatgpt_codex:gpt-6.3-astra" in result["pinned_unlisted"]
 
     def test_an_empty_list_retires_nothing_and_fails_the_provider(self, db_session: Session):
         _row(db_session, "openai", "gpt-4o")
@@ -401,7 +487,8 @@ class TestScheduledRunAndAdminView:
         from backend.core.ops.tasks.system import llm_refresh
 
         _row(db_session, "openrouter", "google/gemini-2.0-flash-exp")
-        listing = _lists(openai=[CHAT], openrouter=[OPENROUTER_PRICED])
+        unpriced = ListedModel(model_id="gpt-7.0-unpriced", mode="chat")
+        listing = _lists(openai=[unpriced], openrouter=[OPENROUTER_PRICED])
         monkeypatch.setattr(
             llm_refresh,
             "sync_model_catalog",
@@ -416,7 +503,7 @@ class TestScheduledRunAndAdminView:
         assert body["task"]["task_name"] == "llm_models_sync_daily"
         assert body["last_result"]["problems"] == []
         assert "openrouter:google/gemini-2.0-flash-exp" in body["last_result"]["retired"]
-        assert "openai:gpt-6.2-sol" in body["last_result"]["pricing_needed"]
+        assert "openai:gpt-7.0-unpriced" in body["last_result"]["pricing_needed"]
         event = db_session.exec(
             select(AuditLog).where(AuditLog.event_type == "llm_models.sync")
         ).one()

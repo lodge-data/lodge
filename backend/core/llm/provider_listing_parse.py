@@ -39,6 +39,10 @@ class ListedModel:
     #: for new selection (Codex hides older models). Such a model keeps an
     #: existing row alive but is never added as a new one.
     offered: bool = True
+    #: Underlying base model id when the provider addresses models by a custom
+    #: deployment name (Azure OpenAI). Used to look up official Azure pricing
+    #: and capabilities without inventing unlisted deployments.
+    base_model: Optional[str] = None
 
 
 def mode_from_model_id(model_id: str) -> str:
@@ -85,6 +89,25 @@ def parse_openai_compatible(payload: Any) -> list[ListedModel]:
         if model_id is not None:
             models.append(ListedModel(model_id=model_id, mode=mode_from_model_id(model_id)))
     return models
+
+
+def parse_anthropic_models_page(payload: Any) -> tuple[list[ListedModel], Optional[str]]:
+    """One page of Anthropic ``GET /v1/models``; returns models and next ``after_id``."""
+    models = []
+    for entry in _entries(payload, "data"):
+        model_id = _clean_str(entry.get("id"))
+        if model_id is None:
+            continue
+        models.append(
+            ListedModel(
+                model_id=model_id,
+                mode=mode_from_model_id(model_id),
+                display_name=_clean_str(entry.get("display_name")),
+            )
+        )
+    has_more = payload.get("has_more") is True
+    last_id = _clean_str(payload.get("last_id"))
+    return models, last_id if has_more and last_id is not None else None
 
 
 def parse_google_models_page(payload: Any) -> tuple[list[ListedModel], Optional[str]]:
@@ -208,13 +231,20 @@ def parse_azure_deployments(payload: Any) -> list[ListedModel]:
         if model_id is None or (isinstance(status, str) and status.lower() != "succeeded"):
             continue
         base_model = _clean_str(entry.get("model")) or model_id
-        models.append(ListedModel(model_id=model_id, mode=mode_from_model_id(base_model)))
+        models.append(
+            ListedModel(
+                model_id=model_id,
+                mode=mode_from_model_id(base_model),
+                base_model=base_model,
+            )
+        )
     return models
 
 
 __all__ = [
     "ListedModel",
     "mode_from_model_id",
+    "parse_anthropic_models_page",
     "parse_azure_deployments",
     "parse_chatgpt_codex",
     "parse_google_models_page",

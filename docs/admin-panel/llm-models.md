@@ -51,7 +51,7 @@ OpenAI-compatible server implements it.
 
 - **Reload**: re-reads the table and the catalog sync status.
 - **Sync catalog**: queues the catalog sync on a worker (the same
-  run the scheduler starts daily at 05:00 UTC). Progress shows in the
+  run the scheduler starts every 6 hours). Progress shows in the
   status line under the toolbar; cancel it from Scheduled Tasks.
 
 ### Catalog sync
@@ -64,18 +64,23 @@ names and any provider that could not be listed.
 
 Each run:
 
-1. Reads each provider's own model list with Lodge's platform
-   credentials: OpenAI, MiniMax and Custom `GET /models`, Google AI
-   Studio `models.list`, OpenRouter `GET /api/v1/models` (with prices,
-   context window and tool support), the ChatGPT Codex login's model
-   list, and the deployments of Lodge's Azure OpenAI resource. A
-   provider without platform credentials is skipped, and one that fails
-   is reported without stopping the others. Every request goes through
-   the egress guard with the provider host allowlist and a deadline.
-2. Merges the public pricing catalogs (ai-model-directory, LiteLLM) and
-   the curated seed. These are where prices come from for providers
-   whose list has none. For a provider whose list was read they only
-   describe and price models that provider lists.
+1. Reads each provider's own model list: OpenAI, xAI, Mistral,
+   DeepSeek, MiniMax and Custom `GET /models`, Anthropic paged
+   `GET /v1/models`, Google AI Studio paged `models.list`, OpenRouter
+   public `GET /api/v1/models` (always synced, with prices, context
+   window and capabilities), the ChatGPT Codex login's model list, and
+   the deployments of Lodge's Azure OpenAI resource. A keyed provider
+   without platform credentials is skipped (OpenRouter's catalog is
+   public and does not need a key), and one that fails is reported
+   without stopping the others. Every request goes through the egress
+   guard with the provider host allowlist and a deadline.
+2. Merges all three public pricing catalogs (`models.dev`,
+   `ai-model-directory`, and LiteLLM) in priority order plus the curated
+   seed. Later catalogs fill missing models, prices, context windows, and
+   capabilities without overwriting higher-priority metadata or manual
+   edits. For a provider whose list was read they only describe and price
+   models that provider lists; for Azure deployments they match official
+   Azure pricing by base model.
 3. Adds new chat and embedding models, fills context windows and
    capabilities the provider states, re-enables a model offered again,
    and disables a model the provider no longer lists. Rows are never

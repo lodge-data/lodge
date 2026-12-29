@@ -20,6 +20,7 @@ from backend.core.llm.providers import (
     PROVIDERS,
     customer_endpoint_problem,
     normalize_openai_compat_api_base,
+    provider_models_auth_headers,
 )
 from backend.core.llm.registry_store import find_by_provider_and_id
 from backend.core.settings.tenant_store import get_tenant_override, set_tenant_override
@@ -40,8 +41,12 @@ from backend.modules.metering.customer_ai import (
 # Providers a customer can bring a key for. The Codex login is Lodge's own.
 CUSTOMER_PROVIDERS = (
     "openai",
+    "anthropic",
     "azure_openai",
     "google_ai_studio",
+    "xai",
+    "mistral",
+    "deepseek",
     "openrouter",
     "minimax",
     "custom",
@@ -432,9 +437,15 @@ def _test_embedding(provider: str, model: str, key: str, base: str) -> None:
 
 def _request(method: str, url: str, provider: str, key: str, body: dict | None) -> dict:
     # Same authentication the runtime uses: Gemini's native embedding API takes
-    # x-goog-api-key; every OpenAI-compatible endpoint takes a bearer key.
+    # x-goog-api-key; Anthropic's /models endpoint takes x-api-key + version;
+    # every other OpenAI-compatible endpoint takes a bearer key.
     native_gemini = provider == "google_ai_studio" and body is not None
-    headers = {"x-goog-api-key": key} if native_gemini else {"Authorization": f"Bearer {key}"}
+    if native_gemini:
+        headers = {"x-goog-api-key": key}
+    elif body is None:
+        headers = provider_models_auth_headers(provider, key)
+    else:
+        headers = {"Authorization": f"Bearer {key}"}
     from lodge_egress import EgressError, GuardedTransport, require_public_peer
 
     try:

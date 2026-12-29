@@ -79,7 +79,7 @@ class SchedulerSettings(BaseModel):
     # (runs on the hour).
     scheduled_retention_policies_cron: str = "15 */6 * * *"
     scheduled_llm_refresh_enabled: bool = True
-    scheduled_llm_refresh_cron: str = "0 5 * * *"  # 05:00 UTC daily
+    scheduled_llm_refresh_cron: str = "0 */6 * * *"  # every 6 hours UTC
     scheduled_health_compute_enabled: bool = True
     # Every 6 hours — catches new assets + lineage changes without
     # flooding the log. Handlers must stay idempotent.

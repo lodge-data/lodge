@@ -14,6 +14,7 @@ from backend.models.pipelines.llm_models import LLMModel
 from backend.tests.api.modeling.admin_model_catalog_helpers import (
     AI_MODEL_DIRECTORY_URL,
     LITELLM_URL,
+    MODELS_DEV_URL,
     mock_catalogs,
 )
 
@@ -65,7 +66,7 @@ class TestModelCatalogRefresh:
 
         assert counts["inserted"] == 2
         assert counts["skipped_mode"] == 2
-        assert counts["sources"] == ["ai-model-directory", "litellm"]
+        assert counts["sources"] == ["models.dev", "ai-model-directory", "litellm"]
 
         rows = db_session.exec(select(LLMModel)).all()
         ids = {r.model_id for r in rows}
@@ -291,7 +292,7 @@ class TestModelCatalogRefresh:
         mock_catalogs(mock_httpx, ai_directory={}, litellm=litellm_json)
 
         counts = refresh_model_catalog(db_session)
-        assert counts["sources"] == ["ai-model-directory", "litellm"]
+        assert counts["sources"] == ["models.dev", "ai-model-directory", "litellm"]
 
         query = select(LLMModel).where(
             LLMModel.provider == "minimax",
@@ -302,11 +303,12 @@ class TestModelCatalogRefresh:
         assert row.source == "fetched"
         assert row.input_price_per_1m == 0.30
 
-    def test_refresh_falls_back_to_litellm_when_ai_directory_unavailable(
+    def test_refresh_falls_back_to_litellm_when_higher_sources_unavailable(
         self,
         mock_httpx: respx.MockRouter,
         db_session: Session,
     ):
+        mock_httpx.get(MODELS_DEV_URL).mock(return_value=Response(503, text="unavailable"))
         mock_httpx.get(AI_MODEL_DIRECTORY_URL).mock(return_value=Response(502, text="bad gateway"))
         mock_httpx.get(LITELLM_URL).mock(
             return_value=Response(
@@ -328,7 +330,8 @@ class TestModelCatalogRefresh:
 
         counts = refresh_model_catalog(db_session)
         assert counts["sources"] == ["litellm"]
-        assert counts["errors"][0].startswith("ai-model-directory:")
+        assert any(err.startswith("models.dev:") for err in counts["errors"])
+        assert any(err.startswith("ai-model-directory:") for err in counts["errors"])
 
         query = select(LLMModel).where(
             LLMModel.provider == "openai",
@@ -337,3 +340,131 @@ class TestModelCatalogRefresh:
         row = db_session.scalars(query).first()
         assert row is not None
         assert row.source == "fetched"
+
+    def test_refresh_coalesces_models_dev_ai_directory_and_litellm_across_providers(
+        self,
+        mock_httpx: respx.MockRouter,
+        db_session: Session,
+    ):
+        # models.dev carries Anthropic + xAI + Mistral + DeepSeek;
+        # ai-model-directory carries a Gemini model with missing pricing;
+        # LiteLLM fills that Gemini model's price without clobbering models.dev.
+        mock_catalogs(
+            mock_httpx,
+            models_dev={
+                "anthropic": {
+                    "models": {
+                        "claude-opus-5-6": {
+                            "id": "claude-opus-5-6",
+                            "name": "Claude Opus 5.6",
+                            "tool_call": True,
+                            "reasoning": True,
+                            "cost": {"input": 4.0, "output": 20.0, "cache_read": 0.2},
+                            "limit": {"context": 1_000_000},
+                            "modalities": {"input": ["text", "image"], "output": ["text"]},
+                        }
+                    }
+                },
+                "xai": {
+                    "models": {
+                        "grok-4.7": {
+                            "id": "grok-4.7",
+                            "name": "Grok 4.7",
+                            "tool_call": True,
+                            "reasoning": True,
+                            "cost": {"input": 2.0, "output": 6.0},
+                            "limit": {"context": 500_000},
+                            "modalities": {"input": ["text", "image"], "output": ["text"]},
+                        }
+                    }
+                },
+                "deepseek": {
+                    "models": {
+                        "deepseek-v4-pro": {
+                            "id": "deepseek-v4-pro",
+                            "name": "DeepSeek V4 Pro",
+                            "tool_call": True,
+                            "reasoning": True,
+                            "cost": {"input": 0.66, "output": 1.98},
+                            "limit": {"context": 1_048_576},
+                            "modalities": {"input": ["text"], "output": ["text"]},
+                        }
+                    }
+                },
+            },
+            ai_directory={
+                "google": {
+                    "models": {
+                        "gemini-3.7-flash": {
+                            "id": "gemini-3.7-flash",
+                            "name": "Gemini 3.7 Flash",
+                            "features": {"tool_call": True, "reasoning": True},
+                            "pricing": None,
+                            "limit": {"context": 1_048_576},
+                            "modalities": {"input": ["text", "image"], "output": ["text"]},
+                        }
+                    }
+                }
+            },
+            litellm={
+                "anthropic/claude-opus-5-6": {
+                    "mode": "chat",
+                    "litellm_provider": "anthropic",
+                    "input_cost_per_token": 99.0 / 1_000_000,
+                    "output_cost_per_token": 99.0 / 1_000_000,
+                    "max_input_tokens": 200_000,
+                    "supports_function_calling": True,
+                },
+                "gemini/gemini-3.7-flash": {
+                    "mode": "chat",
+                    "litellm_provider": "gemini",
+                    "input_cost_per_token": 1.5 / 1_000_000,
+                    "output_cost_per_token": 7.5 / 1_000_000,
+                    "supports_function_calling": True,
+                },
+            },
+        )
+
+        counts = refresh_model_catalog(db_session)
+        assert counts["sources"] == ["models.dev", "ai-model-directory", "litellm"]
+
+        claude = db_session.scalars(
+            select(LLMModel).where(
+                LLMModel.provider == "anthropic",
+                LLMModel.model_id == "claude-opus-5-6",
+            )
+        ).one()
+        # Higher-priority models.dev values must survive the LiteLLM pass.
+        assert claude.input_price_per_1m == pytest.approx(4.0)
+        assert claude.output_price_per_1m == pytest.approx(20.0)
+        assert claude.context_window == 1_000_000
+        assert claude.supports_vision is True
+        assert claude.supports_reasoning is True
+
+        # LiteLLM fills the missing pricing for Gemini without erasing display name or vision.
+        gemini = db_session.scalars(
+            select(LLMModel).where(
+                LLMModel.provider == "google_ai_studio",
+                LLMModel.model_id == "gemini-3.7-flash",
+            )
+        ).one()
+        assert gemini.display_name == "Gemini 3.7 Flash"
+        assert gemini.input_price_per_1m == pytest.approx(1.5)
+        assert gemini.output_price_per_1m == pytest.approx(7.5)
+        assert gemini.supports_vision is True
+        assert gemini.supports_reasoning is True
+
+        assert (
+            db_session.scalars(
+                select(LLMModel).where(LLMModel.provider == "xai", LLMModel.model_id == "grok-4.7")
+            ).first()
+            is not None
+        )
+        assert (
+            db_session.scalars(
+                select(LLMModel).where(
+                    LLMModel.provider == "deepseek", LLMModel.model_id == "deepseek-v4-pro"
+                )
+            ).first()
+            is not None
+        )

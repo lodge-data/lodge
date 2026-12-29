@@ -16,13 +16,19 @@ from lodge_egress import fetch
 
 from backend.core.llm.provider_listing_parse import (
     ListedModel,
+    parse_anthropic_models_page,
     parse_azure_deployments,
     parse_chatgpt_codex,
     parse_google_models_page,
     parse_openai_compatible,
     parse_openrouter,
 )
-from backend.core.llm.providers import PROVIDERS, is_safe_provider_url, platform_credentials
+from backend.core.llm.providers import (
+    PROVIDERS,
+    is_safe_provider_url,
+    platform_credentials,
+    provider_models_auth_headers,
+)
 
 #: Bounds one network wait and one whole provider fetch, so a provider that
 #: stalls cannot hold the sync past a minute.
@@ -31,8 +37,9 @@ _DEADLINE_SECONDS = 60.0
 #: OpenRouter's full list is about 1 MB; this leaves room without letting a
 #: misbehaving upstream fill memory.
 _MAX_LIST_BYTES = 16 * 1024 * 1024
-#: Gemini pages its list; this caps a provider that never stops paging.
+#: Gemini and Anthropic page their lists; this caps a provider that never stops paging.
 _GOOGLE_MAX_PAGES = 20
+_ANTHROPIC_MAX_PAGES = 20
 #: The Codex backend withholds models whose ``minimal_client_version`` is
 #: above the version a client reports. Lodge calls the Responses protocol
 #: directly rather than through the CLI, so it asks as a client newer than
@@ -50,12 +57,23 @@ JsonFetcher = Callable[[str, dict[str, str], str], Any]
 class ProviderListingError(RuntimeError):
     """The provider's model list could not be read."""
 
+    def __init__(self, message: str, *, status_code: Optional[int] = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
 
 def provider_listable(provider: str) -> bool:
-    """True when Lodge holds platform credentials it can list this provider with."""
+    """True when Lodge can read this provider's official model list.
+
+    OpenRouter publishes its full catalog publicly at ``GET /api/v1/models``
+    with prices, context windows, and capabilities, so it is always listable
+    even when only customer-owned keys call it.
+    """
     spec = PROVIDERS.get(provider)
     if spec is None:
         return False
+    if provider == "openrouter":
+        return True
     if provider == "chatgpt_codex":
         # The sync runs as the system principal, which the Codex inference
         # gate refuses; listing reads the deployment's login directly.
@@ -90,7 +108,9 @@ def egress_get_json(url: str, headers: dict[str, str], provider: str) -> Any:
         max_bytes=_MAX_LIST_BYTES,
     )
     if result.status != 200:
-        raise ProviderListingError(f"model list returned HTTP {result.status}")
+        raise ProviderListingError(
+            f"model list returned HTTP {result.status}", status_code=result.status
+        )
     if result.truncated:
         raise ProviderListingError(f"model list exceeded {_MAX_LIST_BYTES} bytes")
     try:
@@ -119,6 +139,26 @@ def _list_google(api_key: str, api_base: str, get_json: JsonFetcher) -> list[Lis
     raise ProviderListingError(f"model list did not end within {_GOOGLE_MAX_PAGES} pages")
 
 
+def _list_anthropic(api_key: str, api_base: str, get_json: JsonFetcher) -> list[ListedModel]:
+    models: list[ListedModel] = []
+    after_id: Optional[str] = None
+    headers = provider_models_auth_headers("anthropic", api_key)
+    for _ in range(_ANTHROPIC_MAX_PAGES):
+        query = {"limit": "1000", **({"after_id": after_id} if after_id else {})}
+        url = f"{api_base}/models?{urlencode(query)}"
+        page, after_id = parse_anthropic_models_page(get_json(url, headers, "anthropic"))
+        models.extend(page)
+        if after_id is None:
+            return models
+    raise ProviderListingError(f"model list did not end within {_ANTHROPIC_MAX_PAGES} pages")
+
+
+def _list_azure(api_key: str, api_base: str, get_json: JsonFetcher) -> list[ListedModel]:
+    query = urlencode({"api-version": _AZURE_DEPLOYMENTS_API_VERSION})
+    deployments_url = f"{_origin(api_base)}/openai/deployments?{query}"
+    return parse_azure_deployments(get_json(deployments_url, {"api-key": api_key}, "azure_openai"))
+
+
 def _list_codex(get_json: JsonFetcher) -> list[ListedModel]:
     from backend.core.llm.chatgpt_codex import chatgpt_codex_model_list_headers
 
@@ -143,16 +183,17 @@ def list_provider_models(
         return _list_codex(get_json)
     api_key, api_base = platform_credentials(provider)
     base = (api_base or PROVIDERS[provider].default_api_base).rstrip("/")
+    if provider == "openrouter":
+        headers = {"authorization": f"Bearer {api_key}"} if api_key else {}
+        return parse_openrouter(get_json(f"{base}/models", headers, provider))
     key = str(api_key)
     if provider == "google_ai_studio":
         return _list_google(key, base, get_json)
+    if provider == "anthropic":
+        return _list_anthropic(key, base, get_json)
     if provider == "azure_openai":
-        query = urlencode({"api-version": _AZURE_DEPLOYMENTS_API_VERSION})
-        url = f"{_origin(base)}/openai/deployments?{query}"
-        return parse_azure_deployments(get_json(url, {"api-key": key}, provider))
+        return _list_azure(key, base, get_json)
     payload = get_json(f"{base}/models", {"authorization": f"Bearer {key}"}, provider)
-    if provider == "openrouter":
-        return parse_openrouter(payload)
     return parse_openai_compatible(payload)
 
 

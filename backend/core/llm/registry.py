@@ -15,10 +15,12 @@ from backend.core.llm.registry_catalog import (
     _provider_allows_mode,
     _refresh_from_ai_model_directory_data,
     _refresh_from_litellm_data,
+    _refresh_from_models_dev_data,
     _safe_context,
     _safe_float,
     refresh_from_ai_model_directory,
     refresh_from_litellm,
+    refresh_from_models_dev,
     refresh_model_catalog,
 )
 from backend.core.llm.registry_constants import _INITIAL_REFRESH_LOCK_ID
@@ -26,6 +28,7 @@ from backend.core.llm.registry_fetch import (
     _fetch_catalog_json,
     fetch_ai_model_directory,
     fetch_litellm_pricing,
+    fetch_models_dev,
 )
 from backend.core.llm.registry_store import (
     _insert_seed_row,
@@ -127,6 +130,7 @@ __all__ = [
     "bootstrap_seed",
     "fetch_ai_model_directory",
     "fetch_litellm_pricing",
+    "fetch_models_dev",
     "find_by_provider_and_id",
     "kick_initial_refresh_background",
     "list_models",
@@ -134,6 +138,7 @@ __all__ = [
     "needs_initial_refresh",
     "refresh_from_ai_model_directory",
     "refresh_from_litellm",
+    "refresh_from_models_dev",
     "refresh_model_catalog",
     "resolve_credentials_for_model_id",
     "upsert_model",
@@ -145,6 +150,7 @@ __all__ = [
     "_provider_allows_mode",
     "_refresh_from_ai_model_directory_data",
     "_refresh_from_litellm_data",
+    "_refresh_from_models_dev_data",
     "_safe_context",
     "_safe_float",
 ]

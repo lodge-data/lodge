@@ -25,6 +25,16 @@ from backend.core.llm.config import (
     resolve_agent_context_window,
     resolve_max_output_tokens,
 )
+from backend.core.llm.model_ranking import (
+    background_provider_rank as _background_provider_rank,
+)
+from backend.core.llm.model_ranking import (
+    embedding_dimensions as _embedding_dimensions,
+)
+from backend.core.llm.model_ranking import (
+    preferred_codex_agent_row,
+    preferred_embedding_row,
+)
 from backend.core.llm.providers import provider_credentials
 from backend.core.llm.registry import (
     model_is_available,
@@ -349,12 +359,6 @@ def get_agent_for_model(
     raise RuntimeError(f"Model {model_id!r} is not available on any configured provider.")
 
 
-def _background_provider_rank(row: LLMModel) -> tuple[int, str]:
-    if row.provider == "openai":
-        return (0, row.provider)
-    return (2 if row.provider == "chatgpt_codex" else 1, row.provider)
-
-
 def _selected_codex_vision_agent(session: Session, selected: str) -> AgentConfig:
     label = "Codex vision model"
     row = session.exec(
@@ -518,38 +522,11 @@ def embedder_for_model(session: Session, model_ref: str) -> EmbeddingConfig | No
     )
 
 
-def _embedding_dimensions(row: LLMModel) -> int:
-    if row.embedding_dimensions:
-        return row.embedding_dimensions
-    known = {
-        ("openai", "text-embedding-3-small"): 1536,
-        ("openai", "text-embedding-3-large"): 3072,
-        ("google_ai_studio", "gemini-embedding-001"): 3072,
-    }
-    return known.get((row.provider, row.model_id), settings.openai_embedding_dimensions)
-
-
 def _preferred_available_embedding_model(session: Session) -> LLMModel | None:
     rows = session.exec(
         select(LLMModel).where(LLMModel.enabled == True)  # noqa: E712
     ).all()
-    embeddings = [row for row in rows if row.supports_embedding and model_is_available(row)]
-    if not embeddings:
-        return None
-
-    preference = {
-        ("google_ai_studio", "gemini-embedding-001"): 0,
-        ("openai", "text-embedding-3-small"): 1,
-        ("openai", "text-embedding-3-large"): 2,
-    }
-    return sorted(
-        embeddings,
-        key=lambda row: (
-            preference.get((row.provider, row.model_id), 100),
-            row.provider,
-            row.model_id,
-        ),
-    )[0]
+    return preferred_embedding_row(list(rows), is_available=model_is_available)
 
 
 def _preferred_available_agent_model(
@@ -569,31 +546,3 @@ def _preferred_available_agent_model(
         if model_is_available(row) and (row.supports_vision or not require_vision)
     ]
     return preferred_codex_agent_row(available)
-
-
-# Newest generation first. An unlisted model sorts to 100, so a whole
-# generation missing from this map ranks below every older one that is
-# listed: 5.6 was seeded and enabled but unreachable, and Codex-bound
-# workloads -- entity-resolution adjudication among them -- silently ran on
-# 5.5. Seeding a model is not enough; add each generation here or it is
-# dead on arrival.
-_CODEX_AGENT_PREFERENCE = {
-    "gpt-5.6-luna": 0,
-    "gpt-5.6-sol": 1,
-    "gpt-5.6-terra": 2,
-    "gpt-5.5": 3,
-    "gpt-5.5-pro": 4,
-    "gpt-5.4": 5,
-    "gpt-5.4-pro": 6,
-    "gpt-5.4-mini": 7,
-    "gpt-5.4-nano": 8,
-    "gpt-5.3-codex": 9,
-    "gpt-5.3-codex-spark": 10,
-}
-
-
-def preferred_codex_agent_row(rows: list[LLMModel]) -> LLMModel | None:
-    """The Codex model the platform agent defaults to among ``rows``."""
-    if not rows:
-        return None
-    return min(rows, key=lambda row: (_CODEX_AGENT_PREFERENCE.get(row.model_id, 100), row.model_id))

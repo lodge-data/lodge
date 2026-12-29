@@ -30,10 +30,12 @@ from sqlalchemy import tuple_
 from sqlmodel import Session, select
 
 from backend.core.llm.catalog_pins import ModelRef, is_pinned, pinned_model_refs
+from backend.core.llm.catalog_sources import CatalogModelSpec
 from backend.core.llm.provider_listing_fetch import list_provider_models, provider_listable
 from backend.core.llm.provider_listing_parse import ListedModel
 from backend.core.llm.providers import PROVIDERS
 from backend.core.llm.registry_catalog import _provider_allows_mode, refresh_model_catalog
+from backend.core.llm.registry_constants import _MODEL_STRING_MAX_LEN
 from backend.models.pipelines.llm_models import LLMModel, model_pricing_needed
 
 logger = logging.getLogger(__name__)
@@ -71,7 +73,86 @@ def _ref(provider: str, model_id: str) -> str:
     return f"{provider}:{model_id}"
 
 
+_AZURE_OPENAI_RESPONSES_PREFIXES = ("gpt-", "o1", "o3", "o4", "codex")
+
+
+def _azure_uses_responses(listed: ListedModel) -> bool:
+    """True for Azure-hosted OpenAI reasoning deployments (not DeepSeek/Llama/etc.)."""
+    if not listed.supports_reasoning:
+        return False
+    base = (listed.base_model or listed.model_id).lower()
+    return base.startswith(_AZURE_OPENAI_RESPONSES_PREFIXES)
+
+
+def _default_client_type(provider: str, listed: ListedModel | None = None) -> str:
+    # Azure Chat Completions refuses tools with reasoning on OpenAI GPT/o-series
+    # deployments, so newly discovered OpenAI reasoning models use Responses at
+    # /openai/v1, while non-OpenAI Azure AI Services models (e.g. DeepSeek) stay
+    # on Chat Completions.
+    if provider == "azure_openai" and listed is not None and _azure_uses_responses(listed):
+        return "responses_websocket"
+    spec = PROVIDERS.get(provider)
+    return spec.client_type if spec is not None else "openai_compat"
+
+
+def _enrich_azure_listed(
+    listed: ListedModel, azure_base_metadata: dict[str, CatalogModelSpec]
+) -> ListedModel:
+    """Fill official Azure pricing and capabilities from the deployment's base model."""
+    base_key = (listed.base_model or listed.model_id).lower()
+    spec = azure_base_metadata.get(base_key)
+    if spec is None:
+        return listed
+    azure_name = (
+        spec.display_name
+        if spec.display_name.endswith("(Azure)")
+        else f"{spec.display_name} (Azure)"
+    )[:_MODEL_STRING_MAX_LEN]
+    return ListedModel(
+        model_id=listed.model_id,
+        mode=listed.mode or spec.mode,
+        display_name=listed.display_name or azure_name,
+        context_window=(
+            listed.context_window if listed.context_window is not None else spec.context_window
+        ),
+        input_price_per_1m=(
+            listed.input_price_per_1m
+            if listed.input_price_per_1m is not None
+            else spec.input_price_per_1m
+        ),
+        output_price_per_1m=(
+            listed.output_price_per_1m
+            if listed.output_price_per_1m is not None
+            else spec.output_price_per_1m
+        ),
+        cached_input_price_per_1m=(
+            listed.cached_input_price_per_1m
+            if listed.cached_input_price_per_1m is not None
+            else spec.cached_input_price_per_1m
+        ),
+        supports_tools=(
+            listed.supports_tools if listed.supports_tools is not None else spec.supports_tools
+        ),
+        supports_vision=(
+            listed.supports_vision if listed.supports_vision is not None else spec.supports_vision
+        ),
+        supports_reasoning=(
+            listed.supports_reasoning
+            if listed.supports_reasoning is not None
+            else spec.supports_reasoning
+        ),
+        offered=listed.offered,
+        base_model=listed.base_model,
+    )
+
+
 def _new_row(provider: str, listed: ListedModel) -> LLMModel:
+    # Providers whose /models endpoint omits capability booleans (OpenAI,
+    # Anthropic, Google, xAI, Mistral, DeepSeek, MiniMax, Azure) still serve
+    # tool-capable chat models on Day 0 before public catalogs catch up.
+    supports_tools = (
+        listed.supports_tools if listed.supports_tools is not None else (listed.mode == "chat")
+    )
     return LLMModel(
         provider=provider,
         model_id=listed.model_id,
@@ -80,11 +161,11 @@ def _new_row(provider: str, listed: ListedModel) -> LLMModel:
         input_price_per_1m=listed.input_price_per_1m,
         output_price_per_1m=listed.output_price_per_1m,
         cached_input_price_per_1m=listed.cached_input_price_per_1m,
-        supports_tools=bool(listed.supports_tools),
+        supports_tools=bool(supports_tools),
         supports_embedding=listed.mode == "embedding",
         supports_vision=bool(listed.supports_vision),
         supports_reasoning=bool(listed.supports_reasoning),
-        client_type="chatgpt_codex" if provider == "chatgpt_codex" else "openai_compat",
+        client_type=_default_client_type(provider, listed),
         source="fetched",
         enabled=True,
     )
@@ -98,6 +179,13 @@ def _fill_from_listing(row: LLMModel, listed: ListedModel) -> bool:
         if value is not None and getattr(row, name) != value:
             setattr(row, name, value)
             changed = True
+    if (
+        row.provider == "azure_openai"
+        and _azure_uses_responses(listed)
+        and row.client_type == "openai_compat"
+    ):
+        row.client_type = "responses_websocket"
+        changed = True
     if changed and row.source == "builtin":
         row.source = "fetched"
     return changed
@@ -110,12 +198,21 @@ def _apply_listing(
     pins: set[ModelRef],
     now: datetime,
     changes: _Changes,
+    *,
+    azure_base_metadata: dict[str, CatalogModelSpec] | None = None,
 ) -> None:
     rows = {
         row.model_id: row
         for row in session.exec(select(LLMModel).where(LLMModel.provider == provider)).all()
     }
-    listed_by_id = {model.model_id: model for model in listing}
+    listed_by_id = {
+        model.model_id: (
+            _enrich_azure_listed(model, azure_base_metadata)
+            if provider == "azure_openai" and azure_base_metadata
+            else model
+        )
+        for model in listing
+    }
     for model_id, listed in listed_by_id.items():
         row = rows.get(model_id)
         if row is None:
@@ -186,10 +283,18 @@ def _read_listings(
     return listings, {name: outcomes[name] for name in providers}
 
 
-def _merge_catalogs(session: Session, listings: dict[str, list[ListedModel]]) -> dict[str, Any]:
+def _merge_catalogs(
+    session: Session,
+    listings: dict[str, list[ListedModel]],
+    azure_base_metadata: dict[str, CatalogModelSpec],
+) -> dict[str, Any]:
     listed_ids = {provider: {m.model_id for m in models} for provider, models in listings.items()}
     try:
-        return refresh_model_catalog(session, listed_ids=listed_ids)
+        return refresh_model_catalog(
+            session,
+            listed_ids=listed_ids,
+            azure_base_metadata=azure_base_metadata,
+        )
     except Exception as exc:
         session.rollback()
         logger.exception("Public model catalogs failed during the catalog sync")
@@ -217,12 +322,21 @@ def sync_model_catalog(
     session.commit()  # the catalog merge starts with a network fetch
     if progress is not None:
         progress("pricing", "Merging public pricing catalogs", len(PROVIDERS), len(PROVIDERS))
-    catalogs = _merge_catalogs(session, listings)
+    azure_base_metadata: dict[str, CatalogModelSpec] = {}
+    catalogs = _merge_catalogs(session, listings, azure_base_metadata)
     pins = pinned_model_refs(session)
     now = datetime.now(timezone.utc)
     changes = _Changes()
     for provider, listing in listings.items():
-        _apply_listing(session, provider, listing, pins, now, changes)
+        _apply_listing(
+            session,
+            provider,
+            listing,
+            pins,
+            now,
+            changes,
+            azure_base_metadata=azure_base_metadata,
+        )
     added_keys = set(session.exec(select(LLMModel.provider, LLMModel.model_id)).all()) - before
     added_rows = (
         session.exec(

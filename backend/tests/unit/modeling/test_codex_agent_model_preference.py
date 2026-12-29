@@ -71,4 +71,17 @@ def test_newest_generation_wins_when_all_are_available(monkeypatch) -> None:
 
     chosen = _preferred_available_agent_model(_Session())
     assert chosen is not None
-    assert chosen.model_id == "gpt-5.6-luna"
+    assert chosen.model_id == "gpt-6.3-astra"
+
+
+def test_unseeded_future_generation_automatically_beats_older_generations() -> None:
+    from backend.core.llm.dispatch import preferred_codex_agent_row
+
+    rows = [
+        _Row("gpt-5.6-luna"),
+        _Row("gpt-6.3-astra"),
+        _Row("gpt-7.1-sol"),
+    ]
+    chosen = preferred_codex_agent_row(rows)
+    assert chosen is not None
+    assert chosen.model_id == "gpt-7.1-sol"

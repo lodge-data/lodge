@@ -64,7 +64,18 @@ class AIFundingPolicy(BaseModel):
     # invoices the excess at recorded cost.
     after_allowance: Literal["pause", "customer_key", "bill"] = "pause"
     customer_provider: (
-        Literal["openai", "minimax", "google_ai_studio", "openrouter", "azure_openai", "custom"]
+        Literal[
+            "openai",
+            "anthropic",
+            "google_ai_studio",
+            "xai",
+            "mistral",
+            "deepseek",
+            "minimax",
+            "openrouter",
+            "azure_openai",
+            "custom",
+        ]
         | None
     ) = None
     customer_model: str | None = Field(default=None, min_length=1, max_length=128)

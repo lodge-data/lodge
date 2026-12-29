@@ -98,12 +98,20 @@ class ConnectorSettings(BaseModel):
     # "available" in dropdowns when its api_key is set.
     provider_openai_api_key: str = ""
     provider_openai_api_base: str = "https://api.openai.com/v1"
-    provider_minimax_api_key: str = ""
-    provider_minimax_api_base: str = "https://api.minimaxi.chat/v1"
+    provider_anthropic_api_key: str = ""
+    provider_anthropic_api_base: str = "https://api.anthropic.com/v1"
     provider_google_ai_studio_api_key: str = ""
     provider_google_ai_studio_api_base: str = (
         "https://generativelanguage.googleapis.com/v1beta/openai"
     )
+    provider_xai_api_key: str = ""
+    provider_xai_api_base: str = "https://api.x.ai/v1"
+    provider_mistral_api_key: str = ""
+    provider_mistral_api_base: str = "https://api.mistral.ai/v1"
+    provider_deepseek_api_key: str = ""
+    provider_deepseek_api_base: str = "https://api.deepseek.com/v1"
+    provider_minimax_api_key: str = ""
+    provider_minimax_api_base: str = "https://api.minimaxi.chat/v1"
     provider_openrouter_api_key: str = ""
     provider_openrouter_api_base: str = "https://openrouter.ai/api/v1"
     provider_azure_openai_api_key: str = ""

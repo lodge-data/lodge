@@ -1,23 +1,37 @@
-"""Catalog parsing and refresh orchestration for the LLM model registry."""
+"""Catalog refresh orchestration for the LLM model registry.
+
+Merges public catalogs in priority order (``models.dev``, ``ai-model-directory``,
+``litellm``) across every supported provider so new releases and missing prices
+are picked up from whichever source lands them first, without clobbering richer
+metadata from higher-priority sources or manual admin edits.
+"""
 
 from __future__ import annotations
 
 import logging
-import math
 from typing import Any, Optional
 
 from sqlmodel import Session
 
-from backend.core.llm.providers import PROVIDERS
-from backend.core.llm.registry_constants import (
-    _AI_MODEL_DIRECTORY_PROVIDER_MAP,
-    _LITELLM_PROVIDER_MAP,
-    _LITELLM_PROVIDER_PREFIXES,
-    _MODEL_STRING_MAX_LEN,
-    _PROVIDER_INGESTABLE_MODES,
-    has_non_chat_marker,
+from backend.core.llm.catalog_sources import (
+    _MAX_PRICE_PER_1M,
+    CatalogModelSpec,
+    _mode_from_modalities_spec,
+    _provider_allows_mode,
+    _safe_context,
+    _safe_float,
+    _string_set,
+    parse_ai_model_directory_catalog,
+    parse_azure_base_metadata,
+    parse_litellm_catalog,
+    parse_models_dev_catalog,
 )
-from backend.core.llm.registry_fetch import fetch_ai_model_directory, fetch_litellm_pricing
+from backend.core.llm.providers import PROVIDERS
+from backend.core.llm.registry_fetch import (
+    fetch_ai_model_directory,
+    fetch_litellm_pricing,
+    fetch_models_dev,
+)
 from backend.core.llm.registry_store import (
     ListedIds,
     adds_unlisted_model,
@@ -28,34 +42,8 @@ from backend.core.llm.registry_store import (
 
 logger = logging.getLogger(__name__)
 
-
-_INGESTABLE_MODES = {"chat", "embedding"}
-
-# Sane bounds for the values LiteLLM ships. Reject inf/nan/negative; clamp
-# context windows to a 32-bit-safe range to avoid Postgres overflow.
-_MAX_PRICE_PER_1M = 10_000.0
-_MAX_CONTEXT_WINDOW = 10_000_000
-
-
-def _safe_float(value: Any) -> Optional[float]:
-    if value is None:
-        return None
-    try:
-        result = float(value)
-    except (TypeError, ValueError):
-        return None
-    if not math.isfinite(result) or result < 0:
-        return None
-    return result
-
-
-def _safe_context(value: Any) -> Optional[int]:
-    f = _safe_float(value)
-    if f is None or f <= 0:
-        return None
-    if f > _MAX_CONTEXT_WINDOW:
-        return _MAX_CONTEXT_WINDOW
-    return int(f)
+# Compatibility alias for existing imports.
+_mode_from_ai_model_directory_model = _mode_from_modalities_spec
 
 
 def _empty_refresh_counts() -> dict[str, int]:
@@ -76,173 +64,184 @@ def _merge_counts(target: dict[str, int], source: dict[str, int]) -> None:
         target[key] = target.get(key, 0) + value
 
 
-def _provider_allows_mode(provider: str, mode: str) -> bool:
-    provider_modes = _PROVIDER_INGESTABLE_MODES.get(provider, _INGESTABLE_MODES)
-    return mode in provider_modes
+def _default_client_type(provider: str) -> str:
+    spec = PROVIDERS.get(provider)
+    return spec.client_type if spec is not None else "openai_compat"
 
 
-def _string_set(value: Any) -> set[str]:
-    if not isinstance(value, list):
-        return set()
-    return {str(item).lower() for item in value}
-
-
-def _mode_from_ai_model_directory_model(model_id: str, spec: dict[str, Any]) -> str:
-    """Classify an ai-model-directory model into Lodge's small mode set."""
-    name = str(spec.get("name") or "")
-    searchable = f"{model_id} {name}".lower()
-    if "embedding" in searchable:
-        return "embedding"
-    if has_non_chat_marker(searchable):
-        return ""
-
-    modalities = spec.get("modalities")
-    if not isinstance(modalities, dict):
-        return ""
-    output_modalities = _string_set(modalities.get("output"))
-    input_modalities = _string_set(modalities.get("input"))
-    if output_modalities != {"text"}:
-        return ""
-    if input_modalities and "text" not in input_modalities:
-        return ""
-    return "chat"
-
-
-def _upsert_fetched_model(
+def _apply_catalog_spec(
     session: Session,
+    spec: CatalogModelSpec,
     *,
-    provider: str,
-    model_id: str,
-    display_name: str,
-    context_window: Optional[int],
-    input_price_per_1m: Optional[float],
-    output_price_per_1m: Optional[float],
-    supports_tools: bool,
-    supports_embedding: bool,
-    supports_vision: bool = False,
-    supports_reasoning: bool = False,
-    embedding_dimensions: Optional[int] = None,
-    cached_input_price_per_1m: Optional[float] = None,
+    fill_only: bool = False,
 ) -> str:
-    """Upsert one fetched model. Returns inserted | updated | skipped_manual | failures."""
-    existing = find_by_provider_and_id(session, provider, model_id)
+    """Upsert one normalized catalog spec.
+
+    When ``fill_only`` is True (a lower-priority source in the same refresh
+    run seeing a model already updated by a higher-priority source), only
+    missing prices/context/display names and ``True`` capability flags are
+    filled in so higher-priority metadata is never clobbered.
+    """
+    existing = find_by_provider_and_id(session, spec.provider, spec.model_id)
     if existing is not None and existing.source == "manual":
         return "skipped_manual"
-    if existing is not None:
-        context_window = context_window if context_window is not None else existing.context_window
-        input_price_per_1m = (
-            input_price_per_1m if input_price_per_1m is not None else existing.input_price_per_1m
-        )
-        output_price_per_1m = (
-            output_price_per_1m if output_price_per_1m is not None else existing.output_price_per_1m
-        )
-        # Preserve a seeded/known cached rate when the upstream catalog
-        # doesn't report one, so a refresh never silently drops the
-        # discount and reverts the model to full-rate cached billing.
-        cached_input_price_per_1m = (
-            cached_input_price_per_1m
-            if cached_input_price_per_1m is not None
-            else existing.cached_input_price_per_1m
-        )
+
+    if existing is None:
+        display_name = spec.display_name or spec.model_id
+        context_window = spec.context_window
+        input_price = spec.input_price_per_1m
+        output_price = spec.output_price_per_1m
+        cached_price = spec.cached_input_price_per_1m
+        supports_tools = bool(spec.supports_tools)
+        supports_vision = bool(spec.supports_vision)
+        supports_reasoning = bool(spec.supports_reasoning)
+        embedding_dimensions = None
+        client_type = _default_client_type(spec.provider)
+    else:
+        if fill_only:
+            display_name = (
+                existing.display_name
+                if existing.display_name and existing.display_name != existing.model_id
+                else (spec.display_name or existing.display_name)
+            )
+            context_window = (
+                existing.context_window
+                if existing.context_window is not None
+                else spec.context_window
+            )
+            input_price = (
+                existing.input_price_per_1m
+                if existing.input_price_per_1m is not None
+                else spec.input_price_per_1m
+            )
+            output_price = (
+                existing.output_price_per_1m
+                if existing.output_price_per_1m is not None
+                else spec.output_price_per_1m
+            )
+            cached_price = (
+                existing.cached_input_price_per_1m
+                if existing.cached_input_price_per_1m is not None
+                else spec.cached_input_price_per_1m
+            )
+            supports_tools = bool(existing.supports_tools or spec.supports_tools)
+            supports_vision = bool(existing.supports_vision or spec.supports_vision)
+            supports_reasoning = bool(existing.supports_reasoning or spec.supports_reasoning)
+        else:
+            display_name = (
+                spec.display_name
+                if spec.display_name and spec.display_name != spec.model_id
+                else (existing.display_name or spec.display_name or spec.model_id)
+            )
+            context_window = (
+                spec.context_window if spec.context_window is not None else existing.context_window
+            )
+            input_price = (
+                spec.input_price_per_1m
+                if spec.input_price_per_1m is not None
+                else existing.input_price_per_1m
+            )
+            output_price = (
+                spec.output_price_per_1m
+                if spec.output_price_per_1m is not None
+                else existing.output_price_per_1m
+            )
+            # Preserve a known cached rate when an upstream catalog omits one.
+            cached_price = (
+                spec.cached_input_price_per_1m
+                if spec.cached_input_price_per_1m is not None
+                else existing.cached_input_price_per_1m
+            )
+            supports_tools = (
+                spec.supports_tools if spec.supports_tools is not None else existing.supports_tools
+            )
+            supports_vision = (
+                spec.supports_vision
+                if spec.supports_vision is not None
+                else existing.supports_vision
+            )
+            supports_reasoning = (
+                spec.supports_reasoning
+                if spec.supports_reasoning is not None
+                else existing.supports_reasoning
+            )
+        embedding_dimensions = existing.embedding_dimensions
+        # Preserve explicit transport overrides (e.g. responses_websocket).
+        client_type = existing.client_type or _default_client_type(spec.provider)
+
     try:
         upsert_model(
             session=session,
-            provider=provider,
-            model_id=model_id,
+            provider=spec.provider,
+            model_id=spec.model_id,
             display_name=display_name,
             context_window=context_window,
-            input_price_per_1m=input_price_per_1m,
-            output_price_per_1m=output_price_per_1m,
-            cached_input_price_per_1m=cached_input_price_per_1m,
+            input_price_per_1m=input_price,
+            output_price_per_1m=output_price,
+            cached_input_price_per_1m=cached_price,
             supports_tools=supports_tools,
-            supports_embedding=supports_embedding,
+            supports_embedding=spec.mode == "embedding",
             supports_vision=supports_vision,
             supports_reasoning=supports_reasoning,
             embedding_dimensions=embedding_dimensions,
-            client_type="openai_compat",
+            client_type=client_type,
             source="fetched",
         )
     except Exception:
         session.rollback()
-        logger.exception("Catalog upsert failed for %s/%s", provider, model_id)
+        logger.exception("Catalog upsert failed for %s/%s", spec.provider, spec.model_id)
         return "failures"
     return "inserted" if existing is None else "updated"
 
 
-def _price_per_1m_from_ai_model_directory(pricing: Any, key: str) -> Optional[float]:
-    if not isinstance(pricing, dict):
-        return None
-    value = _safe_float(pricing.get(key))
-    if value is None:
-        return None
-    return min(value, _MAX_PRICE_PER_1M)
+def _apply_catalog_specs(
+    session: Session,
+    specs: list[CatalogModelSpec],
+    stats: dict[str, int],
+    *,
+    listed_ids: ListedIds | None = None,
+    seen_in_run: set[tuple[str, str]] | None = None,
+) -> dict[str, int]:
+    counts = _empty_refresh_counts()
+    _merge_counts(counts, stats)
+    for spec in specs:
+        if adds_unlisted_model(session, listed_ids, spec.provider, spec.model_id):
+            counts["skipped_unlisted"] += 1
+            continue
+        key = (spec.provider, spec.model_id)
+        fill_only = seen_in_run is not None and key in seen_in_run
+        outcome = _apply_catalog_spec(session, spec, fill_only=fill_only)
+        counts[outcome] += 1
+        if seen_in_run is not None and outcome in {"inserted", "updated"}:
+            seen_in_run.add(key)
+    return counts
+
+
+def _refresh_from_models_dev_data(
+    session: Session,
+    data: dict[str, Any],
+    *,
+    listed_ids: ListedIds | None = None,
+    seen_in_run: set[tuple[str, str]] | None = None,
+) -> dict[str, int]:
+    specs, stats = parse_models_dev_catalog(data)
+    return _apply_catalog_specs(
+        session, specs, stats, listed_ids=listed_ids, seen_in_run=seen_in_run
+    )
 
 
 def _refresh_from_ai_model_directory_data(
-    session: Session, data: dict[str, Any], *, listed_ids: ListedIds | None = None
+    session: Session,
+    data: dict[str, Any],
+    *,
+    listed_ids: ListedIds | None = None,
+    seen_in_run: set[tuple[str, str]] | None = None,
 ) -> dict[str, int]:
     """Merge ai-model-directory data for Lodge-vetted runtime providers."""
-    counts = _empty_refresh_counts()
-
-    for external_provider, provider_spec in data.items():
-        if not isinstance(provider_spec, dict):
-            continue
-        models = provider_spec.get("models")
-        model_count = len(models) if isinstance(models, dict) else 1
-        our_provider = _AI_MODEL_DIRECTORY_PROVIDER_MAP.get(str(external_provider))
-        if our_provider is None:
-            counts["skipped_unknown_provider"] += model_count
-            continue
-        if not isinstance(models, dict):
-            counts["failures"] += 1
-            continue
-
-        for raw_model_id, raw_model_spec in models.items():
-            if not isinstance(raw_model_spec, dict):
-                counts["failures"] += 1
-                continue
-
-            model_id = str(raw_model_spec.get("id") or raw_model_id)[:_MODEL_STRING_MAX_LEN]
-            if adds_unlisted_model(session, listed_ids, our_provider, model_id):
-                counts["skipped_unlisted"] += 1
-                continue
-            mode = _mode_from_ai_model_directory_model(model_id, raw_model_spec)
-            if mode not in _INGESTABLE_MODES or not _provider_allows_mode(our_provider, mode):
-                counts["skipped_mode"] += 1
-                continue
-
-            limit = raw_model_spec.get("limit")
-            pricing = raw_model_spec.get("pricing")
-            features = raw_model_spec.get("features")
-            if not isinstance(limit, dict):
-                limit = {}
-            if not isinstance(features, dict):
-                features = {}
-
-            modalities = raw_model_spec.get("modalities")
-            input_modalities = (
-                _string_set(modalities.get("input")) if isinstance(modalities, dict) else set()
-            )
-            display_name = str(raw_model_spec.get("name") or model_id)[:_MODEL_STRING_MAX_LEN]
-            counter = _upsert_fetched_model(
-                session=session,
-                provider=our_provider,
-                model_id=model_id,
-                display_name=display_name,
-                context_window=_safe_context(limit.get("context")),
-                input_price_per_1m=_price_per_1m_from_ai_model_directory(pricing, "input"),
-                output_price_per_1m=_price_per_1m_from_ai_model_directory(pricing, "output"),
-                cached_input_price_per_1m=_price_per_1m_from_ai_model_directory(
-                    pricing, "cache_read"
-                ),
-                supports_tools=bool(features.get("tool_call")),
-                supports_embedding=mode == "embedding",
-                supports_vision="image" in input_modalities,
-                supports_reasoning=bool(features.get("reasoning")),
-            )
-            counts[counter] += 1
-
-    return counts
+    specs, stats = parse_ai_model_directory_catalog(data)
+    return _apply_catalog_specs(
+        session, specs, stats, listed_ids=listed_ids, seen_in_run=seen_in_run
+    )
 
 
 def _refresh_from_litellm_data(
@@ -251,98 +250,19 @@ def _refresh_from_litellm_data(
     *,
     allowed_providers: set[str] | None = None,
     listed_ids: ListedIds | None = None,
+    seen_in_run: set[tuple[str, str]] | None = None,
 ) -> dict[str, int]:
-    counts = _empty_refresh_counts()
+    specs, stats = parse_litellm_catalog(data, allowed_providers=allowed_providers)
+    return _apply_catalog_specs(
+        session, specs, stats, listed_ids=listed_ids, seen_in_run=seen_in_run
+    )
 
-    for litellm_id, spec in data.items():
-        if not isinstance(spec, dict):
-            continue
 
-        litellm_provider = spec.get("litellm_provider")
-        our_provider = _LITELLM_PROVIDER_MAP.get(litellm_provider or "")
-        if our_provider is None:
-            if allowed_providers is None:
-                counts["skipped_unknown_provider"] += 1
-            continue
-        if allowed_providers is not None and our_provider not in allowed_providers:
-            continue
-
-        # Filter by mode after provider gating so fallback counts are about
-        # providers Lodge is actually considering for import.
-        mode = spec.get("mode") or ""
-        if mode not in _INGESTABLE_MODES:
-            counts["skipped_mode"] += 1
-            continue
-
-        provider_modes = _PROVIDER_INGESTABLE_MODES.get(our_provider, _INGESTABLE_MODES)
-        if mode not in provider_modes:
-            counts["skipped_mode"] += 1
-            continue
-
-        model_id = litellm_id
-        provider_prefixes = (
-            f"{our_provider}/",
-            *_LITELLM_PROVIDER_PREFIXES.get(our_provider, ()),
-        )
-        for provider_prefix in provider_prefixes:
-            if model_id.startswith(provider_prefix):
-                model_id = model_id[len(provider_prefix) :]
-                break
-        # Skip "azure/openai/..." style entries that include sub-providers.
-        if "/" in model_id and our_provider != "openrouter":
-            continue
-
-        # Cap raw string lengths before any DB write so a malformed upstream
-        # entry never produces a DataError mid-batch.
-        model_id = model_id[:_MODEL_STRING_MAX_LEN]
-        if adds_unlisted_model(session, listed_ids, our_provider, model_id):
-            counts["skipped_unlisted"] += 1
-            continue
-
-        existing = find_by_provider_and_id(session, our_provider, model_id)
-        if existing is not None and existing.source == "manual":
-            counts["skipped_manual"] += 1
-            continue
-
-        # LiteLLM stores prices as USD per token; convert to per-1M with
-        # bounds checking so a malformed upstream entry can't poison a row.
-        input_per_token = _safe_float(spec.get("input_cost_per_token"))
-        output_per_token = _safe_float(spec.get("output_cost_per_token"))
-        cached_per_token = _safe_float(spec.get("cache_read_input_token_cost"))
-        input_per_1m = input_per_token * 1_000_000 if input_per_token is not None else None
-        output_per_1m = output_per_token * 1_000_000 if output_per_token is not None else None
-        cached_per_1m = cached_per_token * 1_000_000 if cached_per_token is not None else None
-        if input_per_1m is not None and input_per_1m > _MAX_PRICE_PER_1M:
-            input_per_1m = _MAX_PRICE_PER_1M
-        if output_per_1m is not None and output_per_1m > _MAX_PRICE_PER_1M:
-            output_per_1m = _MAX_PRICE_PER_1M
-        if cached_per_1m is not None and cached_per_1m > _MAX_PRICE_PER_1M:
-            cached_per_1m = _MAX_PRICE_PER_1M
-
-        supports_embedding = mode == "embedding"
-        supports_tools = bool(spec.get("supports_function_calling"))
-        supports_reasoning = bool(spec.get("supports_reasoning"))
-
-        ctx = _safe_context(spec.get("max_input_tokens") or spec.get("max_tokens"))
-
-        raw_display = spec.get("display_name") or model_id
-        display_name = str(raw_display)[:_MODEL_STRING_MAX_LEN]
-
-        counter = _upsert_fetched_model(
-            session=session,
-            provider=our_provider,
-            model_id=model_id,
-            display_name=display_name,
-            context_window=ctx,
-            input_price_per_1m=input_per_1m,
-            output_price_per_1m=output_per_1m,
-            cached_input_price_per_1m=cached_per_1m,
-            supports_tools=supports_tools,
-            supports_embedding=supports_embedding,
-            supports_reasoning=supports_reasoning,
-        )
-        counts[counter] += 1
-
+def refresh_from_models_dev(session: Session) -> dict[str, int]:
+    """Pull models.dev JSON and merge vetted providers into the registry."""
+    counts = _refresh_from_models_dev_data(session, fetch_models_dev())
+    counts["seed_supplements"] = apply_seed_supplements(session)
+    logger.info("models.dev refresh: %s", counts)
     return counts
 
 
@@ -350,18 +270,7 @@ def refresh_from_ai_model_directory(session: Session) -> dict[str, int]:
     """Pull ai-model-directory JSON and merge vetted providers into the registry."""
     counts = _refresh_from_ai_model_directory_data(session, fetch_ai_model_directory())
     counts["seed_supplements"] = apply_seed_supplements(session)
-
-    logger.info(
-        "ai-model-directory refresh: %d inserted, %d updated, %d seed supplements, "
-        "%d manual, %d unknown provider, %d unsupported mode, %d failed",
-        counts["inserted"],
-        counts["updated"],
-        counts["seed_supplements"],
-        counts["skipped_manual"],
-        counts["skipped_unknown_provider"],
-        counts["skipped_mode"],
-        counts["failures"],
-    )
+    logger.info("ai-model-directory refresh: %s", counts)
     return counts
 
 
@@ -377,75 +286,91 @@ def refresh_from_litellm(
         allowed_providers=allowed_providers,
     )
     counts["seed_supplements"] = apply_seed_supplements(session)
-
-    logger.info(
-        "LiteLLM refresh: %d inserted, %d updated, %d seed supplements, "
-        "%d manual, %d unknown provider, %d non-llm mode, %d failed",
-        counts["inserted"],
-        counts["updated"],
-        counts["seed_supplements"],
-        counts["skipped_manual"],
-        counts["skipped_unknown_provider"],
-        counts["skipped_mode"],
-        counts["failures"],
-    )
+    logger.info("LiteLLM refresh: %s", counts)
     return counts
 
 
 def refresh_model_catalog(
-    session: Session, *, listed_ids: ListedIds | None = None
+    session: Session,
+    *,
+    listed_ids: ListedIds | None = None,
+    azure_base_metadata: Optional[dict[str, CatalogModelSpec]] = None,
 ) -> dict[str, Any]:
-    """Refresh from the best available catalogs without widening runtime support.
+    """Refresh from all available public catalogs without widening runtime support.
 
     ``listed_ids`` holds the providers whose own model list was read in this
     sync: for those, catalogs update existing rows but add only listed models.
 
-    ai-model-directory is the primary catalog because it aggregates provider
-    model metadata into a normalized schema. LiteLLM remains a secondary source
-    for supported providers not currently covered by ai-model-directory
-    (MiniMax today), and as a fallback if the primary catalog is unavailable.
+    Sources run in priority order: ``models.dev`` -> ``ai-model-directory`` ->
+    ``litellm``. Each later source adds models earlier sources lacked and fills
+    in any missing prices, context windows, or capability flags without
+    clobbering higher-priority data or manual edits.
     """
     counts = _empty_refresh_counts()
     sources: list[str] = []
     errors: list[str] = []
+    seen_in_run: set[tuple[str, str]] = set()
+    models_dev_data: dict[str, Any] | None = None
+    litellm_data: dict[str, Any] | None = None
 
-    ai_directory_ok = False
     try:
-        ai_counts = _refresh_from_ai_model_directory_data(
-            session, fetch_ai_model_directory(), listed_ids=listed_ids
+        models_dev_data = fetch_models_dev()
+        _merge_counts(
+            counts,
+            _refresh_from_models_dev_data(
+                session,
+                models_dev_data,
+                listed_ids=listed_ids,
+                seen_in_run=seen_in_run,
+            ),
         )
-        _merge_counts(counts, ai_counts)
+        sources.append("models.dev")
+    except Exception as exc:
+        errors.append(f"models.dev: {type(exc).__name__}: {str(exc)[:200]}")
+        logger.exception("models.dev refresh failed")
+
+    try:
+        _merge_counts(
+            counts,
+            _refresh_from_ai_model_directory_data(
+                session,
+                fetch_ai_model_directory(),
+                listed_ids=listed_ids,
+                seen_in_run=seen_in_run,
+            ),
+        )
         sources.append("ai-model-directory")
-        ai_directory_ok = True
     except Exception as exc:
         errors.append(f"ai-model-directory: {type(exc).__name__}: {str(exc)[:200]}")
         logger.exception("ai-model-directory refresh failed")
 
-    # If ai-model-directory succeeded, use LiteLLM only for the already-vetted
-    # providers it does not cover. If it failed, LiteLLM becomes the broad
-    # fallback for all providers Lodge already knows how to call.
-    litellm_allowed_providers = (
-        # A provider whose endpoint the operator names (custom, an Azure
-        # resource) has no public catalogue; its models are added by hand.
-        {"minimax"}
-        if ai_directory_ok
-        else {name for name, spec in PROVIDERS.items() if not spec.requires_api_base}
-    )
+    litellm_allowed_providers = {
+        name for name, spec in PROVIDERS.items() if not spec.requires_api_base
+    }
     try:
-        if litellm_allowed_providers:
-            _merge_counts(
-                counts,
-                _refresh_from_litellm_data(
-                    session,
-                    fetch_litellm_pricing(),
-                    allowed_providers=litellm_allowed_providers,
-                    listed_ids=listed_ids,
-                ),
-            )
-            sources.append("litellm")
+        litellm_data = fetch_litellm_pricing()
+        _merge_counts(
+            counts,
+            _refresh_from_litellm_data(
+                session,
+                litellm_data,
+                allowed_providers=litellm_allowed_providers,
+                listed_ids=listed_ids,
+                seen_in_run=seen_in_run,
+            ),
+        )
+        sources.append("litellm")
     except Exception as exc:
         errors.append(f"litellm: {type(exc).__name__}: {str(exc)[:200]}")
-        logger.exception("LiteLLM fallback refresh failed")
+        logger.exception("LiteLLM refresh failed")
+
+    if azure_base_metadata is not None:
+        azure_base_metadata.update(
+            parse_azure_base_metadata(
+                models_dev_data=models_dev_data,
+                litellm_data=litellm_data,
+            )
+        )
 
     if not sources:
         raise RuntimeError("; ".join(errors) or "no model catalog sources succeeded")
@@ -463,15 +388,20 @@ def refresh_model_catalog(
 
 
 __all__ = [
-    "refresh_from_ai_model_directory",
-    "refresh_from_litellm",
-    "refresh_model_catalog",
+    "CatalogModelSpec",
+    "_MAX_PRICE_PER_1M",
     "_empty_refresh_counts",
     "_merge_counts",
     "_mode_from_ai_model_directory_model",
     "_provider_allows_mode",
     "_refresh_from_ai_model_directory_data",
     "_refresh_from_litellm_data",
+    "_refresh_from_models_dev_data",
     "_safe_context",
     "_safe_float",
+    "_string_set",
+    "refresh_from_ai_model_directory",
+    "refresh_from_litellm",
+    "refresh_from_models_dev",
+    "refresh_model_catalog",
 ]

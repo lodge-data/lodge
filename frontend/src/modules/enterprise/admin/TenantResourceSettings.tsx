@@ -234,12 +234,6 @@ export function AIFundingSettings({
                       {localizeText(option.label)}
                     </option>
                   ))}
-                  <option value="google_ai_studio">
-                    {i18nT("Google AI Studio")}
-                  </option>
-                  <option value="openrouter">{i18nT("OpenRouter")}</option>
-                  <option value="azure_openai">{i18nT("Azure OpenAI")}</option>
-                  <option value="custom">{i18nT("Custom")}</option>
                 </select>
               </label>
               <label className="flex min-w-0 flex-col gap-1 text-xs">

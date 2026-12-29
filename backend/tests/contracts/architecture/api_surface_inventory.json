@@ -1865,7 +1865,7 @@
   },
   "backend/api/admin/platform/models.py:create_llm_model:post:/models": {
     "function": "create_llm_model",
-    "line": 164,
+    "line": 165,
     "method": "post",
     "module": "backend/api/admin/platform/models.py",
     "path": "/models",
@@ -1881,7 +1881,7 @@
   },
   "backend/api/admin/platform/models.py:delete_llm_model:delete:/models/{model_id}": {
     "function": "delete_llm_model",
-    "line": 247,
+    "line": 248,
     "method": "delete",
     "module": "backend/api/admin/platform/models.py",
     "path": "/models/{model_id}",
@@ -1897,7 +1897,7 @@
   },
   "backend/api/admin/platform/models.py:get_model_catalog_sync:get:/models/sync": {
     "function": "get_model_catalog_sync",
-    "line": 268,
+    "line": 269,
     "method": "get",
     "module": "backend/api/admin/platform/models.py",
     "path": "/models/sync",
@@ -1913,7 +1913,7 @@
   },
   "backend/api/admin/platform/models.py:list_llm_models:get:/models": {
     "function": "list_llm_models",
-    "line": 151,
+    "line": 152,
     "method": "get",
     "module": "backend/api/admin/platform/models.py",
     "path": "/models",
@@ -1961,7 +1961,7 @@
   },
   "backend/api/admin/platform/models.py:update_llm_model:patch:/models/{model_id}": {
     "function": "update_llm_model",
-    "line": 225,
+    "line": 226,
     "method": "patch",
     "module": "backend/api/admin/platform/models.py",
     "path": "/models/{model_id}",

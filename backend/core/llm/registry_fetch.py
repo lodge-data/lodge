@@ -9,6 +9,7 @@ from backend.core.llm.registry_constants import (
     _CATALOG_RESPONSE_MAX_BYTES,
     AI_MODEL_DIRECTORY_URL,
     LITELLM_PRICES_URL,
+    MODELS_DEV_URL,
 )
 
 
@@ -37,6 +38,11 @@ def _fetch_catalog_json(url: str) -> dict[str, Any]:
             return json.loads(buffer.decode("utf-8"))
 
 
+def fetch_models_dev() -> dict[str, Any]:
+    """Pull models.dev's normalized provider/model catalog."""
+    return _fetch_catalog_json(MODELS_DEV_URL)
+
+
 def fetch_ai_model_directory() -> dict[str, Any]:
     """Pull ai-model-directory's normalized provider/model payload."""
     return _fetch_catalog_json(AI_MODEL_DIRECTORY_URL)
@@ -50,5 +56,6 @@ def fetch_litellm_pricing() -> dict[str, Any]:
 __all__ = [
     "fetch_ai_model_directory",
     "fetch_litellm_pricing",
+    "fetch_models_dev",
     "_fetch_catalog_json",
 ]

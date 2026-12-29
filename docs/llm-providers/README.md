@@ -20,7 +20,11 @@ built-in embedding paths.
 | Provider | Display name | Default API base | Guide |
 |---|---|---|---|
 | `openai` | OpenAI | `https://api.openai.com/v1` | [openai.md](openai.md) |
+| `anthropic` | Anthropic | `https://api.anthropic.com/v1` | *(API key in Admin → Providers)* |
 | `google_ai_studio` | Google AI Studio (Gemini) | `https://generativelanguage.googleapis.com/v1beta/openai` | [google-ai-studio.md](google-ai-studio.md) |
+| `xai` | xAI (Grok) | `https://api.x.ai/v1` | *(API key in Admin → Providers)* |
+| `mistral` | Mistral | `https://api.mistral.ai/v1` | *(API key in Admin → Providers)* |
+| `deepseek` | DeepSeek | `https://api.deepseek.com/v1` | *(API key in Admin → Providers)* |
 | `openrouter` | OpenRouter | `https://openrouter.ai/api/v1` | [openrouter.md](openrouter.md) |
 | `minimax` | MiniMax | `https://api.minimaxi.chat/v1` | [minimax.md](minimax.md) |
 | `azure_openai` | Azure OpenAI | *(your resource's `/openai/v1` endpoint)* | [azure-openai.md](azure-openai.md) |
@@ -78,11 +82,12 @@ Lodge-vetted providers. Each model row shows context window, pricing,
 capabilities (tools, embedding), and source (builtin, fetched, or
 manually added).
 
-Catalog refresh uses `ai-model-directory` as the primary normalized
-source and LiteLLM as a secondary/fallback source for already-supported
-providers. External catalogs can add model rows, but they cannot add a
-new callable provider, API base, or credential slot without a Lodge code
-change.
+Catalog sync runs every 6 hours (and on demand from **Admin → Models**) by
+combining each configured provider's live model list (plus OpenRouter's public
+model list) with `models.dev`, `ai-model-directory`, and LiteLLM in priority
+order. External catalogs can add model rows and fill missing prices or
+capabilities, but they cannot add a new callable provider, API base, or
+credential slot without a Lodge code change.
 
 Agent transport follows declared provider/model capability. Providers with
 native Responses support use one persistent streaming connection, append only
@@ -102,14 +107,26 @@ Provider API keys can also be set in the deployment's `.env` file:
 # OpenAI
 LODGE_PROVIDER_OPENAI_API_KEY=sk-...
 
+# Anthropic
+LODGE_PROVIDER_ANTHROPIC_API_KEY=sk-ant-...
+
+# Google AI Studio / Gemini API
+LODGE_PROVIDER_GOOGLE_AI_STUDIO_API_KEY=AIza...
+
+# xAI (Grok)
+LODGE_PROVIDER_XAI_API_KEY=xai-...
+
+# Mistral
+LODGE_PROVIDER_MISTRAL_API_KEY=...
+
+# DeepSeek
+LODGE_PROVIDER_DEEPSEEK_API_KEY=sk-...
+
 # OpenRouter
 LODGE_PROVIDER_OPENROUTER_API_KEY=sk-or-...
 
 # MiniMax
 LODGE_PROVIDER_MINIMAX_API_KEY=eyJ...
-
-# Google AI Studio / Gemini API
-LODGE_PROVIDER_GOOGLE_AI_STUDIO_API_KEY=AIza...
 
 # Azure OpenAI
 LODGE_PROVIDER_AZURE_OPENAI_API_KEY=<resource key>

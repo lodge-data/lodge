@@ -85,6 +85,7 @@ def test_provider(
         PROVIDERS,
         is_safe_provider_url,
         provider_credentials,
+        provider_models_auth_headers,
     )
     from backend.core.settings.store import refresh_overrides_if_stale
 
@@ -125,7 +126,7 @@ def test_provider(
         with httpx.Client(timeout=10.0, follow_redirects=False) as client:
             response = client.get(
                 url,
-                headers={"Authorization": f"Bearer {api_key}"},
+                headers=provider_models_auth_headers(provider_name, api_key),
             )
             response.raise_for_status()
             data = response.json()

@@ -19,7 +19,7 @@ def llm_catalog_tasks() -> list[PeriodicTask]:
                 "List every configured provider's models, merge public pricing, "
                 "add new models and disable ones the provider no longer offers"
             ),
-            cron=resolve_cron("0 5 * * *", settings.scheduled_llm_refresh_cron),
+            cron=resolve_cron("0 */6 * * *", settings.scheduled_llm_refresh_cron),
             handler=run_scheduled_model_catalog_sync,
             enabled=settings.scheduled_llm_refresh_enabled,
             # Network calls to every provider; a worker keeps them off the

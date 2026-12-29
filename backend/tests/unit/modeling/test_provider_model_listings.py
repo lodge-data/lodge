@@ -22,6 +22,7 @@ from backend.core.llm.chatgpt_codex import (
 )
 from backend.core.llm.provider_listing_parse import (
     mode_from_model_id,
+    parse_anthropic_models_page,
     parse_azure_deployments,
     parse_chatgpt_codex,
     parse_google_models_page,
@@ -166,7 +167,28 @@ class TestAzureDeployments:
 
         assert set(models) == {"gpt-6.1-terra", "embeddings-large"}
         assert models["gpt-6.1-terra"].mode == "chat"
+        assert models["gpt-6.1-terra"].base_model == "gpt-6.1-terra"
         assert models["embeddings-large"].mode == "embedding"
+        assert models["embeddings-large"].base_model == "text-embedding-3-large"
+
+
+class TestAnthropicList:
+    def test_parses_page_and_cursor(self) -> None:
+        models, cursor = parse_anthropic_models_page(
+            {
+                "data": [
+                    {"id": "claude-opus-5-6", "display_name": "Claude Opus 5.6"},
+                    {"id": "claude-sonnet-5-6", "display_name": "Claude Sonnet 5.6"},
+                ],
+                "has_more": True,
+                "last_id": "claude-sonnet-5-6",
+            }
+        )
+
+        assert [m.model_id for m in models] == ["claude-opus-5-6", "claude-sonnet-5-6"]
+        assert models[0].display_name == "Claude Opus 5.6"
+        assert models[0].mode == "chat"
+        assert cursor == "claude-sonnet-5-6"
 
 
 def test_bare_id_classification() -> None:
@@ -209,7 +231,61 @@ class TestListProviderModels:
         models = _by_id(listing_fetch.list_provider_models("openrouter", get_json=recorder))
 
         assert recorder.calls[0][0] == "https://openrouter.ai/api/v1/models"
+        assert recorder.calls[0][1] == {"authorization": "Bearer or-test"}
         assert models["openai/gpt-6.3-astra"].input_price_per_1m == pytest.approx(8.0)
+
+    def test_openrouter_is_listable_publicly_without_a_platform_key(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _credentials(monkeypatch, None, "https://openrouter.ai/api/v1")
+        recorder = _Recorder([_fixture("openrouter_models.json")])
+
+        assert listing_fetch.provider_listable("openrouter") is True
+        models = _by_id(listing_fetch.list_provider_models("openrouter", get_json=recorder))
+
+        assert recorder.calls[0][0] == "https://openrouter.ai/api/v1/models"
+        assert recorder.calls[0][1] == {}
+        assert "openai/gpt-6.3-astra" in models
+
+    def test_anthropic_pages_with_x_api_key_and_version_headers(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _credentials(monkeypatch, "sk-ant-test", "https://api.anthropic.com/v1")
+        recorder = _Recorder(
+            [
+                {
+                    "data": [{"id": "claude-opus-5-6", "display_name": "Claude Opus 5.6"}],
+                    "has_more": True,
+                    "last_id": "claude-opus-5-6",
+                },
+                {
+                    "data": [{"id": "claude-sonnet-5-6", "display_name": "Claude Sonnet 5.6"}],
+                    "has_more": False,
+                    "last_id": "claude-sonnet-5-6",
+                },
+            ]
+        )
+
+        models = listing_fetch.list_provider_models("anthropic", get_json=recorder)
+
+        assert [m.model_id for m in models] == ["claude-opus-5-6", "claude-sonnet-5-6"]
+        url1, headers1, prov1 = recorder.calls[0]
+        url2, _, _ = recorder.calls[1]
+        assert url1 == "https://api.anthropic.com/v1/models?limit=1000"
+        assert headers1 == {"x-api-key": "sk-ant-test", "anthropic-version": "2023-06-01"}
+        assert prov1 == "anthropic"
+        assert "after_id=claude-opus-5-6" in url2
+
+    def test_azure_surfaces_deployments_404_instead_of_listing_undeployed_models(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _credentials(monkeypatch, "az-test", "https://example-ai.services.ai.azure.com/openai/v1")
+
+        def fake_get(url: str, headers: dict[str, str], provider: str) -> Any:
+            raise listing_fetch.ProviderListingError("HTTP 404", status_code=404)
+
+        with pytest.raises(listing_fetch.ProviderListingError, match="HTTP 404"):
+            listing_fetch.list_provider_models("azure_openai", get_json=fake_get)
 
     def test_google_follows_every_page_with_the_key_in_a_header(
         self, monkeypatch: pytest.MonkeyPatch

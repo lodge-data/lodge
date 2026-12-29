@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+MODELS_DEV_URL = "https://models.dev/api.json"
 AI_MODEL_DIRECTORY_URL = (
     "https://raw.githubusercontent.com/The-Best-Codes/ai-model-directory/main/data/all.min.json"
 )
@@ -25,47 +26,62 @@ _MODEL_STRING_MAX_LEN = 256
 # and reserved — do not reuse for other advisory locks.
 _INITIAL_REFRESH_LOCK_ID = 7_319_614_207_839_284_921
 
-# ai-model-directory and LiteLLM use their own provider names. Map to our
-# executable provider registry so catalog data can update model metadata
-# without silently enabling new runtime providers or API hosts.
+# External catalogs use their own provider names. Map to our executable
+# provider registry so catalog data can update model metadata without
+# silently enabling new runtime providers or API hosts.
+_MODELS_DEV_PROVIDER_MAP = {
+    "openai": "openai",
+    "anthropic": "anthropic",
+    "google": "google_ai_studio",
+    "xai": "xai",
+    "mistral": "mistral",
+    "deepseek": "deepseek",
+    "minimax": "minimax",
+    "openrouter": "openrouter",
+}
+
 _AI_MODEL_DIRECTORY_PROVIDER_MAP = {
     "openai": "openai",
-    "openrouter": "openrouter",
+    "anthropic": "anthropic",
     "google": "google_ai_studio",
+    "xai": "xai",
+    "mistral": "mistral",
+    "deepseek": "deepseek",
+    "openrouter": "openrouter",
 }
 
 _LITELLM_PROVIDER_MAP = {
     "openai": "openai",
-    "openrouter": "openrouter",
-    "minimax": "minimax",
+    "anthropic": "anthropic",
     "gemini": "google_ai_studio",
+    "xai": "xai",
+    "mistral": "mistral",
+    "deepseek": "deepseek",
+    "minimax": "minimax",
+    "openrouter": "openrouter",
 }
 
 _LITELLM_PROVIDER_PREFIXES = {
     "google_ai_studio": ("gemini/",),
+    "anthropic": ("anthropic/",),
+    "xai": ("xai/",),
+    "mistral": ("mistral/",),
+    "deepseek": ("deepseek/",),
+    "minimax": ("minimax/",),
+    "openrouter": ("openrouter/",),
 }
 
 _PROVIDER_INGESTABLE_MODES = {
-    # Lodge's embedding execution path is still OpenAI-provider scoped.
-    # Keep Gemini embedding models out of the admin embedding dropdown
-    # until that path can route provider-specific base URLs end to end.
+    # Lodge's embedding execution path is OpenAI / Azure / seeded Google only.
+    # Keep non-callable embedding models out of the admin embedding dropdown.
+    "anthropic": {"chat"},
     "google_ai_studio": {"chat"},
+    "xai": {"chat"},
+    "mistral": {"chat"},
+    "deepseek": {"chat"},
+    "minimax": {"chat"},
     "openrouter": {"chat"},
 }
-
-
-__all__ = [
-    "AI_MODEL_DIRECTORY_URL",
-    "LITELLM_PRICES_URL",
-    "_AI_MODEL_DIRECTORY_PROVIDER_MAP",
-    "_CATALOG_RESPONSE_MAX_BYTES",
-    "_INITIAL_REFRESH_LOCK_ID",
-    "_LITELLM_PROVIDER_MAP",
-    "_LITELLM_PROVIDER_PREFIXES",
-    "_MODEL_STRING_MAX_LEN",
-    "_PROVIDER_INGESTABLE_MODES",
-]
-
 
 #: Marks a model id or name as something other than a chat or embedding
 #: model, shared by the public-catalog import and the provider lists.
@@ -85,9 +101,28 @@ _NON_CHAT_MARKERS = (
     "computer-use",
     "davinci",
     "babbage",
+    "lyria",
+    "imagen",
+    "veo",
 )
 
 
 def has_non_chat_marker(text: str) -> bool:
     lowered = text.lower()
     return any(marker in lowered for marker in _NON_CHAT_MARKERS)
+
+
+__all__ = [
+    "AI_MODEL_DIRECTORY_URL",
+    "LITELLM_PRICES_URL",
+    "MODELS_DEV_URL",
+    "_AI_MODEL_DIRECTORY_PROVIDER_MAP",
+    "_CATALOG_RESPONSE_MAX_BYTES",
+    "_INITIAL_REFRESH_LOCK_ID",
+    "_LITELLM_PROVIDER_MAP",
+    "_LITELLM_PROVIDER_PREFIXES",
+    "_MODELS_DEV_PROVIDER_MAP",
+    "_MODEL_STRING_MAX_LEN",
+    "_PROVIDER_INGESTABLE_MODES",
+    "has_non_chat_marker",
+]

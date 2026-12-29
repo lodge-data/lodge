@@ -222,7 +222,7 @@ class TestRegistry:
 
         registry = task_ops.get_registry()
         llm_task = next(t for t in registry if t.name == "llm_models_sync_daily")
-        assert llm_task.cron == "0 5 * * *"
+        assert llm_task.cron == "0 */6 * * *"
         assert llm_task.enabled is True
         assert llm_task.runs_on_worker is True
 
