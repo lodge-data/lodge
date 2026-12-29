@@ -26,6 +26,10 @@ from backend.modules.ontology.projection.async_runs import (
     enqueue_materialization_run,
 )
 from backend.modules.ontology.projection.materialization_progress import MaterializationProgress
+from backend.modules.ontology.tabular_mapping.materialization import batching_finalization
+from backend.modules.ontology.timeseries.cache_completion import CACHE_COMPLETION
+from backend.modules.ontology.timeseries.cache_write import CacheBuildResult
+from backend.tests.integration.network.test_stage27_tabular_graph_chain import _Lease
 from backend.tests.integration.tabular.tabular_ontology_materialization_helpers import (
     _columns,
     _datatable,
@@ -33,7 +37,6 @@ from backend.tests.integration.tabular.tabular_ontology_materialization_helpers 
     _patch_rows,
     _seed_ontology,
 )
-from backend.tests.integration.network.test_stage27_tabular_graph_chain import _Lease
 from backend.tests.support.database_roles import owner_role
 from backend.workers.tabular_materialization import execute_materialization_run
 
@@ -116,10 +119,12 @@ def _delete_project(session: Session, project_id: uuid.UUID) -> None:
     session.execute(text("DELETE FROM projects WHERE id = :id"), {"id": project_id})
 
 
+@pytest.mark.parametrize("history", [False, True], ids=["latest_row", "time_series"])
 def test_progress_never_waits_on_the_runs_own_row_lock(
     engine,
     committed_project,
     monkeypatch: pytest.MonkeyPatch,
+    history: bool,
 ) -> None:
     db_session, project = committed_project
 
@@ -139,7 +144,7 @@ def test_progress_never_waits_on_the_runs_own_row_lock(
         db_session,
         project,
         name="Completion lock accounts",
-        columns=_columns("account_id", "name"),
+        columns=_columns("account_id", "name", *(["seen_at"] if history else [])),
         pk_columns=["account_id"],
         row_count=2,
     )
@@ -148,14 +153,36 @@ def test_progress_never_waits_on_the_runs_own_row_lock(
         table,
         entity_type="account",
         identity_columns=["account_id"],
-        name_column="name",
+        name_column=None if history else "name",
     )
+    if history:
+        mapping.mapping_config = {
+            **mapping.mapping_config,
+            "aggregation": "time_series",
+            "time_series_properties": [
+                {
+                    "property": "name",
+                    "timestamp_column": "seen_at",
+                    "value_column": "name",
+                    "value_type": "string",
+                }
+            ],
+        }
+        db_session.add(mapping)
+        db_session.commit()
+        # The patched rows have no stored table to read back, so the build is
+        # empty. Recording its proof on the run row is what this test is about.
+        monkeypatch.setattr(
+            batching_finalization,
+            "rebuild_cache_for_mapping",
+            lambda *_args, **_kwargs: CacheBuildResult(0, 0, 0),
+        )
     _patch_rows(
         monkeypatch,
         {
             table.id: [
-                {"account_id": "a-1", "name": "Acme"},
-                {"account_id": "a-2", "name": "Globex"},
+                {"account_id": "a-1", "name": "Acme", "seen_at": "2026-01-05"},
+                {"account_id": "a-2", "name": "Globex", "seen_at": "2026-01-05"},
             ]
         },
     )
@@ -209,3 +236,5 @@ def test_progress_never_waits_on_the_runs_own_row_lock(
     completed = db_session.get(TabularOntologyMaterializationRun, run_id)
     assert completed is not None and completed.status == "completed"
     assert completed.entity_count == 2
+    if history:
+        assert completed.execution_options[CACHE_COMPLETION]

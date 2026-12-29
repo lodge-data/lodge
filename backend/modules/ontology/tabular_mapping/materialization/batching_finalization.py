@@ -120,7 +120,13 @@ def build_time_series_cache(writer: Any) -> None:
                 writer.mapping.id,
                 superseded.live_transaction_id,
             )
+            if checkpoint is not None:
+                checkpoint()
             return
+        if checkpoint is not None:
+            # The proof is on the run row. Left uncommitted, it makes the next
+            # progress writes wait out their timeout: 10 s on every small run.
+            checkpoint()
         logger.info(
             "Time-series cache: %s rows, %s observations, %s refs without rows (mapping %s)",
             result.rows_written,
