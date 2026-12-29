@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from backend.core.agent.app_workspace.building_guide import building_guide
 from backend.core.agent.app_workspace.control_tool import ControlAppWorkspaceTool
 from backend.models.access.users import User
 from backend.models.project_branches import ProjectBranch
@@ -452,6 +453,7 @@ def test_rest_route_and_agent_tool_produce_identical_trees(
             tool.execute(
                 {
                     "action": "update_files",
+                    "guide_key": building_guide()["guide_key"],
                     "expected_revision": 1,
                     "files_upsert": upsert,
                     "delete_paths": ["src/styles.css"],
@@ -461,7 +463,14 @@ def test_rest_route_and_agent_tool_produce_identical_trees(
     assert "error" not in first, first
     with acting_as(admin_user, project.tenant_id):
         second = asyncio.run(
-            tool.execute({"action": "apply_patch", "expected_revision": 2, "patch": patch})
+            tool.execute(
+                {
+                    "action": "apply_patch",
+                    "guide_key": building_guide()["guide_key"],
+                    "expected_revision": 2,
+                    "patch": patch,
+                }
+            )
         )
     assert "error" not in second, second
 
@@ -493,7 +502,12 @@ def test_agent_tool_error_for_a_non_patch_shows_both_formats(
     with acting_as(admin_user, project.tenant_id):
         result = asyncio.run(
             tool.execute(
-                {"action": "apply_patch", "expected_revision": 1, "patch": "set the title to New"}
+                {
+                    "action": "apply_patch",
+                    "guide_key": building_guide()["guide_key"],
+                    "expected_revision": 1,
+                    "patch": "set the title to New",
+                }
             )
         )
 

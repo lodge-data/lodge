@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from backend.core.agent.app_workspace.building_guide import building_guide
 from backend.core.agent.app_workspace.control_tool import ControlAppWorkspaceTool
 from backend.models.access.users import User
 from backend.models.projects.projects import Project
@@ -112,6 +113,7 @@ def test_the_app_building_agent_is_held_to_the_same_rule(
     )
     stale = {
         "action": "update_files",
+        "guide_key": building_guide()["guide_key"],
         "expected_revision": 2,
         "files_upsert": {"src/App.tsx": _FILES["src/App.tsx"]},
     }

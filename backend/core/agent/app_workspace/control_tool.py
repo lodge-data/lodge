@@ -8,6 +8,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from backend.core.agent.app_workspace.building_guide import require_building_guide
 from backend.core.agent.app_workspace.diagnostics import source_diagnostics
 from backend.core.agent.app_workspace.manifest import workspace_manifest
 from backend.core.agent.app_workspace.patch_reference import app_patch_reference
@@ -90,6 +91,14 @@ class ControlAppWorkspaceTool(Tool):
                     },
                     "workspace_id": {"type": "string"},
                     "expected_revision": {"type": "integer", "minimum": 1},
+                    "guide_key": {
+                        "type": "string",
+                        "description": (
+                            "Required by apply_patch and update_files. Printed by "
+                            "query_app_workspace action=read_building_guide, the rules for how "
+                            "a Lodge app looks, reads data and saves."
+                        ),
+                    },
                     "files_upsert": {
                         "type": "object",
                         "description": (
@@ -155,6 +164,7 @@ class ControlAppWorkspaceTool(Tool):
             name = None
             description = None
             if action in {"apply_patch", "update_files"}:
+                require_building_guide(tool_input.get("guide_key"))
                 if action == "apply_patch" and not tool_input.get("patch"):
                     raise ValueError("apply_patch requires a non-empty patch")
                 planned = plan_source_changes(

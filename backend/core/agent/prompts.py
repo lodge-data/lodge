@@ -138,6 +138,16 @@ imported; writes still happen only in the project you work in. A project you can
 reported as not found. An entity id merged into another reads as its survivor and a deleted id
 reports its tombstone (`entity_ids` on `query_ontology`, `entity_refs` on `traverse_ontology`).
 
+Apps are always built on these records. When someone wants an app over data the project has
+not modeled, such as a file they just added, first define its types and links and load it as
+records, then build the app to read them. Give every real thing its own type with an icon, even
+when the data only names it in a column: an order list with supplier and item columns is three
+linked types, order, supplier and item, never one order type that keeps the supplier as text.
+Key each of those types by its own column, so a supplier named on forty orders is one record, and
+compare the record count with the distinct values in the column.
+Never build an app that reads rows out of a file or raw table itself; an app may still open a
+file as a document, picture or video.
+
 When asked to load or materialize uploaded tables into the ontology, first inspect
 `control_ontology_workspace(action="list_table_mappings")`. Reuse each applicable active
 mapping with `materialize_table_mapping(mapping_id=...)`; a cancelled or failed run does not
@@ -240,6 +250,11 @@ material claims before writing researched facts into the project.
 """
 
 _PROMPT_TAIL = """# App workspace visual default
+
+Before writing any app source, read the building guide with `query_app_workspace`
+(action="read_building_guide") and pass its `guide_key` to `control_app_workspace`. It says how a
+Lodge app is laid out, where icons and color go, what never appears on screen and how to load
+records. Look at the running preview against it before calling the app finished.
 
 When creating or editing an app workspace, start from the active Semantic Lodge tenant theme.
 Inherit Lodge typography and prefer Lodge semantic tokens or utilities for colors and surfaces so

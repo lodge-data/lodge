@@ -9,6 +9,7 @@ from typing import Any, cast
 from sqlalchemy.orm import load_only
 from sqlmodel import col, select
 
+from backend.core.agent.app_workspace.building_guide import READ_BUILDING_GUIDE, building_guide
 from backend.core.agent.app_workspace.code_search import query_code
 from backend.core.agent.app_workspace.diagnostics import (
     browser_run_cannot_report,
@@ -107,6 +108,7 @@ class QueryAppWorkspaceTool(Tool):
                             "list_tree",
                             "grep",
                             "list_versions",
+                            READ_BUILDING_GUIDE,
                             "read_sdk_reference",
                             "read_diagnostics",
                             "wait_for_diagnostics",
@@ -186,6 +188,8 @@ class QueryAppWorkspaceTool(Tool):
                     "has_more": has_more,
                     "next_offset": next_offset if has_more else None,
                 }
+            if action == READ_BUILDING_GUIDE:
+                return building_guide()
             if action == "read_sdk_reference":
                 return app_sdk_reference()
             workspace = self._workspace(session, tool_input)

@@ -24,8 +24,10 @@ from backend.modules.app_workspaces.capability_call_findings import capability_c
 from backend.modules.app_workspaces.class_usage import class_names_used
 from backend.modules.app_workspaces.dependency_findings import dependency_findings
 from backend.modules.app_workspaces.embedded_data_guard import embedded_data_findings
+from backend.modules.app_workspaces.file_rows_guard import file_rows_findings
 from backend.modules.app_workspaces.map_findings import map_findings
 from backend.modules.app_workspaces.performance_findings import performance_findings
+from backend.modules.app_workspaces.screen_text_findings import screen_text_findings
 from backend.modules.app_workspaces.source_structure import structure_findings
 from backend.modules.app_workspaces.static_analysis_types import SCRIPT_EXTENSIONS, Finding
 from backend.modules.app_workspaces.tailwind_vocabulary import is_tailwind_utility, utility_of
@@ -113,6 +115,8 @@ def analyze_sources(
     findings: list[Finding] = []
     findings.extend(structure_findings(source_files))
     findings.extend(embedded_data_findings(source_files))
+    findings.extend(file_rows_findings(source_files))
+    findings.extend(screen_text_findings(source_files))
     findings.extend(_import_findings(source_files))
     findings.extend(dependency_findings(source_files, dependencies))
     usage = _collect(source_files)

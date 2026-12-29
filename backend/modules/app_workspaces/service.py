@@ -21,6 +21,7 @@ from backend.models.workspaces.app_contracts import (
 )
 from backend.modules.app_workspaces.compiler import check_changed_script_syntax
 from backend.modules.app_workspaces.embedded_data_guard import check_changed_embedded_data
+from backend.modules.app_workspaces.file_rows_guard import check_file_rows
 from backend.modules.app_workspaces.ide_filesystem import dependencies_from_package_json
 from backend.modules.app_workspaces.locking import lock_visible_app_workspace
 from backend.modules.app_workspaces.older_copy_guard import refuse_older_copies
@@ -151,6 +152,7 @@ def create_app_workspace(
         DEFAULT_SOURCE_FILES if source_files is None else source_files
     )
     check_changed_embedded_data(None, validated_source)
+    check_file_rows(None, validated_source)
     workspace = AppWorkspace(
         id=workspace_id or uuid.uuid4(),
         project_id=project_id,
@@ -214,6 +216,7 @@ def update_app_workspace(
         check_changed_script_syntax(workspace.source_files, validated_source)
     if validated_source is not None:
         check_changed_embedded_data(workspace.source_files, validated_source)
+        check_file_rows(workspace.source_files, validated_source)
 
     # Serialize against the physical row supplied by the caller. On a branch,
     # this also serializes creation of the first copy-on-write row from Main.

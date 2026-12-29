@@ -38,7 +38,8 @@ APP_WORKSPACE_CAPABILITY = WorkspaceCapability(
         "returned method signatures and option names. " + NATIVE_VIEWS_RULE
     ),
     control_guidance=(
-        "Use control_app_workspace to write normal React/TypeScript source. Before coding, "
+        "Use control_app_workspace to write normal React/TypeScript source, passing the "
+        "guide_key from query_app_workspace action=read_building_guide. Before coding, "
         "separate transient view state from durable business state. Keep transient selection, "
         "filters, and open panels in React state. "
         + DURABLE_STATE_RULE

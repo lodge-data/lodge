@@ -123,7 +123,9 @@ PAGE_LAYOUT_RULE = (
     "only scroll area; never put scrolling panels inside it. A list on such a page shows "
     "a few rows sized by content and ends with a link that names the total and opens the "
     'full list ("View all 48 in Opportunities") or expands in place, so no record is '
-    "silently cut off. For many points on a map, use geo_map_mode 'clusters'."
+    "silently cut off. A table fits its page at laptop width with no column cut off: join "
+    "related values in one cell (item over quantity) before letting it scroll sideways. "
+    "For many points on a map, use geo_map_mode 'clusters'."
 )
 
 VISUAL_LANGUAGE_RULE = (
@@ -132,7 +134,10 @@ VISUAL_LANGUAGE_RULE = (
     "chips, and as the fallback in picture slots. Give each meaning one color "
     "everywhere, from the --chart-* and destructive tokens: what waits, what is going "
     "ahead, what conflicts, and each kind of record. Show color as a tinted chip, tile, "
-    "or icon circle, not as a colored left stripe or a lone dot. Draw charts with a "
+    "or icon circle, not as a colored left stripe or a lone dot: "
+    "bg-chart-2/15 with the icon in text-chart-2 and the words in text-foreground so they "
+    "stay readable, and bg-destructive/10 text-destructive for what is late or failed. A "
+    "screen of plain grey chips and outlined buttons is unfinished. Draw charts with a "
     "chart package such as recharts, filling marks with var(--chart-N), never with "
     "hand-built div or SVG bars. A native select gets appearance-none with its caret "
     "drawn inside, padded from the right edge."
@@ -228,6 +233,36 @@ NO_EMBEDDED_DATA_RULE = (
     "accounts, handles, schedules, targets, or a table a script generates into the source."
 )
 
+SCREEN_TEXT_RULE = (
+    "The screen holds records, controls and short labels, and nothing that explains them. "
+    "Never write a sentence into the app about where its data came from, how fresh it is, "
+    "what a section means, how a number was worked out or what was left out: no source "
+    "notes, snapshot disclaimers, 'as of' lines or descriptions under headings. Choose a "
+    "heading that says it (Overdue, Arriving late) and tell the person the rest in chat. "
+    "Only an empty, loading or failed state gets words of its own, and few. Never show the "
+    "name of a file, type or field. Show values the way people write them: Dec 18, not "
+    "2026-12-18, and In transit, not in_transit. Names, statuses and categories on screen "
+    "come from the records, never from a list typed into the source."
+)
+
+RECORDS_BEFORE_APP_RULE = (
+    "An app is always built on the project's ontology. When the project has no records of "
+    "what the app is about, such as the rows of a CSV or spreadsheet someone just added or a "
+    "newly connected table, model them first. Define a type for each real thing in the data, "
+    "including the ones a column only names, give each type an icon, and link them: an order "
+    "list is orders linked to suppliers and items, three types, never one type that keeps "
+    "the supplier as text. Key a "
+    "type that comes from a column by that column, so a supplier named on forty orders is one "
+    "record. Then load the data through a table "
+    "mapping, so a newer version of the source refreshes the same records, check the record "
+    "counts against the source, and read the records with @lodge/sdk. Never read rows of data "
+    "out of a file or raw table inside the app: their columns, links and meaning would exist "
+    "only in that app's code, where no other app, person or agent can use them. Do this without "
+    "asking whether to, however small or quick the app is, and tell the person in one sentence "
+    "what you modeled. An app may still open a file as a document, such as a contract, a "
+    "picture or a video."
+)
+
 REUSE_EXISTING_SOURCES_RULE = (
     "Before adding a new page, data loader, or local record-creation form to an existing "
     "app, inspect the app's existing modules, cross-project ontologyOf(...) readers, "
@@ -239,6 +274,7 @@ REUSE_EXISTING_SOURCES_RULE = (
 
 # The rules for how an app reads its data, in the order both agents read them.
 DATA_RULES = (
+    RECORDS_BEFORE_APP_RULE,
     NO_EMBEDDED_DATA_RULE,
     REUSE_EXISTING_SOURCES_RULE,
     DATA_LOADING_RULE,
@@ -260,6 +296,7 @@ NONFUNCTIONAL_CONTENT_RULE = (
 
 # The rules for how an app looks and reads, in the order both agents read them.
 LAYOUT_RULES = (
+    SCREEN_TEXT_RULE,
     NAVIGATION_RULE,
     RECORD_DETAIL_RULE,
     MODAL_LAYOUT_RULE,
@@ -272,6 +309,7 @@ LAYOUT_RULES = (
 FINISH_CHECKLIST = (
     "Before calling an app done, open it at a laptop size and check what renders, not "
     f"the source: {NAVIGATION_SECTION_THRESHOLD}; "
+    "no sentence on screen explains the data; "
     "the landing page fits about one screen and no panel scrolls inside it; every "
     "shortened list names its total and opens the rest; a record opens in a modal whose "
     "decision footer stays in place while only the record scrolls; sidebar items, tabs, "
@@ -300,10 +338,12 @@ __all__ = [
     "NONFUNCTIONAL_CONTENT",
     "NONFUNCTIONAL_CONTENT_RULE",
     "PAGE_LAYOUT_RULE",
+    "RECORDS_BEFORE_APP_RULE",
     "RECORD_DETAIL_RULE",
     "RECORD_PICTURES_RULE",
     "REQUEST_FEEDBACK_RULE",
     "REUSE_EXISTING_SOURCES_RULE",
+    "SCREEN_TEXT_RULE",
     "TIME_SERIES_RULE",
     "VISUAL_LANGUAGE_RULE",
 ]

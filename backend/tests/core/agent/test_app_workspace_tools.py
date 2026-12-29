@@ -6,6 +6,7 @@ import json
 import pytest
 
 from backend.core.agent.app_workspace import ControlAppWorkspaceTool, QueryAppWorkspaceTool
+from backend.core.agent.app_workspace.building_guide import building_guide
 from backend.core.agent.contracts import AgentInvocationContext
 from backend.core.agent.loop.messages import build_tool_history_content, split_tool_result_payload
 from backend.core.agent.loop.model_payload import PageSpec
@@ -102,6 +103,7 @@ def test_agent_tool_contract_exposes_file_edits_and_paginated_reads() -> None:
         "list_tree",
         "grep",
         "list_versions",
+        "read_building_guide",
         "read_sdk_reference",
         "read_diagnostics",
         "wait_for_diagnostics",
@@ -233,6 +235,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 1,
                 "files_upsert": {"src/Feature.tsx": "export default () => <p>Live</p>;"},
                 "directories_upsert": ["public/generated/icons"],
@@ -255,6 +258,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "apply_patch",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 2,
                 "patch": """*** Begin Patch
 *** Update File: src/Feature.tsx
@@ -301,6 +305,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 3,
                 "files_upsert": {"public/generated/output.txt": "complete"},
                 "delete_paths": ["public/generated"],
@@ -320,6 +325,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 4,
                 "delete_paths": ["../escape"],
             }
@@ -331,6 +337,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 2,
                 "files_upsert": {"src/App.tsx": "stale"},
             }
@@ -342,6 +349,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 3,
                 "files_upsert": {"../escape.tsx": "bad"},
             }
@@ -353,6 +361,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 3,
                 "files_upsert": {"src/huge.tsx": "x" * (MAX_SOURCE_FILE_BYTES + 1)},
             }
@@ -364,6 +373,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 3,
                 "files_upsert": {},
                 "delete_paths": [],
@@ -376,6 +386,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
         tool.execute(
             {
                 "action": "update_files",
+                "guide_key": building_guide()["guide_key"],
                 "expected_revision": 4,
                 "files_upsert": {"src/App.tsx": DEFAULT_SOURCE_FILES["src/App.tsx"]},
             }

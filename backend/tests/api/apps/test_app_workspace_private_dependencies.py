@@ -16,6 +16,7 @@ from backend.tests.api.apps.test_library_my_files_api import (  # noqa: F401 - f
     _sheet,
     member,
 )
+from backend.tests.support.asset_sharing_api import recipient, restrict
 
 pytestmark = pytest.mark.integration
 
@@ -83,6 +84,29 @@ def test_author_is_told_which_named_assets_only_they_can_open(
     moved = client.post(f"{_base(project)}/move", json={**item, "confirmation_token": token})
     assert moved.status_code == 200, moved.text
     assert client.get(f"{_APPS}/{app['id']}").json()["private_dependencies"] == []
+
+
+def test_a_private_app_warns_only_once_someone_else_can_open_it(
+    client: TestClient,
+    db_session: Session,
+    project: Project,
+    admin_user: User,
+    member: User,  # noqa: F811 - fixture
+    async_redis,
+) -> None:
+    _authenticate(client, admin_user)
+    created = client.post(_APPS, json={"project_id": str(project.id), "name": "My draft"})
+    assert created.status_code == 201, created.text
+    app = created.json()
+    _flush_placement(db_session, project, admin_user)
+    sheet = _sheet(client, db_session, project, admin_user, "Private table")
+    assert _point_at(client, app, sheet)["private_dependencies"] == []
+
+    everyone = [recipient(admin_user, "editor"), recipient(member)]
+    restrict(client, db_session, project, "app_workspace", app["id"], everyone)
+    opened = client.get(f"{_APPS}/{app['id']}")
+    assert opened.status_code == 200, opened.text
+    assert [item["asset_id"] for item in opened.json()["private_dependencies"]] == [sheet]
 
 
 def test_items_in_a_my_files_subfolder_are_flagged(
