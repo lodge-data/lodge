@@ -39,6 +39,7 @@ class PublicAppPublicationRead:
         badge_utm_campaign (None | str | Unset): The utm_campaign the badge link carries, or null for the app's id.
         badge_utm_source (None | str | Unset): The utm_source the badge link carries, or null for 'built_with_lodge'.
         evidence_documents (list[PublicAppEvidenceDocumentRead] | Unset):
+        favicon (None | str | Unset): The browser tab favicon as a data: URL, or null for Lodge's default.
         logo (None | str | Unset): The brand logo on the sign-in page, as a data: URL, or null for none.
         sources (list[PublicAppSourceRead] | Unset):
         subdomain_base (None | str | Unset): Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if
@@ -59,6 +60,7 @@ class PublicAppPublicationRead:
     badge_utm_campaign: None | str | Unset = UNSET
     badge_utm_source: None | str | Unset = UNSET
     evidence_documents: list[PublicAppEvidenceDocumentRead] | Unset = UNSET
+    favicon: None | str | Unset = UNSET
     logo: None | str | Unset = UNSET
     sources: list[PublicAppSourceRead] | Unset = UNSET
     subdomain_base: None | str | Unset = UNSET
@@ -107,6 +109,12 @@ class PublicAppPublicationRead:
             for evidence_documents_item_data in self.evidence_documents:
                 evidence_documents_item = evidence_documents_item_data.to_dict()
                 evidence_documents.append(evidence_documents_item)
+
+        favicon: None | str | Unset
+        if isinstance(self.favicon, Unset):
+            favicon = UNSET
+        else:
+            favicon = self.favicon
 
         logo: None | str | Unset
         if isinstance(self.logo, Unset):
@@ -167,6 +175,8 @@ class PublicAppPublicationRead:
             field_dict["badge_utm_source"] = badge_utm_source
         if evidence_documents is not UNSET:
             field_dict["evidence_documents"] = evidence_documents
+        if favicon is not UNSET:
+            field_dict["favicon"] = favicon
         if logo is not UNSET:
             field_dict["logo"] = logo
         if sources is not UNSET:
@@ -249,6 +259,15 @@ class PublicAppPublicationRead:
 
                 evidence_documents.append(evidence_documents_item)
 
+        def _parse_favicon(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        favicon = _parse_favicon(d.pop("favicon", UNSET))
+
         def _parse_logo(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -315,6 +334,7 @@ class PublicAppPublicationRead:
             badge_utm_campaign=badge_utm_campaign,
             badge_utm_source=badge_utm_source,
             evidence_documents=evidence_documents,
+            favicon=favicon,
             logo=logo,
             sources=sources,
             subdomain_base=subdomain_base,

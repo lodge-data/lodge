@@ -273,3 +273,29 @@ describe("the sign-in page of an app with a default appearance", () => {
     expect(localStorage.getItem(APPEARANCE_STORAGE_KEY)).toBe("light");
   });
 });
+
+describe("custom browser favicon on a published app", () => {
+  it("replaces default icon links while mounted and restores them on unmount", async () => {
+    const original = document.createElement("link");
+    original.rel = "icon";
+    original.href = "/favicon/icon.svg";
+    document.head.appendChild(original);
+
+    const favicon = `data:image/png;base64,${btoa("\x89PNG\r\n\x1a\n")}`;
+    await mount({ mode: "system", tone: "neutral", tokens: {}, favicon });
+
+    const iconsWhileMounted = Array.from(
+      document.head.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'),
+    );
+    expect(iconsWhileMounted).toHaveLength(1);
+    expect(iconsWhileMounted[0].href).toBe(favicon);
+
+    await act(async () => root.unmount());
+    const iconsAfterUnmount = Array.from(
+      document.head.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'),
+    );
+    expect(iconsAfterUnmount).toHaveLength(1);
+    expect(iconsAfterUnmount[0].getAttribute("href")).toBe("/favicon/icon.svg");
+    original.remove();
+  });
+});

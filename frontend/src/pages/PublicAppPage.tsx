@@ -310,6 +310,27 @@ export function PublicAppView({ token }: { token?: string }) {
       : state.status === "signed_out"
         ? state.access.theme ?? null
         : null;
+  const customFavicon = published?.favicon ?? null;
+
+  useEffect(() => {
+    if (!customFavicon || typeof document === "undefined") return;
+    const head = document.head;
+    if (!head) return;
+    const originals = Array.from(
+      head.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]:not([data-lodge-app-favicon])'),
+    );
+    for (const node of originals) node.remove();
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.href = customFavicon;
+    link.dataset.lodgeAppFavicon = "true";
+    head.appendChild(link);
+    return () => {
+      link.remove();
+      for (const node of originals) head.appendChild(node);
+    };
+  }, [customFavicon]);
+
   const { mode, pinned, toggle } = usePublicAppAppearance(published);
   // A person signed in as themselves gets the way back to their Apps page.
   const held = tokenRef.current;

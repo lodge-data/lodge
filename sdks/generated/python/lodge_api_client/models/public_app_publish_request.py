@@ -23,17 +23,18 @@ class PublicAppPublishRequest:
         javascript (str):
         revision (int):
         theme (PublicAppPublishRequestTheme): How the published app is themed: {mode, tone, tokens, default_appearance,
-            logo}. mode 'system' (the default for new publications) uses Lodge's own palette and lets each viewer switch
-            between light and dark; it carries no tokens. Its default_appearance decides what a viewer who has not switched
-            sees, on the app and its sign-in page: 'system' (the default) follows their device, 'light' or 'dark' opens in
-            that mode. A viewer's own switch always wins. mode 'light' or 'dark' pins the app to that mode with no switch,
-            and tokens (CSS custom properties such as --primary) then override Lodge's palette, for example with the
+            logo, favicon}. mode 'system' (the default for new publications) uses Lodge's own palette and lets each viewer
+            switch between light and dark; it carries no tokens. Its default_appearance decides what a viewer who has not
+            switched sees, on the app and its sign-in page: 'system' (the default) follows their device, 'light' or 'dark'
+            opens in that mode. A viewer's own switch always wins. mode 'light' or 'dark' pins the app to that mode with no
+            switch, and tokens (CSS custom properties such as --primary) then override Lodge's palette, for example with the
             tenant's brand colors; a pinned theme's default_appearance must be 'system'. tone is 'neutral' or 'warm'. logo
-            is the app's brand logo, shown above its name on the sign-in page: SVG markup or a base64 data: URL of a PNG,
-            JPEG, WebP or SVG image, at most 64 KB. SVG is cleaned of scripts, styles and external references and may not
-            draw more than a bounded number of shapes, images are re-encoded without their metadata, and outside URLs are
-            refused. The logo is shown only on the sign-in page, not in the app's manifest. The theme is complete on each
-            publish: omit logo to publish without one.
+            is the app's brand logo, shown above its name on the sign-in page; favicon is the browser tab icon shown on both
+            the sign-in page and the loaded app. Each accepts SVG markup or a base64 data: URL of a PNG, JPEG, WebP or SVG
+            image, at most 64 KB. SVG is cleaned of scripts, styles and external references and may not draw more than a
+            bounded number of shapes, images are re-encoded without their metadata, and outside URLs are refused. The logo
+            is shown only on the sign-in page, not in the app's manifest; favicon is carried in both. The theme is complete
+            on each publish: omit logo or favicon to publish without it.
         css (str | Unset):  Default: ''.
         evidence_document_ids (list[UUID] | None | Unset): The documents the app releases to its viewers as evidence, as
             the complete list. Omitted, they are left as they are. Each must be a document the publisher reads in a project
@@ -41,7 +42,8 @@ class PublicAppPublishRequest:
         source_project_ids (list[UUID] | None | Unset): The other projects the app reads, as the complete list. Omitted,
             they are left as they are. Each must be a project the publisher reads and stays pending until its owners approve
             it.
-        subdomain_slug (None | str | Unset): Optional self-serve subdomain label to claim atomically when publishing.
+        subdomain_slug (None | str | Unset): Optional self-serve subdomain label under the deployment's app subdomain
+            base (for example 'basketball' for basketball.lodge.ac) to claim atomically on publish.
     """
 
     javascript: str

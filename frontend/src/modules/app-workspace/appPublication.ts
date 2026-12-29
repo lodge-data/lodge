@@ -4,8 +4,8 @@ import { compileAppSource } from "./appCompiler";
 import type { PublishedAppTheme, ThemeMode } from "./appTheme";
 import type { WritebackReview } from "./writeback-review/types";
 
-/** The theme a publish sends: what the app renders with, plus the sign-in logo. */
-export type PublishTheme = PublishedAppTheme & { logo?: string };
+/** The theme a publish sends: what the app renders with, plus sign-in logo and browser favicon. */
+export type PublishTheme = PublishedAppTheme & { logo?: string; favicon?: string };
 
 /** A source project of a publication and where its owners' decision stands. */
 export interface PublicAppSource {
@@ -54,6 +54,8 @@ export interface PublicAppPublication {
   default_appearance: ThemeMode;
   /** The brand logo on the sign-in page as an inline `data:` image, or null. */
   logo: string | null;
+  /** The browser tab favicon as an inline `data:` image, or null for Lodge's default. */
+  favicon?: string | null;
   /** Whether the app shows the "Built with Lodge" badge and its sign-in line. */
   badge_shown: boolean;
   /** Self-serve subdomain label under ``subdomain_base``, or null. */

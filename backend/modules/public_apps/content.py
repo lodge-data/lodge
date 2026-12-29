@@ -24,7 +24,7 @@ _THEME_VALUE_FORBIDDEN = re.compile(r"[;{}<>\\\x00-\x1f\x7f]|url\s*\(|@import", 
 
 
 THEME_FIELD_DESCRIPTION = (
-    "How the published app is themed: {mode, tone, tokens, default_appearance, logo}. "
+    "How the published app is themed: {mode, tone, tokens, default_appearance, logo, favicon}. "
     "mode 'system' (the default for new publications) uses Lodge's own palette and lets each "
     "viewer switch between light and dark; it carries no tokens. Its default_appearance decides "
     "what a viewer who has not switched sees, on the app and its sign-in page: 'system' (the "
@@ -33,12 +33,13 @@ THEME_FIELD_DESCRIPTION = (
     "and tokens (CSS custom properties such as --primary) then override Lodge's palette, for "
     "example with the tenant's brand colors; a pinned theme's default_appearance must be "
     "'system'. tone is 'neutral' or 'warm'. logo is the app's brand logo, shown above its "
-    "name on the sign-in page: SVG markup or a base64 data: URL of a PNG, JPEG, WebP or SVG "
-    "image, at most 64 KB. SVG is cleaned of scripts, styles and external references and may "
-    "not draw more than a bounded number of shapes, images are re-encoded without their "
+    "name on the sign-in page; favicon is the browser tab icon shown on both the sign-in page "
+    "and the loaded app. Each accepts SVG markup or a base64 data: URL of a PNG, JPEG, WebP or "
+    "SVG image, at most 64 KB. SVG is cleaned of scripts, styles and external references and "
+    "may not draw more than a bounded number of shapes, images are re-encoded without their "
     "metadata, and outside URLs are refused. The logo is shown only on the sign-in page, not "
-    "in the app's manifest. The theme is complete on each publish: omit logo to publish "
-    "without one."
+    "in the app's manifest; favicon is carried in both. The theme is complete on each publish: "
+    "omit logo or favicon to publish without it."
 )
 
 
@@ -83,7 +84,7 @@ def validate_theme(raw: Any) -> dict[str, Any]:
 
     if not isinstance(raw, dict):
         raise InvalidPublicAppContent("The app theme must be an object.")
-    unknown = set(raw) - {"mode", "tone", "tokens", "default_appearance", "logo"}
+    unknown = set(raw) - {"mode", "tone", "tokens", "default_appearance", "logo", "favicon"}
     if unknown:
         raise InvalidPublicAppContent(f"Unknown theme fields: {sorted(unknown)}")
     mode = raw.get("mode")
@@ -129,6 +130,11 @@ def validate_theme(raw: Any) -> dict[str, Any]:
             theme["logo"] = validate_logo(raw["logo"])
         except InvalidLogo as exc:
             raise InvalidPublicAppContent(str(exc)) from exc
+    if raw.get("favicon") is not None:
+        try:
+            theme["favicon"] = validate_logo(raw["favicon"])
+        except InvalidLogo as exc:
+            raise InvalidPublicAppContent(str(exc)) from exc
     return theme
 
 
@@ -144,6 +150,12 @@ def stored_logo(theme: dict[str, Any]) -> str | None:
     """The stored logo's data: URL, or None when the publication has none."""
     logo = theme.get("logo")
     return logo if isinstance(logo, str) and logo.startswith("data:image/") else None
+
+
+def stored_favicon(theme: dict[str, Any]) -> str | None:
+    """The stored browser favicon's data: URL, or None when the publication uses Lodge's default."""
+    favicon = theme.get("favicon")
+    return favicon if isinstance(favicon, str) and favicon.startswith("data:image/") else None
 
 
 def stored_default_appearance(theme: dict[str, Any]) -> ThemeMode:
@@ -163,6 +175,7 @@ __all__ = [
     "THEME_FIELD_DESCRIPTION",
     "ThemeMode",
     "stored_default_appearance",
+    "stored_favicon",
     "stored_logo",
     "stored_theme_mode",
     "validate_content",

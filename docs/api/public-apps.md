@@ -137,6 +137,18 @@ badge's signup link carries. It needs no republish, and the publication read
 reports them as `badge_shown`, `badge_utm_source` and `badge_utm_campaign`.
 Details are in [The Built with Lodge badge](#the-built-with-lodge-badge).
 
+When the deployment configures a hosted app subdomain base (reported as `subdomain_base` on the
+publication state, e.g. `lodge.ac`), you can claim a clean `<slug>.<base>` address atomically by
+passing `subdomain_slug` when publishing (`POST /api/app-workspaces/{id}/publication` or
+`POST /api/app-workspaces/{id}/publication/builds/{job_id}/publish`), or update/clear it without
+republishing via `PUT /api/app-workspaces/{id}/publication/subdomain` with `{"slug": "..."}` or
+`{"slug": null}`.
+
+To set a custom browser tab favicon alongside or instead of a sign-in logo, include `favicon` (SVG
+markup or a base64 `data:` URL of a PNG, JPEG, WebP, or SVG image, up to 64 KB) inside `theme` when
+building or publishing (`POST /api/app-workspaces/{id}/publication/builds` or
+`POST /api/app-workspaces/{id}/publication`). Omit `favicon` to restore Lodge's default favicon.
+
 A guest opens only the `guest_link` apps they were granted. Inviting a guest
 to an app (`send_link_app_id` on `POST /api/admin/guests`, or
 `POST /api/admin/guests/{id}/sign-in-link`) grants it. Grant another app

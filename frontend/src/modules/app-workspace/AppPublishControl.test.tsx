@@ -674,3 +674,85 @@ it("offers an auto-suggested subdomain step during first publish and submits it 
     "basketball-tempo-study",
   );
 });
+
+it("republishes with a chosen browser favicon, keeps it on later republishes, and removes it", async () => {
+  const favicon = `data:image/png;base64,${btoa("\x89PNG\r\n\x1a\n")}`;
+  const published = {
+    ...livePublication,
+    favicon: null as string | null,
+  };
+  publication.fetchPublicAppPublication.mockResolvedValue({
+    can_manage: true,
+    publication: published,
+  });
+  publication.buildAndPublishPublicApp.mockImplementation(
+    async (_id: string, theme: { favicon?: string }) => ({
+      can_manage: true,
+      publication: { ...published, favicon: theme.favicon ?? null },
+    }),
+  );
+  publication.publicAppLink.mockReturnValue("https://lodge.test/a/exapp_token");
+  await mount();
+  await act(async () => {
+    node
+      .querySelector<HTMLButtonElement>('button[aria-label="Public link"]')
+      ?.click();
+  });
+  await clickTab("Appearance");
+
+  const file = document.querySelector<HTMLInputElement>(
+    '[data-testid="app-favicon-file"]',
+  )!;
+  const republish = () =>
+    [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
+      button.textContent?.includes("Republish revision"),
+    );
+
+  Object.defineProperty(file, "files", {
+    value: [
+      new File(
+        [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+        "favicon.png",
+        { type: "image/png" },
+      ),
+    ],
+    configurable: true,
+  });
+  await act(async () => {
+    file.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  expect(
+    document.querySelector<HTMLImageElement>('img[alt="Browser favicon"]')?.src,
+  ).toBe(favicon);
+  await act(async () => republish()?.click());
+  expect(publication.buildAndPublishPublicApp).toHaveBeenLastCalledWith(
+    "app",
+    {
+      mode: "system",
+      tone: "neutral",
+      tokens: {},
+      default_appearance: "system",
+      favicon,
+    },
+    undefined,
+  );
+
+  await act(async () =>
+    document
+      .querySelector<HTMLButtonElement>('button[aria-label="Remove favicon"]')
+      ?.click(),
+  );
+  await act(async () => republish()?.click());
+  expect(publication.buildAndPublishPublicApp).toHaveBeenLastCalledWith(
+    "app",
+    {
+      mode: "system",
+      tone: "neutral",
+      tokens: {},
+      default_appearance: "system",
+    },
+    undefined,
+  );
+});

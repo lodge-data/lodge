@@ -104,6 +104,14 @@ class PublicAppPublishSelection(BaseModel):
             "in a project the app reads."
         ),
     )
+    subdomain_slug: Optional[str] = Field(
+        default=None,
+        max_length=63,
+        description=(
+            "Optional self-serve subdomain label under the deployment's app subdomain base "
+            "(for example 'basketball' for basketball.lodge.ac) to claim atomically on publish."
+        ),
+    )
 
 
 class PublicAppPublishRequest(PublicAppPublishSelection):
@@ -113,11 +121,6 @@ class PublicAppPublishRequest(PublicAppPublishSelection):
     javascript: str = Field(min_length=1, max_length=MAX_BUNDLE_BYTES)
     css: str = Field(default="", max_length=MAX_BUNDLE_BYTES)
     theme: dict[str, Any] = Field(description=THEME_FIELD_DESCRIPTION)
-    subdomain_slug: Optional[str] = Field(
-        default=None,
-        max_length=63,
-        description="Optional self-serve subdomain label to claim atomically when publishing.",
-    )
 
 
 def _workspace_or_404(session: Any, workspace_id: uuid.UUID) -> AppWorkspace:

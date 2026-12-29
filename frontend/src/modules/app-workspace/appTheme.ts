@@ -1,3 +1,5 @@
+import { parseAppLogo } from "./appLogo";
+
 export const APP_THEME_TOKEN_NAMES = [
   "--radius",
   "--background",
@@ -60,6 +62,8 @@ export interface PublishedAppTheme {
   tone: "neutral" | "warm";
   tokens: Partial<Record<AppThemeTokenName, string>>;
   default_appearance?: ThemeMode;
+  /** Custom browser tab favicon as a sanitized inline `data:image/` URL. */
+  favicon?: string;
 }
 
 /** A published theme that leaves light or dark to each viewer, opening in
@@ -103,7 +107,7 @@ const FETCHING_VALUE = /url|image|src\(|\\/i;
  */
 export function parsePublishedAppTheme(raw: unknown): PublishedAppTheme | null {
   if (typeof raw !== "object" || raw === null) return null;
-  const { mode, tone, tokens, default_appearance } = raw as Record<string, unknown>;
+  const { mode, tone, tokens, default_appearance, favicon } = raw as Record<string, unknown>;
   if (mode !== "system" && mode !== "light" && mode !== "dark") return null;
   const accepted: PublishedAppTheme["tokens"] = {};
   if (typeof tokens === "object" && tokens !== null) {
@@ -127,6 +131,8 @@ export function parsePublishedAppTheme(raw: unknown): PublishedAppTheme | null {
   if (mode === "system" && (default_appearance === "light" || default_appearance === "dark")) {
     parsed.default_appearance = default_appearance;
   }
+  const parsedFavicon = parseAppLogo(favicon);
+  if (parsedFavicon) parsed.favicon = parsedFavicon;
   return parsed;
 }
 

@@ -22,10 +22,13 @@ class AppBuildPublish:
         source_project_ids (list[UUID] | None | Unset): The other projects the app reads, as the complete list. Omitted,
             they are left as they are. Each must be a project the publisher reads and stays pending until its owners approve
             it.
+        subdomain_slug (None | str | Unset): Optional self-serve subdomain label under the deployment's app subdomain
+            base (for example 'basketball' for basketball.lodge.ac) to claim atomically on publish.
     """
 
     evidence_document_ids: list[UUID] | None | Unset = UNSET
     source_project_ids: list[UUID] | None | Unset = UNSET
+    subdomain_slug: None | str | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         evidence_document_ids: list[str] | None | Unset
@@ -52,6 +55,12 @@ class AppBuildPublish:
         else:
             source_project_ids = self.source_project_ids
 
+        subdomain_slug: None | str | Unset
+        if isinstance(self.subdomain_slug, Unset):
+            subdomain_slug = UNSET
+        else:
+            subdomain_slug = self.subdomain_slug
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
@@ -59,6 +68,8 @@ class AppBuildPublish:
             field_dict["evidence_document_ids"] = evidence_document_ids
         if source_project_ids is not UNSET:
             field_dict["source_project_ids"] = source_project_ids
+        if subdomain_slug is not UNSET:
+            field_dict["subdomain_slug"] = subdomain_slug
 
         return field_dict
 
@@ -110,9 +121,19 @@ class AppBuildPublish:
 
         source_project_ids = _parse_source_project_ids(d.pop("source_project_ids", UNSET))
 
+        def _parse_subdomain_slug(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        subdomain_slug = _parse_subdomain_slug(d.pop("subdomain_slug", UNSET))
+
         app_build_publish = cls(
             evidence_document_ids=evidence_document_ids,
             source_project_ids=source_project_ids,
+            subdomain_slug=subdomain_slug,
         )
 
         return app_build_publish

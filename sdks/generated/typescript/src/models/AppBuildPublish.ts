@@ -32,6 +32,12 @@ export interface AppBuildPublish {
      * @memberof AppBuildPublish
      */
     sourceProjectIds?: Array<string> | null;
+    /**
+     *
+     * @type {string}
+     * @memberof AppBuildPublish
+     */
+    subdomainSlug?: string | null;
 }
 
 /**
@@ -54,6 +60,7 @@ export function AppBuildPublishFromJSONTyped(json: any, ignoreDiscriminator: boo
             ...json,
         'evidenceDocumentIds': json['evidence_document_ids'] == null ? undefined : json['evidence_document_ids'],
         'sourceProjectIds': json['source_project_ids'] == null ? undefined : json['source_project_ids'],
+        'subdomainSlug': json['subdomain_slug'] == null ? undefined : json['subdomain_slug'],
     };
 }
 
@@ -71,5 +78,6 @@ export function AppBuildPublishToJSONTyped(value?: AppBuildPublish | null, ignor
             ...value,
         'evidence_document_ids': value['evidenceDocumentIds'],
         'source_project_ids': value['sourceProjectIds'],
+        'subdomain_slug': value['subdomainSlug'],
     };
 }

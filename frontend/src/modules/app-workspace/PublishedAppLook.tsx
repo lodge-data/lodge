@@ -78,7 +78,41 @@ export function PublishedAppLook({
           </div>
         ) : null}
 
-        <AppLogoChoice logo={look.logo} onChange={look.setLogo} />
+        <AppImageChoice
+          value={look.logo}
+          onChange={look.setLogo}
+          title={i18nT("Sign-in logo")}
+          description={i18nT(
+            "Shown above the app's name when people sign in. SVG, PNG, JPEG or WebP, up to 64 KB.",
+          )}
+          chooseTooltip={defineSourceText("Choose logo")}
+          chooseAriaLabel={i18nT("Choose logo")}
+          removeTooltip={defineSourceText("Remove logo")}
+          removeAriaLabel={i18nT("Remove logo")}
+          alt={i18nT("Sign-in logo")}
+          sizeError={i18nT("The logo must be at most 64 KB.")}
+          readError={i18nT("The logo could not be read.")}
+          previewClassName="h-8 max-w-[110px] rounded-md border border-border/70 bg-surface-sunken object-contain px-1.5 py-0.5"
+          testId="app-logo-file"
+        />
+
+        <AppImageChoice
+          value={look.favicon}
+          onChange={look.setFavicon}
+          title={i18nT("Browser favicon")}
+          description={i18nT(
+            "Shown in the browser tab for this published app. SVG, PNG, JPEG or WebP, up to 64 KB.",
+          )}
+          chooseTooltip={defineSourceText("Choose favicon")}
+          chooseAriaLabel={i18nT("Choose favicon")}
+          removeTooltip={defineSourceText("Remove favicon")}
+          removeAriaLabel={i18nT("Remove favicon")}
+          alt={i18nT("Browser favicon")}
+          sizeError={i18nT("The favicon must be at most 64 KB.")}
+          readError={i18nT("The favicon could not be read.")}
+          previewClassName="h-7 w-7 rounded-md border border-border/70 bg-surface-sunken object-contain p-1"
+          testId="app-favicon-file"
+        />
       </div>
 
       {look.changed ? (
@@ -90,13 +124,35 @@ export function PublishedAppLook({
   );
 }
 
-/** The logo above the app's name on its sign-in page. */
-function AppLogoChoice({
-  logo,
+/** Inline image picker shared by the sign-in logo and browser favicon settings. */
+function AppImageChoice({
+  value,
   onChange,
+  title,
+  description,
+  chooseTooltip,
+  chooseAriaLabel,
+  removeTooltip,
+  removeAriaLabel,
+  alt,
+  sizeError,
+  readError,
+  previewClassName,
+  testId,
 }: {
-  logo: string | null;
-  onChange: (logo: string | null) => void;
+  value: string | null;
+  onChange: (next: string | null) => void;
+  title: string;
+  description: string;
+  chooseTooltip: string;
+  chooseAriaLabel: string;
+  removeTooltip: string;
+  removeAriaLabel: string;
+  alt: string;
+  sizeError: string;
+  readError: string;
+  previewClassName: string;
+  testId: string;
 }) {
   const { t: i18nT } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -111,7 +167,7 @@ function AppLogoChoice({
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
-      setProblem(i18nT("The logo must be at most 64 KB."));
+      setProblem(sizeError);
       return;
     }
     const reader = new FileReader();
@@ -119,7 +175,7 @@ function AppLogoChoice({
       setProblem(null);
       onChange(typeof reader.result === "string" ? reader.result : null);
     };
-    reader.onerror = () => setProblem(i18nT("The logo could not be read."));
+    reader.onerror = () => setProblem(readError);
     reader.readAsDataURL(file);
   };
 
@@ -127,42 +183,32 @@ function AppLogoChoice({
     <div className="space-y-2 px-3.5 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="text-label font-medium text-foreground">
-            {i18nT("Sign-in logo")}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {i18nT(
-              "Shown above the app's name when people sign in. SVG, PNG, JPEG or WebP, up to 64 KB.",
-            )}
-          </p>
+          <div className="text-label font-medium text-foreground">{title}</div>
+          <p className="text-xs text-muted-foreground">{description}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          {logo ? (
-            <img
-              src={logo}
-              alt={i18nT("Sign-in logo")}
-              className="h-8 max-w-[110px] rounded-md border border-border/70 bg-surface-sunken object-contain px-1.5 py-0.5"
-            />
+          {value ? (
+            <img src={value} alt={alt} className={previewClassName} />
           ) : null}
-          <ShellTooltip label={defineSourceText("Choose logo")}>
+          <ShellTooltip label={chooseTooltip}>
             <Button
               type="button"
               variant="outline"
               size="xs"
-              aria-label={i18nT("Choose logo")}
+              aria-label={chooseAriaLabel}
               onClick={() => fileRef.current?.click()}
             >
               <IconPhotoUp />
-              {logo ? i18nT("Replace") : i18nT("Upload")}
+              {value ? i18nT("Replace") : i18nT("Upload")}
             </Button>
           </ShellTooltip>
-          {logo ? (
-            <ShellTooltip label={defineSourceText("Remove logo")}>
+          {value ? (
+            <ShellTooltip label={removeTooltip}>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label={i18nT("Remove logo")}
+                aria-label={removeAriaLabel}
                 onClick={() => {
                   setProblem(null);
                   onChange(null);
@@ -178,7 +224,7 @@ function AppLogoChoice({
             accept={LOGO_TYPES.join(",")}
             className="hidden"
             onChange={choose}
-            data-testid="app-logo-file"
+            data-testid={testId}
           />
         </div>
       </div>

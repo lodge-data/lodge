@@ -182,3 +182,66 @@ def test_initial_publish_exposes_subdomain_base_and_claims_slug_atomically(
     still_unpublished = publisher.get(f"/api/app-workspaces/{ws_b['id']}/publication")
     assert still_unpublished.status_code == 200
     assert still_unpublished.json()["publication"] is None
+
+
+def test_custom_favicon_roundtrips_through_publication_manifest_and_signin_page(
+    publisher: TestClient,
+    visitor: TestClient,
+    project: Project,
+) -> None:
+    workspace = _app_workspace(publisher, project)
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+        '<circle cx="8" cy="8" r="6"/></svg>'
+    )
+
+    # External favicon URLs are refused with 422.
+    bad = publisher.post(
+        f"/api/app-workspaces/{workspace['id']}/publication",
+        json={
+            "revision": workspace["revision"],
+            "javascript": "export default function App(){return null}",
+            "css": "",
+            "theme": {
+                "mode": "system",
+                "tone": "neutral",
+                "tokens": {},
+                "favicon": "https://evil.example/icon.png",
+            },
+        },
+    )
+    assert bad.status_code == 422, bad.text
+
+    # Inline SVG favicon is sanitized, stored on publication, and returned in manifest.
+    pub = publisher.post(
+        f"/api/app-workspaces/{workspace['id']}/publication",
+        json={
+            "revision": workspace["revision"],
+            "javascript": "export default function App(){return null}",
+            "css": "",
+            "theme": {"mode": "system", "tone": "neutral", "tokens": {}, "favicon": svg},
+        },
+    )
+    assert pub.status_code == 200, pub.text
+    pub_body = pub.json()["publication"]
+    favicon_data_url = pub_body["favicon"]
+    assert isinstance(favicon_data_url, str)
+    assert favicon_data_url.startswith("data:image/svg+xml;base64,")
+
+    # Default organization mode: 401 sign-in page carries theme.favicon.
+    sign_in = visitor.get(f"/api/public-apps/{pub_body['token']}")
+    assert sign_in.status_code == 401, sign_in.text
+    assert sign_in.json()["detail"]["theme"]["favicon"] == favicon_data_url
+
+    # Link mode: 200 manifest also carries theme.favicon.
+    access = publisher.put(
+        f"/api/app-workspaces/{workspace['id']}/publication/access",
+        json={"mode": "link"},
+    )
+    assert access.status_code == 200, access.text
+    reloaded = publisher.get(f"/api/app-workspaces/{workspace['id']}/publication")
+    assert reloaded.status_code == 200
+    link_token = reloaded.json()["publication"]["token"]
+    manifest = visitor.get(f"/api/public-apps/{link_token}")
+    assert manifest.status_code == 200, manifest.text
+    assert manifest.json()["theme"]["favicon"] == favicon_data_url

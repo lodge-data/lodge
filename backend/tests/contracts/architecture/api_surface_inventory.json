@@ -24922,7 +24922,7 @@
   },
   "backend/api/public_apps/publishing.py:get_publication:get:/{workspace_id}/publication": {
     "function": "get_publication",
-    "line": 206,
+    "line": 209,
     "method": "get",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -24946,7 +24946,7 @@
   },
   "backend/api/public_apps/publishing.py:publish_publication:post:/{workspace_id}/publication": {
     "function": "publish_publication",
-    "line": 241,
+    "line": 244,
     "method": "post",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -24982,7 +24982,7 @@
   },
   "backend/api/public_apps/publishing.py:revoke_public_app:delete:/{workspace_id}/publication": {
     "function": "revoke_public_app",
-    "line": 439,
+    "line": 442,
     "method": "delete",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -25018,7 +25018,7 @@
   },
   "backend/api/public_apps/publishing.py:update_publication_sources:put:/{workspace_id}/publication/sources": {
     "function": "update_publication_sources",
-    "line": 359,
+    "line": 362,
     "method": "put",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication/sources",
@@ -25054,7 +25054,7 @@
   },
   "backend/api/public_apps/publishing.py:update_publication_evidence_documents:put:/{workspace_id}/publication/evidence-documents": {
     "function": "update_publication_evidence_documents",
-    "line": 398,
+    "line": 401,
     "method": "put",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication/evidence-documents",

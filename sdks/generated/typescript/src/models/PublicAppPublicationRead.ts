@@ -69,6 +69,12 @@ export interface PublicAppPublicationRead {
      * @type {string}
      * @memberof PublicAppPublicationRead
      */
+    favicon?: string | null;
+    /**
+     *
+     * @type {string}
+     * @memberof PublicAppPublicationRead
+     */
     id: string;
     /**
      *
@@ -189,6 +195,7 @@ export function PublicAppPublicationReadFromJSONTyped(json: any, ignoreDiscrimin
         'badgeUtmSource': json['badge_utm_source'] == null ? undefined : json['badge_utm_source'],
         'defaultAppearance': json['default_appearance'],
         'evidenceDocuments': json['evidence_documents'] == null ? undefined : ((json['evidence_documents'] as Array<any>).map(PublicAppEvidenceDocumentReadFromJSON)),
+        'favicon': json['favicon'] == null ? undefined : json['favicon'],
         'id': json['id'],
         'logo': json['logo'] == null ? undefined : json['logo'],
         'publishedAt': (new Date(json['published_at'])),
@@ -220,6 +227,7 @@ export function PublicAppPublicationReadToJSONTyped(value?: PublicAppPublication
         'badge_utm_source': value['badgeUtmSource'],
         'default_appearance': value['defaultAppearance'],
         'evidence_documents': value['evidenceDocuments'] == null ? undefined : ((value['evidenceDocuments'] as Array<any>).map(PublicAppEvidenceDocumentReadToJSON)),
+        'favicon': value['favicon'],
         'id': value['id'],
         'logo': value['logo'],
         'published_at': ((value['publishedAt']).toISOString()),

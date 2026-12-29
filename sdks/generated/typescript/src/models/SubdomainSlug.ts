@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-/** Optional self-serve subdomain label to claim atomically when publishing. */
+/** Optional self-serve subdomain label under the deployment's app subdomain base (for example 'basketball' for basketball.lodge.ac) to claim atomically on publish. */
 export type SubdomainSlug = 'Subdomain Slug' extends "Adapter Config" | "Cluster Validation Policy" | "Completed File" | "Config Json" | "Definition" | "Effect Schema" | "Evidence Locator" | "Extra Metadata" | "Filter State" | "Freshness Policy" | "Geo Binding" | "Geo Track Binding" | "Histories" | "Iceberg Maintenance" | "Identifier Role Config" | "Inference Policy" | "Irb Metadata" | "Jwks" | "Last Sync Summary" | "Latest Purge Run" | "Legacy Blocknote Json" | "Match" | "Metadata Json" | "Operation Config" | "Operational Config" | "Output" | "Output Contract" | "Output Locator" | "Parameter Schema" | "Profile" | "Release Policy" | "Result Details" | "Result Summary" | "Retry Policy" | "Schema Overrides" | "Settings Json" | "Source Locator" | "Splink Comparison Config" | "State Json" | "Summary Card" | "Summary Index" | "Survivorship Policy" | "Template" | "Time Binding" | "Tool Policy" | "Training Spec" | "Yours" ? { [key: string]: unknown } | null : (string | null);
 
 export function instanceOfSubdomainSlug(value: unknown): value is SubdomainSlug {

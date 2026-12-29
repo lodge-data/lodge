@@ -30,6 +30,7 @@ from backend.modules.public_apps.badge import badge_view
 from backend.modules.public_apps.content import (
     ThemeMode,
     stored_default_appearance,
+    stored_favicon,
     stored_logo,
     stored_theme_mode,
 )
@@ -71,6 +72,10 @@ class PublicAppPublicationRead(BaseModel):
     logo: Optional[str] = Field(
         default=None,
         description="The brand logo on the sign-in page, as a data: URL, or null for none.",
+    )
+    favicon: Optional[str] = Field(
+        default=None,
+        description="The browser tab favicon as a data: URL, or null for Lodge's default.",
     )
     badge_shown: bool = Field(
         default=True,
@@ -140,6 +145,7 @@ def publication_read(
         theme_mode=stored_theme_mode(row.theme),
         default_appearance=stored_default_appearance(row.theme),
         logo=stored_logo(row.theme),
+        favicon=stored_favicon(row.theme),
         badge_shown=badge.shown,
         badge_utm_source=badge.utm_source,
         badge_utm_campaign=badge.utm_campaign,

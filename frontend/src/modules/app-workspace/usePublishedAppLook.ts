@@ -18,6 +18,9 @@ export interface PublishedAppLook {
   /** The brand logo as an inline `data:` image, or null for none. */
   logo: string | null;
   setLogo: (logo: string | null) => void;
+  /** The browser tab favicon as an inline `data:` image, or null for Lodge's default. */
+  favicon: string | null;
+  setFavicon: (favicon: string | null) => void;
   /** Whether the choices differ from the live publication. */
   changed: boolean;
   /** The theme the next publish sends. */
@@ -31,29 +34,37 @@ export function usePublishedAppLook(
   colorScheme: "light" | "dark",
 ): PublishedAppLook {
   // Each choice is unset while it follows the live publication; a new
-  // publication lets viewers choose, follows their device and has no logo.
-  // A logo choice of null means "no logo", so unset is undefined.
+  // publication lets viewers choose, follows their device and has no logo or favicon.
+  // A choice of null means "none", so unset is undefined.
   const [pinChoice, setPinChoice] = useState<boolean | null>(null);
   const [defaultChoice, setDefaultChoice] = useState<ThemeMode | null>(null);
   const [logoChoice, setLogoChoice] = useState<string | null | undefined>(undefined);
+  const [faviconChoice, setFaviconChoice] = useState<string | null | undefined>(undefined);
 
   const publishedPinned = Boolean(publication && publication.theme_mode !== "system");
   const publishedDefault: ThemeMode = publication?.default_appearance ?? "system";
   const publishedLogo = publication?.logo ?? null;
+  const publishedFavicon = publication?.favicon ?? null;
   const pinned = pinChoice ?? publishedPinned;
   const defaultAppearance = defaultChoice ?? publishedDefault;
   const logo = logoChoice !== undefined ? logoChoice : publishedLogo;
+  const favicon = faviconChoice !== undefined ? faviconChoice : publishedFavicon;
 
   const theme = useCallback((): PublishTheme => {
     const look = pinned
       ? captureAppTheme(colorScheme)
       : viewerChosenAppTheme(currentAppTone(), defaultAppearance);
-    return logo ? { ...look, logo } : look;
-  }, [colorScheme, defaultAppearance, logo, pinned]);
+    return {
+      ...look,
+      ...(logo ? { logo } : {}),
+      ...(favicon ? { favicon } : {}),
+    };
+  }, [colorScheme, defaultAppearance, favicon, logo, pinned]);
   const reset = useCallback(() => {
     setPinChoice(null);
     setDefaultChoice(null);
     setLogoChoice(undefined);
+    setFaviconChoice(undefined);
   }, []);
 
   return {
@@ -63,10 +74,13 @@ export function usePublishedAppLook(
     setDefaultAppearance: setDefaultChoice,
     logo,
     setLogo: setLogoChoice,
+    favicon,
+    setFavicon: setFaviconChoice,
     changed:
       pinned !== publishedPinned ||
       (!pinned && defaultAppearance !== publishedDefault) ||
-      logo !== publishedLogo,
+      logo !== publishedLogo ||
+      favicon !== publishedFavicon,
     theme,
     reset,
   };

@@ -89,9 +89,9 @@ def _published_result(state: PublicAppPublicationState) -> AppBuildPublicationRe
         )
     except ValueError:
         valid = False
-    return AppBuildPublicationRead(
-        **state.model_dump(), url=f"{origin}/a/{token}" if token and valid else None
-    )
+    subdomain_url = state.publication.subdomain_url if state.publication else None
+    url = subdomain_url or (f"{origin}/a/{token}" if token and valid else None)
+    return AppBuildPublicationRead(**state.model_dump(), url=url)
 
 
 class AppBuildRead(BaseModel):
