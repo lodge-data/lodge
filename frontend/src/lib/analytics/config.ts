@@ -44,6 +44,11 @@ const PRESENTATION_ATTRIBUTES = new Set([
   "transform", "x", "y", "cx", "cy", "r", "rx", "ry", "points", "opacity",
   "data-state", "data-side", "data-align", "data-orientation", "aria-expanded",
   "aria-selected", "aria-checked", "aria-hidden", "aria-disabled",
+  // Written by the recorder itself, not by the page: Lodge's own stylesheet
+  // text, and the size and place of a box it blocked. Masking these plays the
+  // recording back with no styles and no gaps where blocked parts were.
+  "_csstext", "rr_width", "rr_height", "rr_left", "rr_top", "rr_position",
+  "rr_transform", "rr_display", "rr_scrollleft", "rr_scrolltop", "rr_open_mode",
 ]);
 
 export function maskAttribute(name: string, value: string): string {

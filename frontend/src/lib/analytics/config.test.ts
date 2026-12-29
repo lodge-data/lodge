@@ -54,6 +54,12 @@ describe("maskAttribute", () => {
     expect(maskAttribute("data-state", "open")).toBe("open");
   });
 
+  it("keeps the stylesheet and box sizes the recorder writes, so replays keep their look", () => {
+    expect(maskAttribute("_cssText", ".flex { display: flex; }")).toBe(".flex { display: flex; }");
+    expect(maskAttribute("rr_width", "320px")).toBe("320px");
+    expect(maskAttribute("rr_dataURL", "data:x")).toBe("******");
+  });
+
   it("masks attributes that can carry customer text", () => {
     for (const name of ["title", "aria-label", "alt", "href", "placeholder", "data-entity-name", "value"]) {
       expect(maskAttribute(name, "Acme Corp")).toBe("*********");
