@@ -10,7 +10,7 @@
  * of that app's own (`.../guest/open`) and keeps it where the app's page looks.
  */
 
-import { BASE_URL, refreshSession } from "@/api/client";
+import { apiFetch, BASE_URL, refreshSession } from "@/api/client";
 import { parseAppLogo } from "@/modules/app-workspace/appLogo";
 import {
   guestEndpoint,
@@ -29,11 +29,22 @@ export interface Keep {
 export interface AppsPageApp {
   /** Stable within the list. */
   key: string;
+  /** The app's id, for members only. */
+  id: string | null;
   name: string;
   description: string | null;
   logo: string | null;
   /** Where the app sits, for members: its project's name. */
   place: string | null;
+  projectId: string | null;
+  /** The organization the app belongs to. */
+  organization: string | null;
+  /** When the app last changed, as an ISO time; members of its project only. */
+  updatedAt: string | null;
+  /** Whether it has a published link; `null` when the person is not told. */
+  published: boolean | null;
+  /** Whether the person starred it; `null` when they cannot star it. */
+  starred: boolean | null;
   /** The path this host opens it at. */
   href: string;
   /** The app's latest screenshot, given to project members only. */
@@ -73,6 +84,10 @@ function safeThumbnail(value: unknown): string | null {
 
 function text(value: unknown): string | null {
   return typeof value === "string" ? value : null;
+}
+
+function flag(value: unknown): boolean | null {
+  return typeof value === "boolean" ? value : null;
 }
 
 function logo(value: unknown): string | null {
@@ -129,10 +144,16 @@ export async function loadMemberApps(): Promise<MemberLoad> {
             return [
               {
                 key: `member:${text(item.id) ?? href}`,
+                id: text(item.id),
                 name,
                 description: text(item.description),
                 logo: logo(item.logo),
                 place: text(item.project_name),
+                projectId: text(item.project_id),
+                organization: text(item.organization_name) ?? text(body.organization),
+                updatedAt: text(item.updated_at),
+                published: flag(item.published),
+                starred: flag(item.starred),
                 href,
                 thumbnail: safeThumbnail(item.thumbnail_url),
                 guest: null,
@@ -145,6 +166,14 @@ export async function loadMemberApps(): Promise<MemberLoad> {
   } catch {
     return { status: "failed" };
   }
+}
+
+/** Star or unstar a member's app: the same star the project's library shows. */
+export async function starApp(projectId: string, id: string, starred: boolean): Promise<void> {
+  await apiFetch(`/projects/${encodeURIComponent(projectId)}/library/stars`, {
+    method: "POST",
+    body: JSON.stringify({ items: [{ type: "app_workspace", id }], starred }),
+  });
 }
 
 /** One guest's apps, read with a session they hold on one app; `null` if it no longer works. */
@@ -172,10 +201,16 @@ export async function loadGuestApps(link: string, session: string): Promise<Apps
         return [
           {
             key: `guest:${target}`,
+            id: null,
             name,
             description: text(item.description),
             logo: logo(item.logo),
             place: null,
+            projectId: null,
+            organization,
+            updatedAt: null,
+            published: null,
+            starred: null,
             href: `/a/${target}`,
             thumbnail: null,
             guest: { fromLink: link, session, link: target },

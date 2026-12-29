@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from backend.core.middleware.principal_context import AccessPrincipal
+from backend.models.access.users import User
 from backend.models.projects.projects import Project
 from backend.modules.permissions.data_access.store import intern_requirements
 from backend.modules.permissions.data_access.tuples import AccessRequirements, ScopeRequirement
@@ -45,6 +46,30 @@ def _named(publisher: TestClient, project: Project, name: str, mode: str | None)
         assert access.status_code == 200, access.text
         workspace["link"] = _publish(publisher, workspace, anyone_with_the_link=False)["token"]
     return workspace
+
+
+def _limit_to_coaches(db_session: Session, project: Project, staff_records, app_id: str) -> None:  # noqa: F811
+    """Give the app record access that only the coaches' records grant."""
+
+    with owner_role(db_session):
+        tuple_id = intern_requirements(
+            db_session,
+            project.id,
+            AccessRequirements(
+                frozenset(
+                    {
+                        ScopeRequirement(
+                            staff_records.dimension, frozenset({staff_records.keys["coaches"]})
+                        )
+                    }
+                )
+            ),
+        )
+        db_session.execute(
+            text("UPDATE app_workspaces SET own_access_tuple_id=:tuple WHERE id=:id"),
+            {"tuple": tuple_id, "id": uuid.UUID(app_id)},
+        )
+    db_session.commit()
 
 
 def _directory(signed_in: TestClient, headers: dict[str, str] | None = None) -> dict:
@@ -107,25 +132,7 @@ def test_an_app_whose_audience_excludes_the_member_is_not_listed(
     coach = _member(db_session)
     other = _member(db_session)
     grant_principal(db_session, staff_records, AccessPrincipal("user", str(coach.id)), "coaches")
-    with owner_role(db_session):
-        tuple_id = intern_requirements(
-            db_session,
-            project.id,
-            AccessRequirements(
-                frozenset(
-                    {
-                        ScopeRequirement(
-                            staff_records.dimension, frozenset({staff_records.keys["coaches"]})
-                        )
-                    }
-                )
-            ),
-        )
-        db_session.execute(
-            text("UPDATE app_workspaces SET own_access_tuple_id=:tuple WHERE id=:id"),
-            {"tuple": tuple_id, "id": uuid.UUID(workspace["id"])},
-        )
-    db_session.commit()
+    _limit_to_coaches(db_session, project, staff_records, workspace["id"])
 
     assert [app["href"] for app in _directory(publisher, _lodge(coach))["apps"]] == [f"/a/{link}"]
     assert _directory(publisher, _lodge(other))["apps"] == []
@@ -164,3 +171,57 @@ def test_archived_apps_are_not_listed(publisher: TestClient, project: Project) -
     archived = publisher.delete(f"/api/app-workspaces/{draft['id']}")
     assert archived.status_code == 204, archived.text
     assert "Old Draft" not in {app["name"] for app in _directory(publisher)["apps"]}
+
+
+def test_a_project_app_says_where_it_sits_and_its_state_only_to_project_readers(
+    publisher: TestClient, db_session: Session, project: Project
+) -> None:
+    org_app = _named(publisher, project, "Team Schedule", "organization")
+    draft = _named(publisher, project, "Draft", None)
+    editor, outsider = _member(db_session), _member(db_session)
+    with owner_role(db_session):
+        add_member(db_session, project_id=project.id, user_id=editor.id, role="editor")
+        db_session.commit()
+    starred = publisher.post(
+        f"/api/projects/{project.id}/library/stars",
+        json={"items": [{"type": "app_workspace", "id": draft["id"]}], "starred": True},
+        headers=_lodge(editor),
+    )
+    assert starred.status_code == 200, starred.text
+
+    seen = {app["id"]: app for app in _directory(publisher, _lodge(editor))["apps"]}
+    assert (seen[org_app["id"]]["published"], seen[org_app["id"]]["starred"]) == (True, False)
+    assert (seen[draft["id"]]["published"], seen[draft["id"]]["starred"]) == (False, True)
+    assert seen[draft["id"]]["updated_at"]
+    assert seen[draft["id"]]["project_name"] == project.name
+    assert seen[draft["id"]]["organization_name"]
+
+    listed = _directory(publisher, _lodge(outsider))
+    [app] = listed["apps"]
+    assert app["organization_name"] == listed["organization"]
+    assert (app["project_name"], app["updated_at"], app["published"], app["starred"]) == (
+        None,
+        None,
+        None,
+        None,
+    )
+
+
+def test_an_administrator_of_no_organization_sees_apps_with_record_access(
+    publisher: TestClient,
+    db_session: Session,
+    project: Project,
+    admin_user: User,
+    staff_records,  # noqa: F811
+) -> None:
+    draft = _named(publisher, project, "Draft", None)
+    grant_principal(
+        db_session, staff_records, AccessPrincipal("user", str(admin_user.id)), "coaches"
+    )
+    _limit_to_coaches(db_session, project, staff_records, draft["id"])
+    publisher.headers.pop("X-Tenant-Id")
+
+    listed = _directory(publisher)
+
+    assert listed["organization"] is None
+    assert draft["id"] in {app["id"] for app in listed["apps"]}

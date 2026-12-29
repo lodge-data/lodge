@@ -6,7 +6,8 @@
  * sees their organization's apps that admit them and their projects' apps; a
  * guest sees the apps they were granted, from the sessions this browser kept;
  * a person who is both sees both. "Open Lodge" shows only to people who also
- * work in the platform.
+ * work in the platform. The apps can be searched, filtered, grouped and
+ * starred (`appsPageView`).
  *
  * Signed out, the page signs a guest in for the organization the address names
  * (`?org=<slug>`, or the custom domain it is opened on) with the same card a
@@ -16,7 +17,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { IconApps, IconArrowUpRight, IconLogout } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
@@ -42,13 +42,12 @@ import type { PublicAppAccess } from "@/modules/app-workspace/publicAppSignIn";
 import {
   loadGuestSections,
   loadMemberApps,
-  prepareGuestApp,
-  type AppsPageApp,
   type AppsPageSection,
 } from "@/modules/apps-page/appsPageData";
 import { GuestSignIn } from "./PublicAppGuestSignIn";
 import type { MemberOpened } from "./PublicAppMemberSignIn";
-import { AppTile } from "./AppsPageTile";
+import { AppsPageDirectory } from "./AppsPageDirectory";
+import { AppsPageHeader } from "./AppsPageHeader";
 
 const ORG_PARAM = "org";
 /** The fragment naming the app an emailed Apps page link signs in to. */
@@ -125,8 +124,6 @@ export function AppsPage() {
     readGuestGoogleOutcome({ location: window.location }),
   );
   const [linkRefused, setLinkRefused] = useState(false);
-  const [opening, setOpening] = useState<string | null>(null);
-  const [openFailed, setOpenFailed] = useState<string | null>(null);
 
   const signInEndpoints = useMemo(
     () => (organization ? appsPageGuestEndpoints(organization.slug, env) : null),
@@ -181,20 +178,6 @@ export function AppsPage() {
     setState(await loadEverything(env));
   }, [env]);
 
-  const open = useCallback(
-    async (app: AppsPageApp) => {
-      setOpenFailed(null);
-      setOpening(app.key);
-      if (app.guest && !(await prepareGuestApp(app.guest, env))) {
-        setOpening(null);
-        setOpenFailed(app.key);
-        return;
-      }
-      window.location.assign(app.href);
-    },
-    [env],
-  );
-
   const memberSignedIn = useCallback(async (): Promise<MemberOpened> => {
     const loaded = await loadEverything(env);
     if (loaded.status !== "ready") return "not_member";
@@ -202,47 +185,27 @@ export function AppsPage() {
     return "opened";
   }, [env]);
 
-  const title =
-    state.status === "ready"
-      ? (state.sections[0]?.organization ?? organization?.name ?? null)
-      : (organization?.name ?? null);
-  const person = state.status === "ready" ? state.sections[0]?.person : null;
+  if (state.status === "ready") {
+    return (
+      <AppsPageDirectory
+        sections={state.sections}
+        platform={state.platform}
+        brandLogo={brandLogo}
+        env={env}
+        onSignOut={() => void signOut()}
+      />
+    );
+  }
 
   return (
     <div className="flex h-dvh w-full flex-col bg-background text-foreground">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4 sm:px-6">
-        {brandLogo ? (
-          <img src={brandLogo} alt="" aria-hidden="true" className="h-7 w-auto max-w-[120px] object-contain" />
-        ) : (
-          <IconApps className="size-5 text-muted-foreground" aria-hidden="true" />
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-tight">{i18nT("Apps")}</p>
-          {title ? <p className="text-xs leading-tight text-muted-foreground">{title}</p> : null}
-        </div>
-        {state.status === "ready" && state.platform ? (
-          <Button asChild size="sm" variant="outline">
-            <a href="/">
-              {i18nT("Open Lodge")}
-              <IconArrowUpRight aria-hidden="true" />
-            </a>
-          </Button>
-        ) : null}
-        {person ? (
-          <div className="hidden text-right sm:block">
-            <p className="text-sm leading-tight">{person.name}</p>
-            {person.email && person.email !== person.name ? (
-              <p className="text-xs leading-tight text-muted-foreground">{person.email}</p>
-            ) : null}
-          </div>
-        ) : null}
-        {state.status === "ready" ? (
-          <Button size="sm" variant="ghost" onClick={() => void signOut()}>
-            <IconLogout aria-hidden="true" />
-            {i18nT("Sign out")}
-          </Button>
-        ) : null}
-      </header>
+      <AppsPageHeader
+        brandLogo={brandLogo}
+        organization={organization?.name ?? null}
+        person={null}
+        platform={false}
+        onSignOut={() => void signOut()}
+      />
       <main className="min-h-0 flex-1 overflow-y-auto">
         {state.status === "loading" ? (
           <AppsSkeleton />
@@ -253,67 +216,27 @@ export function AppsPage() {
               {i18nT("Try again")}
             </Button>
           </Centered>
-        ) : state.status === "signed_out" ? (
-          organization ? (
-            <GuestSignIn
-              access={organizationAccess(organization)}
-              reason={linkRefused ? "rejected" : "required"}
-              googleOutcome={googleOutcome}
-              env={env}
-              endpoints={signInEndpoints ?? appsPageGuestEndpoints(organization.slug, env)}
-              place="apps_page"
-              onMemberSignedIn={memberSignedIn}
-              onPasswordSignedIn={() => void reload()}
-            />
-          ) : (
-            <Centered>
-              <p className="max-w-sm text-sm">
-                {i18nT("Sign in to see your apps.")}
-              </p>
-              <Button asChild size="sm">
-                <a href={`/login?${new URLSearchParams({ next: "/apps" })}`}>{i18nT("Sign in")}</a>
-              </Button>
-              <p className="max-w-sm text-xs text-muted-foreground">
-                {i18nT("Invited as a guest? Open the link in your invitation email.")}
-              </p>
-            </Centered>
-          )
+        ) : organization ? (
+          <GuestSignIn
+            access={organizationAccess(organization)}
+            reason={linkRefused ? "rejected" : "required"}
+            googleOutcome={googleOutcome}
+            env={env}
+            endpoints={signInEndpoints ?? appsPageGuestEndpoints(organization.slug, env)}
+            place="apps_page"
+            onMemberSignedIn={memberSignedIn}
+            onPasswordSignedIn={() => void reload()}
+          />
         ) : (
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8">
-            {state.sections.map((section) => (
-              <section key={section.key} aria-label={section.organization ?? i18nT("Your apps")}>
-                {state.sections.length > 1 ? (
-                  <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-                    {section.kind === "guest"
-                      ? i18nT("Guest of {organization}", {
-                          organization: section.organization ?? "",
-                        })
-                      : (section.organization ?? i18nT("Your apps"))}
-                  </h2>
-                ) : null}
-                {section.apps.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-                    {section.kind === "guest"
-                      ? i18nT("No apps have been shared with you yet.")
-                      : i18nT("No apps yet. Apps you can open will appear here.")}
-                  </p>
-                ) : (
-                  <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {section.apps.map((app) => (
-                      <li key={app.key}>
-                        <AppTile
-                          app={app}
-                          opening={opening === app.key}
-                          failed={openFailed === app.key}
-                          onOpen={() => void open(app)}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
-          </div>
+          <Centered>
+            <p className="max-w-sm text-sm">{i18nT("Sign in to see your apps.")}</p>
+            <Button asChild size="sm">
+              <a href={`/login?${new URLSearchParams({ next: "/apps" })}`}>{i18nT("Sign in")}</a>
+            </Button>
+            <p className="max-w-sm text-xs text-muted-foreground">
+              {i18nT("Invited as a guest? Open the link in your invitation email.")}
+            </p>
+          </Centered>
         )}
       </main>
     </div>
@@ -343,12 +266,12 @@ function Centered({ children }: { children: React.ReactNode }) {
 function AppsSkeleton() {
   return (
     <div
-      className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:px-6 sm:py-8 lg:grid-cols-3"
+      className="mx-auto grid w-full max-w-[88rem] grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-5 gap-y-6 px-4 py-6 sm:px-6"
       aria-busy="true"
     >
-      {Array.from({ length: 6 }, (_, index) => (
+      {Array.from({ length: 8 }, (_, index) => (
         <div key={index} className="flex flex-col gap-2">
-          <Skeleton className="aspect-[16/10] w-full rounded-xl" />
+          <Skeleton className="aspect-[16/10] w-full rounded-lg" />
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-3 w-3/4" />
         </div>

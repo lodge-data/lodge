@@ -33183,7 +33183,7 @@
   },
   "backend/api/apps_directory.py:list_my_apps:get:": {
     "function": "list_my_apps",
-    "line": 202,
+    "line": 293,
     "method": "get",
     "module": "backend/api/apps_directory.py",
     "path": "",

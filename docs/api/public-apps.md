@@ -1060,6 +1060,14 @@ opens full screen with a bar back to the page.
   guest's oldest granted app; the page opens each other app with a session
   of that app's own that keeps the original sign-in time and never outlives it.
 
+The page searches apps by name, description, project and organization (`/`
+moves to the search, Enter opens the first match), filters them by
+organization, project and published status, and groups them by organization or
+project. The search and filters are kept in the address; the grouping, order
+and layout are kept by the browser. Members can star an app of a project they
+read. The star is the one the project's library shows, and starred apps come
+first. Each app of such a project also carries when it last changed.
+
 Each app shows a full thumbnail. Members of the app's project see its latest
 captured screenshot (`thumbnail_url`). Captures are rendered as an
 administrator and can show records others may not read, so everyone else,
