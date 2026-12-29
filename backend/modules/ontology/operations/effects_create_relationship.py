@@ -7,13 +7,17 @@ from typing import Any
 from sqlmodel import Session
 
 from backend.core.ontology.registry.relationships import (
+    create_relationship as registry_create_relationship,
+)
+from backend.core.ontology.registry.relationships import (
     create_relationships as registry_create_relationships,
 )
-from backend.models.knowledge.entities import Entity
+from backend.models.knowledge.entities import Entity, EntityRelationship
 from backend.models.knowledge.ontology_operations import (
     OntologyOperationRun,
     OntologyOperationTypeDefinition,
 )
+from backend.models.knowledge.relationship_type_definitions import RelationshipTypeDefinition
 from backend.modules.ontology.operations.effects_context import _EffectContext
 from backend.modules.ontology.operations.effects_lineage import (
     _record_operation_relationship_lineage,
@@ -65,14 +69,7 @@ def execute_create_relationship(
             from_entity_type=from_type,
             to_entity_type=to_type,
         )
-    relationships = registry_create_relationships(
-        session,
-        run.project_id,
-        [(from_entity.id, to_entity.id) for from_entity, to_entity in pairs],
-        relationship_type,
-        props,
-        projection_envelope=envelope,
-    )
+    relationships = _write_links(session, run, definition, pairs, props, envelope)
     created = []
     for relationship in relationships:
         # A new link already carries ``props``; a reused one gains them here.
@@ -102,6 +99,35 @@ def execute_create_relationship(
     return (
         {**base, "relationships": created} if multi_ref_fields(effect) else {**base, **created[0]}
     )
+
+
+def _write_links(
+    session: Session,
+    run: OntologyOperationRun,
+    definition: RelationshipTypeDefinition,
+    pairs: list[tuple[Entity, Entity]],
+    props: dict[str, Any],
+    envelope: ProjectionEnvelope | None,
+) -> list[EntityRelationship]:
+    """One link per pair, or per pair and qualifier values when the type names some."""
+    ids = [(from_entity.id, to_entity.id) for from_entity, to_entity in pairs]
+    if not definition.qualifier_discriminators:
+        return registry_create_relationships(
+            session, run.project_id, ids, definition.name, props, projection_envelope=envelope
+        )
+    return [
+        registry_create_relationship(
+            session,
+            run.project_id,
+            from_id,
+            to_id,
+            definition.name,
+            props,
+            projection_envelope=envelope,
+            qualifier_discriminators=definition.qualifier_discriminators,
+        )
+        for from_id, to_id in ids
+    ]
 
 
 def local_endpoint_pairs(

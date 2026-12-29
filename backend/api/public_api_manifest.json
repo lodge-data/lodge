@@ -593,8 +593,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "fb1caaf189727a7a0788f3ddb0c217a02e6deea2b90021cee02abc8b8b3de72f",
-        "reason": "Documented subdomain_slug, PUT /publication/subdomain, and theme.favicon in docs/api/public-apps.md Agent publishing guidance; added subdomain_slug to AppBuildPublish and theme.favicon support."
+        "sha256": "2e7794ff55dc030c3f2faa5f8b96df0bef5a6a833e87a3fdd86b378d97126d85",
+        "reason": "Reviewed connectors.py since the last record: it only gained Anthropic, xAI, Mistral and DeepSeek provider keys and bases. App publishing guidance is unaffected and still holds."
       }
     },
     "branches": {

@@ -403,7 +403,8 @@ Relationship types can declare up to 32 unique `qualifier_discriminators` throug
 the governed relationship-type create/update endpoints. Each name must refer to
 a declared relationship property. For example, `reporting_year` can distinguish
 separate reported facts between the same endpoints without inventing validity
-dates. The manual relationship-create endpoint uses this configuration: identical
+dates. The manual relationship-create endpoint and an operation's
+`create_relationship` effect use this configuration: identical
 qualifier values reuse the relationship; different values create separate facts.
 Missing values are treated as null, and non-finite numbers are rejected. Concurrent
 replays are serialized within the tenant, project, branch, endpoint pair, and type.

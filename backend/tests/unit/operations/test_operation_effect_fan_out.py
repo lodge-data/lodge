@@ -196,6 +196,56 @@ def test_one_effect_links_the_target_to_every_listed_record(
     assert len(_links(db_session, "escalation_holds")) == 81
 
 
+def test_a_type_with_discriminators_keeps_one_link_per_value(
+    db_session: Session, project: Project, admin_user
+) -> None:
+    """Passing the same record to the same person twice is two facts, not one."""
+    _types(db_session, project)
+    passed = db_session.exec(
+        select(RelationshipTypeDefinition).where(RelationshipTypeDefinition.name == "escalated_to")
+    ).one()
+    passed.properties = [{"name": name, "type": "string"} for name in ("update_id", "note")]
+    passed.qualifier_discriminators = ["update_id"]
+    db_session.add(passed)
+    db_session.commit()
+    escalation = _entity(db_session, project, "escalation", "Late steel")
+    people = [_entity(db_session, project, "person", name) for name in ("Ana", "Ben")]
+    operation = _operation(
+        db_session,
+        project,
+        admin_user,
+        target="escalation",
+        effects=[
+            {
+                "kind": "create_relationship",
+                "relationship_type": "escalated_to",
+                "from_ref": "target",
+                "to_ref": "param_all:people",
+                "properties": {"update_id": {"run": "id"}, "note": {"parameter": "note"}},
+            }
+        ],
+        parameters={
+            "people": {"type": "array", "items": {"type": "string"}},
+            "note": {"type": "string"},
+        },
+    )
+    ana, ben = (str(person.id) for person in people)
+
+    first = _execute(
+        db_session, operation, escalation, admin_user, {"people": [ana, ben, ana], "note": "One"}
+    )
+    _execute(db_session, operation, escalation, admin_user, {"people": [ana], "note": "Two"})
+
+    rows = db_session.exec(
+        select(EntityRelationship).where(EntityRelationship.relationship_type == "escalated_to")
+    ).all()
+    assert sorted((str(row.to_entity_id), row.properties["note"]) for row in rows) == sorted(
+        [(ana, "One"), (ben, "One"), (ana, "Two")]
+    )
+    (applied,) = first.result["graph_effects"]["applied"]
+    assert len({link["relationship_id"] for link in applied["relationships"]}) == 2
+
+
 def test_an_empty_list_links_nothing(db_session: Session, project: Project, admin_user) -> None:
     _types(db_session, project)
     escalation = _entity(db_session, project, "escalation", "Quiet")
