@@ -384,7 +384,14 @@ def test_query_project_sql_emits_source_refs(
     ]
 
 
+@pytest.mark.parametrize(
+    ("given", "saved"),
+    # The second is how a delivered file or app labels itself: lineage, not a citation.
+    [("quotes_from", "quotes_from"), ("generated_from", "cites")],
+)
 def test_record_claim_citations_targets_conversation(
+    given: str,
+    saved: str,
     db_session: Session,
     project: Project,
     admin_user: User,
@@ -419,7 +426,7 @@ def test_record_claim_citations_targets_conversation(
                 "id": str(document.id),
                 "locator": {"paragraph_id": 1},
                 "label": document.title,
-                "edge_type": "quotes_from",
+                "edge_type": given,
             }
         ],
     )
@@ -437,7 +444,7 @@ def test_record_claim_citations_targets_conversation(
     )
     db_session.commit()
 
-    assert recorded[0]["sources"][0]["edge_type"] == "quotes_from"
+    assert recorded[0]["sources"][0]["edge_type"] == saved
     edge = db_session.exec(
         select(AssetEdge).where(AssetEdge.conversation_id == conversation.id)
     ).one()

@@ -18,6 +18,8 @@ from backend.core.agent.agent_disclosure import (
 from backend.modules.assets.types import AssetKind
 from backend.modules.ontology.entity_visibility import entities_by_id, entity_visibility
 
+_PROJECT_TOOLS = frozenset({AssetKind.ONTOLOGY_STUDIO.value, AssetKind.MODEL_STUDIO.value})
+
 
 def visible_keys(session, project, caller, authz, keys):
     """The keys the agent may use, checked in one batch per asset kind."""
@@ -31,6 +33,8 @@ def visible_keys(session, project, caller, authz, keys):
             else {"asset.read.metadata", "asset.read.content"} <= capabilities
         )
     }
+    # The Data Map and Model Studio are project tools with no record to admit.
+    keys = {key for key in keys if key[0] not in _PROJECT_TOOLS}
     for kind in {key[0] for key in keys}:
         ids = [key[1] for key in keys if key[0] == kind]
         asset_kind = AssetKind(kind)

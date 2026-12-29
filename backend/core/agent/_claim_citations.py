@@ -13,6 +13,7 @@ from backend.core.agent._citation_refs import parse_asset_refs
 from backend.models.assets.edges import EMITTER_KIND_AGENT, EmitterEnvelope
 from backend.modules.assets import AssetKind
 from backend.modules.lineage.service import record_citations
+from backend.modules.lineage.service.types import CITATION_EDGE_TYPES
 
 MAX_CLAIMS = 24
 MAX_SOURCES_PER_CLAIM = 6
@@ -69,7 +70,7 @@ def record_claim_citations(
         end = range_payload.get("end")
         if not claim_id or not isinstance(start, int) or not isinstance(end, int):
             continue
-        source_refs = claim.get("sources")
+        source_refs = _as_citations(claim.get("sources"))
         sources = parse_asset_refs(source_refs, default_edge_type="cites")
         if not sources:
             continue
@@ -103,7 +104,7 @@ def record_claim_citations(
             for edge in edges
         }
         out_sources: list[dict[str, Any]] = []
-        for source in source_refs if isinstance(source_refs, list) else []:
+        for source in source_refs:
             if not isinstance(source, dict):
                 continue
             kind = source.get("kind")
@@ -141,6 +142,25 @@ def record_claim_citations(
                 }
             )
     return recorded_payload
+
+
+def _as_citations(raw: Any) -> list[Any]:
+    """The refs with a lineage label replaced by ``cites``.
+
+    Tools label what they return with how it was made (``generated_from`` for a file
+    or app the agent delivered). Citing that in an answer is a plain citation, and
+    recording it must not fail a turn that is already written.
+    """
+    if not isinstance(raw, list):
+        return []
+    return [
+        {**ref, "edge_type": "cites"}
+        if isinstance(ref, dict)
+        and ref.get("edge_type")
+        and ref["edge_type"] not in CITATION_EDGE_TYPES
+        else ref
+        for ref in raw
+    ]
 
 
 def _source_key(
