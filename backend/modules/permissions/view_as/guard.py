@@ -35,6 +35,7 @@ from backend.core.middleware.view_as_context import (
     read_only_detail,
     view_as_scope,
 )
+from backend.core.ontology.branch_scope import main_branch_scope_for_person_owned_row
 from backend.models.access.view_as import AccessViewSession
 from backend.modules.permissions.view_as import sessions
 from backend.modules.permissions.view_as.principals import ViewedPrincipal, viewed_principal
@@ -87,8 +88,13 @@ def _audited_path(request: Request) -> str:
 
 
 def _audit(row: AccessViewSession, request: Request, refused: str | None) -> None:
-    """Record the request in a transaction of its own, as the administrator."""
+    """Record the request in a transaction of its own, as the administrator.
+
+    The record belongs to the administrator's session, whichever branch they
+    view, so it is written outside the branch the request selected.
+    """
     with (
+        main_branch_scope_for_person_owned_row(),
         view_as_scope(None),
         principal_scope(AccessPrincipal("user", str(row.admin_user_id))),
         get_control_session() as session,

@@ -24,6 +24,7 @@ from backend.api.admin_access.common import accountable_actor, audit
 from backend.api.auth.tenant_capabilities import require_tenant_capability
 from backend.api.deps import get_session
 from backend.core.auth.base import AuthUser
+from backend.core.ontology.branch_scope import main_branch_scope_for_person_owned_row
 from backend.models.access.view_as import AccessViewEvent, AccessViewSession
 from backend.models.workspaces.app_publications import PublicAppPublication
 from backend.modules.permissions.data_access import work
@@ -122,7 +123,8 @@ def start_view_as(
 ) -> dict[str, Any]:
     """Start viewing the project as someone. The returned token is shown only once."""
     actor = accountable_actor(user)
-    with get_session() as session:
+    # The session is the administrator's own, whichever branch they have open.
+    with main_branch_scope_for_person_owned_row(), get_session() as session:
         project = load_project(session, project_id, user)
         if body.subject is not None and body.persona_id is None:
             subject = body.subject.subject()
@@ -224,7 +226,8 @@ def end_view_as(
 ) -> dict[str, Any]:
     """Stop viewing as someone. The token stops working at once."""
     actor = accountable_actor(user)
-    with get_session() as session:
+    # The session is the administrator's own, whichever branch they have open.
+    with main_branch_scope_for_person_owned_row(), get_session() as session:
         load_project(session, project_id, user)
         row = _own_session(session, project_id, session_id, actor.user_id)
         was_open = row.ended_at is None

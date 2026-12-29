@@ -505,8 +505,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "1a38df5219f40d0f1682da936ebe156f4fd0065d39a31cc88b3470f00042b16a",
-        "reason": "Reviewed the access guidance: View as sessions still start only from a signed-in browser. Added the link that opens an app that way; the link carries no access."
+        "sha256": "947fcd9f09576911341a99c14b40c3f4572a66ec66a5e547a30233cee1b750b8",
+        "reason": "Read the View as guidance: it already says a view-as link opens the app on a branch. Starting, recording and ending now work with a branch selected, as documented."
       }
     },
     "library": {
