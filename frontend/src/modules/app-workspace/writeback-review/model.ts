@@ -271,7 +271,11 @@ export function reviewHasContent(
 ): boolean {
   if (!review) return false;
   if (review.scope === "restricted") return true;
-  return review.sources.some(isVisible) || summarize(review).blockedFields > 0;
+  return (
+    review.sources.some(isVisible) ||
+    summarize(review).blockedFields > 0 ||
+    Boolean(review.sends?.length)
+  );
 }
 
 /** Edits that will not reach a source, or a check the caller cannot run. */

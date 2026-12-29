@@ -54,11 +54,24 @@ export interface WritebackSource {
   waiting_edits?: number;
 }
 
+/** An action the app runs that sends something to another app, such as a comment. */
+export interface WritebackSend {
+  operation: string;
+  label: string;
+  kind: string;
+  connection_name: string;
+  /** The permission it uses, such as `asana.Story.create`. */
+  action: string;
+  /** Why it cannot be sent yet. */
+  problem?: string | null;
+}
+
 export interface WritebackReview {
   /** `project` when Lodge could not tell which fields the app edits. */
   scope: "app" | "project" | "restricted";
   can_configure: boolean;
   sources: WritebackSource[];
+  sends?: WritebackSend[];
 }
 
 /** Re-reads the review after a fix; `null` when the caller can no longer see it. */

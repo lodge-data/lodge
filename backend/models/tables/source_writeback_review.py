@@ -62,10 +62,26 @@ class WritebackSource(BaseModel):
     waiting_edits: int = 0
 
 
+class WritebackSend(BaseModel):
+    """An action the app runs that adds or changes something in another app.
+
+    Not a field edit: a comment, a message, a new row. It has no column to trace."""
+
+    operation: str
+    label: str
+    kind: str
+    connection_name: str
+    #: The connection permission it uses, such as ``asana.Story.create``.
+    action: str
+    #: Why it cannot be sent yet; ``None`` when nothing in Lodge stops it.
+    problem: str | None = None
+
+
 class WritebackReview(BaseModel):
     scope: Literal["app", "project", "restricted"]
     can_configure: bool = False
     sources: list[WritebackSource] = Field(default_factory=list)
+    sends: list[WritebackSend] = Field(default_factory=list)
 
     def blocked(self) -> list[WritebackField]:
         return [f for s in self.sources for f in s.fields if f.status == "blocked"]
@@ -76,6 +92,7 @@ __all__ = [
     "WritebackFix",
     "WritebackProblem",
     "WritebackReview",
+    "WritebackSend",
     "WritebackSource",
     "WritebackTarget",
 ]

@@ -174,3 +174,12 @@ export const CONNECTOR_WRITE_ACTION_LABELS: Record<string, LocalizedText> = {
   "wix:Coupon:update": defineText("Update a Wix discount coupon"),
   "wix:Coupon:delete": defineText("Delete a Wix discount coupon"),
 };
+
+/** The plain label of a permission such as `asana.Story.create`, when it has one. */
+export function writeActionText(action: string): LocalizedText | undefined {
+  const [connector, record, operation] = action.split(".");
+  return (
+    CONNECTOR_WRITE_ACTION_LABELS[`${connector}:${record}:${operation}`] ??
+    WRITE_ACTION_LABELS[`${record}:${operation}`]
+  );
+}

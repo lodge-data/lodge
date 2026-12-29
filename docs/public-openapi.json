@@ -38356,6 +38356,13 @@
             "title": "Scope",
             "type": "string"
           },
+          "sends": {
+            "items": {
+              "$ref": "#/components/schemas/WritebackSend"
+            },
+            "title": "Sends",
+            "type": "array"
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/WritebackSource"
@@ -38368,6 +38375,51 @@
           "scope"
         ],
         "title": "WritebackReview",
+        "type": "object"
+      },
+      "WritebackSend": {
+        "description": "An action the app runs that adds or changes something in another app.\n\nNot a field edit: a comment, a message, a new row. It has no column to trace.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "connection_name": {
+            "title": "Connection Name",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "operation": {
+            "title": "Operation",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "operation",
+          "label",
+          "kind",
+          "connection_name",
+          "action"
+        ],
+        "title": "WritebackSend",
         "type": "object"
       },
       "WritebackSource": {

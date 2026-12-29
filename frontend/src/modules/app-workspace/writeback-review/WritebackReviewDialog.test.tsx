@@ -250,3 +250,37 @@ it("shows read-only sources honestly instead of claiming edits write back", asyn
   expect(trigger.getAttribute("aria-label")).toContain("1 source is read-only");
   expect(trigger.className).toContain("text-muted-foreground");
 });
+
+it("lists what the app's actions send to other apps, and what stops one", async () => {
+  const send = {
+    operation: "comment_on_card",
+    label: "Comment on card",
+    kind: "asana",
+    connection_name: "Asana",
+    action: "asana.Story.create",
+  };
+  const dialog = await open({
+    scope: "app",
+    can_configure: true,
+    sources: [],
+    sends: [
+      send,
+      {
+        ...send,
+        operation: "tell",
+        connection_name: "Team Slack",
+        kind: "slack",
+        action: "slack.Message.create",
+        problem: "The connection needs reconnecting.",
+      },
+    ],
+  });
+
+  const rows = [
+    ...dialog.querySelectorAll('ul[aria-label="Also sends to"] li'),
+  ].map((row) => row.textContent);
+  expect(rows).toEqual([
+    "AsanaComment on an Asana taskSends",
+    "Team SlackPost a message in a Slack channelThe connection needs reconnecting.Not sending",
+  ]);
+});

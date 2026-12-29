@@ -1065,6 +1065,7 @@ from .writeback_problem import WritebackProblem
 from .writeback_problem_fix import WritebackProblemFix
 from .writeback_review import WritebackReview
 from .writeback_review_scope import WritebackReviewScope
+from .writeback_send import WritebackSend
 from .writeback_source import WritebackSource
 from .writeback_target import WritebackTarget
 
@@ -2092,6 +2093,7 @@ __all__ = (
     "WritebackProblemFix",
     "WritebackReview",
     "WritebackReviewScope",
+    "WritebackSend",
     "WritebackSource",
     "WritebackTarget",
 )

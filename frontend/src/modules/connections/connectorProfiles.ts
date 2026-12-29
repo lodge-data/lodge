@@ -672,4 +672,3 @@ export const CONNECTOR_PROFILES: Record<string, ConnectorProfile> = {
   },
 };
 
-export { CONNECTOR_WRITE_ACTION_LABELS, WRITE_ACTION_LABELS } from "./connectorWriteActionLabels";

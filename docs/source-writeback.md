@@ -32,7 +32,9 @@ reason. The headline names the outcome ("Edits to 12 fields won't reach 3
 spreadsheets. Fix in 1 step.") and each step fixes in one click: allowing
 the login to edit, reconnecting it, or choosing a column when lineage is
 ambiguous. Fields that can never be written (computed values, past calendar
-events) are listed as read-only, not as problems to fix. The CLI reports the
+events) are listed as read-only, not as problems to fix. **Also sends to** lists
+the app's actions that add something in another app, such as an Asana comment
+or a Slack message, with what stops one that cannot be sent yet. The CLI reports the
 same review on pull, push and publication. For registered external apps,
 check Apps & API access.
 

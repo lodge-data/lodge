@@ -3,10 +3,9 @@ import { defineSourceText, localizeText } from "@/lib/i18n";
 import { connectionActionLabel } from "@/modules/admin/connectors/connectorSetup/helpers";
 import {
   CONNECTOR_PROFILES,
-  CONNECTOR_WRITE_ACTION_LABELS,
-  WRITE_ACTION_LABELS,
   type ConnectorCategory,
 } from "../connectorProfiles";
+import { writeActionText } from "../connectorWriteActionLabels";
 
 /** A connector profile with its text already in the reader's language. */
 export interface ConnectorSummary {
@@ -96,9 +95,7 @@ export function changeCapabilities(
       const [, record, operation] = action.split(".");
       const label =
         record && operation
-          ? (CONNECTOR_WRITE_ACTION_LABELS[
-              `${spec.connector_type}:${record}:${operation}`
-            ] ?? WRITE_ACTION_LABELS[`${record}:${operation}`])
+          ? writeActionText(`${spec.connector_type}.${record}.${operation}`)
           : undefined;
       return {
         action,

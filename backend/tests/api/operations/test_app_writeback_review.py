@@ -10,11 +10,13 @@ from typing import Any
 
 import pytest
 
+from backend.core.auth.base import AuthUser
+from backend.models.access.users import User
 from backend.models.assets.edges import AssetEdge
 from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.knowledge.ontology_operations import OntologyOperationTypeDefinition
 from backend.models.tables.source_writeback_review import WritebackReview, WritebackSource
-from backend.modules.app_workspaces.writeback import _references
+from backend.modules.app_workspaces.writeback import _references, app_review
 from backend.modules.ontology.source_writeback.review import build_review, review_lines
 from backend.modules.ontology.source_writeback.targets import UNTRACED_REASON
 from backend.tests.unit.source_writeback import sheet_world
@@ -240,3 +242,46 @@ def test_a_link_pattern_for_another_site_is_not_a_record_edit(world: World) -> N
 
     assert _references({"a.tsx": edit, "links.ts": link}, ops) == {"mark_signed"}
     assert _references({"a.tsx": edit, "save.ts": profile}, ops) is None
+
+
+def test_an_action_that_sends_to_another_app_is_listed_with_what_stops_it(
+    world: World, admin_user: User
+) -> None:
+    login = _login(world, ["read", SHEETS_UPDATE])
+    comment = _operation(world, "add_row")
+    comment.execution_adapter = "connector_write"
+    comment.adapter_config = {
+        "connector_id": str(world.connector.id),
+        "connector_type": "google_drive",
+        "record_type": "Row",
+        "operation": "create",
+    }
+    world.session.add_all([comment, _operation(world, "mark_signed")])
+    world.session.commit()
+    actor = AuthUser(
+        user_id=str(admin_user.id),
+        email=admin_user.email,
+        display_name=admin_user.display_name,
+        is_admin=True,
+    )
+
+    def sends(source: str) -> list[tuple[str, str, str | None]]:
+        review = app_review(world.session, world.project.id, actor, {"a.tsx": source})
+        assert review is not None
+        return [(send.operation, send.action, send.problem) for send in review.sends]
+
+    run = "applyOperation('add_row', x)"
+    action = "google_drive.Row.create"
+    assert sends(run) == [("add_row", action, "The connection does not allow this yet.")]
+    assert sends("applyOperation('mark_signed', x)") == []
+
+    login.allowed_actions = ["read", action]
+    world.session.add(login)
+    world.session.commit()
+    assert sends(run) == [("add_row", action, None)]
+
+    world.connector.status = "error"
+    world.connector.last_error_kind = "auth_expired"
+    world.session.add(world.connector)
+    world.session.commit()
+    assert sends(run) == [("add_row", action, "The connection needs reconnecting.")]

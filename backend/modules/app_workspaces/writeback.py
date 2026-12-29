@@ -21,6 +21,7 @@ from backend.modules.ontology.source_writeback.review import (
     build_review,
     review_lines,
 )
+from backend.modules.ontology.source_writeback.sends import connector_sends
 
 _SCRIPTS = (".tsx", ".ts", ".jsx", ".js", ".mjs", ".html")
 _OPERATION = re.compile(
@@ -159,7 +160,7 @@ def app_review(
         fields = {}
     project = session.get(Project, project_id)
     tenant_id = project.tenant_id if project is not None else None
-    return build_review(
+    review = build_review(
         session,
         project_id,
         tenant_id,
@@ -169,6 +170,16 @@ def app_review(
         if tenant_id is not None
         else False,
     )
+    # An app whose actions cannot be told apart is reviewed for the whole project.
+    review.sends = connector_sends(
+        session,
+        [
+            operation
+            for operation in operations
+            if fields is None or {operation.name, str(operation.id)} & (names or set())
+        ],
+    )
+    return review
 
 
 def workspace_review(

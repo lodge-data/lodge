@@ -20,6 +20,13 @@ import {
     WritebackSourceToJSON,
     WritebackSourceToJSONTyped,
 } from './WritebackSource';
+import type { WritebackSend } from './WritebackSend';
+import {
+    WritebackSendFromJSON,
+    WritebackSendFromJSONTyped,
+    WritebackSendToJSON,
+    WritebackSendToJSONTyped,
+} from './WritebackSend';
 
 /**
  *
@@ -39,6 +46,12 @@ export interface WritebackReview {
      * @memberof WritebackReview
      */
     scope: WritebackReviewScopeEnum;
+    /**
+     *
+     * @type {Array<WritebackSend>}
+     * @memberof WritebackReview
+     */
+    sends?: Array<WritebackSend>;
     /**
      *
      * @type {Array<WritebackSource>}
@@ -79,6 +92,7 @@ export function WritebackReviewFromJSONTyped(json: any, ignoreDiscriminator: boo
 
         'canConfigure': json['can_configure'] == null ? undefined : json['can_configure'],
         'scope': json['scope'],
+        'sends': json['sends'] == null ? undefined : ((json['sends'] as Array<any>).map(WritebackSendFromJSON)),
         'sources': json['sources'] == null ? undefined : ((json['sources'] as Array<any>).map(WritebackSourceFromJSON)),
     };
 }
@@ -96,6 +110,7 @@ export function WritebackReviewToJSONTyped(value?: WritebackReview | null, ignor
 
         'can_configure': value['canConfigure'],
         'scope': value['scope'],
+        'sends': value['sends'] == null ? undefined : ((value['sends'] as Array<any>).map(WritebackSendToJSON)),
         'sources': value['sources'] == null ? undefined : ((value['sources'] as Array<any>).map(WritebackSourceToJSON)),
     };
 }

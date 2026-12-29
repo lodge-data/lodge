@@ -10,6 +10,7 @@ from ..models.writeback_review_scope import WritebackReviewScope
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.writeback_send import WritebackSend
     from ..models.writeback_source import WritebackSource
 
 
@@ -22,11 +23,13 @@ class WritebackReview:
     Attributes:
         scope (WritebackReviewScope):
         can_configure (bool | Unset):  Default: False.
+        sends (list[WritebackSend] | Unset):
         sources (list[WritebackSource] | Unset):
     """
 
     scope: WritebackReviewScope
     can_configure: bool | Unset = False
+    sends: list[WritebackSend] | Unset = UNSET
     sources: list[WritebackSource] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -34,6 +37,13 @@ class WritebackReview:
         scope = self.scope.value
 
         can_configure = self.can_configure
+
+        sends: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.sends, Unset):
+            sends = []
+            for sends_item_data in self.sends:
+                sends_item = sends_item_data.to_dict()
+                sends.append(sends_item)
 
         sources: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.sources, Unset):
@@ -51,6 +61,8 @@ class WritebackReview:
         )
         if can_configure is not UNSET:
             field_dict["can_configure"] = can_configure
+        if sends is not UNSET:
+            field_dict["sends"] = sends
         if sources is not UNSET:
             field_dict["sources"] = sources
 
@@ -58,12 +70,22 @@ class WritebackReview:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.writeback_send import WritebackSend  # noqa: PLC0415
         from ..models.writeback_source import WritebackSource  # noqa: PLC0415
 
         d = dict(src_dict)
         scope = WritebackReviewScope(d.pop("scope"))
 
         can_configure = d.pop("can_configure", UNSET)
+
+        _sends = d.pop("sends", UNSET)
+        sends: list[WritebackSend] | Unset = UNSET
+        if _sends is not UNSET:
+            sends = []
+            for sends_item_data in _sends:
+                sends_item = WritebackSend.from_dict(sends_item_data)
+
+                sends.append(sends_item)
 
         _sources = d.pop("sources", UNSET)
         sources: list[WritebackSource] | Unset = UNSET
@@ -77,6 +99,7 @@ class WritebackReview:
         writeback_review = cls(
             scope=scope,
             can_configure=can_configure,
+            sends=sends,
             sources=sources,
         )
 

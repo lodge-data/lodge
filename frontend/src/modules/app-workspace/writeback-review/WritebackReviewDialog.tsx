@@ -17,6 +17,7 @@ import { FieldRow, type FieldActions } from "./FieldRow";
 import { FixSteps } from "./FixSteps";
 import { searchFields, sortedSources } from "./model";
 import { ReviewFlow } from "./ReviewFlow";
+import { SendList } from "./SendList";
 import { FieldFix, SourceDetail, SourceList } from "./SourceViews";
 import type { WritebackField, WritebackReview, WritebackSource } from "./types";
 import { useReviewHeadline } from "./useReviewText";
@@ -151,6 +152,7 @@ export function WritebackReviewDialog({
             {i18nT("Nothing this app edits comes from a connected source.")}
           </p>
         )}
+        {review.sends?.length ? <SendList sends={review.sends} /> : null}
       </div>
     );
   }

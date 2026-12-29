@@ -715,5 +715,6 @@ export * from './WriteScope';
 export * from './WritebackField';
 export * from './WritebackProblem';
 export * from './WritebackReview';
+export * from './WritebackSend';
 export * from './WritebackSource';
 export * from './WritebackTarget';
