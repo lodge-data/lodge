@@ -1,3 +1,6 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -19,6 +22,12 @@ vi.mock("@/hooks/usePolledFetch", () => ({
     error: state.error,
     reload: () => {},
   }),
+}));
+
+const api = vi.hoisted(() => ({ accessRequest: vi.fn() }));
+vi.mock("./api", async (original) => ({
+  ...(await original<typeof import("./api")>()),
+  accessRequest: api.accessRequest,
 }));
 
 const { HiddenRecordsCard } = await import("./HiddenRecordsCard");
@@ -85,8 +94,8 @@ describe("HiddenRecordsCard", () => {
     expect(html).toContain(
       'href="/admin/access-control?project=proj-1&amp;tab=changes"',
     );
-    expect(html).not.toContain("Confirm and show them");
-    expect(html).not.toContain("held-record-list");
+    expect(html).not.toContain("Show them");
+    expect(html).not.toContain("Corin Walden");
   });
 
   it("renders inline confirmation controls in default inline mode for Access Control", () => {
@@ -97,8 +106,9 @@ describe("HiddenRecordsCard", () => {
     const html = render();
 
     expect(html).toContain('data-mode="inline"');
-    expect(html).toContain("Confirm and show them");
-    expect(html).toContain("held-record-list");
+    expect(html).toContain("Corin Walden and 2 more");
+    expect(html).toContain("From the sheet Acme Staff Access");
+    expect(html).toContain("Show them");
     expect(html).not.toContain("Review in Access");
   });
 
@@ -110,49 +120,95 @@ describe("HiddenRecordsCard", () => {
     expect(render("link")).toBe("");
   });
 
-  it("asks once for a sheet that lapsed before it hid anything", () => {
-    const sheet = WAITING.sheets[0]!;
-    state.data = {
-      ...WAITING,
-      hidden: 0,
-      sheets: [
-        {
-          ...sheet,
-          records: 0,
-          types: [],
-          held: [],
-          rules: sheet.rules.map((rule) => ({ ...rule, records: 0 })),
-        },
-      ],
-    };
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <HiddenRecordsCard projectId="p1" />
-      </MemoryRouter>,
-    );
-    expect(html).toContain("Sheet updates are waiting for confirmation");
-    expect(html).toContain("Nothing hidden yet");
-    expect(html).toContain("Confirm this sheet");
-    expect(html).not.toContain("Confirm and show them");
+  const sheet = WAITING.sheets[0]!;
+  const quiet = (key: string, more = {}) => ({
+    ...sheet,
+    key,
+    name: `Sheet ${key}`,
+    records: 0,
+    types: [],
+    held: [],
+    ...more,
   });
 
-  it("offers one button for sheets that hid nothing, and leaves the rest", () => {
-    const sheet = WAITING.sheets[0]!;
-    const quiet = (key: string, more = {}) => ({
-      ...sheet,
-      key,
-      records: 0,
-      types: [],
-      held: [],
-      ...more,
-    });
-    const show = (sheets: WaitingSheets["sheets"]) => {
-      state.data = { ...WAITING, sheets };
-      return render();
+  it("asks once for a sheet that lapsed before it hid anything", () => {
+    state.data = { ...WAITING, hidden: 0, sheets: [quiet("a")] };
+    const html = render();
+    expect(html).toContain("1 sheet needs a one-time OK");
+    expect(html).toContain("Nothing is hidden.");
+    expect(html).toContain("OK it");
+    expect(html).not.toContain("Show them");
+  });
+
+  it("folds the sheets that hide nothing into one line under the ones that do", () => {
+    state.data = {
+      ...WAITING,
+      sheets: [quiet("a"), quiet("b"), quiet("c", { can_confirm: false }), sheet],
     };
-    expect(
-      show([quiet("a"), quiet("b"), quiet("c", { can_confirm: false }), sheet]),
-    ).toContain("Confirm all 2");
-    expect(show([quiet("a"), sheet])).not.toContain("Confirm all");
+    const html = render();
+    expect(html).toContain("OK all 2");
+    expect(html).not.toContain("Sheet a");
+    expect(html.match(/hidden-sheet-row/g)).toHaveLength(1);
+    expect(html.indexOf("Corin Walden")).toBeLessThan(html.indexOf("OK all 2"));
+  });
+
+  it("shows a sheet that makes two kinds of record as one row", () => {
+    state.data = {
+      ...WAITING,
+      sheets: [sheet, { ...sheet, key: "sheet-2", makes: "athlete_record" }],
+    };
+    const html = render();
+    expect(html.match(/hidden-sheet-row/g)).toHaveLength(1);
+    expect(html.match(/Corin Walden/g)).toHaveLength(1);
+  });
+
+  it("says a confirmed sheet needs nothing more", () => {
+    state.data = {
+      ...WAITING,
+      sheets: [quiet("a", { state: "releasing" }), { ...sheet, state: "confirming" }],
+    };
+    const html = render();
+    expect(html).toContain("Saved. Showing up in a few minutes");
+    expect(html).toContain("Nothing for you to do.");
+    expect(html).not.toContain("OK ");
+    expect(html).not.toContain("Show them");
+  });
+
+  it("saves every quiet sheet in one press and counts as it goes", async () => {
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+    state.data = { ...WAITING, hidden: 0, sheets: [quiet("a"), quiet("b")] };
+    const answers: (() => void)[] = [];
+    api.accessRequest.mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          answers.push(() =>
+            resolve({ confirmed: 1, not_allowed: [], failed: [] }),
+          ),
+        ),
+    );
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    await act(async () =>
+      root.render(
+        <MemoryRouter>
+          <HiddenRecordsCard projectId="p1" />
+        </MemoryRouter>,
+      ),
+    );
+    const press = [...host.querySelectorAll("button")].find((item) =>
+      item.textContent?.startsWith("OK all"),
+    )!;
+    await act(async () => press.click());
+    expect(press.textContent).toBe("Saving 1 of 2");
+    expect(press.disabled).toBe(true);
+    await act(async () => answers[0]!());
+    expect(press.textContent).toBe("Saving 2 of 2");
+    await act(async () => answers[1]!());
+    expect(host.textContent).toContain("Nothing for you to do.");
+    expect(api.accessRequest.mock.calls.map((call) => call[1])).toEqual([
+      "/waiting-sheets/a/confirm",
+      "/waiting-sheets/b/confirm",
+    ]);
+    await act(async () => root.unmount());
   });
 });

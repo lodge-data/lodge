@@ -132,6 +132,66 @@ export function heldRecordName(record: HeldRecord): string {
   return i18nT("Unnamed {type}", { type: typeLabel(record.type) });
 }
 
+/** How many held records a row names before it counts the rest. */
+const NAMED_IN_ROW = 3;
+
+/** "Andrew Baker, Andre Thomas Jr", or "A, B, C and 9 more". */
+export function heldSummary(sheet: WaitingSheet): string {
+  const held = sheet.held ?? [];
+  // A person and their athlete record share a name: said once.
+  const names = [...new Set(held.map(heldRecordName))];
+  const more =
+    Math.max(names.length - NAMED_IN_ROW, 0) + (sheet.records - held.length);
+  const named = names.slice(0, NAMED_IN_ROW).join(", ");
+  return more > 0
+    ? i18nT("{names} and {count} more", { names: named, count: more })
+    : named;
+}
+
+export interface SheetGroup {
+  /** The group as one sheet: its records and rules together. */
+  sheet: WaitingSheet;
+  members: WaitingSheet[];
+}
+
+/**
+ * One entry per sheet as people know it. A sheet that makes two kinds of
+ * record waits once for each, but it is one sheet with one answer.
+ */
+export function groupBySheet(sheets: WaitingSheet[]): SheetGroup[] {
+  const groups = new Map<string, WaitingSheet[]>();
+  for (const sheet of sheets) {
+    const key = JSON.stringify([
+      sheet.edited_in_lodge,
+      sheet.name,
+      sheet.state,
+      sheet.can_confirm,
+      sheet.held === null,
+    ]);
+    groups.set(key, [...(groups.get(key) ?? []), sheet]);
+  }
+  return [...groups.values()].map((members) => {
+    const first = members[0]!;
+    if (members.length === 1) return { sheet: first, members };
+    const rules = new Map(
+      members.flatMap((item) => item.rules).map((rule) => [rule.id, rule]),
+    );
+    return {
+      members,
+      sheet: {
+        ...first,
+        records: members.reduce((sum, item) => sum + item.records, 0),
+        rules: [...rules.values()],
+        types: members.flatMap((item) => item.types),
+        held:
+          first.held === null
+            ? null
+            : members.flatMap((item) => item.held ?? []),
+      },
+    };
+  });
+}
+
 // A record changed within a minute of being added was written in one go.
 const SAME_WRITE_MS = 60_000;
 

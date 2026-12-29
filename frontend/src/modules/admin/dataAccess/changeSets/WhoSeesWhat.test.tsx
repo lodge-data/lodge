@@ -180,7 +180,7 @@ describe("WhoSeesWhat", () => {
     expect(names).toEqual(["Alex Analyst", "Avery Auditor (Reviewer)"]);
   });
 
-  it("lists drafted changes and opens one for review", async () => {
+  it("opens the change waiting for approval without a click", async () => {
     const pending = {
       id: "c1",
       title: "Coaches see their own athletes",
@@ -201,30 +201,36 @@ describe("WhoSeesWhat", () => {
       '[data-testid="access-change-row"] button',
     )!;
     expect(row.textContent).toContain("Coaches see their own athletes");
-    await act(async () => row.click());
     expect(api.fetchChange).toHaveBeenCalledWith(context, "c1");
-    expect(
-      host.querySelector('[data-testid="access-change-review"]'),
-    ).not.toBeNull();
+    const review = () =>
+      host.querySelector('[data-testid="access-change-review"]');
+    expect(review()).not.toBeNull();
+    await act(async () => row.click());
+    expect(review()).toBeNull();
   });
 
-  it("shows status pills, hides rejected draft retries by default, and filters cleanly", async () => {
-    const base = {
-      summary: "",
-      created_at: "2026-11-01T00:00:00Z",
-      finishing: false,
-      applied_result: null,
-      preview: null,
-    };
-    api.fetchChanges.mockResolvedValue({
-      change_sets: [
-        { ...base, id: "c-pending", title: "Timeline rule", status: "pending" },
-        { ...base, id: "c-applied", title: "Touchpoints rule", status: "applied" },
-        { ...base, id: "c-reverted", title: "Old draft", status: "reverted" },
-        { ...base, id: "c-rej-1", title: "Retry 1", status: "rejected" },
-        { ...base, id: "c-rej-2", title: "Retry 2", status: "rejected" },
-      ],
-    });
+  const base = {
+    summary: "",
+    created_at: "2026-11-01T00:00:00Z",
+    finishing: false,
+    applied_result: null,
+    preview: null,
+  };
+  const titles = () =>
+    Array.from(
+      host.querySelectorAll('[data-testid="access-change-row"]'),
+    ).map((row) => row.querySelector("button")!.textContent);
+
+  it("puts what waits for approval first, then other work, then the history", async () => {
+    const list = [
+      { ...base, id: "c-applied", title: "Touchpoints rule", status: "applied" },
+      { ...base, id: "c-pending", title: "Timeline rule", status: "pending" },
+      { ...base, id: "c-reverted", title: "Old draft", status: "reverted" },
+      { ...base, id: "c-rej-1", title: "Retry 1", status: "rejected" },
+      { ...base, id: "c-rej-2", title: "Retry 2", status: "rejected" },
+    ];
+    api.fetchChanges.mockResolvedValue({ change_sets: list });
+    api.fetchChange.mockResolvedValue(list[1]);
     const onPendingCountChange = vi.fn();
     await act(async () =>
       root.render(
@@ -234,43 +240,72 @@ describe("WhoSeesWhat", () => {
           canCheck
           showLiveAccess={false}
           onPendingCountChange={onPendingCountChange}
-        />,
+        >
+          <p>Hidden records here</p>
+        </WhoSeesWhat>,
       ),
     );
     expect(host.textContent).not.toContain("Who sees what now");
     expect(onPendingCountChange).toHaveBeenCalledWith(1);
-
-    const activeRows = Array.from(
-      host.querySelectorAll('[data-testid="access-change-row"]'),
+    expect(titles().map((title) => title?.replace(/(rule|draft).*/, "$1"))).toEqual([
+      "Pending approvalTimeline rule",
+      "AppliedTouchpoints rule",
+      "RevertedOld draft",
+    ]);
+    const page = host.textContent!;
+    expect(page.indexOf("Timeline rule")).toBeLessThan(
+      page.indexOf("Hidden records here"),
     );
-    expect(activeRows).toHaveLength(3);
-    expect(activeRows[0].textContent).toContain("Pending approval");
-    expect(activeRows[1].textContent).toContain("Applied");
-    expect(activeRows[2].textContent).toContain("Reverted");
-    expect(host.textContent).toContain("2 rejected draft retries hidden");
-    expect(host.textContent).not.toContain("Retry 1");
+    expect(page.indexOf("Hidden records here")).toBeLessThan(
+      page.indexOf("Touchpoints rule"),
+    );
+    await click("Show 2 rejected drafts");
+    expect(titles()).toHaveLength(5);
+  });
 
-    // Switch to Pending filter
-    const pendingFilter = Array.from(
-      host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-    ).find((btn) => btn.textContent?.startsWith("Pending") && !btn.textContent.includes("applied"));
-    expect(pendingFilter).toBeDefined();
-    await act(async () => pendingFilter!.click());
+  it("keeps a change in place once it is decided", async () => {
+    const pending = {
+      ...base,
+      id: "c1",
+      title: "Timeline rule",
+      status: "pending",
+      preview: {
+        status: "succeeded",
+        processed: 1,
+        total: 1,
+        error: null,
+        result: { people: [], rules: [], warnings: [], groups: [], inputs: [] },
+      },
+    };
+    const applied = { ...pending, status: "applied", applying: [] };
+    const older = { ...base, id: "c0", title: "Older rule", status: "applied" };
+    api.fetchChanges.mockResolvedValueOnce({ change_sets: [older, pending] });
+    api.fetchChanges.mockResolvedValue({ change_sets: [older, applied] });
+    api.fetchChange.mockResolvedValue(pending);
+    let answer: (change: unknown) => void = () => {};
+    api.decideChange.mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    await act(async () =>
+      root.render(
+        <WhoSeesWhat
+          context={context}
+          canDecide
+          canCheck={false}
+          showLiveAccess={false}
+        />,
+      ),
+    );
+    await click("Approve");
     expect(
-      host.querySelectorAll('[data-testid="access-change-row"]'),
-    ).toHaveLength(1);
-
-    // Reveal rejected retries via "All incl. rejected"
-    const allFilter = Array.from(
-      host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-    ).find((btn) => btn.textContent?.includes("All incl. rejected"));
-    expect(allFilter).toBeDefined();
-    await act(async () => allFilter!.click());
-    const allRows = Array.from(
-      host.querySelectorAll('[data-testid="access-change-row"]'),
-    );
-    expect(allRows).toHaveLength(5);
-    expect(allRows[3].textContent).toContain("Rejected");
-    expect(allRows[3].textContent).toContain("Retry 1");
+      host.querySelector('[data-testid="access-change-decision"]')?.textContent,
+    ).toContain("Approving…");
+    await act(async () => answer(applied));
+    expect(titles()[0]).toContain("Timeline rule");
+    expect(titles()[0]).toContain("Applied");
+    expect(titles()[1]).toContain("Older rule");
+    expect(
+      host.querySelector('[data-testid="access-change-review"]'),
+    ).not.toBeNull();
   });
 });

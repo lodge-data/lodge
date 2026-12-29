@@ -505,8 +505,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "947fcd9f09576911341a99c14b40c3f4572a66ec66a5e547a30233cee1b750b8",
-        "reason": "Read the View as guidance: it already says a view-as link opens the app on a branch. Starting, recording and ending now work with a branch selected, as documented."
+        "sha256": "656bc053cffcc19ed260f5a778b298db79980c01e60709f14dedac62b9bf6ae7",
+        "reason": "Read the confirmation guidance against the new carry rule and added that leaving out more record types asks for nothing; the rest still holds."
       }
     },
     "library": {

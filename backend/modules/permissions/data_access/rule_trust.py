@@ -11,6 +11,9 @@ An edit that only adds a property read from the records the rule selects keeps t
 sheets that write other record types: none of them can set it. It asks
 again for the sheets that write the selected types, and for the records.
 
+An edit that only leaves out more record types carries everything: it reads
+part of what was confirmed.
+
 An edit that reads anything else (another link, another record type, or a
 different choice of records) carries nothing and asks.
 """
@@ -96,6 +99,33 @@ def _adds_only_own_fields(
     return reads_of(after) - reads_of(before) <= fields
 
 
+def _left_out(rule: ClassificationRule) -> list[int]:
+    """Where the rule's conditions leave out record types by name."""
+    return [
+        index
+        for index, condition in enumerate(rule.selector.conditions)
+        if list(condition.path) == ["entity_type"] and condition.operator == "not_in"
+    ]
+
+
+def _leaves_out_more_types(
+    before: ClassificationRule | GrantRule, after: ClassificationRule | GrantRule
+) -> bool:
+    """Whether ``after`` reads what ``before`` did, for fewer record types."""
+    if not isinstance(before, ClassificationRule) or not isinstance(after, ClassificationRule):
+        return False
+    was, now = _left_out(before), _left_out(after)
+    if len(was) != 1 or len(now) != 1:
+        return False
+    earlier = before.selector.conditions[was[0]]
+    if not set(earlier.values) <= set(after.selector.conditions[now[0]].values):
+        return False
+    conditions = list(after.selector.conditions)
+    conditions[now[0]] = earlier
+    selector = after.selector.model_copy(update={"conditions": conditions})
+    return reads_of(after.model_copy(update={"selector": selector})) == reads_of(before)
+
+
 def _counted_before(session: Session, stored: StoredRule) -> list[uuid.UUID]:
     """The last confirmed version's approvals that still counted and cover this version.
 
@@ -125,7 +155,9 @@ def _counted_before(session: Session, stored: StoredRule) -> list[uuid.UUID]:
         earlier = replace(stored, rule=parse_rule(rows[0]["rule_definition"]))
     except RuleError:
         return []
-    if reads_of(earlier.rule) != reads_of(stored.rule):
+    if reads_of(earlier.rule) != reads_of(stored.rule) and not _leaves_out_more_types(
+        earlier.rule, stored.rule
+    ):
         if not _adds_only_own_fields(earlier.rule, stored.rule):
             return []
         # An unknown type, and the records confirmed as they were, may hold the new property.

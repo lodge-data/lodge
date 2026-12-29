@@ -263,8 +263,8 @@
         }
       },
       "review": {
-        "reason": "Wired performance_findings into static_analysis; Lodge styling and theme guidance unchanged.",
-        "sha256": "c80b629c00b1b33942262921c53c0f79fd72383896994f42185777831c66e23c"
+        "reason": "appTheme.ts gained an optional favicon for published apps only. Theme tokens, light and dark handling and the default styling the rule describes are unchanged.",
+        "sha256": "6fb9a1a7a9a559cc354e658f3b1715d48b31adbd23993e02a45b90b18ed58776"
       }
     },
     {

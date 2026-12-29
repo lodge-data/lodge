@@ -500,7 +500,9 @@ all read the same content. When a classification rule that names its record
 types reads what it did plus another property of those records, the sheets that
 write other record types carry, because none of them can set that property. The
 sheets that write the selected types, and the records confirmed as they were,
-ask again. Reading another identifier, link or record type carries nothing. Carrying reviews nothing: each record
+ask again. A rule that covers every record type except the ones it names carries
+everything when an edit only names more of them: it then reads part of what was
+confirmed. Reading another identifier, link or record type carries nothing. Carrying reviews nothing: each record
 keeps the digest it was confirmed with, so a record changed since, or never
 confirmed, is still held, and a mapping is carried only while it is as confirmed.
 Withdrawing a mapping's approval withdraws every one that rule version holds for

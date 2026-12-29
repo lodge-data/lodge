@@ -413,10 +413,13 @@ export function AdminAccessControl() {
               key={`${projectId}:${tenantId}:${effectiveTab}:${activeSubMode}`}
               className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
-              {(effectiveTab === "changes" ||
-                (effectiveTab === "rules" && effectiveRulesMode === "rules")) && (
+              {effectiveTab === "rules" && effectiveRulesMode === "rules" && (
                 <div className="shrink-0 px-6 pt-4 empty:hidden">
-                  <HiddenRecordsCard projectId={projectId} context={context} />
+                  <HiddenRecordsCard
+                    projectId={projectId}
+                    context={context}
+                    mode="link"
+                  />
                 </div>
               )}
               {effectiveTab === "changes" && (read || check) && (
@@ -426,7 +429,9 @@ export function AdminAccessControl() {
                   canCheck={check}
                   showLiveAccess={false}
                   onPendingCountChange={setPendingChanges}
-                />
+                >
+                  <HiddenRecordsCard projectId={projectId} context={context} />
+                </WhoSeesWhat>
               )}
               {effectiveTab === "verify" &&
                 effectiveVerifyMode === "live" &&

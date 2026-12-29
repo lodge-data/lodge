@@ -649,3 +649,37 @@ def test_a_rule_reads_the_same_when_only_its_decision_changes(owner_engine, acce
         update={"values": FieldValues(path=("properties", "region"))}
     )
     assert reads_of(rule.model_copy(update={"scopes": (region,)})) != reads_of(rule)
+
+
+def test_leaving_out_more_record_types_keeps_every_sheet_confirmed(
+    engine, owner_engine, access_fixture
+):
+    """Approving a change that named two more types asked for 25 sheets again."""
+    f = access_fixture
+    _, people, revision = _sheet(owner_engine, f)
+    rule_id = _governed_people(owner_engine, f, people, revision)
+
+    def leave_out(*types: str) -> None:
+        with Session(owner_engine) as session:
+            rule = get_rule(session, f.project, rule_id).rule
+        condition = FieldPredicate(path=("entity_type",), operator="not_in", values=types)
+        selector = rule.selector.model_copy(update={"entity_types": (), "conditions": (condition,)})
+        _save(engine, f, rule_id, rule=rule.model_copy(update={"selector": selector}))
+        drain(lambda: Session(owner_engine))
+
+    leave_out("invoice")
+    with _as_owner(engine, f) as (session, actor):
+        stored = get_rule(session, f.project, rule_id)
+        approve_mapping_inputs(session, f.project, actor, stored, people, revision)
+        session.commit()
+    drain(lambda: Session(owner_engine))
+    assert "mapping" in _current(owner_engine, f, rule_id).values()
+
+    leave_out("invoice", "touchpoint")
+    assert "mapping" in _current(owner_engine, f, rule_id).values()
+    assert _waiting(engine, f)["sheets"] == []
+
+    # Taking a type back in reads records nobody confirmed for this rule.
+    leave_out("touchpoint")
+    assert "mapping" not in _current(owner_engine, f, rule_id).values()
+    assert [sheet["mapping_id"] for sheet in _waiting(engine, f)["sheets"]] == [str(people)]

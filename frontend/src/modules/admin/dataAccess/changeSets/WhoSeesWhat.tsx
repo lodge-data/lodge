@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
@@ -13,8 +19,6 @@ import { messageOf, type AccessContext } from "../api";
 import { fetchChanges, type AccessChange } from "./api";
 import { AccessChangeReview } from "./AccessChangeReview";
 import { LiveAccess } from "./LiveAccess";
-
-type ChangeFilter = "active" | "pending" | "all";
 
 function rowStatus(status: AccessChange["status"]): {
   label: string;
@@ -84,6 +88,7 @@ function ChangeRow({
             changeId={change.id}
             canDecide={canDecide}
             canCheck={canCheck}
+            showStatus={false}
             onDecided={onDecided}
           />
         </div>
@@ -93,9 +98,9 @@ function ChangeRow({
 }
 
 /**
- * Drafted access changes with status pills, rejected-retry filtering, inline
- * diff review, live confirmation, and revert. Optionally includes the standing
- * LiveAccess summary above the list when rendered standalone.
+ * Drafted access changes: the ones waiting for a decision first and open, then
+ * whatever else needs a person (``children``), then the history with its
+ * confirmation and revert. Optionally includes the standing LiveAccess summary.
  */
 export function WhoSeesWhat({
   context,
@@ -103,17 +108,23 @@ export function WhoSeesWhat({
   canCheck,
   showLiveAccess = true,
   onPendingCountChange,
+  children,
 }: {
   context: AccessContext;
   canDecide: boolean;
   canCheck: boolean;
   showLiveAccess?: boolean;
   onPendingCountChange?: (count: number) => void;
+  /** Other things waiting for a person, shown between what is pending and the history. */
+  children?: ReactNode;
 }) {
   const [changes, setChanges] = useState<AccessChange[] | null>(null);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
-  const [filter, setFilter] = useState<ChangeFilter>("active");
+  // Undefined until the person opens or closes one: the first pending is open.
+  const [chosen, setChosen] = useState<string | null | undefined>(undefined);
+  const [showRejected, setShowRejected] = useState(false);
+  // Decided on this visit: they stay where they were, so nothing jumps away.
+  const [decided, setDecided] = useState<ReadonlySet<string>>(new Set());
 
   const load = useCallback(() => {
     fetchChanges(context)
@@ -125,172 +136,108 @@ export function WhoSeesWhat({
   }, [context]);
   useEffect(load, [load]);
 
-  const counts = useMemo(() => {
-    const list = changes ?? [];
-    const pending = list.filter((item) => item.status === "pending").length;
-    const rejected = list.filter((item) => item.status === "rejected").length;
-    return {
-      pending,
-      rejected,
-      active: list.length - rejected,
-      all: list.length,
-    };
-  }, [changes]);
-
+  const pendingCount = (changes ?? []).filter(
+    (item) => item.status === "pending",
+  ).length;
   useEffect(() => {
-    if (changes !== null) onPendingCountChange?.(counts.pending);
-  }, [changes, counts.pending, onPendingCountChange]);
+    if (changes !== null) onPendingCountChange?.(pendingCount);
+  }, [changes, pendingCount, onPendingCountChange]);
 
-  const visibleChanges = useMemo(() => {
-    if (!changes) return [];
-    if (filter === "pending")
-      return changes.filter((item) => item.status === "pending");
-    if (filter === "active")
-      return changes.filter((item) => item.status !== "rejected");
-    return changes;
-  }, [changes, filter]);
+  const { waiting, history, rejected } = useMemo(() => {
+    const list = changes ?? [];
+    const first = list.filter(
+      (item) => item.status === "pending" || decided.has(item.id),
+    );
+    const rest = list.filter((item) => !first.includes(item));
+    return {
+      waiting: first,
+      history: rest.filter((item) => item.status !== "rejected"),
+      rejected: rest.filter((item) => item.status === "rejected"),
+    };
+  }, [changes, decided]);
+  const open = chosen === undefined ? (waiting[0]?.id ?? null) : chosen;
 
-  const filterTabs: { id: ChangeFilter; label: string; count: number }[] = [
-    {
-      id: "active",
-      label: i18nT("Pending & applied"),
-      count: counts.active,
-    },
-    {
-      id: "pending",
-      label: i18nT("Pending"),
-      count: counts.pending,
-    },
-    {
-      id: "all",
-      label: i18nT("All incl. rejected"),
-      count: counts.all,
-    },
-  ];
+  const rows = (items: AccessChange[]) => (
+    // Not clipped, so an open change can keep its decision in view.
+    <ul className="divide-y divide-border/70 rounded-lg border border-border bg-card">
+      {items.map((change) => (
+        <ChangeRow
+          key={change.id}
+          context={context}
+          change={change}
+          open={open === change.id}
+          onToggle={() => setChosen(open === change.id ? null : change.id)}
+          canDecide={canDecide}
+          canCheck={canCheck}
+          onDecided={() => {
+            setDecided((current) => new Set(current).add(change.id));
+            setChosen(change.id);
+            load();
+          }}
+        />
+      ))}
+    </ul>
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
       {showLiveAccess && canCheck ? <LiveAccess context={context} /> : null}
-      <section
-        className="flex min-w-0 flex-col gap-3"
-        aria-label={i18nT("Access changes")}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-body font-medium text-foreground">
-                {i18nT("Access changes")}
-              </h3>
-              <Button size="xs" variant="ghost" onClick={load}>
-                {i18nT("Refresh")}
-              </Button>
-            </div>
-            <p className="text-label text-muted-foreground">
-              {i18nT(
-                "Changes an agent drafted for someone to approve. Open one to see who it affects, confirm it after approval, or revert it.",
-              )}
-            </p>
+      {error ? <ErrorNote>{error}</ErrorNote> : null}
+      {waiting.length > 0 ? (
+        <section
+          className="flex min-w-0 flex-col gap-2"
+          aria-label={i18nT("Waiting for your approval")}
+        >
+          <h3 className="text-body font-medium text-foreground">
+            {pendingCount > 0
+              ? i18nT("Waiting for your approval")
+              : i18nT("Just decided")}
+          </h3>
+          {rows(waiting)}
+        </section>
+      ) : null}
+      {children}
+      {changes ? (
+        <section
+          className="flex min-w-0 flex-col gap-2"
+          aria-label={i18nT("Past changes")}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-body font-medium text-foreground">
+              {i18nT("Past changes")}
+            </h3>
+            <Button size="xs" variant="ghost" onClick={load}>
+              {i18nT("Refresh")}
+            </Button>
           </div>
-        </div>
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
-        {changes && changes.length === 0 ? (
-          <EmptyLine>
-            {i18nT("No access changes have been drafted in this project.")}
-          </EmptyLine>
-        ) : null}
-        {changes && changes.length > 0 ? (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div
-                role="tablist"
-                aria-label={i18nT("Filter access changes")}
-                className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border/70 bg-muted/35 p-0.5"
+          {changes.length === 0 ? (
+            <EmptyLine>
+              {i18nT("No access changes have been drafted in this project.")}
+            </EmptyLine>
+          ) : history.length === 0 && rejected.length === 0 ? (
+            <EmptyLine>{i18nT("Nothing has been decided before.")}</EmptyLine>
+          ) : null}
+          {history.length > 0 ? rows(history) : null}
+          {rejected.length > 0 ? (
+            <>
+              <button
+                type="button"
+                aria-expanded={showRejected}
+                onClick={() => setShowRejected((current) => !current)}
+                className="self-start text-label text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
               >
-                {filterTabs.map((item) => {
-                  const selected = filter === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setFilter(item.id)}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        selected
-                          ? "selection-glass text-foreground"
-                          : "border-transparent text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      <span
-                        className={cn(
-                          "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-caption tabular-nums",
-                          item.id === "pending" && item.count > 0
-                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                            : "bg-foreground/[0.08] text-muted-foreground",
-                        )}
-                      >
-                        {item.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              {filter === "active" && counts.rejected > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setFilter("all")}
-                  className="text-caption text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  {counts.rejected === 1
-                    ? i18nT("1 rejected draft retry hidden")
-                    : i18nT("{count} rejected draft retries hidden", {
-                        count: counts.rejected,
-                      })}
-                </button>
-              ) : null}
-            </div>
-            {visibleChanges.length === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3.5 py-3">
-                <span className="text-label text-muted-foreground">
-                  {filter === "pending"
-                    ? i18nT("No access changes are waiting for approval.")
-                    : i18nT("No pending or applied access changes yet.")}
-                </span>
-                {counts.rejected > 0 ? (
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    onClick={() => setFilter("all")}
-                  >
-                    {i18nT("Show rejected changes")}
-                  </Button>
-                ) : null}
-              </div>
-            ) : (
-              <ul className="divide-y divide-border/70 overflow-hidden rounded-lg border border-border bg-card">
-                {visibleChanges.map((change) => (
-                  <ChangeRow
-                    key={change.id}
-                    context={context}
-                    change={change}
-                    open={open === change.id}
-                    onToggle={() =>
-                      setOpen((current) =>
-                        current === change.id ? null : change.id,
-                      )
-                    }
-                    canDecide={canDecide}
-                    canCheck={canCheck}
-                    onDecided={load}
-                  />
-                ))}
-              </ul>
-            )}
-          </>
-        ) : null}
-      </section>
+                {showRejected
+                  ? i18nT("Hide rejected drafts")
+                  : i18nT(
+                      "{count, plural, one {Show 1 rejected draft} other {Show {count} rejected drafts}}",
+                      { count: rejected.length },
+                    )}
+              </button>
+              {showRejected ? rows(rejected) : null}
+            </>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }

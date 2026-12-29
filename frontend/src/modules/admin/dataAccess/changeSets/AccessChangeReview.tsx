@@ -92,16 +92,20 @@ export function AccessChangeReview({
   changeId,
   canDecide,
   canCheck,
+  showStatus = true,
   onDecided,
 }: {
   context: AccessContext;
   changeId: string;
   canDecide: boolean;
   canCheck: boolean;
+  /** Off where the row around it already shows the status. */
+  showStatus?: boolean;
   onDecided?: (change: AccessChange) => void;
 }) {
   const { change, setChange, error, readAt } = useChange(context, changeId);
   const [busy, setBusy] = useState(false);
+  const [deciding, setDeciding] = useState<"approve" | "reject" | null>(null);
   const [actionError, setActionError] = useState("");
   const [confirmRevert, setConfirmRevert] = useState(false);
 
@@ -117,11 +121,17 @@ export function AccessChangeReview({
         setActionError(messageOf(cause));
       } finally {
         setBusy(false);
+        setDeciding(null);
         setConfirmRevert(false);
       }
     },
     [onDecided, setChange],
   );
+
+  const decide = (decision: "approve" | "reject") => {
+    setDeciding(decision);
+    void act(() => decideChange(context, changeId, decision));
+  };
 
   if (!change)
     return error ? (
@@ -145,8 +155,8 @@ export function AccessChangeReview({
       className="flex min-w-0 flex-col gap-3"
       data-testid="access-change-review"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Pill tone={status.tone}>{status.label}</Pill>
+      <div className="flex min-w-0 flex-wrap items-center gap-2 empty:hidden">
+        {showStatus ? <Pill tone={status.tone}>{status.label}</Pill> : null}
         {change.finishing ? (
           <span className="text-xs text-muted-foreground">
             {i18nT("Finishing up. Unused keys are being removed.")}
@@ -257,28 +267,32 @@ export function AccessChangeReview({
       ) : null}
 
       {canDecide && change.status === "pending" ? (
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+        <div
+          className="sticky bottom-0 -mx-3.5 flex flex-wrap items-center gap-1.5 border-t border-border/60 bg-card px-3.5 py-2.5"
+          data-testid="access-change-decision"
+        >
           <Button
             size="sm"
             disabled={busy || !ready}
-            onClick={() =>
-              void act(() => decideChange(context, change.id, "approve"))
-            }
-            className="rounded-md"
+            onClick={() => decide("approve")}
+            className="min-w-24 rounded-md"
           >
-            {i18nT("Approve")}
+            {deciding === "approve" ? i18nT("Approving…") : i18nT("Approve")}
           </Button>
           <Button
             size="sm"
             variant="outline"
             disabled={busy}
-            onClick={() =>
-              void act(() => decideChange(context, change.id, "reject"))
-            }
-            className="rounded-md"
+            onClick={() => decide("reject")}
+            className="min-w-24 rounded-md"
           >
-            {i18nT("Reject")}
+            {deciding === "reject" ? i18nT("Rejecting…") : i18nT("Reject")}
           </Button>
+          {!ready && !previewFailed ? (
+            <span className="text-label text-muted-foreground">
+              {i18nT("You can approve once the preview is ready.")}
+            </span>
+          ) : null}
         </div>
       ) : null}
       {!canDecide && change.status === "pending" ? (
