@@ -181,6 +181,7 @@ class ConnectorSettings(BaseModel):
     # Redirect URI: https://<your-domain>/api/connectors/oauth/<type>/callback
     slack_client_id: str = ""
     slack_client_secret: str = ""
+    slack_signing_secret: str = ""
     asana_client_id: str = ""
     asana_client_secret: str = ""
     jira_client_id: str = ""

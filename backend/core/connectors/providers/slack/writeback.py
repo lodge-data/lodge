@@ -15,8 +15,13 @@ receipt id in its message metadata for audit.
 from __future__ import annotations
 
 import re
+import uuid
 from typing import Any
 
+from backend.core.connectors.providers.slack.buttons import (
+    message_blocks,
+    validate_buttons,
+)
 from backend.core.connectors.writers import (
     ConnectorWriteError,
     WriteContext,
@@ -45,7 +50,7 @@ _TS = re.compile(r"[0-9]+\.[0-9]+")
 _ERROR_CODE = re.compile(r"[a-z_]{1,64}")
 _REVOKED = {"invalid_auth", "token_revoked", "token_expired", "account_inactive", "not_authed"}
 _FIELDS = {
-    "create": {"channel", "user", "text", "thread_ts", "copy"},
+    "create": {"channel", "user", "text", "thread_ts", "copy", "buttons"},
     "update": {"channel", "ts", "text", "copy"},
 }
 
@@ -114,6 +119,14 @@ class SlackWriter:
                     label="Copy (mention)",
                 ),
                 WriteField(
+                    "buttons",
+                    "Up to five buttons that run a Lodge action as the person who clicks: "
+                    "label, action, record, values, and the inputs to ask for.",
+                    kind="json",
+                    operations=("create",),
+                    label="Buttons",
+                ),
+                WriteField(
                     "ts",
                     "Timestamp of the message to edit.",
                     required_for=("update",),
@@ -141,6 +154,7 @@ class SlackWriter:
         copied = _copy_list(record)
         if len(text) + 24 * len(copied) > MAX_TEXT:
             raise ConnectorWriteError(f"Slack messages are limited to {MAX_TEXT} characters.")
+        validate_buttons(record.get("buttons"))
         channel = record.get("channel")
         if channel not in (None, "") and (
             not isinstance(channel, str) or not _CHANNEL.fullmatch(channel)
@@ -177,8 +191,8 @@ class SlackWriter:
         return request_key
 
     def account_identity(self, context: WriteContext) -> str:
-        token, workspace = _bot_token(context, "read")
-        team = _call(context, token, "auth.test")["team_id"]
+        token, workspace = bot_token(context, "read")
+        team = call_slack(context, token, "auth.test")["team_id"]
         if workspace and team != workspace:
             raise ConnectorWriteError(
                 "The Slack token belongs to a different workspace than this connection."
@@ -194,24 +208,30 @@ class SlackWriter:
         record: dict[str, Any],
         request_id: str,
     ) -> dict[str, Any]:
-        token, _ = _bot_token(context, f"slack.Message.{operation}")
+        token, _ = bot_token(context, f"slack.Message.{operation}")
         copied = [_user_id(context, token, person) for person in _copy_list(record)]
         text = record["text"]
         if copied:
             text += "\ncc " + " ".join(f"<@{user}>" for user in copied)
         if operation == "update":
-            data = _call(
+            data = call_slack(
                 context,
                 token,
                 "chat.update",
-                {"channel": record["channel"], "ts": record["ts"], "text": text},
+                # Without blocks Slack keeps the old ones, buttons included.
+                {
+                    "channel": record["channel"],
+                    "ts": record["ts"],
+                    "text": text,
+                    "blocks": [],
+                },
                 before_send=context.before_write,
             )
             return {"channel": data["channel"], "ts": data["ts"]}
         channel = record.get("channel")
         if not channel:
             people = [_user_id(context, token, record["user"]), *copied]
-            opened = _call(context, token, "conversations.open", {"users": ",".join(people)})
+            opened = call_slack(context, token, "conversations.open", {"users": ",".join(people)})
             channel = opened["channel"]["id"]
         body: dict[str, Any] = {
             "channel": channel,
@@ -221,13 +241,23 @@ class SlackWriter:
                 "event_payload": {"request_id": request_id},
             },
         }
+        if record.get("buttons"):
+            body["blocks"] = message_blocks(
+                text,
+                record["buttons"],
+                tenant_id=context.tenant_id,
+                connector_id=uuid.UUID(str(context.connector_id)),
+                receipt_id=uuid.UUID(request_id),
+            )
         if record.get("thread_ts"):
             body["thread_ts"] = record["thread_ts"]
-        data = _call(context, token, "chat.postMessage", body, before_send=context.before_write)
+        data = call_slack(
+            context, token, "chat.postMessage", body, before_send=context.before_write
+        )
         return {"channel": data["channel"], "ts": data["ts"]}
 
 
-def _bot_token(context: WriteContext, action: str) -> tuple[str, str]:
+def bot_token(context: WriteContext, action: str) -> tuple[str, str]:
     connection = write_connection(context, "slack", action)
     token = connection.secrets.get("access_token")
     if not isinstance(token, str) or not token.startswith("xoxb-"):
@@ -241,11 +271,11 @@ def _bot_token(context: WriteContext, action: str) -> tuple[str, str]:
 def _user_id(context: WriteContext, token: str, person: str) -> str:
     if _USER_ID.fullmatch(person):
         return person
-    data = _call(context, token, "users.lookupByEmail", params={"email": person})
+    data = call_slack(context, token, "users.lookupByEmail", params={"email": person})
     return data["user"]["id"]
 
 
-def _call(
+def call_slack(
     context: WriteContext,
     token: str,
     method: str,

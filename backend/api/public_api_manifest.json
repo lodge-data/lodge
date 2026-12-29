@@ -593,8 +593,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "2e7794ff55dc030c3f2faa5f8b96df0bef5a6a833e87a3fdd86b378d97126d85",
-        "reason": "Reviewed connectors.py since the last record: it only gained Anthropic, xAI, Mistral and DeepSeek provider keys and bases. App publishing guidance is unaffected and still holds."
+        "sha256": "8c2e1ca785f4c96d8c978e2636443acd9a1fedde9add79b4d04d0b45948313c7",
+        "reason": "Connector settings gained a Slack signing secret default used only to verify Slack button clicks; app publishing, runtime and connection behavior described in the guidance is unchanged."
       }
     },
     "branches": {
@@ -708,8 +708,8 @@
         "backend/api/machine_intake/sources.py"
       ],
       "review": {
-        "sha256": "3d1643dff943413f5133dbaa4399b50d33a3a5790c14fd28c9934ee3f3dbb7fe",
-        "reason": "Added optional QuickBooks sandbox environment to admin-only OAuth app registration; public connector API and coding-agent flow are unchanged."
+        "sha256": "62bbec87088969b1e497bdb7a4d68f8221f9c811cb160c6d7326b059a39c4baf",
+        "reason": "Added an optional Slack signing secret to admin-only OAuth app registration and mounted the Slack button address, which takes only signed Slack deliveries; the public connector API and coding-agent flow are unchanged."
       }
     },
     "ontology": {

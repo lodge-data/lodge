@@ -47,7 +47,7 @@ def test_writer_meets_the_contract(connector_type):
         names = [field["name"] for field in described["fields"]]
         assert len(names) == len(set(names))
         for field in described["fields"]:
-            assert field["kind"] in {"text", "list", "mapping"}
+            assert field["kind"] in {"text", "list", "mapping", "json"}
             assert set(field["required_for"]) <= set(kind.operations)
 
 

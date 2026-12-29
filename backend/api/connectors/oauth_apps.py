@@ -83,6 +83,8 @@ class OAuthClientWrite(BaseModel):
     client_id: str = Field(min_length=1, max_length=8192)
     client_secret: str = Field(min_length=1, max_length=8192)
     app_slug: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9-]*$")
+    # Slack signs button clicks and forms with this, separately from sign-in.
+    signing_secret: str | None = Field(default=None, min_length=1, max_length=8192)
     environment: Literal["production", "sandbox"] | None = None
 
     @field_validator("client_id", "client_secret")
@@ -269,6 +271,14 @@ def save_tenant_oauth_client(
                     value=body.app_slug,
                     actor_id=actor_id,
                 )
+            if connector_type == "slack" and body.signing_secret:
+                set_secret(
+                    session,
+                    tenant_id=tenant_id,
+                    key="oauth.slack.signing_secret",
+                    value=body.signing_secret.strip(),
+                    actor_id=actor_id,
+                )
             if connector_type == "quickbooks":
                 from backend.core.connectors.oauth.quickbooks_callback import (
                     QUICKBOOKS_ENVIRONMENT_SECRET_KEY,
@@ -333,6 +343,8 @@ def save_platform_oauth_client(
     credentials = {"client_id": body.client_id, "client_secret": body.client_secret}
     if body.app_slug:
         credentials["app_slug"] = body.app_slug
+    if connector_type == "slack" and body.signing_secret:
+        credentials["signing_secret"] = body.signing_secret.strip()
     if connector_type == "quickbooks" and body.environment is not None:
         credentials["environment"] = body.environment
     ciphertext = encrypt_credentials(credentials)

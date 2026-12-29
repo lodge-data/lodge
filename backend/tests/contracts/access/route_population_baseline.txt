@@ -755,6 +755,7 @@ backend/api/connectors/login_requests.py:decline_login_request admin,editor,view
 backend/api/connectors/login_requests.py:fulfill_login_request admin,editor,viewer
 backend/api/connectors/login_requests.py:list_login_request_teammates admin,editor
 backend/api/connectors/login_requests.py:list_login_requests admin,editor,viewer
+backend/api/connectors/slack_interactions.py:_action admin,editor
 backend/api/connectors/switch_account.py:verify_switch_authority admin,editor
 backend/api/network/geo.py:get_geo_shape_types admin,editor,viewer
 backend/api/ontology/resolved_members.py:readable_identity_members admin,editor,viewer

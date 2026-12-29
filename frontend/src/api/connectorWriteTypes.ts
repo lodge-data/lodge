@@ -22,6 +22,6 @@ export interface ConnectorWriteField {
   label: string;
   description: string;
   required_for: string[];
-  kind: "text" | "list" | "mapping";
+  kind: "text" | "list" | "mapping" | "json";
   operations: string[];
 }

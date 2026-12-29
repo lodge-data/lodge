@@ -200,12 +200,14 @@ SLACK_OAUTH = OAuthProviderSpec(
             "and pick any workspace to develop in.",
             "Under OAuth & Permissions, add every redirect URL listed below, exactly as shown.",
             "Under Bot Token Scopes, add channels:read, channels:history, groups:read, "
-            "groups:history, and chat:write.",
+            "groups:history, chat:write, im:write, mpim:write, users:read, and users:read.email.",
             "Leave token rotation off.",
             "Under Manage Distribution, turn on public distribution so other workspaces can "
             "install the app.",
-            "Under Basic Information, copy the client ID and client secret, then save them "
-            "in Lodge.",
+            "To let people answer from Slack, turn on Interactivity & Shortcuts and set the "
+            "request URL to your Lodge address followed by /api/connectors/slack/interactions.",
+            "Under Basic Information, copy the client ID, client secret, and signing secret, "
+            "then save them in Lodge.",
         ),
     ),
 )

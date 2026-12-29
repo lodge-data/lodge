@@ -140,7 +140,7 @@ Invite the app to every channel it posts in. Grant the connection
 
 | Record | Operation | Fields |
 |---|---|---|
-| Message (Slack message) | create | `text` (required), and either `channel` (channel ID) or `user` (Slack user ID or email), plus optional `thread_ts` to reply in a thread and `copy` (user IDs or emails to @mention) |
+| Message (Slack message) | create | `text` (required), and either `channel` (channel ID) or `user` (Slack user ID or email), plus optional `thread_ts` to reply in a thread, `copy` (user IDs or emails to @mention), and `buttons` |
 | Message | update | `channel`, `ts`, `text` (required), optional `copy` |
 
 A message to a person with `copy` goes to a group DM with the person, everyone
@@ -149,6 +149,48 @@ copied, and the app, so the mention reaches them. In a channel, copied people ar
 connection posted. A confirmed write returns `channel` and `ts`. Each request
 posts its own message, and every message carries the Lodge receipt id in its Slack
 message metadata. Text over Slack's 40,000-character limit is refused, not cut.
+
+#### Buttons and forms on a message
+
+`buttons` adds up to five buttons to a message an object action sends. Each one runs
+another Lodge action, so someone can finish, pass on, or answer something without
+opening Lodge:
+
+```json
+{"user": "{{owner_email}}", "text": "{{task}}",
+ "buttons": [
+   {"label": "Done", "action": "end_task", "record": "{{task_id}}",
+    "ask": [{"name": "note", "label": "What happened?"}]},
+   {"label": "Pass on", "action": "pass_task", "record": "{{task_id}}",
+    "ask": [{"name": "owner_ids", "label": "Pass to", "choose": "staff_member"}]},
+   {"label": "Reply", "action": "reply_to_task", "record": "{{task_id}}",
+    "ask": [{"name": "note", "label": "Reply"}], "keep": true}
+ ]}
+```
+
+| Key | Meaning |
+|---|---|
+| `label` | The button's text, up to 24 characters |
+| `action`, `record` | The name of the action, and the ID of the record it runs on |
+| `values` | Inputs already known |
+| `ask` | Inputs to ask for in a short form: `name`, and optionally `label`, `optional`, and `choose`, a record type to pick from. Without `ask` the click runs the action |
+| `keep` | Leave the buttons on the message afterwards. Otherwise the message shows who did it and the buttons go |
+
+The form is built from the action's own inputs: text, a date, a number, yes or no, a
+listed choice, or records of a type. The run takes only what the button asks for.
+
+**Who a click counts as.** Lodge matches the person by the email Slack has confirmed for
+them, in the workspace this connection is signed in to. They must be an active member of
+the project's organization. The action then runs as them, with their own access in Lodge
+and never as an administrator, on the branch the message was sent from, and it is recorded
+like any other run. Anyone who controls a person's Slack account can press the buttons that
+person can. Someone Lodge cannot match, or who may not run the action, is told so in Slack
+and nothing changes.
+
+To turn this on, open **Interactivity & Shortcuts** in the Slack app, set the request URL to
+`https://<your Lodge address>/api/connectors/slack/interactions`, and save the app's signing
+secret with its client ID and secret in Lodge. Lodge refuses any request without a valid
+Slack signature from the last five minutes.
 
 Alerts reach Slack three ways, all through this writer with the connection's
 grants and a receipt per message:

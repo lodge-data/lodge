@@ -107,6 +107,7 @@ export function OAuthAppWalkthrough({
   const [clientId, setClientId] = useState("");
   const [clientSecret, setClientSecret] = useState("");
   const [appSlug, setAppSlug] = useState("");
+  const [signingSecret, setSigningSecret] = useState("");
   const [environment, setEnvironment] = useState<"production" | "sandbox">(
     "production",
   );
@@ -132,11 +133,15 @@ export function OAuthAppWalkthrough({
           client_id: clientId.trim(),
           client_secret: clientSecret.trim(),
           ...(connectorType === "github" ? { app_slug: appSlug.trim() } : {}),
+          ...(connectorType === "slack" && signingSecret.trim()
+            ? { signing_secret: signingSecret.trim() }
+            : {}),
           ...(connectorType === "quickbooks" ? { environment } : {}),
         },
         platformSetup ? "platform" : "tenant",
       );
       setClientSecret("");
+      setSigningSecret("");
       toast.success(i18nT("{value0} app saved", { value0: app.app_name }));
       onSaved(saved);
     } catch (err) {
@@ -257,6 +262,23 @@ export function OAuthAppWalkthrough({
               data-testid="oauth-app-client-secret"
             />
           </label>
+          {connectorType === "slack" && (
+            <label className="block space-y-1">
+              <ConfigurationFieldLabel
+                label={i18nT("Signing secret (optional)")}
+                help={i18nT(
+                  "Lets people press buttons and fill in forms on Lodge's Slack messages. Saving without it turns that off.",
+                )}
+              />
+              <Input
+                aria-label={i18nT("Signing secret (optional)")}
+                type="password"
+                value={signingSecret}
+                onChange={(event) => setSigningSecret(event.target.value)}
+                autoComplete="new-password"
+              />
+            </label>
+          )}
         </fieldset>
         <p className="text-xs text-muted-foreground">
           {platformSetup

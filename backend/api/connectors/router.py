@@ -36,6 +36,7 @@ from backend.api.connectors.schemas import (
     GenericConnectorCreate,
 )
 from backend.api.connectors.setup import router as setup_router
+from backend.api.connectors.slack_interactions import router as slack_interactions_router
 from backend.api.connectors.switch_account import router as switch_account_router
 from backend.api.connectors.sync_history import router as sync_history_router
 from backend.api.connectors.sync_schedules import router as sync_schedules_router
@@ -61,6 +62,7 @@ router = APIRouter(prefix="/connectors", tags=["connectors"])
 router.include_router(requirements_router)
 router.include_router(webhooks_router)
 router.include_router(twilio_router)
+router.include_router(slack_interactions_router)
 router.include_router(whatsapp_router)
 router.include_router(setup_router)
 router.include_router(switch_account_router)

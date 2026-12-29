@@ -11427,7 +11427,7 @@
   },
   "backend/api/connectors/oauth_apps.py:list_oauth_apps:get:/apps": {
     "function": "list_oauth_apps",
-    "line": 179,
+    "line": 181,
     "method": "get",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/apps",
@@ -11459,7 +11459,7 @@
   },
   "backend/api/connectors/oauth_apps.py:save_platform_oauth_client:put:/{connector_type}/platform-client": {
     "function": "save_platform_oauth_client",
-    "line": 310,
+    "line": 320,
     "method": "put",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/{connector_type}/platform-client",
@@ -11483,7 +11483,7 @@
   },
   "backend/api/connectors/oauth_apps.py:save_tenant_oauth_client:put:/{connector_type}/tenant-client": {
     "function": "save_tenant_oauth_client",
-    "line": 216,
+    "line": 218,
     "method": "put",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/{connector_type}/tenant-client",
@@ -11679,7 +11679,7 @@
   },
   "backend/api/connectors/router.py:create_connector:post:": {
     "function": "create_connector",
-    "line": 76,
+    "line": 78,
     "method": "post",
     "module": "backend/api/connectors/router.py",
     "path": "",
@@ -11703,7 +11703,7 @@
   },
   "backend/api/connectors/router.py:disconnect_connector:delete:/{connector_id}": {
     "function": "disconnect_connector",
-    "line": 160,
+    "line": 162,
     "method": "delete",
     "module": "backend/api/connectors/router.py",
     "path": "/{connector_id}",
@@ -11727,7 +11727,7 @@
   },
   "backend/api/connectors/router.py:get_connector:get:/{connector_id}": {
     "function": "get_connector",
-    "line": 128,
+    "line": 130,
     "method": "get",
     "module": "backend/api/connectors/router.py",
     "path": "/{connector_id}",
@@ -11751,7 +11751,7 @@
   },
   "backend/api/connectors/router.py:list_connectors:get:": {
     "function": "list_connectors",
-    "line": 90,
+    "line": 92,
     "method": "get",
     "module": "backend/api/connectors/router.py",
     "path": "",
@@ -11816,6 +11816,30 @@
       "project_access"
     ],
     "review_rationale": "Project members read the provider-side setup remaining on one connection (for example the reply URL a Twilio sender should call). Project access is checked before credentials are loaded under the caller's grants; no credentials are returned."
+  },
+  "backend/api/connectors/slack_interactions.py:receive_slack_interaction:post:/slack/interactions": {
+    "function": "receive_slack_interaction",
+    "line": 352,
+    "method": "post",
+    "module": "backend/api/connectors/slack_interactions.py",
+    "path": "/slack/interactions",
+    "proof_helpers": {
+      "auth_protocol": [
+        "_accept_interaction"
+      ],
+      "project_policy": [
+        "_accept_interaction"
+      ],
+      "tenant_context": [
+        "_accept_interaction"
+      ]
+    },
+    "requirements": [
+      "auth_protocol",
+      "project_policy",
+      "tenant_context"
+    ],
+    "review_rationale": "Public Slack interactivity address. The bounded raw body must carry an encrypted pointer only Lodge can make, and Slack's v0 HMAC-SHA256 signature with a five-minute window, verified with the pointer's organization's Slack app secret, before any record is read. Organization, project, branch, action, target and preset inputs come from the message's write receipt, never from the click. The clicker is matched to exactly one active member of that organization by the email Slack confirmed in the connected workspace, never as an administrator and only for the message's project, and the action runs through the ordinary operation-run route under that person's own capabilities and data access."
   },
   "backend/api/connectors/sync_history.py:list_connector_sync_jobs:get:/{connector_id}/sync-runs": {
     "function": "list_connector_sync_jobs",

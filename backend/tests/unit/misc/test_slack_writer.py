@@ -110,7 +110,12 @@ def test_channel_post_in_a_thread_and_edit(monkeypatch, writer_api, write_contex
     edited = write(write_context, {"channel": "C1A", "ts": "1.2", "text": "Resolved"}, "update")
 
     assert writer_api.body(0)["thread_ts"] == "1.1"
-    assert writer_api.body(1) == {"channel": "C1A", "ts": "1.2", "text": "Resolved"}
+    assert writer_api.body(1) == {
+        "channel": "C1A",
+        "ts": "1.2",
+        "text": "Resolved",
+        "blocks": [],
+    }
     assert edited == {"channel": "C1A", "ts": "1.2"}
 
 

@@ -102,7 +102,11 @@ function WriteFieldEditor({
           rows={3}
           value={text}
           placeholder={
-            field.kind === "list" ? i18nT("One value per line") : i18nT("One name = value per line")
+            field.kind === "json"
+              ? i18nT("JSON")
+              : field.kind === "list"
+                ? i18nT("One value per line")
+                : i18nT("One name = value per line")
           }
           onChange={(event) => change(event.target.value)}
         />

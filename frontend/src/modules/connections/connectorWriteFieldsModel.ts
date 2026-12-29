@@ -1,7 +1,7 @@
 import type { ConnectorWriteField } from "@/api/connectorWriteTypes";
 
-/** A record template value as stored: one text, a list, or name/value pairs. */
-type TemplateValue = string | string[] | Record<string, string>;
+/** A record template value as stored: one text, a list, name/value pairs, or JSON. */
+type TemplateValue = string | string[] | Record<string, string> | object;
 
 /** Fields that apply to `operation`, in the writer's declared order. */
 export function applicableFields(
@@ -30,6 +30,9 @@ export function fieldText(kind: ConnectorWriteField["kind"], value: unknown): st
   if (kind === "list") {
     return Array.isArray(value) ? value.filter((item) => typeof item === "string").join("\n") : "";
   }
+  if (kind === "json") {
+    return value === undefined || typeof value === "string" ? (value ?? "") : JSON.stringify(value, null, 2);
+  }
   if (kind === "mapping") {
     return value && typeof value === "object" && !Array.isArray(value)
       ? Object.entries(value as Record<string, unknown>)
@@ -48,6 +51,15 @@ export function fieldValue(
   text: string,
 ): TemplateValue | undefined {
   if (kind === "text") return text.trim() ? text : undefined;
+  if (kind === "json") {
+    if (!text.trim()) return undefined;
+    // Unfinished JSON is kept as typed; saving the action refuses it by name.
+    try {
+      return JSON.parse(text) as object;
+    } catch {
+      return text;
+    }
+  }
   const lines = text
     .split("\n")
     .map((line) => line.trim())
