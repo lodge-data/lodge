@@ -207,6 +207,14 @@ class AppWorkspaceUpdate(SQLModel):
             "patch, files_upsert, directories_upsert, delete_paths or source_directories."
         ),
     )
+    restore_older_files: bool = Field(
+        default=False,
+        description=(
+            "Allows a whole file you send to be an earlier version of itself. Without it, a "
+            "save that puts back an older copy returns 409 naming the files, because it "
+            "undoes the edits made since. Set it only when undoing them is what was asked."
+        ),
+    )
     source_directories: Optional[list[str]] = Field(
         default=None,
         description=(

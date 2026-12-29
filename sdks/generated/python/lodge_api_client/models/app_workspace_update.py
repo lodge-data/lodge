@@ -73,6 +73,9 @@ class AppWorkspaceUpdate:
             replace_source_files (bool | Unset): Makes source_files a whole-tree replacement that deletes every existing
                 file it omits. Only for a deliberate rewrite of the whole app; cannot be combined with patch, files_upsert,
                 directories_upsert, delete_paths or source_directories. Default: False.
+            restore_older_files (bool | Unset): Allows a whole file you send to be an earlier version of itself. Without it,
+                a save that puts back an older copy returns 409 naming the files, because it undoes the edits made since. Set it
+                only when undoing them is what was asked. Default: False.
             source_directories (list[str] | None | Unset): The complete list of empty directories, sent on its own. With
                 changed-files edits use directories_upsert instead.
             source_files (AppWorkspaceUpdateSourceFilesType0 | None | Unset): Without replace_source_files: the same as
@@ -91,6 +94,7 @@ class AppWorkspaceUpdate:
     name: None | str | Unset = UNSET
     patch: None | str | Unset = UNSET
     replace_source_files: bool | Unset = False
+    restore_older_files: bool | Unset = False
     source_directories: list[str] | None | Unset = UNSET
     source_files: AppWorkspaceUpdateSourceFilesType0 | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -160,6 +164,8 @@ class AppWorkspaceUpdate:
 
         replace_source_files = self.replace_source_files
 
+        restore_older_files = self.restore_older_files
+
         source_directories: list[str] | None | Unset
         if isinstance(self.source_directories, Unset):
             source_directories = UNSET
@@ -198,6 +204,8 @@ class AppWorkspaceUpdate:
             field_dict["patch"] = patch
         if replace_source_files is not UNSET:
             field_dict["replace_source_files"] = replace_source_files
+        if restore_older_files is not UNSET:
+            field_dict["restore_older_files"] = restore_older_files
         if source_directories is not UNSET:
             field_dict["source_directories"] = source_directories
         if source_files is not UNSET:
@@ -319,6 +327,8 @@ class AppWorkspaceUpdate:
 
         replace_source_files = d.pop("replace_source_files", UNSET)
 
+        restore_older_files = d.pop("restore_older_files", UNSET)
+
         def _parse_source_directories(data: object) -> list[str] | None | Unset:
             if data is None:
                 return data
@@ -363,6 +373,7 @@ class AppWorkspaceUpdate:
             name=name,
             patch=patch,
             replace_source_files=replace_source_files,
+            restore_older_files=restore_older_files,
             source_directories=source_directories,
             source_files=source_files,
         )

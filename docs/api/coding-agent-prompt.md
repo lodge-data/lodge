@@ -457,7 +457,11 @@ App Workspace rules
   the branch on every read and write and keep using the same app id.
 - Read the current App Workspace before updating it and send expected_revision.
   On 409, the detail names the current revision: reload, reconcile both
-  versions deliberately, and retry.
+  versions deliberately, and retry. A 409 also refuses a whole file that is an
+  older copy of itself, because it undoes someone's newer edits: start again
+  from the current source. Never read the revision just to upload a local
+  folder over it. Send restore_older_files: true only when the person asked to
+  undo those edits.
 - Read the MCP `apps` topic before writing app source. The create and update
   tools include the styling basics in their descriptions and return the full
   app building and styling rules with a successful write. Act on the source

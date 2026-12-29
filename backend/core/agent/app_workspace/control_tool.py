@@ -109,6 +109,14 @@ class ControlAppWorkspaceTool(Tool):
                     },
                     "directories_upsert": {"type": "array", "items": {"type": "string"}},
                     "delete_paths": {"type": "array", "items": {"type": "string"}},
+                    "restore_older_files": {
+                        "type": "boolean",
+                        "description": (
+                            "update_files refuses a file that is an earlier version of itself, "
+                            "because it undoes newer edits. Set true only when undoing them is "
+                            "what the person asked for."
+                        ),
+                    },
                     "dependencies": {"type": "object", "additionalProperties": {"type": "string"}},
                     "name": {"type": "string"},
                     "description": {"type": "string"},
@@ -197,6 +205,9 @@ class ControlAppWorkspaceTool(Tool):
                 dependencies=dependencies,
                 emitter=emitter,
                 tool_name=self.name(),
+                sent_whole=(tool_input.get("files_upsert") or ())
+                if action == "update_files" and tool_input.get("restore_older_files") is not True
+                else (),
             )
             if action != "rename":
                 emitted = record_direct_generation(

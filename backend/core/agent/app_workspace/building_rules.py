@@ -223,7 +223,9 @@ NO_EMBEDDED_DATA_RULE = (
     "arrays or JSON files in source_files; store them as ontology entities (or mapped data "
     "tables) and load them via @lodge/sdk (listEntities, listRelationships, getEntities), "
     "with record images in entity image properties or AssetAvatar. Writes that add or update "
-    "hardcoded record arrays, large JSON data files, or inline media dumps are refused."
+    "hardcoded record arrays, large JSON data files, or inline media dumps are refused. This "
+    "includes short lists someone will want to correct without publishing the app, such as "
+    "accounts, handles, schedules, targets, or a table a script generates into the source."
 )
 
 REUSE_EXISTING_SOURCES_RULE = (

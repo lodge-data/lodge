@@ -593,8 +593,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "8c2e1ca785f4c96d8c978e2636443acd9a1fedde9add79b4d04d0b45948313c7",
-        "reason": "Connector settings gained a Slack signing secret default used only to verify Slack button clicks; app publishing, runtime and connection behavior described in the guidance is unchanged."
+        "sha256": "d85bb1878eb8b800c41bdadc6ef6de17cfa76a5e82df4ca4dcdbd9fa7e7572f6",
+        "reason": "Publishing guidance still holds. Saving app source now also refuses (409) a whole file that is an older copy of itself unless restore_older_files is sent, and small generated record tables; both are documented in coding-agents.md, coding-agent-prompt.md and the app building rules."
       }
     },
     "branches": {

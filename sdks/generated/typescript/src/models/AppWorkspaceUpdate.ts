@@ -88,6 +88,12 @@ export interface AppWorkspaceUpdate {
      */
     replaceSourceFiles?: boolean;
     /**
+     * Allows a whole file you send to be an earlier version of itself. Without it, a save that puts back an older copy returns 409 naming the files, because it undoes the edits made since. Set it only when undoing them is what was asked.
+     * @type {boolean}
+     * @memberof AppWorkspaceUpdate
+     */
+    restoreOlderFiles?: boolean;
+    /**
      *
      * @type {Array<string>}
      * @memberof AppWorkspaceUpdate
@@ -127,6 +133,7 @@ export function AppWorkspaceUpdateFromJSONTyped(json: any, ignoreDiscriminator: 
         'name': json['name'] == null ? undefined : json['name'],
         'patch': json['patch'] == null ? undefined : json['patch'],
         'replaceSourceFiles': json['replace_source_files'] == null ? undefined : json['replace_source_files'],
+        'restoreOlderFiles': json['restore_older_files'] == null ? undefined : json['restore_older_files'],
         'sourceDirectories': json['source_directories'] == null ? undefined : json['source_directories'],
         'sourceFiles': json['source_files'] == null ? undefined : json['source_files'],
     };
@@ -152,6 +159,7 @@ export function AppWorkspaceUpdateToJSONTyped(value?: AppWorkspaceUpdate | null,
         'name': value['name'],
         'patch': value['patch'],
         'replace_source_files': value['replaceSourceFiles'],
+        'restore_older_files': value['restoreOlderFiles'],
         'source_directories': value['sourceDirectories'],
         'source_files': value['sourceFiles'],
     };

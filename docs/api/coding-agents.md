@@ -1131,7 +1131,11 @@ responses echo it, and on the branch it reads and writes the branch's copy.
 
 Always send `expected_revision`. Lodge returns `409` naming the current
 revision when another editor saved first; reload, reconcile deliberately, and
-retry. The response never contains credentials.
+retry. It also returns `409`, naming the files, when a whole file you send is
+identical to an earlier revision of itself: that is an out-of-date copy, and
+saving it would undo the edits made since. Send `restore_older_files: true`
+only when undoing them is the point. Patches are not checked this way, because
+they must match the current text. The response never contains credentials.
 
 ### App SDK reference
 

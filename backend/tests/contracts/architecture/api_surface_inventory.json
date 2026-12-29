@@ -30326,7 +30326,7 @@
   },
   "backend/api/workspaces/app.py:archive_workspace:delete:/{workspace_id}": {
     "function": "archive_workspace",
-    "line": 278,
+    "line": 282,
     "method": "delete",
     "module": "backend/api/workspaces/app.py",
     "path": "/{workspace_id}",
@@ -30355,7 +30355,7 @@
   },
   "backend/api/workspaces/app.py:create_workspace:post:": {
     "function": "create_workspace",
-    "line": 94,
+    "line": 95,
     "method": "post",
     "module": "backend/api/workspaces/app.py",
     "path": "",
@@ -30388,7 +30388,7 @@
   },
   "backend/api/workspaces/app.py:fetch_for_app:post:/fetch": {
     "function": "fetch_for_app",
-    "line": 497,
+    "line": 501,
     "method": "post",
     "module": "backend/api/workspaces/app.py",
     "path": "/fetch",
@@ -30413,7 +30413,7 @@
   },
   "backend/api/workspaces/app.py:get_timings:get:/{workspace_id}/timings": {
     "function": "get_timings",
-    "line": 464,
+    "line": 468,
     "method": "get",
     "module": "backend/api/workspaces/app.py",
     "path": "/{workspace_id}/timings",
@@ -30437,7 +30437,7 @@
   },
   "backend/api/workspaces/app.py:get_workspace:get:/{workspace_id}": {
     "function": "get_workspace",
-    "line": 165,
+    "line": 166,
     "method": "get",
     "module": "backend/api/workspaces/app.py",
     "path": "/{workspace_id}",
@@ -30461,7 +30461,7 @@
   },
   "backend/api/workspaces/app.py:list_workspaces:get:": {
     "function": "list_workspaces",
-    "line": 141,
+    "line": 142,
     "method": "get",
     "module": "backend/api/workspaces/app.py",
     "path": "",
@@ -30485,7 +30485,7 @@
   },
   "backend/api/workspaces/app.py:patch_workspace:patch:/{workspace_id}": {
     "function": "patch_workspace",
-    "line": 194,
+    "line": 195,
     "method": "patch",
     "module": "backend/api/workspaces/app.py",
     "path": "/{workspace_id}",
@@ -30518,7 +30518,7 @@
   },
   "backend/api/workspaces/app.py:report_diagnostics:post:/{workspace_id}/diagnostics": {
     "function": "report_diagnostics",
-    "line": 316,
+    "line": 320,
     "method": "post",
     "module": "backend/api/workspaces/app.py",
     "path": "/{workspace_id}/diagnostics",
@@ -30543,7 +30543,7 @@
   },
   "backend/api/workspaces/app.py:claim_preview_run:post:/{workspace_id}/preview-requests/claim": {
     "function": "claim_preview_run",
-    "line": 369,
+    "line": 373,
     "method": "post",
     "module": "backend/api/workspaces/app.py",
     "path": "/{workspace_id}/preview-requests/claim",
@@ -30568,7 +30568,7 @@
   },
   "backend/api/workspaces/app.py:report_timings:post:/{workspace_id}/timings": {
     "function": "report_timings",
-    "line": 426,
+    "line": 430,
     "method": "post",
     "module": "backend/api/workspaces/app.py",
     "path": "/{workspace_id}/timings",

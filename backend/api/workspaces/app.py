@@ -40,6 +40,7 @@ from backend.models.workspaces.app import (
     AppWorkspaceWriteResult,
 )
 from backend.modules.app_workspaces.compiler import AppSyntaxCheckUnavailable
+from backend.modules.app_workspaces.older_copy_guard import AppWorkspaceOlderCopy
 from backend.modules.app_workspaces.outbound_fetch import AppFetchRefused, app_fetch
 from backend.modules.app_workspaces.preview_requests import (
     claim_preview_request,
@@ -248,8 +249,11 @@ def patch_workspace(
                 dependencies=dependencies,
                 change_report=report,
                 check_script_syntax=True,
+                sent_whole=()
+                if body.restore_older_files
+                else (body.source_files or body.files_upsert or ()),
             )
-        except AppWorkspaceRevisionConflict as exc:
+        except (AppWorkspaceRevisionConflict, AppWorkspaceOlderCopy) as exc:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
         except AppSyntaxCheckUnavailable as exc:
             raise HTTPException(

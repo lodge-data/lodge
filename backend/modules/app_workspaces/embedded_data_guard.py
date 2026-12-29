@@ -44,10 +44,15 @@ _ARRAY_LARGE_MIN_OBJECTS = 5
 _ARRAY_LARGE_MIN_SHARED_KEYS = 4
 _ARRAY_LARGE_MIN_BYTES = 6 * 1024
 
+# Every key in quotes is how a script writes data out, not how UI code is typed.
+_QUOTED_KEYS_MIN_SHARE = 0.9
+
 _ARRAY_DOMAIN_MIN_OBJECTS = 10
 _ARRAY_DOMAIN_MIN_SHARED_KEYS = 4
 _UI_CONFIG_MAX_BYTES = 12 * 1024
 
+_QUOTED_KEY_RE = re.compile(r"""["']\s*:""")
+_BARE_KEY_RE = re.compile(r"[\w$]\s*:")
 _KEY_IDENT_RE = re.compile(r"^[A-Za-z_][\w$-]{0,63}$")
 
 _ALLOWED_CONFIG_JSON_NAMES = frozenset({"package.json", "tsconfig.json"})
@@ -180,14 +185,14 @@ def _shared_keys(key_sets: list[set[str]]) -> set[str]:
 
 
 def _is_domain_record_collection(
-    object_count: int, shared: set[str], raw_bytes: int
+    object_count: int, shared: set[str], raw_bytes: int, *, written_by_script: bool = False
 ) -> bool:
     if object_count < _ARRAY_LARGE_MIN_OBJECTS or len(shared) < _ARRAY_LARGE_MIN_SHARED_KEYS:
         return False
     lowered = {key.lower() for key in shared}
     if lowered <= _UI_CONFIG_KEYS and raw_bytes < _UI_CONFIG_MAX_BYTES:
         return False
-    if raw_bytes >= _ARRAY_LARGE_MIN_BYTES:
+    if raw_bytes >= _ARRAY_LARGE_MIN_BYTES or written_by_script:
         return True
     if object_count >= _ARRAY_DOMAIN_MIN_OBJECTS and bool(lowered & _DOMAIN_RECORD_KEYS):
         return True
@@ -256,11 +261,7 @@ def _scan_media_blobs(path: str, content: str) -> Finding | None:
         return None
     total_bytes = sum(len(m.encode("utf-8")) for m in matches)
     multi_dump = len(matches) >= _MEDIA_MULTI_MIN_URIS and total_bytes >= _MEDIA_MULTI_MIN_BYTES
-    if (
-        len(matches) >= _MEDIA_HARD_URI_COUNT
-        or multi_dump
-        or total_bytes > _MEDIA_MAX_TOTAL_BYTES
-    ):
+    if len(matches) >= _MEDIA_HARD_URI_COUNT or multi_dump or total_bytes > _MEDIA_MAX_TOTAL_BYTES:
         return Finding(
             kind="embedded_media_blob",
             path=path,
@@ -360,6 +361,13 @@ def _top_level_object_keys(raw_obj: str, masked_obj: str) -> set[str]:
     return keys
 
 
+def _keys_are_quoted(masked_array: str) -> bool:
+    """Whether an array literal is pasted JSON, such as a table a script generates."""
+    quoted = len(_QUOTED_KEY_RE.findall(masked_array))
+    bare = len(_BARE_KEY_RE.findall(masked_array))
+    return quoted > 0 and quoted >= _QUOTED_KEYS_MIN_SHARE * (quoted + bare)
+
+
 def _scan_script_record_arrays(path: str, content: str) -> Finding | None:
     if "[" not in content or "{" not in content:
         return None
@@ -388,11 +396,14 @@ def _scan_script_record_arrays(path: str, content: str) -> Finding | None:
                 if executable_count * 5 >= len(obj_spans) * 2:
                     continue
                 array_bytes = len(content[start : idx + 1].encode("utf-8"))
-                key_sets = [
-                    _top_level_object_keys(content[s:e], masked[s:e]) for s, e in obj_spans
-                ]
+                key_sets = [_top_level_object_keys(content[s:e], masked[s:e]) for s, e in obj_spans]
                 shared = _shared_keys(key_sets)
-                if _is_domain_record_collection(len(obj_spans), shared, array_bytes):
+                if _is_domain_record_collection(
+                    len(obj_spans),
+                    shared,
+                    array_bytes,
+                    written_by_script=_keys_are_quoted(masked[start : idx + 1]),
+                ):
                     candidate = (len(obj_spans), array_bytes)
                     if worst is None or candidate[1] > worst[1]:
                         worst = candidate

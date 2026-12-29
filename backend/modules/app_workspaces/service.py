@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Collection
 from typing import Any
 
 from sqlalchemy.orm.attributes import flag_modified
@@ -22,6 +23,7 @@ from backend.modules.app_workspaces.compiler import check_changed_script_syntax
 from backend.modules.app_workspaces.embedded_data_guard import check_changed_embedded_data
 from backend.modules.app_workspaces.ide_filesystem import dependencies_from_package_json
 from backend.modules.app_workspaces.locking import lock_visible_app_workspace
+from backend.modules.app_workspaces.older_copy_guard import refuse_older_copies
 from backend.modules.assets import AssetKind
 from backend.modules.project_branches.copy_on_write import ensure_working_copy
 from backend.modules.provenance.mutation_gateway import record_asset_state_write
@@ -186,9 +188,11 @@ def update_app_workspace(
     tool_name: str = "app_workspace.patch",
     change_report: dict[str, list[str]] | None = None,
     check_script_syntax: bool = False,
+    sent_whole: Collection[str] = (),
 ) -> AppWorkspace:
     """Apply one revision-guarded edit. ``change_report``, when given, receives the
-    ``changed`` and ``deleted`` source paths this call produced."""
+    ``changed`` and ``deleted`` source paths this call produced. ``sent_whole`` names
+    files the caller sent complete, which may not be older copies of themselves."""
 
     material_requested = (
         source_files is not None or source_directories is not None or dependencies is not None
@@ -224,6 +228,14 @@ def update_app_workspace(
     changed_paths, deleted_paths = source_diff(workspace.source_files, validated_source)
     if change_report is not None:
         change_report["changed"], change_report["deleted"] = changed_paths, deleted_paths
+    if validated_source is not None and sent_whole:
+        refuse_older_copies(
+            session,
+            workspace,
+            after=validated_source,
+            sent_whole=sent_whole,
+            deleted=deleted_paths,
+        )
     material_change = (
         (validated_source is not None and validated_source != workspace.source_files)
         or (

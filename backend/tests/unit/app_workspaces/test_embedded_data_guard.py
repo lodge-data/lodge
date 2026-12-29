@@ -188,3 +188,24 @@ def test_legacy_unchanged_data_file_allows_ui_edits_and_deletion_but_blocks_appe
     # Static analysis still reports the legacy file so agents know to migrate it.
     kinds = {(f.kind, f.path) for f in analyze_sources(legacy, {"react": "19.2.5"})}
     assert ("embedded_record_array", "src/opportunitiesWisconsin.ts") in kinds
+
+
+def test_refuses_a_small_table_a_script_wrote_into_the_app() -> None:
+    """A brand list generated from another file: 6 rows and 3 KB, under both size limits, so
+    correcting one handle meant publishing the whole app again."""
+    rows = [
+        {"id": f"brand{i}", "label": f"Brand {i}", "perDay": 3, "channels": [{"handle": f"@b{i}"}]}
+        for i in range(6)
+    ]
+    generated = {"src/brands.ts": f"export const BRANDS: Brand[] = {json.dumps(rows, indent=2)};\n"}
+    with pytest.raises(ValueError, match="hardcoded data records"):
+        check_changed_embedded_data(None, generated)
+
+    typed = {
+        "src/plans.ts": "export const PLANS = [\n"
+        + "\n".join(
+            f"  {{ id: 'p{i}', label: 'Plan {i}', perDay: {i}, seats: {i} }}," for i in range(6)
+        )
+        + "\n];\n"
+    }
+    check_changed_embedded_data(None, typed)
