@@ -122,7 +122,17 @@ describe("a link that opens an app as someone", () => {
     expect(api.enterSession).not.toHaveBeenCalled();
   });
 
-  it("says when nobody matches", async () => {
+  it("offers everyone when nobody matches, and opens nobody by itself", async () => {
+    api.accessRequest.mockImplementation((_context: unknown, path: string) =>
+      Promise.resolve({ people: path.includes("q=") ? [] : [ANA] }),
+    );
+    await openLink("as=Zed");
+    expect(host.textContent).toContain("Nobody here is called “Zed”.");
+    expect(host.textContent).toContain("Ana Diaz");
+    expect(api.startReady).not.toHaveBeenCalled();
+  });
+
+  it("says when there is nobody at all", async () => {
     people();
     await openLink("as=Zed");
     expect(host.textContent).toContain("Nobody here matches “Zed”.");

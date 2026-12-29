@@ -1105,6 +1105,12 @@ person's id in `owner_user_id`, which every folder created inside it inherits.
   system administrators have no exemption. Placements, shortcuts and Library
   listings read through the same policy, so another person never sees the
   folder, its subfolders or its name.
+- **Your test versions.** The My files page also lists the apps the person has
+  changed on branches they created and that are still open, each linking to that
+  version running (`GET /api/projects/{project_id}/library/my-app-versions`).
+  These are links to branch copies, not items in the folder: they need
+  `app.read` and `branch.read`, leave the list when the branch merges or closes,
+  and are not hidden from other people who can open the branch.
 - **Private items, not a restricted folder.** An item placed in My files gets a
   canonical sharing restriction whose recipient list is just the owner (the
   rows a restricted share naming only the owner would write, plus the owner's

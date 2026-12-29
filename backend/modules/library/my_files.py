@@ -12,7 +12,9 @@ import json
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
+from pydantic import BaseModel
 from sqlalchemy import text
 from sqlmodel import Session
 
@@ -53,6 +55,42 @@ def list_shared_with_me(session: Session, request: ViewRequest) -> tuple[list[Li
         for item in items
     ]
     return result, len(rows) > request.limit
+
+
+class AppTestVersion(BaseModel):
+    """An app as it stands on one of the caller's own open branches."""
+
+    app_id: uuid.UUID
+    name: str
+    branch_id: uuid.UUID
+    branch_name: str
+    updated_at: datetime
+
+
+def my_app_versions(
+    session: Session, project_id: uuid.UUID, person: uuid.UUID
+) -> list[AppTestVersion]:
+    """The apps changed on branches the person created and has not merged or closed.
+
+    A branch holds its own copy of an app only once the app is changed there, so
+    a branch made for other work lists nothing. Each version carries the app's
+    own id, which is what its link opens. Archived apps are left out.
+    """
+    rows = session.execute(
+        text(
+            "SELECT DISTINCT ON (a.id) c.logical_resource_id AS app_id, a.name, "
+            "b.id AS branch_id, b.name AS branch_name, a.updated_at "
+            "FROM project_branches b "
+            "JOIN project_branch_changes c ON c.branch_id = b.id "
+            "AND c.resource_kind = 'app_workspace' "
+            "JOIN app_workspaces a ON a.id = c.resource_id AND a.project_branch_id = b.id "
+            "WHERE b.project_id = :project AND b.created_by = :person "
+            "AND b.status = 'active' AND a.archived_at IS NULL ORDER BY a.id"
+        ),
+        {"project": project_id, "person": person},
+    ).mappings()
+    versions = [AppTestVersion.model_validate(dict(row)) for row in rows]
+    return sorted(versions, key=lambda version: version.updated_at, reverse=True)
 
 
 @dataclass(frozen=True)

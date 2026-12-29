@@ -31,9 +31,11 @@ from backend.models.access.users import User
 from backend.models.documents.documents import Document
 from backend.models.project_branches import ProjectBranch
 from backend.models.projects.members import ProjectMember
+from backend.models.workspaces.app import AppWorkspace
 from backend.modules.library import my_files
 from backend.modules.library import operations as library
 from backend.modules.library.destinations import automation_folder
+from backend.modules.library.my_files import my_app_versions
 from backend.modules.library.operations import ItemRef, LibraryError
 from backend.modules.library.views import ViewRequest
 from backend.modules.permissions.data_access import sharing
@@ -800,3 +802,65 @@ def test_shared_with_me_ignores_roles_the_caller_does_not_hold(
             ).all()
             == []
         )
+
+
+def test_my_app_versions_lists_only_my_open_changed_versions(
+    engine: Engine, owner_engine: Engine, team: Team
+) -> None:
+    t = team
+    made: dict[str, tuple[uuid.UUID, uuid.UUID]] = {}
+    with Session(owner_engine) as session:
+
+        def app(name: str, branch: uuid.UUID | None = None) -> uuid.UUID:
+            row = AppWorkspace(
+                project_id=t.f.project,
+                tenant_id=t.f.tenant,
+                project_branch_id=branch,
+                name=name,
+                created_by=t.alice,
+            )
+            session.add(row)
+            session.flush()
+            return row.id
+
+        def version(label: str, owner: uuid.UUID, *, status: str = "active") -> None:
+            branch = ProjectBranch(
+                project_id=t.f.project,
+                tenant_id=t.f.tenant,
+                name=label,
+                created_by=owner,
+                clock_at=datetime.now(timezone.utc),
+            )
+            session.add(branch)
+            session.flush()
+            original = app("Pace board")
+            with project_branch_scope(branch.id):
+                copy = app("Pace board", branch.id)
+            # Saving the copy records it as new on the branch; an edit points it at its original.
+            session.execute(
+                text(
+                    "UPDATE project_branch_changes SET logical_resource_id = :original, "
+                    "change_type = 'updated' WHERE branch_id = :branch AND resource_id = :copy"
+                ),
+                {"original": original, "branch": branch.id, "copy": copy},
+            )
+            session.execute(
+                text("UPDATE project_branches SET status = :status WHERE id = :branch"),
+                {"status": status, "branch": branch.id},
+            )
+            made[label] = (original, branch.id)
+
+        version("mine", t.alice)
+        version("merged", t.alice, status="merged")
+        version("theirs", t.bob)
+        session.commit()
+    try:
+        with person(engine, t, t.alice) as session:
+            listed = my_app_versions(session, t.f.project, t.alice)
+        assert [(v.app_id, v.branch_id, v.branch_name) for v in listed] == [(*made["mine"], "mine")]
+    finally:
+        with owner_engine.begin() as connection:
+            for table in ("project_branch_changes", "app_workspaces", "project_branches"):
+                connection.execute(
+                    text(f"DELETE FROM {table} WHERE project_id = :p"), {"p": t.f.project}
+                )

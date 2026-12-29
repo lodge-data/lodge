@@ -87,6 +87,7 @@ from .app_template_update_request_relationship_types import AppTemplateUpdateReq
 from .app_template_update_result import AppTemplateUpdateResult
 from .app_template_update_result_files import AppTemplateUpdateResultFiles
 from .app_template_update_result_installed_item import AppTemplateUpdateResultInstalledItem
+from .app_test_version import AppTestVersion
 from .app_workspace_create import AppWorkspaceCreate
 from .app_workspace_create_dependencies_type_0 import AppWorkspaceCreateDependenciesType0
 from .app_workspace_create_source_files_type_0 import AppWorkspaceCreateSourceFilesType0
@@ -1154,6 +1155,7 @@ __all__ = (
     "AppTemplateUpdateResult",
     "AppTemplateUpdateResultFiles",
     "AppTemplateUpdateResultInstalledItem",
+    "AppTestVersion",
     "AppWorkspaceCreate",
     "AppWorkspaceCreateDependenciesType0",
     "AppWorkspaceCreateSourceFilesType0",

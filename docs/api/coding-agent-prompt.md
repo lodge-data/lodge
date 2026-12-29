@@ -93,6 +93,12 @@ complete status data as text and honors the connection's scopes and project
 access. The view monitors the listed work; it does not resume the assistant or
 prove the requested app is ready. Inspect the results and continue the task.
 
+When someone asks for a change they want to see ("I want to see this by
+opponent"), do not ask them about branches. Find the app, make a branch named
+after what they asked for, edit the app there, and answer with the link and one
+sentence on what changed. Their version also appears in My files under Your test
+versions. Leave Main as it is until they ask for the change to go live.
+
 When the person can inspect an app, MCP clients call `get_app_preview_link` with
 the exact project, workspace, and test branch, then give them the returned link.
 When they ask to see it as someone else, pass that person's name as `view_as`;

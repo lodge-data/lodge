@@ -7,7 +7,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from backend.api.auth import get_current_user
-from backend.api.deps import get_session
+from backend.api.deps import get_session, verify_project_capability
 from backend.api.library.browse import ItemList, _folder_out, _view_request
 from backend.api.library.common import read_context
 from backend.core.auth.base import AuthUser
@@ -37,6 +37,20 @@ def get_my_files(project_id: uuid.UUID, user: AuthUser = Depends(get_current_use
         if folder is None:
             raise HTTPException(status_code=404, detail="Folder not found")
         return _folder_out(session, ctx, folder)
+
+
+@router.get("/my-app-versions", response_model=list[my_files.AppTestVersion])
+def list_my_app_versions(
+    project_id: uuid.UUID, user: AuthUser = Depends(get_current_user)
+) -> list[my_files.AppTestVersion]:
+    """The caller's own unmerged test versions of the project's apps, newest first."""
+    with get_session() as session:
+        ctx = read_context(session, project_id, user)
+        verify_project_capability(session, project_id, user, "app.read")
+        verify_project_capability(session, project_id, user, "branch.read")
+        if ctx.user_id is None:
+            return []
+        return my_files.my_app_versions(session, project_id, ctx.user_id)
 
 
 @router.get("/shared", response_model=ItemList)

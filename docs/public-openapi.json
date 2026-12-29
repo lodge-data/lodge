@@ -3009,6 +3009,43 @@
         "title": "AppTemplateUpdateResult",
         "type": "object"
       },
+      "AppTestVersion": {
+        "description": "An app as it stands on one of the caller's own open branches.",
+        "properties": {
+          "app_id": {
+            "format": "uuid",
+            "title": "App Id",
+            "type": "string"
+          },
+          "branch_id": {
+            "format": "uuid",
+            "title": "Branch Id",
+            "type": "string"
+          },
+          "branch_name": {
+            "title": "Branch Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "app_id",
+          "name",
+          "branch_id",
+          "branch_name",
+          "updated_at"
+        ],
+        "title": "AppTestVersion",
+        "type": "object"
+      },
       "AppWorkspaceCreate": {
         "properties": {
           "dependencies": {
@@ -55862,6 +55899,64 @@
         "x-lodge-project-scoped": true,
         "x-lodge-required-scopes": [
           "write:library"
+        ]
+      }
+    },
+    "/api/projects/{project_id}/library/my-app-versions": {
+      "get": {
+        "description": "The caller's own unmerged test versions of the project's apps, newest first.",
+        "operationId": "list_my_app_versions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppTestVersion"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyBearer": []
+          }
+        ],
+        "summary": "List My App Versions",
+        "tags": [
+          "Library"
+        ],
+        "x-lodge-project-scoped": true,
+        "x-lodge-required-scopes": [
+          "read:apps",
+          "read:library"
         ]
       }
     },

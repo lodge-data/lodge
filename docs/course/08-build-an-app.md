@@ -78,6 +78,12 @@ so, and the AI reads the new revision before it tries again.
 
 It calls `get_app_preview_link` and returns a link to the running app.
 
+> I want to see this by region.
+
+It makes your own test version, changes the app there and sends you the link.
+Everyone else keeps the current app. You can find it again in My files, under
+Your test versions.
+
 > Show me the app on the Returns branch as Maria.
 
 The same tool returns one link that opens that branch of the app as Maria sees

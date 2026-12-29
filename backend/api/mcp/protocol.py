@@ -152,17 +152,18 @@ def _instructions(call: McpCall) -> str:
         reach = (
             f"You act as {who}, with their permissions, across every project they can open in "
             "their organization. Before changing anything, call list_my_projects and use the "
-            "project the person has unambiguously identified. Ask only if the project is still "
-            "ambiguous, or create a new one with create_project when they ask for one."
+            "project the person has clearly identified. Ask only if the project is still "
+            "ambiguous, or create one with create_project when they ask."
         )
         credential_note = ""
     return (
         f"Lodge MCP server. {reach} "
         f"Read {prompts.INSTRUCTIONS_TOOL} before advising how Lodge works or making changes. "
         "Its learn topic has the video for where-to-start and how-to questions. "
-        "Before writing app source, read its apps topic: the rules Lodge's own app agent "
-        "builds by, including Lodge's map (EmbeddedNetworkPane) for every map or graph and "
-        "modal dialogs for record detail, and lean reads with visible errors. "
+        "Before writing app source, read its apps topic: the rules Lodge's app agent "
+        "builds by, including Lodge's map (EmbeddedNetworkPane) for maps and graphs, "
+        "modal dialogs for record detail and lean reads with visible errors. "
+        "Change apps on a new branch; answer with get_app_preview_link. "
         f"{_DATA_RULES} "
         "The listed tools are the permissions the person approved; "
         "they never exceed what the person's own role allows. "

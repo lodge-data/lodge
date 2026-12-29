@@ -60,6 +60,7 @@ export * from './AppTemplateUpdateApply';
 export * from './AppTemplateUpdatePreview';
 export * from './AppTemplateUpdateRequest';
 export * from './AppTemplateUpdateResult';
+export * from './AppTestVersion';
 export * from './AppWorkspaceCreate';
 export * from './AppWorkspaceFileRead';
 export * from './AppWorkspaceRead';

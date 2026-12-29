@@ -72,6 +72,15 @@ export interface FolderOut {
   in_my_files: boolean;
 }
 
+/** An app as it stands on one of the caller's own open branches. */
+export interface AppTestVersion {
+  app_id: string;
+  name: string;
+  branch_id: string;
+  branch_name: string;
+  updated_at: string;
+}
+
 export interface ChildrenPage {
   folder: FolderOut;
   items: LibraryItem[];

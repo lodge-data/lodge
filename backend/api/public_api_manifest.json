@@ -3,6 +3,7 @@
   "operations": [
     {"path": "/api/projects/{project_id}/library/folders/{folder_id}", "method": "get", "scopes": ["read:library"], "instructions": "library", "app_sdk_exclusion": "Library organization is an operator workflow through REST/MCP and generated SDKs."},
     {"path": "/api/projects/{project_id}/library/folders/{folder_id}/children", "method": "get", "scopes": ["read:library"], "instructions": "library", "app_sdk_exclusion": "Library organization is an operator workflow through REST/MCP and generated SDKs."},
+    {"path": "/api/projects/{project_id}/library/my-app-versions", "method": "get", "scopes": ["read:apps", "read:library"], "instructions": "library", "app_sdk_exclusion": "Library organization is an operator workflow through REST/MCP and generated SDKs."},
     {"path": "/api/projects/{project_id}/library/my-files", "method": "get", "scopes": ["read:library"], "instructions": "library", "app_sdk_exclusion": "Library organization is an operator workflow through REST/MCP and generated SDKs."},
     {"path": "/api/projects/{project_id}/library/tree", "method": "get", "scopes": ["read:library"], "instructions": "library", "app_sdk_exclusion": "Library organization is an operator workflow through REST/MCP and generated SDKs."},
     {"path": "/api/projects/{project_id}/library/folders/{folder_id}", "method": "patch", "scopes": ["write:library"], "instructions": "library", "app_sdk_exclusion": "Library organization is an operator workflow through REST/MCP and generated SDKs.", "mcp_effect": "destructive"},
@@ -480,8 +481,8 @@
         "scripts/check-guidance-build-context.sh"
       ],
       "review": {
-        "sha256": "cf02cb69c361c07f30adc3346a25f2a9631c7dedaa551c2faac06c9ed39ee76e",
-        "reason": "Reviewed the operating prompt against the new view_as argument and added how to pass it; branch and preview guidance is unchanged and still correct."
+        "sha256": "1dabbb71e0d47e481bf88b78d5ee33f25a3c13c271598ec293ad3dcdade497cb",
+        "reason": "Rule text only rewrapped since the last review; wording checked against the operating prompt."
       }
     },
     "access": {
@@ -543,8 +544,8 @@
         "frontend/src/modules/research-agent/WorkspaceLauncher.tsx"
       ],
       "review": {
-        "sha256": "c6a0b1fd5519552a426061273f8355af54ccaac6d14d0ea46c5f7b8467767089",
-        "reason": "On phones the folder tree opens over the files from the Folders button; data-access.md layout section updated. My files ownership, sharing and placement rules are unchanged"
+        "sha256": "a46fb0735421036632a49fe7bda5fbb933da8f5cfeca42cc17cf1fb6aa471d9b",
+        "reason": "Read My files against the new my-app-versions route: documented what it lists, the capabilities it needs, when entries leave, and that they are not private items."
       }
     },
     "apps": {

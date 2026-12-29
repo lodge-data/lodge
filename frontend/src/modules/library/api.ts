@@ -2,6 +2,7 @@ import { apiFetch } from "@/api/client";
 import { getViewAs } from "@/api/viewAs";
 import type { AssetKind } from "@/modules/workspace/api";
 import type {
+  AppTestVersion,
   FolderOut,
   ChildrenPage,
   ItemList,
@@ -127,6 +128,9 @@ export const libraryApi = {
     getViewAs()
       ? Promise.resolve(null)
       : apiFetch<FolderOut>(`${base(projectId)}/my-files`),
+  /** The caller's own unmerged test versions of the project's apps. */
+  myAppVersions: (projectId: string) =>
+    apiFetch<AppTestVersion[]>(`${base(projectId)}/my-app-versions`),
   shared: (projectId: string, q: { limit?: number; offset?: number } = {}) =>
     apiFetch<ItemList>(`${base(projectId)}/shared${query({ ...q })}`),
   search: (projectId: string, q: SearchQuery, signal?: AbortSignal) =>

@@ -14744,9 +14744,37 @@
     ],
     "review_rationale": "Authenticated Library request checks the exact project, current capability and operation policy through its shared request boundary; the signed personal-folder receiver creates or returns only the calling person's own folder, and the folder row policy limits it to that owner."
   },
+  "backend/api/library/mine.py:list_my_app_versions:get:/my-app-versions": {
+    "function": "list_my_app_versions",
+    "line": 43,
+    "method": "get",
+    "module": "backend/api/library/mine.py",
+    "path": "/my-app-versions",
+    "proof_helpers": {
+      "authenticated_user": [
+        "get_current_user"
+      ],
+      "project_access": [
+        "read_context"
+      ],
+      "project_policy": [
+        "read_context"
+      ],
+      "project_role": [
+        "verify_project_capability"
+      ]
+    },
+    "requirements": [
+      "authenticated_user",
+      "project_access",
+      "project_policy",
+      "project_role"
+    ],
+    "review_rationale": "Requires a signed-in caller with library access plus app.read and branch.read on the exact project; returns only apps changed on open branches the calling person created, read through the governed app and branch row policies, with names and ids but no app source."
+  },
   "backend/api/library/mine.py:list_shared_with_me:get:/shared": {
     "function": "list_shared_with_me",
-    "line": 43,
+    "line": 57,
     "method": "get",
     "module": "backend/api/library/mine.py",
     "path": "/shared",
@@ -31465,7 +31493,7 @@
   },
   "backend/api/admin_access/view_as.py:end_view_as:post:/projects/{project_id}/view-as/{session_id}/end": {
     "function": "end_view_as",
-    "line": 217,
+    "line": 220,
     "method": "post",
     "module": "backend/api/admin_access/view_as.py",
     "path": "/projects/{project_id}/view-as/{session_id}/end",
@@ -31489,7 +31517,7 @@
   },
   "backend/api/admin_access/view_as.py:get_view_as:get:/projects/{project_id}/view-as/{session_id}": {
     "function": "get_view_as",
-    "line": 203,
+    "line": 206,
     "method": "get",
     "module": "backend/api/admin_access/view_as.py",
     "path": "/projects/{project_id}/view-as/{session_id}",
@@ -31537,7 +31565,7 @@
   },
   "backend/api/admin_access/view_as.py:list_view_as_events:get:/projects/{project_id}/view-as/{session_id}/events": {
     "function": "list_view_as_events",
-    "line": 246,
+    "line": 249,
     "method": "get",
     "module": "backend/api/admin_access/view_as.py",
     "path": "/projects/{project_id}/view-as/{session_id}/events",

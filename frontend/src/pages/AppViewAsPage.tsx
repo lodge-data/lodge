@@ -24,7 +24,12 @@ import { publicViewAsFragment } from "./publicAppViewAs";
 
 type Step =
   | { at: "opening" }
-  | { at: "choose"; people: NamedPerson[]; published: PublishedApp | null }
+  | {
+      at: "choose";
+      people: NamedPerson[];
+      published: PublishedApp | null;
+      matched: boolean;
+    }
   | { at: "guest"; person: NamedPerson; published: PublishedApp }
   | { at: "failed"; message: string };
 
@@ -114,14 +119,14 @@ export function AppViewAsPage() {
       return;
     }
     findNamedPerson(context, named, workspaceId)
-      .then(({ people, published }) => {
-        if (people.length === 1) choose(people[0], published);
+      .then(({ people, published, matched }) => {
+        if (matched && people.length === 1) choose(people[0], published);
         else if (people.length === 0)
           setStep({
             at: "failed",
             message: i18nT("Nobody here matches “{name}”.", { name: named }),
           });
-        else setStep({ at: "choose", people, published });
+        else setStep({ at: "choose", people, published, matched });
       })
       .catch((error) => setStep({ at: "failed", message: messageOf(error) }));
   }, [choose, context, i18nT, named, projectsLoaded, workspaceId]);
@@ -133,7 +138,11 @@ export function AppViewAsPage() {
         {step.at === "choose" ? (
           <>
             <h1 className="text-base font-semibold text-foreground">
-              {i18nT("Who do you mean by “{name}”?", { name: named })}
+              {step.matched
+                ? i18nT("Who do you mean by “{name}”?", { name: named })
+                : i18nT("Nobody here is called “{name}”. Who do you mean?", {
+                    name: named,
+                  })}
             </h1>
             <ul className="flex max-h-[60dvh] flex-col gap-1 overflow-y-auto">
               {step.people.map((person) => (

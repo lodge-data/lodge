@@ -15,6 +15,7 @@
 
 import * as runtime from '../runtime';
 import type {
+  AppTestVersion,
   AssetKind,
   ChildrenPage,
   FolderCreate,
@@ -30,6 +31,8 @@ import type {
   TreeNode,
 } from '../models/index';
 import {
+    AppTestVersionFromJSON,
+    AppTestVersionToJSON,
     AssetKindFromJSON,
     AssetKindToJSON,
     ChildrenPageFromJSON,
@@ -85,6 +88,10 @@ export interface ListFolderChildrenRequest {
     limit?: number;
     offset?: number;
     kind?: Array<AssetKind> | null;
+}
+
+export interface ListMyAppVersionsRequest {
+    projectId: string;
 }
 
 export interface ListTreeLevelRequest {
@@ -395,6 +402,53 @@ export class LibraryApi extends runtime.BaseAPI {
      */
     async listFolderChildren(requestParameters: ListFolderChildrenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ChildrenPage> {
         const response = await this.listFolderChildrenRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * The caller\'s own unmerged test versions of the project\'s apps, newest first.
+     * List My App Versions
+     */
+    async listMyAppVersionsRaw(requestParameters: ListMyAppVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<AppTestVersion>>> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling listMyAppVersions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("ApiKeyBearer", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/projects/{project_id}/library/my-app-versions`;
+        urlPath = urlPath.replace(`{${"project_id"}}`, encodeURIComponent(String(requestParameters['projectId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AppTestVersionFromJSON));
+    }
+
+    /**
+     * The caller\'s own unmerged test versions of the project\'s apps, newest first.
+     * List My App Versions
+     */
+    async listMyAppVersions(requestParameters: ListMyAppVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<AppTestVersion>> {
+        const response = await this.listMyAppVersionsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

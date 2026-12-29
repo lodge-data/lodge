@@ -293,6 +293,7 @@ backend/api/library/access.py:get_item_access admin,editor,viewer
 backend/api/library/common.py:_require_asset_writes admin,editor
 backend/api/library/common.py:read_context admin,editor,viewer
 backend/api/library/common.py:write_context admin,editor,viewer
+backend/api/library/mine.py:list_my_app_versions admin,editor,viewer
 backend/api/machine_intake/sources.py:_readable admin,editor,viewer
 backend/api/machine_intake/sources.py:_writable admin,editor
 backend/api/managed_pipelines/agent_tasks.py:create_agent_task admin,editor,viewer

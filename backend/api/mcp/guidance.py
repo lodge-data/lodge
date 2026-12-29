@@ -37,6 +37,24 @@ def app_sdk_instructions() -> str:
     )
 
 
+#: Most people who ask for a change know neither branches nor app ids, so the
+#: agent does that part and gives them something to open.
+SEE_IT_FIRST_RULE = (
+    "When someone wants an app to show or do something it does not yet, give them a version "
+    "to open, without asking how. (To see an app as it is, just send its link.) Find the app "
+    "with list_app_workspaces; when several could be meant, ask which by name. Create a branch "
+    "named after what they asked for, in their words, edit "
+    "the app there under the same app id, and check that it compiles. Then answer with the "
+    "get_app_preview_link link for that branch and one sentence on what changed. Say the "
+    "version everyone uses has not changed and that this one stays under Your test versions "
+    "in their My files. For the next change to the same request, keep using that branch. Do "
+    "not mention branches, ids or revisions unless they do. Change Main only when they ask "
+    "for it to go live, and merge only when this connection may; otherwise tell them who can. "
+    "If this connection may not create branches or edit apps, say which permission is missing "
+    "instead of editing Main."
+)
+
+
 def app_building_instructions() -> str:
     """The rules Lodge's own app agent builds by, with this connection's tools."""
     from backend.core.agent.app_workspace.building_rules import (
@@ -60,6 +78,7 @@ def app_building_instructions() -> str:
         "- Build what the person approved. When they agreed to a layout, a set of pages, "
         "or names, implement that structure; ask with a decision card before departing "
         "from it.\n"
+        f"- {SEE_IT_FIRST_RULE}\n"
         "- Read first: get_app_workspace and get_app_workspace_file for the current source "
         "and revision, get_effective_ontology and list_operation_types for the records, "
         "properties and governed actions the app will use. Model missing state and actions "

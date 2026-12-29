@@ -35,6 +35,7 @@ import type { RowContext } from "./LibraryRow";
 import { LibrarySelectionBar } from "./LibrarySelectionBar";
 import { LibraryTree } from "./LibraryTree";
 import { LibraryViewport } from "./LibraryViewport";
+import { MyAppVersions } from "./MyAppVersions";
 import { LibraryItemMenu, LibraryNewMenu } from "./LibraryItemMenu";
 import { LibraryDetails } from "./LibraryDetails";
 import { LibraryTransferPanel } from "./LibraryTransferPanel";
@@ -432,6 +433,12 @@ export function LibraryBrowser({ projectId }: { projectId: string }) {
             {data.error}
           </div>
         )}
+        {view === "folder" &&
+        !searching &&
+        data.folder?.kind === "personal" &&
+        entitlements.has("branch.read") ? (
+          <MyAppVersions projectId={projectId} revision={revision} />
+        ) : null}
         <div
           aria-busy={actions.busy}
           className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
