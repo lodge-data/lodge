@@ -1,4 +1,6 @@
-import { apiFetch } from "@/api/client";
+import { abortableWait } from "@/lib/abortableWait";
+import { usePolledFetch } from "@/hooks/usePolledFetch";
+import { apiFetch, hasApiStatus } from "@/api/client";
 import { usePolledGet } from "@/hooks/usePolledGet";
 
 /** Someone in the project, as a sign-in request names them. */
@@ -92,8 +94,20 @@ export function cancelRequest(requestId: string) {
 
 /** The project's open sign-in requests; `reload` refetches after any answer. */
 export function useLoginRequests(projectId: string) {
-  return usePolledGet<LoginRequests>(
-    `${BASE}?project_id=${encodeURIComponent(projectId)}`,
+  const path = `${BASE}?project_id=${encodeURIComponent(projectId)}`;
+  return usePolledFetch(
+    path,
+    async (signal) => {
+      const read = () => apiFetch<LoginRequests>(path, { signal });
+      try {
+        return await read();
+      } catch (error) {
+        // Retry this small read once when a replica drops the connection.
+        if (!hasApiStatus(error, 502)) throw error;
+        await abortableWait(750, signal);
+        return read();
+      }
+    },
     null,
   );
 }

@@ -347,8 +347,8 @@
         }
       },
       "review": {
-        "sha256": "ea63a026a860e2fbaa97fe63c5f7ed539f291ff530a7624fe844630bfd55e075",
-        "reason": "Simplified Connections to a single sync-list view with + Connect guided wizard, removed redundant In this project and Browse all tabs, folded unnamed legacy logins in Switch account, and aligned Connections styling with the design system"
+        "sha256": "18855326237663357c7ef215015031b6db9214ef9ff9dbf5da558b2be0375f04",
+        "reason": "Connections remains in project navigation. Retrying the list of teammate requests leaves provider sign-in, grant changes and account switching unchanged."
       }
     },
     {

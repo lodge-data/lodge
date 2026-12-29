@@ -248,7 +248,7 @@ function ProjectConnectionsView({ projectId }: { projectId: string }) {
               <IconPlus className="size-4" />
               {defineSourceText("Connect")}
             </Button>
-            {requests.data?.can_ask && (
+            {!requests.error && requests.data?.can_ask && (
               <Button size="sm" variant="outline" onClick={() => setAsking([])}>
                 {defineSourceText("Ask a teammate to sign in")}
               </Button>
@@ -256,11 +256,23 @@ function ProjectConnectionsView({ projectId }: { projectId: string }) {
           </div>
         </div>
         {requests.error && (
-          <p role="alert" className="text-sm text-destructive">
-            {requests.error}
-          </p>
+          <div role="alert" className="flex flex-wrap items-start gap-2 text-sm">
+            <Disclosure
+              summary={
+                <>
+                  {defineSourceText("Sign-in requests")}{" "}
+                  <span className="text-destructive">{defineSourceText("Unavailable")}</span>
+                </>
+              }
+            >
+              {requests.error}
+            </Disclosure>
+            <Button size="sm" variant="outline" onClick={requests.reload}>
+              {defineSourceText("Try again")}
+            </Button>
+          </div>
         )}
-        {requests.data && (
+        {!requests.error && requests.data && (
           <LoginRequestsPanel
             requests={requests.data}
             specs={specs}
