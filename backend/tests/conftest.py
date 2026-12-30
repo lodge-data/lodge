@@ -31,6 +31,8 @@ os.environ["LODGE_SECRET_KEY"] = "test-secret-key-for-pytest-suite-only-do-not-u
 os.environ["LODGE_DEBUG"] = "true"
 os.environ["LODGE_COOKIE_SECURE"] = "false"
 os.environ["LODGE_AUTO_EXTRACT_ENTITIES"] = "false"
+# Each worker would hold a second copy of the application; its own tests turn it on.
+os.environ["LODGE_AGENT_READER_HOST"] = "false"
 os.environ["LODGE_OBJECT_STORAGE_BACKEND"] = "local"
 # A developer .env may carry a real PostHog key; tests never send analytics.
 os.environ["LODGE_POSTHOG_API_KEY"] = ""

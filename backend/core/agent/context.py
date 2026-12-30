@@ -57,6 +57,7 @@ from backend.core.agent.registry import ToolRegistry
 from backend.core.agent.run_python.tool import RunPythonTool
 from backend.core.agent.search_tool import SearchProjectAssetsTool
 from backend.core.agent.skills.tool import LoadSkillTool
+from backend.core.agent.supervised_reads.process_host import warm_up as warm_up_readers
 from backend.core.agent.wait_tools import AwaitBackgroundWorkTool
 from backend.core.agent.web_search_tool import WebSearchTool, tenant_exa_api_key
 from backend.core.agent.workspace_build.tool import BuildWorkspaceAssetTool
@@ -400,6 +401,8 @@ def build_tool_registry(
             auth_user=auth_user,
         )
         registry.register_query(project_sql_tool)
+        # Loading takes seconds, so start before the model asks its first question.
+        warm_up_readers()
 
     if agent_tables:
         data_sources.append(

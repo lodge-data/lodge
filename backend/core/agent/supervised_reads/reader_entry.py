@@ -26,7 +26,7 @@ _MAX_RESULT_BYTES = 16 * 1024 * 1024
 # 1.5 and 1.75 GiB of address space while staying near 650 MiB resident, so a
 # 1.5 GiB ceiling aborted every table read before it returned a row. The same
 # read needed over 2.1 GiB on a 24-CPU host with Python 3.13.
-_MAX_ADDRESS_SPACE_BYTES = 2560 * 1024 * 1024
+MAX_ADDRESS_SPACE_BYTES = 2560 * 1024 * 1024
 _M_ARENA_MAX = -8
 _READER_MALLOC_ARENAS = 2
 logger = logging.getLogger(__name__)
@@ -54,11 +54,20 @@ class _ReaderInputError(ValueError):
     """An internal request was rejected with a safe, fixed message."""
 
 
-def _limit_malloc_arenas() -> None:
+def limit_malloc_arenas() -> None:
     import ctypes
 
     if ctypes.CDLL(None).mallopt(_M_ARENA_MAX, _READER_MALLOC_ARENAS) != 1:
         raise OSError("Reader allocator arena limit could not be applied")
+
+
+def limit_library_threads() -> None:
+    """One thread and the system allocator; libraries read these when imported."""
+    for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[name] = "1"
+    # glibc and Arrow's jemalloc reserve address space per thread and per core,
+    # which an address-space ceiling counts even when it is never touched.
+    os.environ["ARROW_DEFAULT_MEMORY_POOL"] = "system"
 
 
 def _set_reader_memory_limits() -> None:
@@ -67,14 +76,10 @@ def _set_reader_memory_limits() -> None:
         return
     import resource
 
-    for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
-        os.environ[name] = "1"
-    # glibc and Arrow's jemalloc reserve address space per thread and per core,
-    # which an address-space ceiling counts even when it is never touched.
-    os.environ["ARROW_DEFAULT_MEMORY_POOL"] = "system"
-    _limit_malloc_arenas()
+    limit_library_threads()
+    limit_malloc_arenas()
     soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-    limits = [_MAX_ADDRESS_SPACE_BYTES]
+    limits = [MAX_ADDRESS_SPACE_BYTES]
     limits.extend(value for value in (soft, hard) if value != resource.RLIM_INFINITY)
     cap = min(limits)
     if cap <= 0:

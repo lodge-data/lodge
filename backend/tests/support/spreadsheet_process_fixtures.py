@@ -100,3 +100,18 @@ def committed_workbook(owner_engine, request):
             session.execute(delete(Project).where(Project.id == project_id))
             session.execute(delete(User).where(User.id == user_id))
             session.commit()
+
+
+@pytest.fixture(params=["from nothing", "from the loaded host"])
+def reader_start(request, monkeypatch: pytest.MonkeyPatch):
+    """Both ways a supervised read starts must behave the same."""
+    from backend.core.agent.supervised_reads import process_host
+
+    loaded = request.param == "from the loaded host"
+    monkeypatch.setattr(admission.settings, "agent_reader_host", loaded)
+    if loaded:
+        process_host.stop()
+        host = process_host._current_host()
+        assert host is not None and host.wait_until_ready(90)
+    yield request.param
+    process_host.stop()

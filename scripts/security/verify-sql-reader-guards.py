@@ -206,8 +206,8 @@ CASES = [
     (
         "reader-memory-ceiling",
         "backend/core/agent/supervised_reads/reader_entry.py",
-        "_MAX_ADDRESS_SPACE_BYTES = 2048 * 1024 * 1024",
-        "_MAX_ADDRESS_SPACE_BYTES = 4096 * 1024 * 1024",
+        "MAX_ADDRESS_SPACE_BYTES = 2560 * 1024 * 1024",
+        "MAX_ADDRESS_SPACE_BYTES = 4096 * 1024 * 1024",
         "backend/tests/unit/misc/test_reader_memory_limits.py::"
         "test_linux_reader_memory_cap_preserves_stricter_limits",
     ),
@@ -230,7 +230,7 @@ CASES = [
     (
         "reader-memory-arenas",
         "backend/core/agent/supervised_reads/reader_entry.py",
-        "    _limit_malloc_arenas()\n",
+        "    limit_malloc_arenas()\n",
         "    pass\n",
         "backend/tests/unit/misc/test_reader_memory_limits.py::"
         "test_linux_reader_memory_cap_preserves_stricter_limits",

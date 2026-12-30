@@ -46,6 +46,11 @@ class PlatformSettings(ModelingSettings):
     # pgvector
     pgvector_connection_string: str = "postgresql://lodge:lodge@localhost:5432/lodge"
 
+    #: Keep one process with the application loaded, and copy it for each
+    #: supervised SQL or workbook read. It uses about 600 MB while agents read
+    #: and leaves after ten idle minutes. Off, every read loads the application.
+    agent_reader_host: bool = True
+
     # Entity-resolution terminal decisions are durable, but a single ANN shard can
     # contain hundreds of thousands of wide evidence rows. Persist them in bounded
     # transactions so PostgreSQL temp space and retry scope stay predictable.

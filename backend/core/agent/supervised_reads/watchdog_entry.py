@@ -6,13 +6,22 @@ import json
 import subprocess
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 _MAX_HEADER = 16 * 1024
 _MAX_REQUEST = 2 * 1024 * 1024 + 16 * 1024 + 4
 
 
-def main() -> int:
+def _launch_reader() -> Any:
+    return subprocess.Popen(
+        [sys.executable, str(Path(__file__).with_name("reader_entry.py"))],
+        stdin=subprocess.PIPE,
+    )
+
+
+def main(start_reader: Callable[[], Any] = _launch_reader) -> int:
     source = sys.stdin.buffer
     header_size = int.from_bytes(source.read(4), "big")
     if not 0 < header_size <= _MAX_HEADER:
@@ -22,10 +31,7 @@ def main() -> int:
     if len(request) > _MAX_REQUEST:
         raise ValueError("Reader watchdog request exceeds its byte budget")
 
-    reader = subprocess.Popen(
-        [sys.executable, str(Path(__file__).with_name("reader_entry.py"))],
-        stdin=subprocess.PIPE,
-    )
+    reader = start_reader()
 
     def send_request() -> None:
         try:

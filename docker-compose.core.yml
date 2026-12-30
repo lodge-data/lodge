@@ -202,8 +202,8 @@ services:
         condition: service_completed_successfully
     networks:
       - internal
-    mem_limit: ${LODGE_API_MEM_LIMIT:-2g}
-    memswap_limit: ${LODGE_API_MEM_LIMIT:-2g}
+    mem_limit: ${LODGE_API_MEM_LIMIT:-4g}
+    memswap_limit: ${LODGE_API_MEM_LIMIT:-4g}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz/ready"]

@@ -17,6 +17,11 @@ from sqlalchemy.engine.url import make_url
 from backend.config import settings
 from backend.core.agent.supervised_reads.process_admission import reader_slot
 from backend.core.agent.supervised_reads.process_context import capture_reader_context
+from backend.core.agent.supervised_reads.process_host import (
+    ReaderHostUnavailable,
+    ready_host,
+    run_in_host,
+)
 from backend.core.agent.supervised_reads.process_runner import (
     ReaderLimitError,
     ReaderResponseLimitError,
@@ -61,6 +66,26 @@ async def _finish_cleanup(database_url: str, name: str) -> None:
     task.result()
 
 
+async def _run_supervised(host: Any, request: bytes) -> bytes:
+    if host is not None:
+        try:
+            return await run_in_host(
+                host,
+                request,
+                timeout_seconds=_WATCHDOG_SECONDS + 10,
+                max_response_bytes=_MAX_RESPONSE,
+            )
+        except ReaderHostUnavailable:
+            logger.info("Reader host was gone; starting this reader from nothing")
+    return await run_reader_process(
+        str(Path(__file__).with_name("watchdog_entry.py")),
+        request,
+        timeout_seconds=_WATCHDOG_SECONDS + 10,
+        max_response_bytes=_MAX_RESPONSE,
+        script=True,
+    )
+
+
 async def execute_isolated_reader(
     *,
     session_factory: Any,
@@ -89,6 +114,8 @@ async def execute_isolated_reader(
             raise ValueError("Reader database does not match the runtime database.")
         database_url = runtime_url.render_as_string(hide_password=False)
 
+    # Before the slot: its lease would run out while the application loads.
+    host = await ready_host()
     async with reader_slot(
         get_tenant_id(), project_id, watchdog_seconds=_WATCHDOG_SECONDS
     ) as lease:
@@ -127,18 +154,15 @@ async def execute_isolated_reader(
                 "timeout_seconds": _WATCHDOG_SECONDS,
             }
         ).encode("utf-8")
+        request = (
+            len(watchdog_header).to_bytes(4, "big")
+            + watchdog_header
+            + len(header).to_bytes(4, "big")
+            + header
+            + payload
+        )
         try:
-            response = await run_reader_process(
-                str(Path(__file__).with_name("watchdog_entry.py")),
-                len(watchdog_header).to_bytes(4, "big")
-                + watchdog_header
-                + len(header).to_bytes(4, "big")
-                + header
-                + payload,
-                timeout_seconds=_WATCHDOG_SECONDS + 10,
-                max_response_bytes=_MAX_RESPONSE,
-                script=True,
-            )
+            response = await _run_supervised(host, request)
         except BaseException as original:
             try:
                 await _finish_cleanup(database_url, name)

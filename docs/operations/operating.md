@@ -1898,6 +1898,22 @@ Do not mount `agent_sessions` into `sandbox-runner`. The runner receives a
 single copied job directory through `/sandbox-jobs`; mounting the durable root
 would expose other conversations to authored code.
 
+### SQL and workbook reads by agents
+
+Every SQL or workbook read an agent makes runs in a process of its own, with a
+deadline, a memory ceiling and its own database session. Loading the application
+into that process takes 10 seconds or more, so each API replica and worker that
+runs agents keeps one process with it loaded and copies it for each read. It
+starts with the first agent turn, holds about 600 MB, and leaves after ten idle
+minutes. A read that cannot use it loads the application itself, as before. Set
+`LODGE_AGENT_READER_HOST=false` to save the memory and accept the slower reads.
+
+The API uses about 0.9 GB when it starts and 1.8 GB after a few agent builds,
+before this process. Above 80% of its limit it refuses requests with 503 when
+more than two are in flight, so `docker-compose.core.yml` allows it 4 GB. Set
+`LODGE_API_MEM_LIMIT` to change that. `docker-compose.yml` runs several replicas
+at 2 GB each, so it leaves the loaded process off for the API.
+
 ### Disk filling up
 
 - Embedded documents are stored in Postgres (pgvector) — check `pg_size_pretty(pg_database_size('lodge'))`.

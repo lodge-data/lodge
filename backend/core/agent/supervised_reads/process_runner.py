@@ -23,7 +23,7 @@ class ReaderResponseLimitError(ReaderLimitError):
     """The isolated reader returned more than the allowed bytes."""
 
 
-async def _settle(task: asyncio.Task):
+async def settle(task: asyncio.Future):
     """Finish cleanup even if the caller is cancelled repeatedly."""
     while not task.done():
         try:
@@ -74,11 +74,11 @@ async def run_reader_process(
         process = await asyncio.shield(launch)
     except BaseException:
         try:
-            process = await _settle(launch)
+            process = await settle(launch)
         except Exception:
             logger.exception("Reader failed during cancellation")
         else:
-            await _settle(asyncio.create_task(_stop(process)))
+            await settle(asyncio.create_task(_stop(process)))
         raise
 
     async def communicate() -> bytes:
@@ -101,5 +101,5 @@ async def run_reader_process(
     try:
         return await asyncio.wait_for(communicate(), timeout_seconds + 2)
     except BaseException:
-        await _settle(asyncio.create_task(_stop(process)))
+        await settle(asyncio.create_task(_stop(process)))
         raise

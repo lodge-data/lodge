@@ -12,6 +12,7 @@ from backend.core.agent.supervised_reads import process_admission as admission
 from backend.tests.support.spreadsheet_process_fixtures import (
     committed_workbook as committed_workbook,
 )
+from backend.tests.support.spreadsheet_process_fixtures import reader_start as reader_start
 from backend.tests.support.spreadsheet_process_fixtures import redis_url as redis_url
 
 
@@ -43,7 +44,7 @@ async def test_sql_catalog_runs_with_the_callers_authority(redis_url, engine, co
 @pytest.mark.integration
 @pytest.mark.asyncio
 async def test_sql_reads_authorized_project_data(
-    redis_url, engine, owner_engine, committed_workbook
+    redis_url, reader_start, engine, owner_engine, committed_workbook
 ):
     from sqlmodel import Session
 
@@ -101,7 +102,7 @@ async def test_sql_reads_authorized_project_data(
 @pytest.mark.integration
 @pytest.mark.asyncio
 async def test_sql_reads_a_persisted_table_through_the_child(
-    redis_url, engine, committed_workbook, monkeypatch, tmp_path
+    redis_url, reader_start, engine, committed_workbook, monkeypatch, tmp_path
 ):
     import pandas as pd
     from sqlmodel import Session
@@ -183,7 +184,13 @@ async def test_sql_and_workbook_reads_share_concurrency_limits(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("stop", ["cancel", "timeout", "stalled", "statement"])
 async def test_stopping_sql_kills_the_real_database_statement(
-    redis_url, owner_engine, runtime_database_url, committed_workbook, monkeypatch, stop
+    redis_url,
+    reader_start,
+    owner_engine,
+    runtime_database_url,
+    committed_workbook,
+    monkeypatch,
+    stop,
 ):
     from sqlalchemy import create_engine, text
     from sqlmodel import Session

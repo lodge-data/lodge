@@ -57,7 +57,7 @@ def test_linux_reader_memory_cap_preserves_stricter_limits(monkeypatch, existing
     monkeypatch.setenv("OMP_NUM_THREADS", "64")
     monkeypatch.setenv("MKL_NUM_THREADS", "64")
     monkeypatch.setenv("ARROW_DEFAULT_MEMORY_POOL", "jemalloc")
-    monkeypatch.setattr(reader_entry, "_limit_malloc_arenas", lambda: calls.append("arenas"))
+    monkeypatch.setattr(reader_entry, "limit_malloc_arenas", lambda: calls.append("arenas"))
     reader_entry._set_reader_memory_limits()
     assert calls == ["arenas", (resource.RLIMIT_AS, (expected, expected))]
     assert reader_entry.os.environ["ARROW_DEFAULT_MEMORY_POOL"] == "system"
@@ -76,7 +76,7 @@ def test_linux_reader_does_not_ignore_limit_failure(monkeypatch):
         raise OSError("limit unavailable")
 
     monkeypatch.setattr(resource, "setrlimit", fail)
-    monkeypatch.setattr(reader_entry, "_limit_malloc_arenas", lambda: None)
+    monkeypatch.setattr(reader_entry, "limit_malloc_arenas", lambda: None)
     with pytest.raises(OSError, match="limit unavailable"):
         reader_entry._set_reader_memory_limits()
 
@@ -105,5 +105,5 @@ def test_linux_reader_refuses_to_run_without_its_arena_limit(monkeypatch):
     libc = _Libc()
     monkeypatch.setattr("ctypes.CDLL", lambda _name: libc)
     with pytest.raises(OSError, match="arena limit"):
-        reader_entry._limit_malloc_arenas()
+        reader_entry.limit_malloc_arenas()
     assert libc.calls == [(-8, 2)]
