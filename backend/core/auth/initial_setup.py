@@ -184,6 +184,11 @@ def bootstrap_initial_admin(
         )
         session.add(tenant)
         session.flush()
+    # A member's access is a grant of one of these roles, so an organization
+    # without them can hold nobody.
+    from backend.modules.permissions.role_definitions import seed_builtin_roles
+
+    seed_builtin_roles(session, tenant_id=tenant.id)
 
     admin = User(
         email=clean_email,

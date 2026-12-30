@@ -123,6 +123,11 @@ def resolve_project_create_tenant_id(
     carries no tenant context -- a system admin creating the first
     projects on a fresh customer VPS is the normal case, not an error.
 
+    A self-hosted install's first administrator belongs to no tenant, and
+    first-run setup adds their organization beside the seeded default one, so
+    the count above never settles it. The one organization anybody uses does:
+    a project left outside it cannot run an import.
+
     Otherwise, legacy deployments can still create unscoped projects
     when no project cap is configured. Once ``max_projects`` exists,
     allowing a NULL tenant silently bypasses quota enforcement, so
@@ -132,11 +137,27 @@ def resolve_project_create_tenant_id(
     if tenant_id is not None:
         return tenant_id
     inferred = infer_single_active_tenant_id(session)
+    if inferred is None:
+        inferred = _only_tenant_in_use(session)
     if inferred is not None:
         return inferred
     if settings.default_max_projects is None:
         return None
     raise TenantContextRequiredError(quota_key="max_projects")
+
+
+def _only_tenant_in_use(session: Session) -> Optional[uuid.UUID]:
+    """The one active tenant that owns a project, or None when several do."""
+    tenant_ids = session.exec(
+        select(Tenant.id)
+        .where(
+            col(Tenant.deleted_at).is_(None),
+            col(Tenant.status) == "active",
+            select(Project.id).where(col(Project.tenant_id) == col(Tenant.id)).exists(),
+        )
+        .limit(2)
+    ).all()
+    return tenant_ids[0] if len(tenant_ids) == 1 else None
 
 
 def infer_single_active_tenant_id(session: Session) -> Optional[uuid.UUID]:

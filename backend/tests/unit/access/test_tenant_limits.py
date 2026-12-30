@@ -237,6 +237,32 @@ def test_project_create_tenant_resolution_legacy_unscoped_without_cap_or_single_
     assert resolve_project_create_tenant_id(db_session, None) is None
 
 
+def test_a_self_hosted_admins_next_project_joins_their_organization(
+    db_session,
+    monkeypatch,
+) -> None:
+    # What first-run setup leaves behind: the seeded default tenant, unused, and
+    # the organization that owns the starter project.
+    monkeypatch.setattr(settings, "deployment_max_tenants", None)
+    monkeypatch.setattr(settings, "default_max_projects", None)
+    organization = Tenant(name="Acme", slug="acme-self-hosted", settings_json={})
+    seeded = Tenant(name="Seeded Default", slug="seeded-default", settings_json={})
+    db_session.add_all([organization, seeded])
+    db_session.flush()
+    admin = User(email="first-admin@example.com", display_name="Admin", is_admin=True)
+    db_session.add(admin)
+    db_session.flush()
+    db_session.add(Project(name="Starter", owner_id=admin.id, tenant_id=organization.id))
+    db_session.commit()
+
+    assert resolve_project_create_tenant_id(db_session, None) == organization.id
+
+    db_session.add(Project(name="Elsewhere", owner_id=admin.id, tenant_id=seeded.id))
+    db_session.commit()
+
+    assert resolve_project_create_tenant_id(db_session, None) is None
+
+
 def test_project_create_tenant_resolution_requires_context_for_multi_tenant_cap(
     db_session,
     monkeypatch,

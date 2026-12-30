@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Column, MetaData, Table
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.pool import StaticPool
@@ -18,6 +19,7 @@ from backend.core.auth import initial_setup
 from backend.core.auth.initial_setup import SetupValidationError, log_setup_link, setup_code
 from backend.core.auth.local import verify_password
 from backend.core.auth.password_setup import PasswordPolicyError
+from backend.models.access.role_definitions import RoleDefinition
 from backend.models.access.sessions import AuthSession
 from backend.models.access.users import User
 from backend.models.audit.logs import AuditLog
@@ -26,6 +28,8 @@ from backend.models.tenants.tenants import Tenant
 from backend.scripts.ops.bootstrap_initial_admin import bootstrap_from_env
 
 pytestmark = pytest.mark.unit
+
+ROLES = RoleDefinition.__table__
 
 
 @compiles(JSONB, "sqlite")
@@ -48,6 +52,9 @@ def setup_db():
         AuthSession.__table__,
     ):
         table.create(engine)
+    # Columns only: SQLite cannot read this table's Postgres JSON default.
+    columns = (Column(c.name, c.type, primary_key=c.primary_key) for c in ROLES.columns)
+    Table(ROLES.name, MetaData(), *columns).create(engine)
     _login_attempts.clear()
     set_session_factory(lambda: Session(engine))
     yield engine
@@ -105,6 +112,10 @@ def test_setup_flow_creates_admin_sets_cookies_and_locks_permanently(
         assert tenant.slug == "acme-manufacturing"
         assert project.owner_id == user.id
         assert project.tenant_id == tenant.id
+        roles = session.exec(
+            select(RoleDefinition.key).where(RoleDefinition.tenant_id == tenant.id)
+        ).all()
+        assert set(roles) == {"viewer", "editor", "admin", "tenant_admin"}
 
     second = client.post(
         "/api/auth/setup",
