@@ -58,7 +58,7 @@ def test_every_registered_connector_has_settings_or_preview_surface() -> None:
         ("azure_blob", {}, ("documents", "tables")),
         ("openalex", {"create_tables": True}, ("tables",)),
         ("openalex", {"create_tables": False}, ("documents",)),
-        ("postgres_readonly", {"materialize_tables": True}, ("documents", "tables")),
+        ("postgres_readonly", {"materialize_tables": True}, ("tables",)),
         ("postgres_readonly", {"materialize_tables": False}, ("documents",)),
         ("coingecko", {"materialize_tables": True}, ("tables",)),
         ("coingecko", {"materialize_tables": False}, ("documents",)),

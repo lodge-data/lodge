@@ -13693,5 +13693,19 @@
   "Zoom in (+), or pinch": "Приблизить (+) или свести пальцы",
   "Zoom out (−)": "Отдалить (−)",
   "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
-  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# источник доступен только для чтения} few {Все # источника доступны только для чтения} many {Все # источников доступны только для чтения} other {Все # источника доступны только для чтения}}"
+  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# источник доступен только для чтения} few {Все # источника доступны только для чтения} many {Все # источников доступны только для чтения} other {Все # источника доступны только для чтения}}",
+  "about {count} rows": "около {count} строк",
+  "Another database": "Другая база данных",
+  "Choose at least one table.": "Выберите хотя бы одну таблицу.",
+  "Choose tables": "Выбрать таблицы",
+  "Clear all": "Очистить всё",
+  "Fill these in, or paste a postgres:// address into Host.": "Заполните эти поля или вставьте адрес postgres:// в поле Host.",
+  "Lodge can't follow changes here. It needs a numeric id or an updated_at column.": "Lodge не может отслеживать изменения здесь. Нужен числовой id или столбец updated_at.",
+  "Lodge could not reach the database. Try again.": "Lodge не удалось подключиться к базе данных. Попробуйте ещё раз.",
+  "No tables match your search.": "Нет таблиц, соответствующих запросу.",
+  "Only the first {count} tables are listed.": "Показаны только первые таблицы: {count}.",
+  "Schema": "Схема",
+  "Search tables": "Поиск таблиц",
+  "Sign in to your database": "Войдите в свою базу данных",
+  "This username cannot read any tables. Give it access to some, or go back and use another one.": "Этот пользователь не может читать ни одну таблицу. Дайте ему доступ или вернитесь и укажите другого."
 }

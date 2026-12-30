@@ -5,6 +5,7 @@ import type { ProjectDataTableSummary } from "@/modules/transforms/api";
 import { isUserSelectableColumnName } from "@/modules/tables/selectableColumns";
 import type { SchemaFormDataTableOption } from "../SchemaForm";
 import type { ConnectionAccess } from "./types";
+import { listsTables } from "./databaseTables";
 
 export function toSchemaDataTableOption(
   table: ProjectDataTableSummary,
@@ -136,10 +137,12 @@ export function connectorSetupStages(
     !selectedSpec?.supports_oauth &&
     !accountId &&
     (selectedSpec?.credentials_schema.required?.length ?? 0) > 0;
+  // A database is signed in to first, so its tables can be offered by name.
+  const picksTables = listsTables(selectedSpec) && !accountId;
   const stages = [
     ...(selectedSpec?.supports_oauth ? ["account"] : []),
-    "source",
-    ...(needsCredentials ? ["credentials"] : []),
+    ...(picksTables ? ["database", "tables"] : ["source"]),
+    ...(needsCredentials && !picksTables ? ["credentials"] : []),
     ...(!selectedSpec?.supports_oauth &&
     !accountId &&
     !reuse.reusesAccount &&
@@ -154,6 +157,8 @@ export function connectorSetupStages(
   const titles: Record<string, string> = {
     account: defineSourceText("Connect your account"),
     source: defineSourceText("Choose what to connect"),
+    database: defineSourceText("Sign in to your database"),
+    tables: defineSourceText("Choose tables"),
     credentials: defineSourceText("Connect your account"),
     access: defineSourceText("Choose access"),
     review: defineSourceText("Review and connect"),

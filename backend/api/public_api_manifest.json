@@ -361,6 +361,7 @@
     {"method": "patch", "path": "/api/ontology/operation-runs/{run_id}/parameters", "reason": "human review control: a reviewer edits a pending proposal before approving it", "instructions": "ontology"},
     {"method": "patch", "path": "/api/ontology/operation-runs/{run_id}/target-properties", "reason": "human review control: a reviewer edits a pending proposal before approving it", "instructions": "ontology"},
     {"method": "patch", "path": "/api/ontology/operation-runs/{run_id}/connection", "reason": "human review control: choosing whose account a pending run acts through", "instructions": "ontology"},
+    {"method": "post", "path": "/api/connectors/database-tables", "reason": "connection-wizard listing for a signed-in person; agents name tables in the connector config", "instructions": "connectors"},
     {"method": "post", "path": "/api/connectors/check-access", "reason": "connection-wizard probe for the browser; agents create the connector and read its error", "instructions": "connectors"},
     {"method": "post", "path": "/api/projects/{project_id}/publications", "reason": "widens visibility of project data to the whole organization; no public scope names that authority, and write:documents must not imply it", "instructions": "sources"},
     {"method": "delete", "path": "/api/publications/{publication_id}", "reason": "paired with publication create, which stays a signed-in decision", "instructions": "sources"},
@@ -691,6 +692,7 @@
         "backend/api/connectors/account_identity.py",
         "backend/api/connectors/accounts.py",
         "backend/api/connectors/credentials.py",
+        "backend/api/connectors/database_tables.py",
         "backend/api/connectors/drive.py",
         "backend/api/connectors/login_requests.py",
         "backend/api/connectors/oauth_apps.py",
@@ -708,8 +710,8 @@
         "backend/api/machine_intake/sources.py"
       ],
       "review": {
-        "sha256": "62bbec87088969b1e497bdb7a4d68f8221f9c811cb160c6d7326b059a39c4baf",
-        "reason": "Added an optional Slack signing secret to admin-only OAuth app registration and mounted the Slack button address, which takes only signed Slack deliveries; the public connector API and coding-agent flow are unchanged."
+        "sha256": "2048d55eddb5482ef75b10a91a404e78224c66471a0ede0ab55b609a1aa1b44f",
+        "reason": "Added a listing of a Postgres server's tables for the connection screen. It takes a signed-in person only, so the public connector API and the coding-agent flow are unchanged."
       }
     },
     "ontology": {

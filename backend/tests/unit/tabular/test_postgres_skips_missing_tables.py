@@ -35,7 +35,7 @@ class _Cursor:
             if isinstance(answer, BaseException):
                 raise answer
             self._rows = list(answer)
-        elif "PRIMARY KEY" in str(query):
+        elif "indisprimary" in str(query):
             self._rows = [("id",)]
         else:
             self._rows = []

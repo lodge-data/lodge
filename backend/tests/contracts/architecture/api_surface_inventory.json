@@ -11679,7 +11679,7 @@
   },
   "backend/api/connectors/router.py:create_connector:post:": {
     "function": "create_connector",
-    "line": 78,
+    "line": 80,
     "method": "post",
     "module": "backend/api/connectors/router.py",
     "path": "",
@@ -11703,7 +11703,7 @@
   },
   "backend/api/connectors/router.py:disconnect_connector:delete:/{connector_id}": {
     "function": "disconnect_connector",
-    "line": 162,
+    "line": 164,
     "method": "delete",
     "module": "backend/api/connectors/router.py",
     "path": "/{connector_id}",
@@ -11727,7 +11727,7 @@
   },
   "backend/api/connectors/router.py:get_connector:get:/{connector_id}": {
     "function": "get_connector",
-    "line": 130,
+    "line": 132,
     "method": "get",
     "module": "backend/api/connectors/router.py",
     "path": "/{connector_id}",
@@ -11751,7 +11751,7 @@
   },
   "backend/api/connectors/router.py:list_connectors:get:": {
     "function": "list_connectors",
-    "line": 92,
+    "line": 94,
     "method": "get",
     "module": "backend/api/connectors/router.py",
     "path": "",
@@ -33307,5 +33307,29 @@
     "proof_helpers": {},
     "requirements": [],
     "review_rationale": "Unauthenticated Google sign-in start for an organization's Apps page, as the hosted app's /guest/google: only on the deployment origin or that tenant's verified custom domain, state, nonce and PKCE verifier in the short-lived signed cookie scoped to the callback path. The shared callback re-resolves the organization and origin, verifies the ID token, and issues a single-use link only for an invited guest's granted live app."
+  },
+  "backend/api/connectors/database_tables.py:list_database_tables:post:/database-tables": {
+    "function": "list_database_tables",
+    "line": 72,
+    "method": "post",
+    "module": "backend/api/connectors/database_tables.py",
+    "path": "/database-tables",
+    "proof_helpers": {
+      "authenticated_user": [
+        "get_current_user"
+      ],
+      "project_policy": [
+        "verify_project_export_controls"
+      ],
+      "project_access": [
+        "verify_project_access"
+      ]
+    },
+    "requirements": [
+      "authenticated_user",
+      "project_access",
+      "project_policy"
+    ],
+    "review_rationale": "Requires a signed-in person, never an app or key, with asset.write.content on the project and its ASSET_WRITE_CONTENT policy. Dials the named Postgres server through the connector's own address guard and returns table names, columns and estimated row counts, never rows. A saved password is reused only for the server it was saved for. Driver text is never returned."
   }
 }

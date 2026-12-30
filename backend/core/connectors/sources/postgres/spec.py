@@ -25,7 +25,7 @@ def build_postgres_spec(connector_type: str) -> ConfigSpec:
                 "host": {
                     "type": "string",
                     "title": "Host",
-                    "description": "Postgres server hostname or IP.",
+                    "description": "Your database host shows this, for example db.example.com.",
                 },
                 "port": {
                     "type": "integer",
@@ -41,11 +41,7 @@ def build_postgres_spec(connector_type: str) -> ConfigSpec:
                 "username": {
                     "type": "string",
                     "title": "Username",
-                    "description": (
-                        "Use a dedicated read-only user. The connector enforces "
-                        "READ ONLY transactions but a least-privilege user is "
-                        "defense-in-depth."
-                    ),
+                    "description": "A read-only user is best. Lodge never changes your database.",
                 },
                 "schema": {
                     "type": "string",
@@ -54,13 +50,14 @@ def build_postgres_spec(connector_type: str) -> ConfigSpec:
                 },
                 "tables": {
                     "type": "array",
-                    "title": "Tables to ingest",
-                    "description": (
-                        "Allowlist of table names. Each table becomes its own "
-                        "stream with independent cursor state. Each table must "
-                        "have an updated_at, created_at, or numeric id column."
-                    ),
+                    "title": "Tables",
+                    "description": "The tables to bring in.",
                     "items": {"type": "string"},
+                },
+                "materialize_tables": {
+                    "type": "boolean",
+                    "title": "Bring rows in as tables",
+                    "description": "Off keeps the older behavior: one document per row.",
                 },
             },
         },

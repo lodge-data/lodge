@@ -22,6 +22,7 @@ from backend.api.auth import get_current_user
 from backend.api.connectors.account_identity import router as account_identity_router
 from backend.api.connectors.credentials import router as credentials_router
 from backend.api.connectors.credentials_status import router as credentials_status_router
+from backend.api.connectors.database_tables import router as database_tables_router
 from backend.api.connectors.disconnect import disconnect_connection
 from backend.api.connectors.drive import router as drive_router
 from backend.api.connectors.login_requests import router as login_requests_router
@@ -60,6 +61,7 @@ from backend.models.connectors.configs import ConnectorConfig, ConnectorConfigRe
 router = APIRouter(prefix="/connectors", tags=["connectors"])
 
 router.include_router(requirements_router)
+router.include_router(database_tables_router)
 router.include_router(webhooks_router)
 router.include_router(twilio_router)
 router.include_router(slack_interactions_router)

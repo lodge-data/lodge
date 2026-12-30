@@ -74,6 +74,7 @@ class PostgresTableStream(Stream):
         self.name = table_name  # type: ignore[misc]
         self.primary_key = primary_key  # type: ignore[misc]
         self.cursor_field = cursor_field  # type: ignore[misc]
+        self.emit_documents = not getattr(source, "_materialize_tables", False)  # type: ignore[misc]
 
     async def read_records(
         self,
@@ -123,14 +124,7 @@ class PostgresTableStream(Stream):
                 yield StreamRecord(data=row, file_info=None)
             advanced = batch[-1].get(cursor_field)
             if advanced is None:
-                # Rare edge case: the last row has NULL in the
-                # cursor column. We can't advance further or we'd
-                # loop forever, so bail out. The operator should
-                # add NOT NULL on the cursor column.
-                logger.warning(
-                    "Postgres stream %s hit NULL cursor value; halting early",
-                    self._table_name,
-                )
+                # Rows with no cursor value sort last, so nothing follows them.
                 return
             last_seen_cursor = advanced
 
@@ -153,7 +147,12 @@ class PostgresTableStream(Stream):
             return []
 
     def _fetch_batch_sync(self, after_cursor: Any, limit: int) -> list[dict[str, Any]]:
-        """Synchronous batched SELECT, called from `asyncio.to_thread`."""
+        """Synchronous batched SELECT, called from `asyncio.to_thread`.
+
+        A batch never ends between rows that share a cursor value: the next batch
+        asks for rows after that value, so the rest of them would be lost. Rows with
+        no cursor value come last, once every other row has been read.
+        """
         from psycopg2 import sql as psql
 
         cursor_field = self.cursor_field
@@ -178,10 +177,13 @@ class PostgresTableStream(Stream):
                         cf=psql.Identifier(cursor_field)
                     )
                     params.append(after_cursor)
-                query = query + psql.SQL(" ORDER BY {cf} ASC LIMIT %s").format(
+                query = query + psql.SQL(" ORDER BY {cf} ASC").format(
                     cf=psql.Identifier(cursor_field)
                 )
-                params.append(limit)
+                # Before Postgres 13 there is no WITH TIES; read the rest at once.
+                if conn.server_version >= 130000:
+                    query = query + psql.SQL(" FETCH FIRST %s ROWS WITH TIES")
+                    params.append(limit)
 
                 # `query` is a psycopg2.sql.Composed object built with
                 # sql.Identifier for schema/table/column names, so there
@@ -194,6 +196,18 @@ class PostgresTableStream(Stream):
                 cur.execute(query, params)
                 col_names = [desc[0] for desc in cur.description]
                 rows = cur.fetchall()
+                if not rows and after_cursor is not None:
+                    undated = psql.SQL(
+                        "SELECT {cols} FROM {schema}.{table} WHERE {cf} IS NULL"
+                    ).format(
+                        cols=psql.SQL(", ").join(psql.Identifier(c) for c in self._columns),
+                        schema=psql.Identifier(self._schema),
+                        table=psql.Identifier(self._table_name),
+                        cf=psql.Identifier(cursor_field),
+                    )
+                    # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query  # noqa: E501
+                    cur.execute(undated)
+                    rows = cur.fetchall()
                 return [dict(zip(col_names, row)) for row in rows]
         finally:
             conn.close()

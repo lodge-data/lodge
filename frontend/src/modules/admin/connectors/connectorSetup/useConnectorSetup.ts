@@ -29,6 +29,12 @@ import { defineSourceText } from "@/lib/i18n";
 import { hasChosenItems } from "./resourcePickers";
 import { useFirecrawlQuerySuggestion } from "./useFirecrawlQuerySuggestion";
 import { useSavedKeyChoice } from "./useSavedKeyChoice";
+import {
+  DATABASE_FIELDS,
+  settleSelection,
+  signInErrors,
+  useDatabaseTables,
+} from "./databaseTables";
 
 export type {
   AddConnectorDialogProps,
@@ -389,8 +395,39 @@ export function useConnectorSetup({
   );
   const stage = stages[Math.min(step, stages.length - 1)];
   const account = accountOptions.find((item) => item.id === accountId);
+  const databaseTables = useDatabaseTables();
+  const signInToDatabase = async () => {
+    // A saved sign-in brings its own address; only the tables are chosen anew.
+    const saved = savedKey.reusedSource?.config_json;
+    const target = saved
+      ? {
+          ...effectiveConfig,
+          ...Object.fromEntries(DATABASE_FIELDS.map((key) => [key, saved[key] ?? effectiveConfig[key]])),
+        }
+      : effectiveConfig;
+    if (!saved && Object.keys(signInErrors(configErrors, credentialsErrors)).length) return;
+    setSubmitError(null);
+    const result = await databaseTables.load(
+      projectId,
+      target,
+      String(effectiveCredentials.password ?? ""),
+      savedKey.reuseId,
+    );
+    if ("error" in result) {
+      setSubmitError(result.error);
+      return;
+    }
+    setConfig(settleSelection(target, result.list));
+    setShowErrors(false);
+    setStep((current) => current + 1);
+  };
   const advance = () => {
     setShowErrors(true);
+    if (stage === "database") return void signInToDatabase();
+    if (stage === "tables" && configErrors.tables) {
+      setSubmitError(defineSourceText("Choose at least one table."));
+      return;
+    }
     if (stage === "account" && !accountId) return;
     if (stage === "source" && Object.keys(configErrors).length) return;
     if (
@@ -456,7 +493,8 @@ export function useConnectorSetup({
     setCredentials,
     savedKey,
     submitError: signInError ?? submitError,
-    submitting: signingIn || submitting,
+    submitting: signingIn || submitting || databaseTables.loading,
+    databaseTables: databaseTables.list,
     datatableOptions,
     datatablesLoading,
     effectiveConfig,

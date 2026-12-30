@@ -7,7 +7,7 @@ import type { ConnectedAccount } from "./types";
 /** A connection in the project whose saved key a new one can reuse. */
 export type SavedKeySource = Pick<
   ProjectConnection,
-  "id" | "connector_type" | "display_name" | "status" | "account_id"
+  "id" | "connector_type" | "display_name" | "status" | "account_id" | "config_json"
 >;
 
 export type SavedKeyLoad = "idle" | "loading" | "ready" | "error";

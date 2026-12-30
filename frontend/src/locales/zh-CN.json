@@ -13693,5 +13693,19 @@
   "Zoom in (+), or pinch": "放大 (+)，或双指捏合",
   "Zoom out (−)": "缩小 (−)",
   "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
-  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# 个数据源为只读} other {全部 # 个数据源均为只读}}"
+  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# 个数据源为只读} other {全部 # 个数据源均为只读}}",
+  "about {count} rows": "约 {count} 行",
+  "Another database": "其他数据库",
+  "Choose at least one table.": "请至少选择一个表。",
+  "Choose tables": "选择表",
+  "Clear all": "全部清除",
+  "Fill these in, or paste a postgres:// address into Host.": "填写这些字段，或将 postgres:// 地址粘贴到 Host。",
+  "Lodge can't follow changes here. It needs a numeric id or an updated_at column.": "Lodge 无法跟踪此处的更改。需要数字 id 或 updated_at 列。",
+  "Lodge could not reach the database. Try again.": "Lodge 无法连接到数据库。请重试。",
+  "No tables match your search.": "没有与搜索匹配的表。",
+  "Only the first {count} tables are listed.": "仅列出前 {count} 个表。",
+  "Schema": "架构",
+  "Search tables": "搜索表",
+  "Sign in to your database": "登录您的数据库",
+  "This username cannot read any tables. Give it access to some, or go back and use another one.": "此用户名无法读取任何表。请为其授予访问权限，或返回并使用其他用户名。"
 }

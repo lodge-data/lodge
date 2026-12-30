@@ -176,7 +176,7 @@ class TestStreamDiscovery:
                     ],
                 ),
                 # primary key lookup
-                ("PRIMARY KEY", [("id",)]),
+                ("indisprimary", [("id",)]),
             ]
         )
         src = self._source_with_mocked_connect(cursor)
@@ -197,7 +197,7 @@ class TestStreamDiscovery:
                     "information_schema.columns",
                     [("id", "integer"), ("created_at", "timestamp")],
                 ),
-                ("PRIMARY KEY", [("id",)]),
+                ("indisprimary", [("id",)]),
             ]
         )
         src = self._source_with_mocked_connect(cursor)
@@ -211,7 +211,7 @@ class TestStreamDiscovery:
                     "information_schema.columns",
                     [("id", "bigint"), ("name", "text")],
                 ),
-                ("PRIMARY KEY", [("id",)]),
+                ("indisprimary", [("id",)]),
             ]
         )
         src = self._source_with_mocked_connect(cursor)
@@ -225,7 +225,7 @@ class TestStreamDiscovery:
                     "information_schema.columns",
                     [("name", "text"), ("uuid", "uuid")],
                 ),
-                ("PRIMARY KEY", [("uuid",)]),
+                ("indisprimary", [("uuid",)]),
             ]
         )
         src = self._source_with_mocked_connect(cursor)
@@ -249,7 +249,7 @@ class TestStreamDiscovery:
                         ("updated_at", "timestamp"),
                     ],
                 ),
-                ("PRIMARY KEY", [("org_id",), ("user_id",)]),
+                ("indisprimary", [("org_id",), ("user_id",)]),
             ]
         )
         src = self._source_with_mocked_connect(cursor)

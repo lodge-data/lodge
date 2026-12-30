@@ -768,6 +768,7 @@ backend/modules/communications/gmail_login_sender.py:reachable admin,editor,view
 backend/workers/model_bundle_jobs.py:_authorized_model admin,editor
 backend/api/tabular_ontology/source_writeback.py:retry_source_writeback admin,editor
 backend/api/admin_guests.py:list_guests admin
+backend/api/connectors/database_tables.py:list_database_tables admin,editor
 backend/api/ontology/value_breakdown.py:readable admin,editor,viewer
 backend/api/ontology/value_breakdown.py:value_breakdown admin,editor,viewer
 backend/api/ontology/value_history.py:read_record_set_batch admin,editor,viewer

@@ -13693,5 +13693,19 @@
   "Zoom in (+), or pinch": "Acercar (+) o pellizcar",
   "Zoom out (−)": "Alejar (−)",
   "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
-  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# fuente es de solo lectura} other {Las # fuentes son de solo lectura}}"
+  "{count, plural, one {# source is read-only} other {All # sources are read-only}}": "{count, plural, one {# fuente es de solo lectura} other {Las # fuentes son de solo lectura}}",
+  "about {count} rows": "unas {count} filas",
+  "Another database": "Otra base de datos",
+  "Choose at least one table.": "Elige al menos una tabla.",
+  "Choose tables": "Elegir tablas",
+  "Clear all": "Borrar todo",
+  "Fill these in, or paste a postgres:// address into Host.": "Completa estos campos o pega una dirección postgres:// en Host.",
+  "Lodge can't follow changes here. It needs a numeric id or an updated_at column.": "Lodge no puede seguir los cambios aquí. Necesita un id numérico o una columna updated_at.",
+  "Lodge could not reach the database. Try again.": "Lodge no pudo conectarse a la base de datos. Inténtalo de nuevo.",
+  "No tables match your search.": "Ninguna tabla coincide con tu búsqueda.",
+  "Only the first {count} tables are listed.": "Solo se muestran las primeras {count} tablas.",
+  "Schema": "Esquema",
+  "Search tables": "Buscar tablas",
+  "Sign in to your database": "Inicia sesión en tu base de datos",
+  "This username cannot read any tables. Give it access to some, or go back and use another one.": "Este usuario no puede leer ninguna tabla. Dale acceso a algunas o vuelve atrás y usa otro."
 }

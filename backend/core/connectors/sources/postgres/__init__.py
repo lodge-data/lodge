@@ -27,7 +27,7 @@ Cursor discovery:
 
 - `updated_at` (any type) wins if the column exists
 - else `created_at`
-- else a numeric primary key `id`
+- else a whole-number `id`, or a primary key of one whole-number column
 - else raise at stream-discovery time so the operator sees "this
   table has no incremental signal" rather than silent full-refresh
   re-ingestion on every sync.
@@ -45,6 +45,8 @@ from backend.core.connectors.sources.postgres.errors import (
     PostgresSchemaError,
     categorize_postgres_error,
 )
+from backend.core.connectors.sources.postgres.listing import cursor_column
+from backend.core.connectors.sources.postgres.session import open_read_only
 from backend.core.connectors.sources.postgres.skipped import SKIPPED_KIND, SKIPPED_REASON
 from backend.core.connectors.sources.postgres.spec import build_postgres_spec
 from backend.core.connectors.sources.postgres.table_stream import PostgresTableStream
@@ -71,7 +73,7 @@ class PostgresSource(Source):
     """
 
     connector_type = "postgres_readonly"
-    OUTPUT_KINDS = ("documents",)
+    OUTPUT_KINDS = ("documents", "tables")
     SCOPE_FIELDS = ["host", "database", "schema", "tables"]
 
     @classmethod
@@ -83,7 +85,7 @@ class PostgresSource(Source):
 
     @classmethod
     def preview_output_kinds(cls, config: dict[str, Any]) -> tuple[SourceOutputKind, ...]:
-        return ("documents", "tables") if bool(config.get("materialize_tables")) else ("documents",)
+        return ("tables",) if bool(config.get("materialize_tables")) else ("documents",)
 
     def __init__(self, credentials: dict[str, Any], config: dict[str, Any]) -> None:
         super().__init__(credentials, config)
@@ -131,33 +133,15 @@ class PostgresSource(Source):
         self._stream_meta: dict[str, dict[str, Any]] = {}
 
     def _connect(self) -> Any:
-        """Open a read-only psycopg2 connection with statement_timeout set.
+        """Open a read-only psycopg2 connection with statement_timeout set."""
 
-        Deferred import so scheduler startup doesn't pull in psycopg2
-        unless a Postgres connector actually runs.
-        """
-        import psycopg2
-
-        from backend.config import settings
-
-        conn = psycopg2.connect(
+        return open_read_only(
             host=self._host,
             port=self._port,
-            dbname=self._database,
-            user=self._username,
+            database=self._database,
+            username=self._username,
             password=self._password,
-            connect_timeout=10,
         )
-        conn.set_session(readonly=True, autocommit=False)
-        with conn.cursor() as cur:
-            # Session-level statement timeout. Applied to every query
-            # issued on this connection. Default 30s.
-            cur.execute(
-                "SET statement_timeout = %s",
-                (f"{settings.connector_postgres_statement_timeout_seconds}s",),
-            )
-        conn.commit()
-        return conn
 
     def check_connection(self) -> tuple[bool, Optional[str]]:
         """Connection checks are disabled for the synchronous connector health path."""
@@ -214,12 +198,12 @@ class PostgresSource(Source):
             self.skipped_items.add(SKIPPED_KIND, table_name, SKIPPED_REASON)
             return None
         primary_key = self._discover_primary_key(cur, table_name)
-        cursor_field = self._discover_cursor_field(columns)
+        cursor_field = cursor_column(columns, primary_key)
         if cursor_field is None:
             raise PostgresSchemaError(
                 f"Table {self._schema}.{table_name} has no cursor field. "
-                "Expected an 'updated_at', 'created_at', or numeric 'id' "
-                "column. Add one or remove the table from the allowlist."
+                "Expected an 'updated_at' or 'created_at' column, or a "
+                "whole-number key. Add one or remove the table from the allowlist."
             )
         return PostgresTableStream(
             source=self,
@@ -244,19 +228,20 @@ class PostgresSource(Source):
     def _discover_primary_key(self, cur: Any, table_name: str) -> str | list[str]:
         """Return the PK column name, or a list for composite keys.
 
-        Falls back to 'id' if no PK is declared — the stream will
-        fail clearly if the column doesn't exist or isn't unique.
+        Read from the catalog: ``information_schema`` shows a key only to a user
+        who can write the table, and this one should not be able to. Falls back to
+        'id' if no PRIMARY KEY is declared -- the stream will fail clearly if the
+        column doesn't exist or isn't unique.
         """
         cur.execute(
-            "SELECT kcu.column_name "
-            "FROM information_schema.table_constraints tc "
-            "JOIN information_schema.key_column_usage kcu "
-            "  ON tc.constraint_name = kcu.constraint_name "
-            "  AND tc.table_schema = kcu.table_schema "
-            "WHERE tc.constraint_type = 'PRIMARY KEY' "
-            "  AND tc.table_schema = %s "
-            "  AND tc.table_name = %s "
-            "ORDER BY kcu.ordinal_position",
+            "SELECT a.attname FROM pg_index i "
+            "JOIN pg_class c ON c.oid = i.indrelid "
+            "JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY (i.indkey) "
+            "WHERE i.indisprimary "
+            "  AND n.nspname = %s "
+            "  AND c.relname = %s "
+            "ORDER BY array_position(i.indkey::int2[], a.attnum)",
             (self._schema, table_name),
         )
         rows = [r[0] for r in cur.fetchall()]
@@ -265,23 +250,6 @@ class PostgresSource(Source):
         if len(rows) == 1:
             return rows[0]
         return rows
-
-    def _discover_cursor_field(self, columns: list[tuple[str, str]]) -> Optional[str]:
-        """Pick a column to use as the incremental cursor.
-
-        Preference order: updated_at > created_at > numeric id.
-        Returns None if none of these exist — the caller is
-        responsible for deciding whether that's fatal.
-        """
-        col_names = {c[0] for c in columns}
-        if "updated_at" in col_names:
-            return "updated_at"
-        if "created_at" in col_names:
-            return "created_at"
-        for name, dtype in columns:
-            if name == "id" and dtype in ("integer", "bigint", "smallint"):
-                return "id"
-        return None
 
     def materialized_source_path(self, stream: Stream) -> Optional[str]:
         if not self._materialize_tables:
@@ -312,9 +280,9 @@ class PostgresSource(Source):
         ``materialize_tables`` config gate keeps existing connectors
         unchanged: when False (the default), this is a no-op and
         records still land as Documents through the standard stream
-        ingester. When True, records BOTH land as Documents AND get
-        materialized as a DataTable — operators can have both
-        representations from one sync.
+        ingester. When True, records become rows of a DataTable and
+        no Documents are written: a document per row is slow to read
+        in and answers nothing a table does not.
 
         DataTables are matched by ``(connector_config_id, source_path)``
         where ``source_path = "{schema}.{table}"``. Same identity

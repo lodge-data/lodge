@@ -13,6 +13,8 @@ import { ConnectionAccessStep } from "./connectorSetup/ConnectionAccessStep";
 import { AccountPickerList, RebindBrokenOffer } from "./connectorSetup/AccountPickerList";
 import { defaultConnectionAccess } from "./connectorSetup/defaultAccess";
 import { SourceSelectionStep } from "./connectorSetup/SourceSelectionStep";
+import { ChooseTablesStep, DatabaseSignInStep } from "./connectorSetup/DatabaseSteps";
+import { signInErrors } from "./connectorSetup/databaseTables";
 import { canBrowseAccount } from "./connectorSetup/resourcePickers";
 import { SetupGuide } from "./connectorSetup/SetupGuide";
 import { FinishSetupDialog } from "./connectorSetup/ConnectionFinishSetup";
@@ -42,7 +44,7 @@ export function AddConnectorDialog(props: AddConnectorDialogProps) {
     oauthApp, canConfigureProvider, showErrors, setShowErrors, types,
     typesError, selectedSpec, setSelectedType, search, setSearch, projectId,
     setProjectId, displayName, setDisplayName, setConfig, syncEverything,
-    setSyncEverything, setCredentials, savedKey, submitError, submitting,
+    setSyncEverything, setCredentials, savedKey, submitError, submitting, databaseTables,
     datatableOptions, datatablesLoading, effectiveConfig, effectiveCredentials,
     configErrors, credentialsErrors, filteredTypes, stages, projectOwned,
     stage, titles, account, advance, handleSubmit, handleSignIn, cancelSignIn,
@@ -132,7 +134,7 @@ export function AddConnectorDialog(props: AddConnectorDialogProps) {
             : defineSourceText("Connect")
         }
       >
-        {(stage === "account" || stage === "source") && (
+        {(stage === "account" || stage === "source" || stage === "database") && (
           <div className="flex min-w-0 flex-col gap-4">
             {stage === "source" && rebindPending && matchingBroken.length > 0 ? (
               <RebindBrokenOffer
@@ -261,6 +263,17 @@ export function AddConnectorDialog(props: AddConnectorDialogProps) {
                 datatablesLoading={datatablesLoading}
               />
             )}
+            {stage === "database" && (
+              <DatabaseSignInStep
+                spec={selectedSpec}
+                choice={savedKey}
+                config={effectiveConfig}
+                onConfigChange={setConfig}
+                credentials={effectiveCredentials}
+                onCredentialsChange={setCredentials}
+                errors={showErrors ? signInErrors(configErrors, credentialsErrors) : {}}
+              />
+            )}
             {props.requireBackground && !accountId && (
               <p className="text-sm">
                 {defineSourceText(
@@ -350,6 +363,13 @@ export function AddConnectorDialog(props: AddConnectorDialogProps) {
               </>
             )}
           </div>
+        )}
+        {stage === "tables" && databaseTables && (
+          <ChooseTablesStep
+            list={databaseTables}
+            config={effectiveConfig}
+            onChange={setConfig}
+          />
         )}
         {stage === "credentials" && (
           <CredentialsStep

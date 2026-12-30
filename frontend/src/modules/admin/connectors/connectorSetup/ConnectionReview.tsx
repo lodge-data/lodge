@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ConnectorTypeSpec, SchemaFormValue } from "@/api/types";
 import { defineSourceText } from "@/lib/i18n";
 import { connectionActionLabel } from "./helpers";
+import { listsTables } from "./databaseTables";
 import { RESOURCE_FIELDS, type ConnectionAccess } from "./types";
 
 const INLINE_PERMISSION_LIMIT = 3;
@@ -96,6 +97,12 @@ export function ConnectionReview({
           ? defineSourceText("Allowed")
           : defineSourceText("Not allowed"),
     ],
+    ...(listsTables(spec) && Array.isArray(config.tables)
+      ? ([[defineSourceText("Tables"), config.tables.join(", ")]] as [
+          string,
+          ReactNode,
+        ][])
+      : []),
     ...(resources.length
       ? ([[defineSourceText("Resources"), resources.join("; ")]] as [
           string,

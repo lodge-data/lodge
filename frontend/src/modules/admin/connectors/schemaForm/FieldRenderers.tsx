@@ -180,13 +180,10 @@ function ArrayStringField({ value, onChange, fieldId }: FieldRendererProps) {
 
   const commit = useCallback(
     (raw: string) => {
-      const trimmed = raw.trim();
-      if (!trimmed) return;
-      if (items.includes(trimmed)) {
-        setDraft("");
-        return;
-      }
-      onChange([...items, trimmed]);
+      const next = [...new Set([...items, ...raw.split(",").map((part) => part.trim())])].filter(
+        Boolean,
+      );
+      if (next.length > items.length) onChange(next);
       setDraft("");
     },
     [items, onChange],
