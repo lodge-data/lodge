@@ -300,7 +300,7 @@ def materialize_rows(
                     relationship_cache=relationship_cache,
                     relationship_contribution_ids=relationship_contribution_ids,
                     resolved_relationship_mappings=resolved_relationship_mappings,
-                    resolved_entity_ids=set(resolved_identifier_targets.values()),
+                    resolved_entity_ids=resolved_identifier_targets,
                     result=result,
                 )
         rows_started = clock.start()

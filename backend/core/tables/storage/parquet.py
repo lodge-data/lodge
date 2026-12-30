@@ -233,6 +233,26 @@ def _widen_mixed_columns(df: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
     return widened
 
 
+# A longer frame is encoded this many rows at a time. Encoding it whole holds a
+# second, Arrow copy of every column beside the frame.
+ENCODE_SLICE_ROWS = 100_000
+
+
+def _encode_parquet(df: pd.DataFrame, buf: io.BytesIO) -> None:
+    if len(df) <= ENCODE_SLICE_ROWS:
+        df.to_parquet(buf, engine="pyarrow", index=False)
+        return
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    # Types come from every row, so a slice that is all empty keeps its column's type.
+    schema = pa.Schema.from_pandas(df, preserve_index=False)
+    with pq.ParquetWriter(buf, schema) as writer:
+        for start in range(0, len(df), ENCODE_SLICE_ROWS):
+            rows = df.iloc[start : start + ENCODE_SLICE_ROWS]
+            writer.write_table(pa.Table.from_pandas(rows, schema=schema, preserve_index=False))
+
+
 def write_parquet_blob(df: pd.DataFrame, key: str) -> None:
     """Encode ``df`` as parquet via pyarrow and put it at ``key``.
 
@@ -245,7 +265,7 @@ def write_parquet_blob(df: pd.DataFrame, key: str) -> None:
     """
     buf = io.BytesIO()
     try:
-        df.to_parquet(buf, engine="pyarrow", index=False)
+        _encode_parquet(df, buf)
     except Exception as exc:
         # A JSON feed is under no obligation to keep a field one type. ADS-B
         # sends alt_baro as an integer for an aircraft in flight and the
@@ -272,9 +292,7 @@ def write_parquet_blob(df: pd.DataFrame, key: str) -> None:
         )
         buf = io.BytesIO()
         try:
-            _widen_mixed_columns(df, mixed).to_parquet(
-                buf, engine="pyarrow", index=False
-            )
+            _encode_parquet(_widen_mixed_columns(df, mixed), buf)
         except Exception:
             logger.exception(
                 "Parquet encode failed for key=%s even after widening %s",
@@ -336,6 +354,34 @@ def read_parquet_blob_as_arrow(key: str, *, columns: Optional[list[str]] = None)
         raise ParquetIOError("Parquet read failed; see server logs.") from exc
     try:
         return pq.read_table(io.BytesIO(blob), columns=columns)
+    except Exception as exc:
+        logger.exception("Parquet decode failed for key=%s", key)
+        raise ParquetIOError("Parquet decode failed; see server logs.") from exc
+
+
+def read_parquet_blob_head(key: str, *, rows: int) -> "pa.Table":
+    """The first ``rows`` rows of the object at ``key``, decoding no more than that."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    try:
+        blob = _get_backend().get(key)
+    except Exception as exc:
+        logger.exception("Parquet get failed for key=%s", key)
+        raise ParquetIOError("Parquet read failed; see server logs.") from exc
+    try:
+        source = pq.ParquetFile(io.BytesIO(blob))
+        batches: list[pa.RecordBatch] = []
+        remaining = rows
+        if remaining > 0:
+            for batch in source.iter_batches(batch_size=remaining):
+                batches.append(batch.slice(0, remaining))
+                remaining -= batches[-1].num_rows
+                if remaining <= 0:
+                    break
+        if batches:
+            return pa.Table.from_batches(batches)
+        return source.schema_arrow.empty_table()
     except Exception as exc:
         logger.exception("Parquet decode failed for key=%s", key)
         raise ParquetIOError("Parquet decode failed; see server logs.") from exc

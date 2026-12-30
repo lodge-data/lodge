@@ -13,6 +13,7 @@ from backend.core.tables.ingestion.column_schema import INTERNAL_ROW_ID_COLUMN
 from backend.core.transforms.lineage.row_sources import encode_row_sources, untraced_row_sources
 from backend.core.transforms.sql.inputs import _sql_input_alias
 from backend.core.transforms.sql.row_sources import (
+    MATCH_BATCH_ROWS,
     MAX_TRACED_ROWS,
     RowSourcesUnsupported,
     TracedInput,
@@ -115,7 +116,11 @@ def trace_sql_rows(
             table_id = tables[int(index)]
             return table_id, input_transaction_ids.get(table_id), row_id
 
-        return [encode_row_sources(resolve(ref) for ref in refs) for refs in matched]
+        return [
+            encode_row_sources(resolve(ref) for ref in refs or ())
+            for start in range(0, len(matched), MATCH_BATCH_ROWS)
+            for refs in matched.slice(start, MATCH_BATCH_ROWS).to_pylist()
+        ]
     except RowSourcesUnsupported as exc:
         logger.info("SQL transform %s rows untraced: %s", transform.id, exc.reason)
         return [untraced_row_sources(exc.reason)] * rows

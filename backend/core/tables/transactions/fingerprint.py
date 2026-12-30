@@ -34,15 +34,20 @@ def typed_cell(value: object) -> str:
     return f"{type(value).__name__}:{value!r}"
 
 
+# Object cells are rendered as text to be hashed. A slice at a time, so a long
+# column's text is never all held; each cell hashes the same either way.
+_HASH_SLICE_ROWS = 50_000
+
+
 def _column_digest(series: pd.Series) -> bytes:
-    values = series.map(typed_cell) if series.dtype == object else series
-    return b"".join(
-        (
-            str(series.dtype).encode(),
-            series.isna().to_numpy().tobytes(),
-            pd.util.hash_pandas_object(values, index=False).to_numpy().tobytes(),
-        )
-    )
+    parts = [str(series.dtype).encode(), series.isna().to_numpy().tobytes()]
+    if series.dtype != object:
+        parts.append(pd.util.hash_pandas_object(series, index=False).to_numpy().tobytes())
+        return b"".join(parts)
+    for start in range(0, len(series), _HASH_SLICE_ROWS):
+        cells = series.iloc[start : start + _HASH_SLICE_ROWS].map(typed_cell)
+        parts.append(pd.util.hash_pandas_object(cells, index=False).to_numpy().tobytes())
+    return b"".join(parts)
 
 
 def snapshot_fingerprint(df: pd.DataFrame, schema_snapshot: list[dict]) -> str:

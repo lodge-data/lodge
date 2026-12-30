@@ -6,10 +6,15 @@ checks that the rewrite returns the same rows, then checks the references.
 
 from __future__ import annotations
 
+import tracemalloc
+
 import duckdb
+import pyarrow as pa
 import pytest
 
+from backend.core.transforms.sql import row_sources
 from backend.core.transforms.sql.row_sources import (
+    SOURCE_COLUMN,
     RowSourcesUnsupported,
     TracedInput,
     match_row_sources,
@@ -54,7 +59,7 @@ def traced(conn, sql: str) -> list[tuple[tuple, list[str]]]:
     original = conn.execute(sql).to_arrow_table()
     matched = match_row_sources(original, conn.execute(rewritten).to_arrow_table())
     rows = [tuple(row.values()) for row in original.to_pylist()]
-    return [(row, sorted(refs)) for row, refs in zip(rows, matched, strict=True)]
+    return [(row, sorted(refs)) for row, refs in zip(rows, matched.to_pylist(), strict=True)]
 
 
 def test_plain_select_names_its_own_row(conn):
@@ -170,3 +175,41 @@ def test_mismatched_results_are_refused(conn):
     ).to_arrow_table()
     with pytest.raises(RowSourcesUnsupported):
         match_row_sources(original, other)
+
+
+def test_results_in_another_order_are_matched_by_row(monkeypatch):
+    # Smaller batches than rows, so rows are compared across batches too.
+    monkeypatch.setattr(row_sources, "MATCH_BATCH_ROWS", 2)
+    original = pa.table({"n": [1, 2, 2, 3, None], "x": [float("nan"), 1.0, 1.0, 2.0, 0.5]})
+    traced = pa.table(
+        {
+            "n": [2, None, 3, 1, 2],
+            "x": [1.0, 0.5, 2.0, float("nan"), 1.0],
+            SOURCE_COLUMN: [["0:b"], ["0:e"], ["0:d"], ["0:a"], ["0:c"]],
+        }
+    )
+
+    assert match_row_sources(original, traced).to_pylist() == [
+        ["0:a"],
+        ["0:b"],
+        ["0:c"],
+        ["0:d"],
+        ["0:e"],
+    ]
+
+
+def test_a_large_result_is_not_held_as_python_rows():
+    rows = 60_000
+    names = {f"c{index}": [f"value {index}"] * rows for index in range(12)}
+    original = pa.table({"n": range(rows), **names})
+    refs = pa.array([[f"0:{index}"] for index in range(rows)])
+
+    tracemalloc.start()
+    try:
+        matched = match_row_sources(original, original.append_column(SOURCE_COLUMN, refs))
+        _now, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert len(matched) == rows
+    assert peak < 5_000_000

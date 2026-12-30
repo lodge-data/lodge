@@ -20,6 +20,7 @@ from backend.core.transforms.sql.materialization import (
     _execute_via_postgres_legacy,
     _materialize_duckdb_arrow_result,
 )
+from backend.core.transforms.sql.result_memory import check_room_for_result
 from backend.core.transforms.sql.row_trace import trace_sql_rows
 from backend.core.transforms.sql.validation import (
     _MSG_NOT_SQL,
@@ -282,6 +283,7 @@ def _execute_sql_transform_inner(
             materialization_context=materialization_context,
         )
     arrow_result, input_transaction_ids = queried
+    check_room_for_result(arrow_result)
     row_sources = trace_sql_rows(
         session, transform, plan, arrow_result, input_transaction_ids, incremental=incremental
     )
@@ -290,10 +292,14 @@ def _execute_sql_transform_inner(
     column_sources = trace_sql_columns(
         session, plan, arrow_result.column_names, input_transaction_ids
     )
+    # Handed over, not shared: the writer drops the result once it has the
+    # frame, so a long table is not held twice while it is written.
+    handed_over = [arrow_result]
+    del arrow_result, queried
     return _materialize_duckdb_arrow_result(
         session,
         transform,
-        arrow_result,
+        handed_over.pop(),
         downstream_policy=downstream_policy,
         resolved_input_assets=resolved_input_assets,
         materialization_context=materialization_context,

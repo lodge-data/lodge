@@ -297,8 +297,14 @@ def _materialize_relationship_edge(
     if isinstance(
         relationship_contribution_ids,
         relationship_contribution_cache.RelationshipContributionIdCache,
-    ) and (entity_created or target_created):
-        relationship_contribution_ids.expect_new(relationship_key)
+    ):
+        if entity_created or target_created:
+            relationship_contribution_ids.expect_new(relationship_key)
+        else:
+            # A no-op for every key the window prefetch loaded. A target an
+            # earlier row of this window created could not be predicted: one
+            # point lookup, instead of failing the whole run.
+            relationship_contribution_ids.prefetch_additional((relationship_key,))
     assertion_id = tabular_assertion_id(relationship_key)
     result.observe_relationship_key(relationship_key, assertion_id)
     tabular_properties: dict[str, Any] = {

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from itertools import islice
+from types import MappingProxyType
 from typing import Any
 
 from backend.models.knowledge.entities import Entity
@@ -50,7 +51,7 @@ class PriorRow:
     row_index: int
     row: dict[str, Any]
     row_key: str
-    prior: ExistingContribution
+    entity_id: uuid.UUID | None
 
 
 @dataclass(frozen=True)
@@ -155,27 +156,37 @@ def prior_rows_for_window(
     validation: MappingValidation,
     existing: dict[str, ExistingContribution],
     start_index: int = 0,
+    resolved_entity_ids: Mapping[str, uuid.UUID] = MappingProxyType({}),
 ) -> list[PriorRow]:
-    """Resolve prior contributions once for all windowed prefetches."""
+    """The window's rows whose record already exists, with that record's id.
 
-    if not existing:
+    A row reaches an existing record through this mapping's earlier
+    contribution, or through an identifier a record from another table holds
+    (``resolved_entity_ids``, by row key).
+    """
+
+    if not existing and not resolved_entity_ids:
         return []
     prior_rows: list[PriorRow] = []
     for row_index, row in enumerate(rows, start=start_index):
-        resolved = _prior_contribution(
-            row,
-            datatable_id=datatable_id,
-            validation=validation,
-            existing=existing,
+        row_key = _window_row_key(row, datatable_id=datatable_id, validation=validation)
+        if row_key is None:
+            continue
+        prior = existing.get(row_key)
+        if prior is not None:
+            entity_id = prior.entity_id
+        elif row_key in resolved_entity_ids:
+            entity_id = resolved_entity_ids[row_key]
+        else:
+            continue
+        prior_rows.append(
+            PriorRow(row_index=row_index, row=row, row_key=row_key, entity_id=entity_id)
         )
-        if resolved is not None:
-            row_key, prior = resolved
-            prior_rows.append(PriorRow(row_index=row_index, row=row, row_key=row_key, prior=prior))
     return prior_rows
 
 
 def existing_entity_ids(prior_rows: Iterable[PriorRow]) -> set[uuid.UUID]:
-    return {item.prior.entity_id for item in prior_rows if item.prior.entity_id is not None}
+    return {item.entity_id for item in prior_rows if item.entity_id is not None}
 
 
 def unresolved_target_entity_ids(
@@ -260,11 +271,11 @@ def relationship_window_keys(
     if not resolved_relationship_mappings:
         return RelationshipWindowKeys(relationship_keys, contribution_keys)
     for item in prior_rows:
-        row, prior = item.row, item.prior
-        if prior.entity_id is None:
+        row = item.row
+        if item.entity_id is None:
             continue
-        source_entity = existing_entities_by_id.get(prior.entity_id)
-        from_entity_id = prior.entity_id if source_entity is None else source_entity.id
+        source_entity = existing_entities_by_id.get(item.entity_id)
+        from_entity_id = item.entity_id if source_entity is None else source_entity.id
         for resolved in resolved_relationship_mappings:
             rel = resolved.relationship
             if resolved.join_targets is not None:
@@ -343,13 +354,12 @@ def self_target_entity_id(
     return prior.entity_id if prior is not None else None
 
 
-def _prior_contribution(
+def _window_row_key(
     row: dict[str, Any],
     *,
     datatable_id: uuid.UUID,
     validation: MappingValidation,
-    existing: dict[str, ExistingContribution],
-) -> tuple[str, ExistingContribution] | None:
+) -> str | None:
     try:
         identities = _identity_values(
             row,
@@ -358,9 +368,7 @@ def _prior_contribution(
         )
     except MappingValidationError:
         return None
-    row_key = _row_key(datatable_id, identities)
-    prior = existing.get(row_key)
-    return None if prior is None else (row_key, prior)
+    return _row_key(datatable_id, identities)
 
 
 def prefetch_row_window(
@@ -375,7 +383,7 @@ def prefetch_row_window(
     relationship_cache: Any,
     relationship_contribution_ids: Any,
     resolved_relationship_mappings: list[_ResolvedRelationshipMapping],
-    resolved_entity_ids: set[uuid.UUID],
+    resolved_entity_ids: Mapping[str, uuid.UUID],
     result: Any,
 ) -> None:
     """Load the prior entities, edges and contribution ids one row window reads."""
@@ -386,10 +394,11 @@ def prefetch_row_window(
         validation=validation,
         existing=existing,
         start_index=start_index,
+        resolved_entity_ids=resolved_entity_ids,
     )
     existing_entities_by_id.prefetch(
         existing_entity_ids(prior_rows)
-        | resolved_entity_ids
+        | set(resolved_entity_ids.values())
         | unresolved_target_entity_ids(
             batch,
             datatable_id=datatable_id,

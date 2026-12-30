@@ -93,6 +93,7 @@ def _materialize_duckdb_arrow_result(
     )
 
     df, granular_lineage = _sql_output_frame(arrow_result, transform_id=transform.id)
+    del arrow_result
     granular_lineage = bind_input_lineage(granular_lineage, input_transaction_ids)
     if row_sources is not None:
         df = with_row_sources(df, row_sources)

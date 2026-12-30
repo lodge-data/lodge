@@ -218,3 +218,56 @@ def test_a_property_write_does_not_read_the_project_branch_ledger(
     large = _write_buffers(db_session, entity.id)
 
     assert large - small < 25, (small, large)
+
+
+def test_attached_rows_link_records_another_table_already_created(
+    db_session: Session, project: Project, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The matched record is not new to the run, and this mapping never wrote
+    it, so its relationship keys must be read for the window all the same."""
+
+    teams_table = _datatable(db_session, project, name="Teams", columns=_columns("team"))
+    teams = _mapping(
+        db_session,
+        teams_table,
+        entity_type="team",
+        identity_columns=["team"],
+        name_column="team",
+        property_mappings=[{"column": "team", "property": "team", "type": "string"}],
+    )
+    directory_table, directory = _owner_and_directory(db_session, project, monkeypatch)
+    _seed_ontology(
+        db_session,
+        tenant_id=project.tenant_id,
+        project_id=project.id,
+        entity_types=["team"],
+        relationship_types=[("on_team", "staff_member", "team")],
+    )
+    directory.mapping_config = {
+        **directory.mapping_config,
+        "relationship_mappings": [
+            {
+                "relationship_type": "on_team",
+                "target_entity_type": "team",
+                "target_mapping_id": str(teams.id),
+                "source_columns": ["given_name"],
+                "target_identity_columns": ["team"],
+            }
+        ],
+    }
+    db_session.add_all([teams, directory])
+    db_session.commit()
+    rows = [{**row, "given_name": f"T{index % 3}"} for index, row in enumerate(_directory_rows())]
+    _patch_rows(
+        monkeypatch,
+        {teams_table.id: [{"team": f"T{i}"} for i in range(3)], directory_table.id: rows},
+    )
+    _materialize(db_session, project, teams, teams_table)
+
+    for _ in range(2):
+        run = _materialize(db_session, project, directory, directory_table)
+        assert (run.status, run.error) == ("completed", None)
+        edges = db_session.exec(
+            select(EntityRelationship).where(EntityRelationship.project_id == project.id)
+        ).all()
+        assert len(edges) == _RECORDS

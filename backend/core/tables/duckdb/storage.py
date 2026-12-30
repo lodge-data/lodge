@@ -153,6 +153,30 @@ def _load_arrow_table(
     return table
 
 
+# A read of a few leading rows decodes only those from a file this long. A
+# shorter file is decoded whole, so the pages after the first come from cache.
+_HEAD_READ_MAX_ROWS = 10_000
+_HEAD_READ_MIN_FILE_ROWS = 200_000
+
+
+def _load_data_file(
+    data_file: DataTableFile, *, columns: list[str] | None, head_rows: int | None
+) -> "pa.Table":
+    if (
+        head_rows is None
+        or columns is not None
+        or head_rows > _HEAD_READ_MAX_ROWS
+        or data_file.row_count < _HEAD_READ_MIN_FILE_ROWS
+    ):
+        return _load_arrow_table(data_file.parquet_object_key, columns=columns)
+    from backend.core.tables.storage.parquet import ParquetIOError, read_parquet_blob_head
+
+    try:
+        return read_parquet_blob_head(data_file.parquet_object_key, rows=head_rows)
+    except ParquetIOError as exc:
+        raise BlobUnavailableError(f"Parquet blob unavailable: {exc}") from exc
+
+
 def _load_delete_positions(delete_files: list[DataTableFile]) -> DeletePositionIndex:
     return load_delete_positions(delete_files, _load_arrow_table)
 
@@ -452,10 +476,17 @@ def _read_datatable_arrow(
             remaining_offset -= live_row_count
             continue
 
+        head_rows = (
+            remaining_offset + remaining_rows
+            if remaining_rows is not None
+            and governor.counts_are_exact(data_file)
+            and data_file.id not in delete_positions
+            else None
+        )
         table = governor.apply(
             _filter_data_file(
                 data_file,
-                _load_arrow_table(data_file.parquet_object_key, columns=projection),
+                _load_data_file(data_file, columns=projection, head_rows=head_rows),
                 delete_positions,
             )
         )

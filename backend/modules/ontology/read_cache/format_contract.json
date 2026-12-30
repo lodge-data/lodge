@@ -364,6 +364,11 @@
       "version": 9,
       "sources_sha256": "72c73613344fc17067abe538b10d3e3d92c48040664aefc42c7ecef9d9876603",
       "justification": "The page key is taken from the validated query instead of the raw request, so a page recomputed without a request can never share another page's entry; every page key changes and response bytes do not"
+    },
+    {
+      "version": 9,
+      "sources_sha256": "991441bd879fe3902ee2f17454341826adf615ebee8db362add516d6eadf432c",
+      "justification": "Reading a few leading rows of a long table decodes only those rows; the rows and their types are the same."
     }
   ]
 }

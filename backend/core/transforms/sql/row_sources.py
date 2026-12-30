@@ -26,10 +26,11 @@ might be wrong. The materialized data always comes from the original query.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
-from collections import defaultdict, deque
-from collections.abc import Mapping
+from array import array
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -37,6 +38,9 @@ SOURCE_COLUMN = "__lodge_src"
 # Past this many output rows the second run and the row matching cost more
 # than a trail is worth; the table says its rows were not traced.
 MAX_TRACED_ROWS = 2_000_000
+# Rows compared at a time. As Python rows, a million rows of a dozen columns
+# take over two gigabytes, which killed the process running the transform.
+MATCH_BATCH_ROWS = 20_000
 
 
 class RowSourcesUnsupported(Exception):
@@ -421,32 +425,63 @@ def _canonical(value: Any) -> Any:
     return str(value)
 
 
-def _row_keys(table: Any, columns: list[str]) -> list[str]:
-    rows = table.select(columns).to_pylist()
-    return [json.dumps([_canonical(row[name]) for name in columns], default=str) for row in rows]
+def _row_keys(table: Any, columns: list[str]) -> Iterator[bytes]:
+    """A fixed-size key per row, so a large result is never held as Python rows."""
+    for start in range(0, table.num_rows, MATCH_BATCH_ROWS):
+        for row in table.slice(start, MATCH_BATCH_ROWS).select(columns).to_pylist():
+            values = json.dumps([_canonical(row[name]) for name in columns], default=str)
+            yield hashlib.blake2b(values.encode("utf-8", "surrogatepass"), digest_size=16).digest()
 
 
-def match_row_sources(original: Any, traced: Any) -> list[list[str]]:
-    """Each original row's references, matched to the traced run's equal rows.
+def _same_rows_in_order(original: Any, traced: Any, columns: list[str]) -> bool:
+    """Whether both results hold the same rows in the same order, batch by batch."""
+    for start in range(0, original.num_rows, MATCH_BATCH_ROWS):
+        left = original.slice(start, MATCH_BATCH_ROWS).select(columns)
+        right = traced.slice(start, MATCH_BATCH_ROWS).select(columns)
+        # Arrow's comparison misses equal rows that hold NaN; their keys do not.
+        if not left.equals(right) and any(
+            a != b for a, b in zip(_row_keys(left, columns), _row_keys(right, columns), strict=True)
+        ):
+            return False
+    return True
+
+
+def match_row_sources(original: Any, traced: Any) -> Any:
+    """The traced run's reference column, in the order of the original's rows.
 
     Equal rows are paired in order. Raises :class:`RowSourcesUnsupported` when
-    the two results are not the same rows.
+    the two results are not the same rows. Both runs usually return their rows
+    in the same order; only when they do not are the rows matched by key.
     """
     columns = [str(name) for name in original.column_names]
     traced_columns = [str(name) for name in traced.column_names]
     if traced_columns != [*columns, SOURCE_COLUMN] or original.num_rows != traced.num_rows:
         raise RowSourcesUnsupported("result_mismatch")
-    pending: dict[str, deque[list[str]]] = defaultdict(deque)
-    refs = traced.column(SOURCE_COLUMN).to_pylist()
-    for key, row_refs in zip(_row_keys(traced, columns), refs, strict=True):
-        pending[key].append(list(row_refs or []))
-    matched: list[list[str]] = []
+    refs = traced.column(SOURCE_COLUMN)
+    if _same_rows_in_order(original, traced, columns):
+        return refs
+
+    import pyarrow as pa
+
+    # The next unused traced row per key, each pointing at the one after it.
+    first: dict[bytes, int] = {}
+    last: dict[bytes, int] = {}
+    following = array("q", [-1]) * traced.num_rows
+    for index, key in enumerate(_row_keys(traced, columns)):
+        if key in last:
+            following[last[key]] = index
+        else:
+            first[key] = index
+        last[key] = index
+    del last
+    order = array("q")
     for key in _row_keys(original, columns):
-        bucket = pending.get(key)
-        if not bucket:
+        index = first.get(key, -1)
+        if index < 0:
             raise RowSourcesUnsupported("result_mismatch")
-        matched.append(bucket.popleft())
-    return matched
+        order.append(index)
+        first[key] = following[index]
+    return refs.take(pa.array(order, type=pa.int64()))
 
 
 __all__ = [
