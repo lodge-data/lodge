@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from collections.abc import Mapping
 
 import sqlalchemy as sa
 from sqlmodel import Session, col, select
@@ -23,6 +24,8 @@ from sqlmodel import Session, col, select
 from backend.models.knowledge.entities import Entity
 from backend.models.knowledge.entity_type_definitions import EntityTypeDefinition
 from backend.models.knowledge.ontology_property_values import OntologyPropertyValue
+from backend.modules.assets.avatars import avatar_serve_url
+from backend.modules.assets.types import AssetKind
 
 logger = logging.getLogger(__name__)
 
@@ -47,8 +50,13 @@ def bound_image_urls(
     session: Session,
     project_id: uuid.UUID,
     entity_ids: list[uuid.UUID],
+    *,
+    type_by_entity: Mapping[uuid.UUID, str | None] | None = None,
 ) -> dict[uuid.UUID, str]:
     """Image URL per entity, for entities whose type binds an avatar property.
+
+    Pass ``type_by_entity`` when the rows are already loaded: a page whose types
+    bind nothing then costs a single small read.
 
     Two indexed reads for the whole page rather than one per row: the types
     that bind a property, then those entities' values for exactly those
@@ -57,10 +65,13 @@ def bound_image_urls(
     if not entity_ids:
         return {}
 
-    entities = session.exec(
-        select(Entity.id, Entity.entity_type).where(col(Entity.id).in_(entity_ids))
-    ).all()
-    type_by_entity = {entity_id: entity_type for entity_id, entity_type in entities}
+    if type_by_entity is None:
+        type_by_entity = {
+            entity_id: entity_type
+            for entity_id, entity_type in session.exec(
+                select(Entity.id, Entity.entity_type).where(col(Entity.id).in_(entity_ids))
+            ).all()
+        }
     bindings = avatar_property_for_types(
         session, project_id, {t for t in type_by_entity.values() if t}
     )
@@ -126,3 +137,27 @@ def bound_image_urls(
             if candidate.lower().startswith(("http://", "https://")):
                 resolved[entity_id] = candidate
     return resolved
+
+
+def add_bound_avatars(
+    session: Session,
+    project_id: uuid.UUID,
+    avatar_map: dict[tuple[str, uuid.UUID], str],
+    *,
+    type_by_entity: Mapping[uuid.UUID, str | None],
+) -> dict[tuple[str, uuid.UUID], str]:
+    """``avatar_map`` plus the pictures a type's avatar property still points to.
+
+    A bound picture is stored the first time somebody opens it. A list that only
+    knew the stored ones would show it to nobody, and so nobody would open it.
+    """
+    without = {
+        entity_id: entity_type
+        for entity_id, entity_type in type_by_entity.items()
+        if (AssetKind.ENTITY.value, entity_id) not in avatar_map
+    }
+    bound = bound_image_urls(session, project_id, list(without), type_by_entity=without)
+    return avatar_map | {
+        (AssetKind.ENTITY.value, entity_id): avatar_serve_url(AssetKind.ENTITY.value, entity_id)
+        for entity_id in bound
+    }

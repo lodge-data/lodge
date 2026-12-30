@@ -89,12 +89,18 @@ def related_entities(
 
     # One read for every entity on the panel, mirroring how the workspace
     # listing batches avatars.
+    from backend.modules.assets.avatar_bindings import add_bound_avatars
     from backend.modules.assets.avatars import load_avatar_map
 
-    avatar_map = load_avatar_map(
+    avatar_map = add_bound_avatars(
         session,
-        [("entity", entity_id) for entity_id in entities_by_id],
-        tenant_id=tenant_id,
+        project_id,
+        load_avatar_map(
+            session,
+            [("entity", entity_id) for entity_id in entities_by_id],
+            tenant_id=tenant_id,
+        ),
+        type_by_entity={row.id: row.entity_type for row in entities_by_id.values()},
     )
 
     # One batched render each for the panel's neighbours and edges.

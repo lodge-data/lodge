@@ -100,3 +100,21 @@ def test_workspace_listing_applies_property_bound_avatar(db_session, project) ->
 
     assert len(rows) == 1
     assert rows[0].avatar_url == f"/api/assets/entity/{entity.id}/avatar"
+
+
+def test_entity_lists_carry_a_bound_picture_nobody_has_opened_yet(
+    db_session, project, admin_client
+) -> None:
+    _athlete_type(db_session, project)
+    pictured = _entity(db_session, project, properties={"headshot_url": IMG})
+    plain = _entity(db_session, project, properties={})
+    urls = {str(pictured.id): f"/api/assets/entity/{pictured.id}/avatar", str(plain.id): None}
+
+    for view in ("full", "summary"):
+        response = admin_client.get(
+            "/api/ontology/entities", params={"project_id": str(project.id), "view": view}
+        )
+        assert response.status_code == 200, response.text
+        body = response.json()
+        rows = body if isinstance(body, list) else body.get("items") or body["entities"]
+        assert {row["id"]: row["avatar_url"] for row in rows} == urls

@@ -25,6 +25,7 @@ from backend.api.ontology.entity_profile_attach import (
     _overridden_display_names,
 )
 from backend.models.knowledge.entities import Entity
+from backend.modules.assets.avatar_bindings import add_bound_avatars
 from backend.modules.assets.avatars import load_avatar_map
 from backend.modules.assets.types import AssetKind
 from backend.modules.ontology.entity_ordering import parse_entity_order
@@ -251,6 +252,13 @@ def hydrate_entity_rows(
         if include_avatars
         else {}
     )
+    if include_avatars:
+        avatar_map = add_bound_avatars(
+            session,
+            project_id,
+            avatar_map,
+            type_by_entity={entity.id: entity.entity_type for entity in entities},
+        )
     if view == "summary":
         rows = [
             {
