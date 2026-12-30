@@ -11848,6 +11848,7 @@ All model columns; defaults and row values are omitted.
 | css | TEXT | no |  |
 | theme | JSONB | no |  |
 | tiles | JSONB | no |  |
+| read_entity_types | JSONB | yes |  |
 | published_by | UUID | yes | FK → users.id (delete: SET NULL) |
 | published_at | TIMESTAMP WITH TIME ZONE | no |  |
 | revoked_at | TIMESTAMP WITH TIME ZONE | yes |  |

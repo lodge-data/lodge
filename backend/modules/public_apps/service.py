@@ -12,7 +12,7 @@ import gzip
 import hashlib
 import uuid
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import defer
@@ -42,7 +42,11 @@ from backend.modules.public_apps.access import (
 from backend.modules.public_apps.availability import binding_is_live
 from backend.modules.public_apps.badge import create_badge_if_missing
 from backend.modules.public_apps.content import PublicAppContent, stored_logo
-from backend.modules.public_apps.sources import live_source_projects
+from backend.modules.public_apps.sources import (
+    app_sources,
+    hosted_owner,
+    live_source_projects,
+)
 from backend.modules.public_apps.tiles import parse_tile_manifest
 from backend.modules.public_apps.tokens import (
     derive_token,
@@ -51,6 +55,9 @@ from backend.modules.public_apps.tokens import (
     token_digest,
     well_formed,
 )
+
+if TYPE_CHECKING:
+    from backend.modules.public_apps.read_types import ReadLimit
 
 
 class PublicAppUnavailable(LookupError):
@@ -95,6 +102,8 @@ class PublicAppScope:
     #: owners approved and whose publisher still reads them, as Postgres decides
     #: it (``sources.approved_source_projects``).
     source_project_ids: tuple[uuid.UUID, ...] = ()
+    #: The entity types a visitor nobody signed in is answered for; ``None``: every type.
+    read_entity_types: tuple[str, ...] | None = None
 
     @property
     def source_publication_id(self) -> uuid.UUID:
@@ -195,6 +204,7 @@ def _live_scope(session: Session, row: Any, access: Any) -> PublicAppScope:
         app_name=row.display_name,
         tiles={name: list(entries) for name, entries in (row.tiles or {}).items()},
         source_project_ids=sources,
+        read_entity_types=(None if row.read_entity_types is None else tuple(row.read_entity_types)),
     )
 
 
@@ -360,12 +370,43 @@ def publish_app(
     publication.css = content.css
     publication.theme = content.theme
     publication.tiles = parse_tile_manifest(workspace.source_files)
+    store_read_types(session, publication, workspace)
     publication.published_by = actor_id
     publication.published_at = now
     session.add(publication)
     session.flush()
     create_badge_if_missing(session, workspace)
     return publication, created
+
+
+def publication_read_limit(
+    session: Session, publication: PublicAppPublication | None, workspace: AppWorkspace
+) -> ReadLimit:
+    """The types the app's current source reads, in its project and the sources it declares.
+
+    A source still waiting for approval counts, so the app works once it is approved;
+    until then it answers nothing.
+    """
+
+    # The code scan's package reports on publications, so it imports this module.
+    from backend.modules.public_apps.read_types import workspace_read_limit
+
+    declared = [] if publication is None else app_sources(session, hosted_owner(publication))
+    return workspace_read_limit(
+        session,
+        project_ids=(workspace.project_id, *(row.source_project_id for row in declared)),
+        source_files=workspace.source_files,
+    )
+
+
+def store_read_types(
+    session: Session, publication: PublicAppPublication, workspace: AppWorkspace
+) -> None:
+    """Limit the publication's open link to the types its source reads."""
+
+    limit = publication_read_limit(session, publication, workspace)
+    publication.read_entity_types = None if limit.types is None else list(limit.types)
+    session.add(publication)
 
 
 def _store_bundle(
@@ -447,10 +488,12 @@ __all__ = [
     "publication_bundle",
     "publication_embed_origins",
     "publication_link_token",
+    "publication_read_limit",
     "rotate_publication_link",
     "publication_presentation",
     "publish_app",
     "resolve_publication",
     "resolve_publication_by_id",
     "revoke_publication",
+    "store_read_types",
 ]

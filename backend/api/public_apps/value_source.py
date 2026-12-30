@@ -36,6 +36,7 @@ from backend.api.public_apps.scope import (
     admitted_public_app,
     public_app_project_id,
 )
+from backend.api.public_apps.type_limits import check_records
 from backend.api.public_apps.wrapping import budget_failure, public_failure
 from backend.api.tables.preview import locate as locate_api
 from backend.api.tables.preview import preview as preview_api
@@ -336,6 +337,10 @@ def read_value_source(
     projects = readable_projects(app)
     origin: Ref = (target.kind, target.id)
     with app.read_scope(), reading_project(project):
+        if target.kind is AssetKind.ENTITY:
+            check_records(app, project, entity_ids=[target.id])
+        else:
+            check_records(app, project, relationship_ids=[target.id])
         provenance = provenance_page(principal, target, cursor) or {}
         lineage = None if cursor else _lineage(principal, target, project)
         records = list(provenance.get("records") or [])

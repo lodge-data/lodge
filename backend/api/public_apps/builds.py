@@ -28,6 +28,7 @@ from backend.api.deps import (
 from backend.api.oauth.config import public_origin
 from backend.api.public_apps.publication_read import PublicAppPublicationState
 from backend.api.public_apps.publication_read import publication_read as _read_publication
+from backend.api.public_apps.publish_warnings import publish_warnings
 from backend.api.public_apps.publishing import (
     PublicAppPublishRequest,
     PublicAppPublishSelection,
@@ -291,6 +292,9 @@ def get_app_publication_build(
         result = _read(job)
         if result.status == "complete" and result.revision == workspace.revision:
             result.warnings.extend(workspace_warnings(session, workspace, user))
+            result.warnings.extend(
+                publish_warnings(session, workspace, live_publication(session, workspace.id))
+            )
         return result
 
 

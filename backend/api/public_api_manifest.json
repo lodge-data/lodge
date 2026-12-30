@@ -594,8 +594,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "bc1367009b6709e6e182617f8f47771fa2e02235264d4bb8f3d9be229b68dbe6",
-        "reason": "A turn now holds its chat through run_ownership; the app publishing tools, their inputs and results are unchanged, so the guidance still matches."
+        "sha256": "fbcc952ad955efb9dd148b528cf3f49ff8d484c627b2a4f254fc17924b016146",
+        "reason": "Reviewed the publishing guidance against the open-link type limit: the link mode now says visitors read only the types the app reads, when read_entity_types is null, and how to declare reads; build warnings and hardcoded data guidance match the code."
       }
     },
     "branches": {
@@ -769,8 +769,8 @@
         "backend/api/tabular_ontology/source_writeback.py"
       ],
       "review": {
-        "sha256": "1ae2efcbb9fbdd2e0b043034ac86a3db45509695a4e6991b30b38c6c4506cb75",
-        "reason": "Reviewed for faster app reads and saves: no route, permission or response shape changed; the instant-save rule reaches app builders through the shared building rules."
+        "sha256": "6cdbf6dd414313ee521effd3e70a224fd1b2e002643d64a5707302301fadc711",
+        "reason": "Reviewed the operating prompt against the open-link type limit in the public read wrapper: it covers signed-in and API-key reads, which are unchanged, and sends publishing questions to the apps topic, which describes the limit."
       }
     },
     "sources": {

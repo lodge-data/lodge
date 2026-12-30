@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -30,6 +30,7 @@ from backend.api.public_apps.scope import (
     admitted_public_app,
     public_app_project_id,
 )
+from backend.api.public_apps.type_limits import check_records
 from backend.api.public_apps.value_source import readable_projects
 from backend.api.public_apps.wrapping import budget_failure, public_failure
 from backend.core.db.statement_budget import StatementBudgetExceeded
@@ -53,10 +54,16 @@ def public_viewer(app: PublicAppRequest) -> history_api.ViewerFor:
 
 
 async def _answer(
-    app: PublicAppRequest, project: uuid.UUID, read: Callable[[], dict[str, Any]]
+    app: PublicAppRequest,
+    project: uuid.UUID,
+    read: Callable[[], dict[str, Any]],
+    *,
+    entity_ids: Sequence[uuid.UUID] = (),
+    relationship_ids: Sequence[uuid.UUID] = (),
 ) -> Response:
     def scoped() -> dict[str, Any]:
         with app.read_scope(), reading_project(project):
+            check_records(app, project, entity_ids=entity_ids, relationship_ids=relationship_ids)
             return read()
 
     try:
@@ -91,6 +98,7 @@ async def public_app_value_history(
             lambda: history_api.read_entity_history(
                 app.principal, entity_id, property_name, cursor, viewer_for
             ),
+            entity_ids=[entity_id],
         )
     assert relationship_id is not None
     return await _answer(
@@ -99,6 +107,7 @@ async def public_app_value_history(
         lambda: history_api.read_relationship_history(
             app.principal, relationship_id, property_name, viewer_for
         ),
+        relationship_ids=[relationship_id],
     )
 
 
@@ -116,7 +125,7 @@ async def public_app_record_set_history(
         history_api.audit_named_records(request, app.principal, "public_app_value_history", answer)
         return answer
 
-    return await _answer(app, project_id, read)
+    return await _answer(app, project_id, read, entity_ids=body.entity_ids)
 
 
 @router.post("/value-history/records/batch", operation_id="public_app_record_set_batch")
@@ -133,7 +142,7 @@ async def public_app_record_set_batch(
         history_api.audit_named_records(request, app.principal, "public_app_value_history", answer)
         return answer
 
-    return await _answer(app, project_id, read)
+    return await _answer(app, project_id, read, entity_ids=body.entity_ids)
 
 
 __all__ = ["router"]

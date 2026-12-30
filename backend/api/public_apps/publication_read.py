@@ -56,6 +56,15 @@ class PublicAppPublicationRead(BaseModel):
     #: The documents the app releases to its viewers as evidence. Empty for anyone
     #: who may not manage the publication.
     evidence_documents: list[PublicAppEvidenceDocumentRead] = Field(default_factory=list)
+    read_entity_types: Optional[list[str]] = Field(
+        default=None,
+        description=(
+            "The entity types the app reads. When anyone with the link may open the app, its "
+            "visitors are answered for these types only. Null when the app reads in a way that "
+            "cannot be limited to types, so its link gives out every record in the project, and "
+            "for callers who may not manage the publication."
+        ),
+    )
     theme_mode: ThemeMode = Field(
         description=(
             "'system' when each viewer chooses light or dark in Lodge's colors; 'light' or "
@@ -142,6 +151,7 @@ def publication_read(
         sources=source_reads(session, hosted_owner(row), user) if with_token else [],
         viewer_source_project_ids=viewer_source_project_ids(session, hosted_owner(row), user),
         evidence_documents=(evidence_reads(session, hosted_owner(row), user) if with_token else []),
+        read_entity_types=row.read_entity_types if with_token else None,
         theme_mode=stored_theme_mode(row.theme),
         default_appearance=stored_default_appearance(row.theme),
         logo=stored_logo(row.theme),

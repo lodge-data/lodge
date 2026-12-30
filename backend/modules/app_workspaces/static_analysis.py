@@ -18,12 +18,15 @@ from __future__ import annotations
 import posixpath
 import re
 from dataclasses import dataclass, field
-from typing import Iterable, Mapping
+from typing import Iterable, Mapping, Sequence
 
 from backend.modules.app_workspaces.capability_call_findings import capability_call_findings
 from backend.modules.app_workspaces.class_usage import class_names_used
 from backend.modules.app_workspaces.dependency_findings import dependency_findings
-from backend.modules.app_workspaces.embedded_data_guard import embedded_data_findings
+from backend.modules.app_workspaces.embedded_data_guard import (
+    embedded_data_findings,
+    embedded_data_notice,
+)
 from backend.modules.app_workspaces.file_rows_guard import file_rows_findings
 from backend.modules.app_workspaces.map_findings import map_findings
 from backend.modules.app_workspaces.performance_findings import performance_findings
@@ -109,12 +112,13 @@ def analyze_sources(
 ) -> list[Finding]:
     """Return every advisory finding for a complete source tree and its dependencies.
 
-    Build-breaking findings come first, so a capped list never hides them.
+    Hardcoded data and then build-breaking findings come first, so a capped list never
+    hides them.
     """
 
     findings: list[Finding] = []
-    findings.extend(structure_findings(source_files))
     findings.extend(embedded_data_findings(source_files))
+    findings.extend(structure_findings(source_files))
     findings.extend(file_rows_findings(source_files))
     findings.extend(screen_text_findings(source_files))
     findings.extend(_import_findings(source_files))
@@ -461,4 +465,22 @@ FINDINGS_GUIDANCE = (
     "Delete unreachable modules an earlier version left behind."
 )
 
-__all__ = ["FINDINGS_GUIDANCE", "Finding", "MAX_REASONABLE_LINE_CHARS", "analyze_sources"]
+
+def findings_guidance(findings: Sequence[Finding]) -> str | None:
+    """How to act on ``findings``; hardcoded data first, because it is never optional."""
+
+    if not findings:
+        return None
+    notice = embedded_data_notice(findings)
+    if notice is None:
+        return FINDINGS_GUIDANCE
+    return f"{notice} The other findings: {FINDINGS_GUIDANCE}"
+
+
+__all__ = [
+    "FINDINGS_GUIDANCE",
+    "Finding",
+    "MAX_REASONABLE_LINE_CHARS",
+    "analyze_sources",
+    "findings_guidance",
+]

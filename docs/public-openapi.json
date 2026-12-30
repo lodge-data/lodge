@@ -25868,6 +25868,21 @@
             ],
             "title": "Published By"
           },
+          "read_entity_types": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity types the app reads. When anyone with the link may open the app, its visitors are answered for these types only. Null when the app reads in a way that cannot be limited to types, so its link gives out every record in the project, and for callers who may not manage the publication.",
+            "title": "Read Entity Types"
+          },
           "revision": {
             "title": "Revision",
             "type": "integer"

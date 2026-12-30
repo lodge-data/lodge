@@ -143,8 +143,12 @@ def _related(
     project_id: uuid.UUID,
     tenant_id: uuid.UUID | None,
     entity_ids: list[uuid.UUID],
+    released_types: frozenset[str] | None,
 ) -> tuple[dict[uuid.UUID, dict[str, Related]], dict[str, set[str]]]:
-    """The one record each entity links to per relationship type, and the linked types."""
+    """The one record each entity links to per relationship type, and the linked types.
+
+    With ``released_types``, a linked record of any other type is left out.
+    """
 
     windows = relationship_read_model_type_windows_for_entities(
         session,
@@ -165,6 +169,8 @@ def _related(
         for relationship_type, typed in by_type.items():
             if len(typed) == 1 and totals.get(relationship_type, 1) == 1:
                 row = typed[0]
+                if released_types is not None and row.get("entity_type") not in released_types:
+                    continue
                 links[relationship_type] = Related(
                     uuid.UUID(str(row["entity_id"])), row.get("entity_name")
                 )
@@ -218,8 +224,12 @@ def read_entities(
     project_id: uuid.UUID,
     entity_ids: Sequence[uuid.UUID],
     ref_properties: Mapping[uuid.UUID, Sequence[str]],
+    released_types: frozenset[str] | None = None,
 ) -> ReadContributors:
-    """The readable contributors among ``entity_ids`` in ``project_id``."""
+    """The readable contributors among ``entity_ids`` in ``project_id``.
+
+    ``released_types`` limits the linked records they are grouped by; ``None`` is every type.
+    """
 
     out = ReadContributors()
     if not entity_ids:
@@ -264,7 +274,7 @@ def read_entities(
     states, states_withheld = (
         _states(session, project_id, tenant_id, operational) if operational else ({}, set())
     )
-    related, linked_types = _related(session, project_id, tenant_id, readable)
+    related, linked_types = _related(session, project_id, tenant_id, readable, released_types)
     values_withheld = withheld_disclosure_ids(session, project_id, AssetKind.ENTITY, readable)
     definitions = property_definitions_for_project(
         session, tenant_id=tenant_id, project_id=project_id

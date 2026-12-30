@@ -101,6 +101,28 @@ Live map streams carry only invalidation topics, end after 25 seconds and
 reconnect from the last cursor. Layer data is read separately through the same
 public policy checks.
 
+### What an open link gives out
+
+Anyone holding an anyone-with-the-link app's address can call its read address
+directly, so Lodge limits what the link answers, not only what the app shows.
+When you publish, Lodge works out from the app's source which entity types it
+reads. An anonymous visitor is then answered for those types only: a read that
+names another type, or none, is refused with `409` and code
+`public_type_not_released`, a record of another type is `404`, and links to
+records of other types are left out. People who sign in read as themselves and
+are not limited this way.
+
+The publication's `read_entity_types` lists the types. It is `null` when the
+app reads in a way no list of types describes, such as a map or network of the
+whole project, `getEntityFacets`, or `listEntities` without an `entityType`. The
+link then gives out every record in the project that public release allows, and
+the build's `warnings` say why. To set the list yourself, declare it in
+`lodge.app.json` at the root of the app's source and publish again:
+
+```json
+{ "reads": ["job_posting", "news_story"] }
+```
+
 ## Agent publishing guidance
 
 Read `writeback_warnings` on the saved workspace and publication before release.
@@ -118,7 +140,12 @@ that reason.
 Publishing creates a hosted app link. Its access mode decides who can enter. An
 app published without an access choice is `organization`:
 
-- `link`: anonymous visitors, limited to records permitted for public release.
+- `link`: anonymous visitors, limited to records permitted for public release
+  and to the entity types the app reads. Read `read_entity_types` on the
+  publication: when it is `null`, anyone with the link can list every released
+  record in the project, and the build's `warnings` say why. Tell the user, then
+  declare the types under `reads` in `lodge.app.json` and publish again. See
+  [What an open link gives out](#what-an-open-link-gives-out).
 - `signed_in`: users signed in through the app's configured identity provider.
 - `guest_link`: invited, verified guests granted this app, with their own grants.
 - `organization`: people in the app's organization signed in to Lodge.

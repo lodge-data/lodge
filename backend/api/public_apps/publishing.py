@@ -72,6 +72,7 @@ from backend.modules.public_apps.access import (
 )
 from backend.modules.public_apps.content import THEME_FIELD_DESCRIPTION
 from backend.modules.public_apps.evidence_documents import MAX_EVIDENCE_DOCUMENTS
+from backend.modules.public_apps.service import store_read_types
 from backend.modules.public_apps.sources import MAX_SOURCE_PROJECTS, hosted_owner
 from backend.modules.public_apps.tiles import InvalidTileManifest
 from backend.workers.public_app_read_warm import enqueue_warm
@@ -314,6 +315,7 @@ def publish_publication(
                 target_id=str(row.app_workspace_id),
                 requested=body.source_project_ids,
             )
+            store_read_types(session, row, workspace)
         if body.evidence_document_ids is not None:
             # After the sources: a document of a source project needs that source.
             apply_evidence_documents(

@@ -39,6 +39,7 @@ from backend.api.ontology import relationship_traverse as relationship_traverse_
 from backend.api.projects import ontology as project_ontology_api
 from backend.api.public_apps.reads import PUBLIC_APP_PREFIX, PublicRead, register_reads
 from backend.api.public_apps.scope import PublicAppRequest, readable_project
+from backend.api.public_apps.type_limits import TypeRule
 from backend.models.knowledge.entities import Entity
 from backend.modules.assets.types import AssetKind
 from backend.modules.permissions.data_access.record_admission import hidden_ids
@@ -93,6 +94,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         operations_runtime_api.router,
         operations_runtime_api.get_operational_runtime,
         "public_app_operational_runtime",
+        types=TypeRule(types=("entity_type",), needs_type=True),
         cached=True,
     ),
     PublicRead(
@@ -100,12 +102,14 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         project_ontology_api.router,
         project_ontology_api.get_effective,
         "public_app_effective_ontology",
+        types=TypeRule(),
     ),
     PublicRead(
         "/admin/entity-types",
         entity_types_api.router,
         entity_types_api.list_,
         "public_app_entity_types",
+        types=TypeRule(lists_definitions=True),
         # Type definitions only: operation types are the operations plane, and
         # retired types are governance history.
         fixed={"include_operations": False, "include_deprecated": False},
@@ -122,12 +126,16 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entity_list_api.router,
         entity_list_api.list_entities,
         "public_app_list_entities",
+        types=TypeRule(types=("entity_type",), needs_type=True),
     ),
     PublicRead(
         "/ontology/entities/page",
         entity_query_api.router,
         entity_query_api.page_entities,
         "public_app_page_entities",
+        types=TypeRule(
+            types=("entity_type", "related_entity_type"), needs_type=True, id_lists=("entity_ids",)
+        ),
         body="selection",
         cached=True,
     ),
@@ -136,6 +144,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entity_query_api.router,
         entity_query_api.batch_entities,
         "public_app_batch_entities",
+        types=TypeRule(id_lists=("entity_ids",)),
         body="body",
     ),
     PublicRead(
@@ -143,6 +152,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entity_relationships_batch_api.router,
         entity_relationships_batch_api.batch_entity_relationships,
         "public_app_batch_entity_relationships",
+        types=TypeRule(id_lists=("entity_ids",)),
         body="body",
     ),
     PublicRead(
@@ -150,6 +160,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entity_batch_api.router,
         entity_batch_api.batch_entity_timeseries_snapshot,
         "public_app_batch_entity_timeseries_snapshot",
+        types=TypeRule(types=("entity_type",), needs_type=True, id_lists=("entity_ids",)),
         body="body",
     ),
     PublicRead(
@@ -157,6 +168,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         relationship_traverse_api.router,
         relationship_traverse_api.traverse_relationships,
         "public_app_traverse_relationships",
+        types=TypeRule(id_lists=("start_entity_ids",)),
         body="body",
     ),
     PublicRead(
@@ -164,6 +176,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         identifier_resolve_api.router,
         identifier_resolve_api.resolve_identifiers,
         "public_app_resolve_identifiers",
+        types=TypeRule(types=("entity_type",)),
         body="body",
     ),
     PublicRead(
@@ -183,6 +196,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entity_relationships_api.router,
         entity_relationships_api.list_relationships,
         "public_app_list_relationships",
+        types=TypeRule(),
         cached=True,
     ),
     PublicRead(
@@ -190,6 +204,7 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entities_api.router,
         entities_api.get_entity,
         "public_app_get_entity",
+        types=TypeRule(ids=("entity_id",)),
         # Source titles, locators and curation state describe the project's
         # documents and review work, not the entity; a visitor sees neither.
         omit=ENTITY_DETAIL_WITHHELD,
@@ -200,18 +215,21 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entity_provenance_api.router,
         entity_provenance_api.get_entity_document_citations,
         "public_app_entity_document_citations",
+        types=TypeRule(ids=("entity_id",)),
     ),
     PublicRead(
         "/ontology/entities/{entity_id}/relationships",
         entity_relationships_api.router,
         entity_relationships_api.get_entity_relationships,
         "public_app_entity_relationships",
+        types=TypeRule(ids=("entity_id",)),
     ),
     PublicRead(
         "/ontology/entities/{entity_id}/computed-values",
         entity_provenance_api.router,
         entity_provenance_api.get_entity_computed_values,
         "public_app_entity_computed_values",
+        types=TypeRule(ids=("entity_id",)),
         # A visitor learns which inputs changed and what to run again, never
         # the parameters a member supplied to the run.
         fixed={"include_rerun_parameters": False},
@@ -221,18 +239,21 @@ PUBLIC_ONTOLOGY_READS: tuple[PublicRead, ...] = (
         entity_timeseries_api.router,
         entity_timeseries_api.list_entity_timeseries_properties,
         "public_app_entity_timeseries_properties",
+        types=TypeRule(ids=("entity_id",)),
     ),
     PublicRead(
         "/ontology/entities/{entity_id}/timeseries/{property_name}",
         entity_timeseries_api.router,
         entity_timeseries_api.get_entity_timeseries,
         "public_app_entity_timeseries",
+        types=TypeRule(ids=("entity_id",)),
     ),
     PublicRead(
         "/assets/entity/{asset_id}/avatar",
         avatars_api.router,
         avatars_api.serve_asset_avatar,
         "public_app_entity_avatar",
+        types=TypeRule(ids=("asset_id",)),
         # The publication confines the project and the guard checks the record,
         # so the signed-in route's own project check does not apply here.
         fixed={"asset_kind": AssetKind.ENTITY, "named_project_id": None},

@@ -54,6 +54,7 @@ from backend.api.public_apps.scope import (
     public_not_found,
     readable_project,
 )
+from backend.api.public_apps.type_limits import TypeLimit, TypeRule, type_limit
 from backend.core.db.statement_budget import StatementBudgetExceeded, is_statement_timeout
 from backend.modules.public_apps.media_scope import reading_project
 from backend.modules.public_apps.type_reads import (
@@ -252,6 +253,7 @@ def _build(
     rename: Mapping[str, str],
     guard: PublicGuard | None,
     cached_read: str | None,
+    type_rule: TypeRule | None,
 ) -> Any:
     if pin_body_project and body_param is None:
         raise TypeError(f"{endpoint.__qualname__}: pin_body_project needs a body parameter")
@@ -278,19 +280,30 @@ def _build(
                 project = call[body_param].project_id
         return app, request, call, project
 
-    def check(app: PublicAppRequest, call: dict[str, Any], project: uuid.UUID) -> None:
+    def check(
+        app: PublicAppRequest,
+        call: dict[str, Any],
+        project: uuid.UUID,
+        limit: TypeLimit | None,
+    ) -> None:
+        if limit is not None:
+            limit.admit(call)
         if guard is not None:
             guard(app, call, project)
 
     def admit(
-        app: PublicAppRequest, request: Request, call: dict[str, Any], project: uuid.UUID
+        app: PublicAppRequest,
+        request: Request,
+        call: dict[str, Any],
+        project: uuid.UUID,
+        limit: TypeLimit | None,
     ) -> tuple[viewer_read_cache.ViewerRead | None, Any]:
         """Check the read, then find it in the cache; runs in the read scope.
 
         Returns where to store the computed response and the stored one: a hit
         needs no storing, so at most one of the two is set.
         """
-        check(app, call, project)
+        check(app, call, project, limit)
         if cached_read is None:
             return None, None
         try:
@@ -342,11 +355,16 @@ def _build(
             app, request, call, project = prepare(kwargs)
             with app.read_scope(), reading_project(project):
                 try:
-                    if guard is None and cached_read is None:
+                    limit = type_limit(app, type_rule, project)
+                    if guard is None and cached_read is None and limit is None:
                         entry, hit = None, None
                     else:
-                        entry, hit = await asyncio.to_thread(admit, app, request, call, project)
+                        entry, hit = await asyncio.to_thread(
+                            admit, app, request, call, project, limit
+                        )
                     result = hit if hit is not None else await endpoint(**call)
+                    if limit is not None and hit is None:
+                        result = await asyncio.to_thread(limit.result, result)
                 except HTTPException as exc:
                     raise public_failure(exc) from exc
                 except (OperationalError, StatementBudgetExceeded) as exc:
@@ -364,8 +382,11 @@ def _build(
             app, request, call, project = prepare(kwargs)
             with app.read_scope(), reading_project(project):
                 try:
-                    entry, hit = admit(app, request, call, project)
+                    limit = type_limit(app, type_rule, project)
+                    entry, hit = admit(app, request, call, project, limit)
                     result = hit if hit is not None else endpoint(**call)
+                    if limit is not None and hit is None:
+                        result = limit.result(result)
                 except HTTPException as exc:
                     raise public_failure(exc) from exc
                 except (OperationalError, StatementBudgetExceeded) as exc:
@@ -394,6 +415,7 @@ def public_variant(
     rename: Mapping[str, str] | None = None,
     guard: PublicGuard | None = None,
     cached_read: str | None = None,
+    type_rule: TypeRule | None = None,
 ) -> Any:
     """``route``'s handler as a public read.
 
@@ -406,7 +428,8 @@ def public_variant(
     given the project the read resolved to (the publication's or an approved source).
     ``cached_read`` names a read served through the viewer read cache
     (``viewer_read_cache``): its computation is reused, per viewer, while every input
-    it reads is unchanged.
+    it reads is unchanged. ``type_rule`` is how the read is confined to the entity types an
+    open link gives out (``type_limits``); without it such a link refuses the read.
     """
 
     return _build(
@@ -420,6 +443,7 @@ def public_variant(
         rename=rename or {},
         guard=guard,
         cached_read=cached_read,
+        type_rule=type_rule,
     )
 
 

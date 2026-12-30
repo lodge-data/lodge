@@ -21,6 +21,7 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
 
+from backend.api.public_apps.type_limits import TypeRule
 from backend.api.public_apps.wrapping import PublicGuard, original_route, public_variant
 
 PUBLIC_APP_PREFIX = "/public-apps/{token}"
@@ -69,6 +70,9 @@ class PublicRead:
     rename: Mapping[str, str] = field(default_factory=dict)
     guard: PublicGuard | None = None
     cached: bool = False
+    #: How an open link's visitors are confined to the types the app reads. A read
+    #: without a rule cannot be, and is refused to them (``type_limits``).
+    types: TypeRule | None = None
 
     @property
     def path(self) -> str:
@@ -117,6 +121,7 @@ def register_reads(
                     rename=read.rename,
                     guard=read.guard,
                     cached_read=read.operation_id if read.cached else None,
+                    type_rule=read.types,
                 ),
                 methods=[method],
                 response_model=source.response_model,

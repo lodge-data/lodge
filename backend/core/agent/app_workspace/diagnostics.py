@@ -12,7 +12,7 @@ from backend.modules.app_workspaces.preview_requests import (
     read_preview_request,
 )
 from backend.modules.app_workspaces.runtime_diagnostics import format_console, read_report
-from backend.modules.app_workspaces.static_analysis import FINDINGS_GUIDANCE, analyze_sources
+from backend.modules.app_workspaces.static_analysis import analyze_sources, findings_guidance
 
 _PANE_PICTURES_NOTE = (
     " A Lodge map or network inside the app is a frame of its own, so the first image is blank "
@@ -40,7 +40,7 @@ def source_diagnostics(workspace: AppWorkspace) -> dict[str, Any]:
             "query_app_workspace action=read_diagnostics for the complete list"
         )
     if findings:
-        payload["guidance"] = FINDINGS_GUIDANCE
+        payload["guidance"] = findings_guidance(findings)
     return payload
 
 

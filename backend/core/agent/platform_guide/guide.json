@@ -264,8 +264,8 @@
         }
       },
       "review": {
-        "reason": "The changed preview host file adds pictures and steps for the agent and record photos; colours, fonts and the control baseline an app inherits are unchanged",
-        "sha256": "c9a1ae5ab0743aff7cc3e86082c010f9ea1d6f5f272cb5bae4a93e73477b5f2e"
+        "reason": "Reviewed against static_analysis.py: only the order of findings and a hardcoded-data notice changed; the theme variables, style findings and where they are reported are as the guide says.",
+        "sha256": "9b14f71b6b2a4532904ead04259f982067b78f949e4c1f393baf2fb4ded6f642"
       }
     },
     {

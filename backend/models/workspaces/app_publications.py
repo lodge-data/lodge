@@ -107,6 +107,11 @@ class PublicAppPublication(UUIDMixin, TimestampMixin, TenantMixin, SQLModel, tab
         default_factory=dict,
         sa_column=Column(JSONB, nullable=False, server_default=text("'{}'::jsonb")),
     )
+    #: The entity types an open link's visitors are answered for, worked out from the
+    #: app when it was published (``modules.public_apps.read_types``). Null: every type.
+    read_entity_types: Optional[list[str]] = Field(
+        default=None, sa_column=Column(JSONB(none_as_null=True), nullable=True)
+    )
     published_by: Optional[uuid.UUID] = Field(
         default=None,
         sa_column=Column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True),

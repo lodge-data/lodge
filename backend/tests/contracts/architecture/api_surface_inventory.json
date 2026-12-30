@@ -24400,7 +24400,7 @@
   },
   "backend/api/public_apps/builds.py:cancel_app_publication_build:post:/{workspace_id}/publication/builds/{job_id}/cancel": {
     "function": "cancel_app_publication_build",
-    "line": 298,
+    "line": 302,
     "method": "post",
     "module": "backend/api/public_apps/builds.py",
     "path": "/{workspace_id}/publication/builds/{job_id}/cancel",
@@ -24425,7 +24425,7 @@
   },
   "backend/api/public_apps/builds.py:get_app_publication_build:get:/{workspace_id}/publication/builds/{job_id}": {
     "function": "get_app_publication_build",
-    "line": 276,
+    "line": 277,
     "method": "get",
     "module": "backend/api/public_apps/builds.py",
     "path": "/{workspace_id}/publication/builds/{job_id}",
@@ -24449,7 +24449,7 @@
   },
   "backend/api/public_apps/builds.py:publish_app_publication_build:post:/{workspace_id}/publication/builds/{job_id}/publish": {
     "function": "publish_app_publication_build",
-    "line": 332,
+    "line": 336,
     "method": "post",
     "module": "backend/api/public_apps/builds.py",
     "path": "/{workspace_id}/publication/builds/{job_id}/publish",
@@ -24486,7 +24486,7 @@
   },
   "backend/api/public_apps/builds.py:start_app_publication_build:post:/{workspace_id}/publication/builds": {
     "function": "start_app_publication_build",
-    "line": 183,
+    "line": 184,
     "method": "post",
     "module": "backend/api/public_apps/builds.py",
     "path": "/{workspace_id}/publication/builds",
@@ -24946,7 +24946,7 @@
   },
   "backend/api/public_apps/publishing.py:get_publication:get:/{workspace_id}/publication": {
     "function": "get_publication",
-    "line": 209,
+    "line": 210,
     "method": "get",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -24970,7 +24970,7 @@
   },
   "backend/api/public_apps/publishing.py:publish_publication:post:/{workspace_id}/publication": {
     "function": "publish_publication",
-    "line": 244,
+    "line": 245,
     "method": "post",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -25006,7 +25006,7 @@
   },
   "backend/api/public_apps/publishing.py:revoke_public_app:delete:/{workspace_id}/publication": {
     "function": "revoke_public_app",
-    "line": 442,
+    "line": 444,
     "method": "delete",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication",
@@ -25042,7 +25042,7 @@
   },
   "backend/api/public_apps/publishing.py:update_publication_sources:put:/{workspace_id}/publication/sources": {
     "function": "update_publication_sources",
-    "line": 362,
+    "line": 364,
     "method": "put",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication/sources",
@@ -25078,7 +25078,7 @@
   },
   "backend/api/public_apps/publishing.py:update_publication_evidence_documents:put:/{workspace_id}/publication/evidence-documents": {
     "function": "update_publication_evidence_documents",
-    "line": 401,
+    "line": 403,
     "method": "put",
     "module": "backend/api/public_apps/publishing.py",
     "path": "/{workspace_id}/publication/evidence-documents",
@@ -25114,7 +25114,7 @@
   },
   "backend/api/public_apps/realtime.py:public_operational_map_events:get:/realtime/operational-map/events": {
     "function": "public_operational_map_events",
-    "line": 46,
+    "line": 47,
     "method": "get",
     "module": "backend/api/public_apps/realtime.py",
     "path": "/realtime/operational-map/events",
@@ -25210,7 +25210,7 @@
   },
   "backend/api/public_apps/value_history.py:public_app_record_set_history:post:/value-history/records": {
     "function": "public_app_record_set_history",
-    "line": 106,
+    "line": 115,
     "method": "post",
     "module": "backend/api/public_apps/value_history.py",
     "path": "/value-history/records",
@@ -25226,7 +25226,7 @@
   },
   "backend/api/public_apps/value_history.py:public_app_record_set_batch:post:/value-history/records/batch": {
     "function": "public_app_record_set_batch",
-    "line": 123,
+    "line": 132,
     "method": "post",
     "module": "backend/api/public_apps/value_history.py",
     "path": "/value-history/records/batch",
@@ -25242,7 +25242,7 @@
   },
   "backend/api/public_apps/value_history.py:public_app_value_history:get:/value-history": {
     "function": "public_app_value_history",
-    "line": 72,
+    "line": 79,
     "method": "get",
     "module": "backend/api/public_apps/value_history.py",
     "path": "/value-history",
@@ -25258,7 +25258,7 @@
   },
   "backend/api/public_apps/value_source.py:public_app_value_source:get:/value-source": {
     "function": "public_app_value_source",
-    "line": 388,
+    "line": 393,
     "method": "get",
     "module": "backend/api/public_apps/value_source.py",
     "path": "/value-source",
@@ -33151,7 +33151,7 @@
   },
   "backend/api/public_apps/value_breakdown.py:public_app_value_breakdown:post:/value-breakdown": {
     "function": "public_app_value_breakdown",
-    "line": 65,
+    "line": 75,
     "method": "post",
     "module": "backend/api/public_apps/value_breakdown.py",
     "path": "/value-breakdown",

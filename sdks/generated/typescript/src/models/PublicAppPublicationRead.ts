@@ -96,6 +96,12 @@ export interface PublicAppPublicationRead {
     publishedBy: string | null;
     /**
      *
+     * @type {Array<string>}
+     * @memberof PublicAppPublicationRead
+     */
+    readEntityTypes?: Array<string> | null;
+    /**
+     *
      * @type {number}
      * @memberof PublicAppPublicationRead
      */
@@ -200,6 +206,7 @@ export function PublicAppPublicationReadFromJSONTyped(json: any, ignoreDiscrimin
         'logo': json['logo'] == null ? undefined : json['logo'],
         'publishedAt': (new Date(json['published_at'])),
         'publishedBy': json['published_by'],
+        'readEntityTypes': json['read_entity_types'] == null ? undefined : json['read_entity_types'],
         'revision': json['revision'],
         'sources': json['sources'] == null ? undefined : ((json['sources'] as Array<any>).map(PublicAppSourceReadFromJSON)),
         'subdomainBase': json['subdomain_base'] == null ? undefined : json['subdomain_base'],
@@ -232,6 +239,7 @@ export function PublicAppPublicationReadToJSONTyped(value?: PublicAppPublication
         'logo': value['logo'],
         'published_at': ((value['publishedAt']).toISOString()),
         'published_by': value['publishedBy'],
+        'read_entity_types': value['readEntityTypes'],
         'revision': value['revision'],
         'sources': value['sources'] == null ? undefined : ((value['sources'] as Array<any>).map(PublicAppSourceReadToJSON)),
         'subdomain_base': value['subdomainBase'],

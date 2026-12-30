@@ -19,6 +19,7 @@ from fastapi.responses import StreamingResponse
 from backend.api.deps import get_session
 from backend.api.public_apps.reads import PUBLIC_APP_PREFIX
 from backend.api.public_apps.scope import NO_STORE_HEADERS, PublicAppRequest, admitted_public_app
+from backend.api.public_apps.type_limits import not_released, released_types
 from backend.api.public_apps.wrapping import public_failure
 from backend.api.realtime.operational_map import (
     _authorize,
@@ -51,6 +52,9 @@ def public_operational_map_events(
 ) -> StreamingResponse:
     """Stream the live map's invalidations for ``PUBLIC_STREAM_SECONDS``."""
 
+    if released_types(app) is not None:
+        # The stream names changes to records of every type.
+        raise not_released()
     cursor = decode_operational_map_cursor(after or last_event_id)
     try:
         with app.read_scope():

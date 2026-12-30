@@ -10,7 +10,12 @@ from backend.modules.app_workspaces.embedded_data_guard import (
     check_changed_embedded_data,
     embedded_data_findings,
 )
-from backend.modules.app_workspaces.static_analysis import analyze_sources
+from backend.modules.app_workspaces.static_analysis import (
+    FINDINGS_GUIDANCE,
+    Finding,
+    analyze_sources,
+    findings_guidance,
+)
 
 
 def _job_ts(count: int, *, padding: int = 0) -> str:
@@ -209,3 +214,27 @@ def test_refuses_a_small_table_a_script_wrote_into_the_app() -> None:
         + "\n];\n"
     }
     check_changed_embedded_data(None, typed)
+
+
+def test_hardcoded_data_is_listed_first_and_the_guidance_says_it_must_move() -> None:
+    records = ",\n".join(
+        f"{{ name: 'Person {n}', email: 'p{n}@example.com', role: 'Coach', city: 'Madison' }}"
+        for n in range(12)
+    )
+    files = {
+        "src/App.tsx": "export default function App() { return null; }\n",
+        "src/people.ts": f"export const people = [\n{records}\n];\n",
+    }
+    findings = analyze_sources(files, {})
+    assert findings[0].path == "src/people.ts"
+    guidance = findings_guidance(findings)
+    assert guidance is not None
+    assert guidance.startswith("This app has data hardcoded in its source files: src/people.ts.")
+    assert "must be fixed: tell the person" in guidance
+    assert "Never replace the list with a shorter one" in guidance
+
+
+def test_guidance_without_hardcoded_data_is_unchanged() -> None:
+    finding = Finding(kind="css_rule_unused", path="src/a.css", message="unused")
+    assert findings_guidance([finding]) == FINDINGS_GUIDANCE
+    assert findings_guidance([]) is None

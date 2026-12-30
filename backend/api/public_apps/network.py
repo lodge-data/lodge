@@ -59,6 +59,7 @@ from backend.api.network import tiles3d as tiles3d_api
 from backend.api.network.layer_scope import network_layer_scope
 from backend.api.public_apps.reads import PUBLIC_APP_PREFIX, PublicRead, register_reads
 from backend.api.public_apps.scope import NO_STORE_HEADERS, PublicAppRequest
+from backend.api.public_apps.type_limits import UNCONFINED, TypeRule
 from backend.core.middleware.tenant_context import tenant_scope
 from backend.core.network.projections.gated_counts import project_has_record_access
 
@@ -198,54 +199,63 @@ PUBLIC_GRAPH_READS: tuple[PublicRead, ...] = (
         basemap_api.router,
         basemap_api.list_basemap_styles,
         "public_app_basemap_styles",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/config",
         basemap_api.router,
         basemap_api.get_basemap_config,
         "public_app_basemap_config",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/{source}/{z}/{x}/{y}.png",
         basemap_api.router,
         basemap_api.get_basemap_tile,
         "public_app_basemap_tile",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/{source}/{z}/{x}/{y}.pbf",
         basemap_api.router,
         basemap_api.get_basemap_vector_tile,
         "public_app_basemap_vector_tile",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/{source}/style/{path:path}",
         basemap_api.router,
         basemap_api.get_basemap_style_document,
         "public_app_basemap_style_document",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/{source}/tilejson/{path:path}",
         basemap_api.router,
         basemap_api.get_basemap_tilejson,
         "public_app_basemap_tilejson",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/{source}/tiles/{path:path}",
         basemap_api.router,
         basemap_api.get_basemap_style_tile,
         "public_app_basemap_style_tile",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/{source}/glyphs/{path:path}",
         basemap_api.router,
         basemap_api.get_basemap_glyph_range,
         "public_app_basemap_glyphs",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/basemap/{project_id}/{style}/{source}/sprite/{path:path}",
         basemap_api.router,
         basemap_api.get_basemap_sprite,
         "public_app_basemap_sprite",
+        types=UNCONFINED,
     ),
     PublicRead(
         "/network/geo/overlays/{project_id}",
@@ -348,6 +358,7 @@ PUBLIC_ENTITY_READS: tuple[PublicRead, ...] = (
         entity_search_api.router,
         entity_search_api.search_entities,
         "public_app_network_search",
+        types=TypeRule(types=("entity_type",), fill="entity_type"),
     ),
     PublicRead(
         "/network/property-facets",
@@ -381,6 +392,7 @@ PUBLIC_ENTITY_READS: tuple[PublicRead, ...] = (
         network_timeseries_api.router,
         network_timeseries_api.get_entity_timeseries_snapshot,
         "public_app_entity_timeseries_snapshot",
+        types=TypeRule(ids=("entity_id",)),
     ),
     PublicRead(
         "/network/neighbors/{entity_id}",

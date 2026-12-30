@@ -51,7 +51,7 @@ _QUERY_TYPE = re.compile(
     r"[?&](entity_type|related_entity_type|relationship_type)=([A-Za-z_][A-Za-z0-9_]{0,199})"
 )
 _LIST_ITEM = re.compile(_QUOTE + _LITERAL + r"\1")
-_TYPE_WRAPPER_DEF = re.compile(
+TYPE_WRAPPER_DEFINITION = re.compile(
     r"\b(?:(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*(?:<[^>]{0,120}>)?\s*\("
     r"|(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:<[^>]{0,120}>)?\s*\()"
     r"\s*(entityType|entity_type|relatedEntityType|related_entity_type"
@@ -96,7 +96,7 @@ def _property_key(raw: str) -> str | None:
 def _wrapper_kinds(text: str) -> dict[str, str]:
     """Map helper function names whose first param is an entity/relationship type to their kind."""
     wrappers: dict[str, str] = {}
-    for match in _TYPE_WRAPPER_DEF.finditer(text):
+    for match in TYPE_WRAPPER_DEFINITION.finditer(text):
         fn_name = match.group(1) or match.group(2)
         param = match.group(3)
         if fn_name:
@@ -183,6 +183,7 @@ def scan_bundle(gzip_body: bytes) -> CodeNames:
 __all__ = [
     "BundleTooLarge",
     "CodeNames",
+    "TYPE_WRAPPER_DEFINITION",
     "scan_bundle",
     "scan_source_files",
     "scan_text",

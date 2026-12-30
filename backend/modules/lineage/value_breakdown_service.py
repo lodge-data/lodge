@@ -41,12 +41,14 @@ def answer_breakdown(
     *,
     home_project: uuid.UUID,
     readable: Callable[[uuid.UUID], bool],
+    released_types: frozenset[str] | None = None,
 ) -> BreakdownAnswer:
     """``body`` broken down over what the caller may read.
 
     A record in a project the caller may not read is answered in
     ``home_project``, where it resolves to a tombstone or to nothing, exactly
-    as the single-record read answers an id it cannot place.
+    as the single-record read answers an id it cannot place. ``released_types``
+    are the only types of linked record it may name; ``None`` is every type.
     """
 
     entity_ids = list(dict.fromkeys(ref.entity_id for ref in body.refs if ref.entity_id))
@@ -84,7 +86,7 @@ def answer_breakdown(
         if not readable(project):
             read.hidden += len(ids)
             continue
-        part = read_entities(session, project, ids, read_order)
+        part = read_entities(session, project, ids, read_order, released_types)
         shown[project] = len(part.contributors)
         read.extend(part)
     for project, ids in relationships_by_project.items():

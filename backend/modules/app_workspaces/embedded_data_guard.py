@@ -19,11 +19,14 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import PurePosixPath
 
 from backend.modules.app_workspaces.static_analysis_types import SCRIPT_EXTENSIONS, Finding
 
+EMBEDDED_DATA_KINDS = frozenset(
+    {"embedded_json_data", "embedded_media_blob", "embedded_record_array"}
+)
 _JSON_UNCONDITIONAL_MAX_BYTES = 24 * 1024
 _JSON_STRUCTURED_MAX_BYTES = 8 * 1024
 _JSON_MIN_OBJECT_LIST = 5
@@ -444,6 +447,27 @@ def embedded_data_findings(source_files: Mapping[str, str]) -> list[Finding]:
     return findings
 
 
+def embedded_data_notice(findings: Iterable[Finding]) -> str | None:
+    """What the writer of an app that still holds hardcoded data must do; ``None`` without any.
+
+    A write that adds such data is refused. A file from before that rule only shows up as
+    a finding, so this says outright that it has to move, and how to move it whole.
+    """
+
+    paths = list(dict.fromkeys(f.path for f in findings if f.kind in EMBEDDED_DATA_KINDS))
+    if not paths:
+        return None
+    shown = ", ".join(paths[:5]) + (f" and {len(paths) - 5} more" if len(paths) > 5 else "")
+    return (
+        f"This app has data hardcoded in its source files: {shown}. That is not allowed and must "
+        "be fixed: tell the person, and move it into Lodge before other work on these screens. "
+        "For each file, save every record as an ontology entity, check that Lodge holds as many "
+        "records as the file does, change the screen to read them with @lodge/sdk, and only then "
+        "delete the file. Never replace the list with a shorter one: what the screen showed "
+        "before must still be there after."
+    )
+
+
 def check_changed_embedded_data(
     before: Mapping[str, str] | None,
     after: Mapping[str, str],
@@ -468,4 +492,9 @@ def check_changed_embedded_data(
         raise ValueError(f"Embedded data in app source refused: {summary}{extra}")
 
 
-__all__ = ["check_changed_embedded_data", "embedded_data_findings"]
+__all__ = [
+    "EMBEDDED_DATA_KINDS",
+    "check_changed_embedded_data",
+    "embedded_data_findings",
+    "embedded_data_notice",
+]

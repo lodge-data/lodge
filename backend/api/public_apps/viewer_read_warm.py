@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlencode
 
-from fastapi import Request
+from fastapi import HTTPException, Request
 from pydantic import TypeAdapter
 
 from backend.api.deps import get_session
@@ -42,6 +42,7 @@ from backend.api.public_apps.caching import payload_encoder
 from backend.api.public_apps.ontology import PUBLIC_ONTOLOGY_READS
 from backend.api.public_apps.reads import PublicRead, source_route
 from backend.api.public_apps.scope import PublicAppRequest
+from backend.api.public_apps.type_limits import TypeLimit, type_limit
 from backend.api.public_apps.wrapping import public_result
 from backend.config import settings
 from backend.core.auth.base import AuthUser
@@ -163,6 +164,7 @@ class _Planned:
     project: uuid.UUID
     entry: viewer_read_cache.ViewerRead
     recorded: list[str]
+    limit: TypeLimit | None = None
 
 
 def _plan(
@@ -182,6 +184,12 @@ def _plan(
     if call is None:
         return None
     with app.read_scope(), reading_project(project):
+        try:
+            limit = type_limit(app, read.types, project)
+            if limit is not None:
+                limit.admit(call)
+        except HTTPException:
+            return None  # The app no longer gives this read's records out.
         if (project, read.operation_id) in fences:
             entry = viewer_read_cache.open_read(
                 None, app, read=read.operation_id, call=call, project_id=project, fences=fences
@@ -198,7 +206,7 @@ def _plan(
                 )
     if entry is None:
         return None
-    return _Planned(read, app, request, call, project, entry, [str(spec["identity"])])
+    return _Planned(read, app, request, call, project, entry, [str(spec["identity"])], limit)
 
 
 def _warm(planned: _Planned) -> str:
@@ -206,6 +214,8 @@ def _warm(planned: _Planned) -> str:
 
     with planned.app.read_scope(), reading_project(planned.project):
         result = _compute(planned.read, planned.call)
+        if planned.limit is not None:
+            result = planned.limit.result(result)
     encode = payload_encoder(source_route(planned.read).response_model)
     response = public_result(
         planned.app, planned.request, result, encode=encode, omit=planned.read.omit

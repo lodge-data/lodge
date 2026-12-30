@@ -36,6 +36,7 @@ from backend.api.files.common import file_or_404
 from backend.api.public_apps.file_admission import admit_public_file
 from backend.api.public_apps.reads import PUBLIC_APP_PREFIX, PublicRead, register_reads
 from backend.api.public_apps.scope import PublicAppRequest
+from backend.api.public_apps.type_limits import UNCONFINED
 from backend.models.documents.documents import Document
 from backend.modules.assets.types import AssetKind
 from backend.modules.permissions.data_access.record_admission import hidden_ids
@@ -88,6 +89,7 @@ PUBLIC_DOCUMENT_READS: tuple[PublicRead, ...] = (
         pages_api.router,
         pages_api.get_document_page,
         "public_app_document_page",
+        types=UNCONFINED,
         guard=released_document,
     ),
     PublicRead(
@@ -95,6 +97,7 @@ PUBLIC_DOCUMENT_READS: tuple[PublicRead, ...] = (
         files_router,
         file_read_api.download_file_asset,
         "public_app_file_content",
+        types=UNCONFINED,
         fixed={"download": False},
         guard=public_file_content,
     ),
@@ -105,6 +108,7 @@ PUBLIC_DOCUMENT_READS: tuple[PublicRead, ...] = (
         files_router,
         file_media_api.create_media_url,
         "public_app_file_media_url",
+        types=UNCONFINED,
         method="POST",
         guard=public_file_playback,
     ),

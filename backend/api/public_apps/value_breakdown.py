@@ -25,6 +25,7 @@ from backend.api.public_apps.scope import (
     PublicAppRequest,
     admitted_public_app,
 )
+from backend.api.public_apps.type_limits import check_records, released_types
 from backend.api.public_apps.value_source import readable_projects
 from backend.api.public_apps.wrapping import budget_failure, public_failure
 from backend.core.db.statement_budget import StatementBudgetExceeded
@@ -40,12 +41,21 @@ def read_value_breakdown(
 ) -> BreakdownResponse:
     projects = readable_projects(app)
     with app.read_scope(), reading_project(app.scope.project_id):
+        check_records(
+            app,
+            app.scope.project_id,
+            entity_ids=[ref.entity_id for ref in body.refs if ref.entity_id is not None],
+            relationship_ids=[
+                ref.relationship_id for ref in body.refs if ref.relationship_id is not None
+            ],
+        )
         with get_session() as session:
             answer = answer_breakdown(
                 session,
                 body,
                 home_project=app.scope.project_id,
                 readable=lambda project: project in projects,
+                released_types=released_types(app),
             )
             record_entity_content_disclosures(
                 session,

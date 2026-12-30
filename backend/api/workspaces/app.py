@@ -56,7 +56,7 @@ from backend.modules.app_workspaces.service import (
     update_app_workspace,
 )
 from backend.modules.app_workspaces.source_changes import resolve_update_sources
-from backend.modules.app_workspaces.static_analysis import FINDINGS_GUIDANCE, analyze_sources
+from backend.modules.app_workspaces.static_analysis import analyze_sources, findings_guidance
 from backend.modules.assets import AssetKind
 from backend.modules.assets.lifecycle import apply_asset_lifecycle
 from backend.modules.assets.lifecycle_events import publish_asset_created
@@ -76,11 +76,11 @@ _fetch_semaphore = asyncio.Semaphore(MAX_CONCURRENT_APP_FETCHES)
 def _written(session, row: AppWorkspace, addressed_id: uuid.UUID, user: AuthUser) -> dict:
     """The saved workspace plus the source review Lodge's own app agent receives."""
 
-    findings = [f.as_dict() for f in analyze_sources(row.source_files, row.dependencies)]
+    findings = analyze_sources(row.source_files, row.dependencies)
     return {
         **workspace_read(session, row, addressed_id, user).model_dump(),
-        "source_findings": findings,
-        "source_findings_guidance": FINDINGS_GUIDANCE if findings else None,
+        "source_findings": [finding.as_dict() for finding in findings],
+        "source_findings_guidance": findings_guidance(findings),
     }
 
 

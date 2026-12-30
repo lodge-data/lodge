@@ -53,6 +53,7 @@ from starlette.background import BackgroundTask, BackgroundTasks
 from backend.api.ontology.read_cache import accepts_gzip_header
 from backend.api.public_apps import viewer_read_specs
 from backend.api.public_apps.scope import PublicAppRequest
+from backend.api.public_apps.type_limits import released_types
 from backend.config import settings
 from backend.core.auth.base import AuthUser
 from backend.core.ontology.branch_scope import current_project_branch_id
@@ -235,6 +236,8 @@ def read_identity(
             "branch": str(current_project_branch_id() or ""),
             "read": read,
             "viewer": viewer_key(app),
+            # What an open link's visitors are limited to shapes their answers.
+            "types": sorted(released) if (released := released_types(app)) is not None else None,
             "params": params,
         },
         sort_keys=True,

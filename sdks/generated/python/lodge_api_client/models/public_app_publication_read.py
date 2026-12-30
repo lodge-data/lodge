@@ -41,6 +41,9 @@ class PublicAppPublicationRead:
         evidence_documents (list[PublicAppEvidenceDocumentRead] | Unset):
         favicon (None | str | Unset): The browser tab favicon as a data: URL, or null for Lodge's default.
         logo (None | str | Unset): The brand logo on the sign-in page, as a data: URL, or null for none.
+        read_entity_types (list[str] | None | Unset): The entity types the app reads. When anyone with the link may open
+            the app, its visitors are answered for these types only. Null when the app reads in a way that cannot be limited
+            to types, so its link gives out every record in the project, and for callers who may not manage the publication.
         sources (list[PublicAppSourceRead] | Unset):
         subdomain_base (None | str | Unset): Base domain for self-serve app subdomains (e.g. 'lodge.ac'), or null if
             disabled.
@@ -62,6 +65,7 @@ class PublicAppPublicationRead:
     evidence_documents: list[PublicAppEvidenceDocumentRead] | Unset = UNSET
     favicon: None | str | Unset = UNSET
     logo: None | str | Unset = UNSET
+    read_entity_types: list[str] | None | Unset = UNSET
     sources: list[PublicAppSourceRead] | Unset = UNSET
     subdomain_base: None | str | Unset = UNSET
     subdomain_slug: None | str | Unset = UNSET
@@ -122,6 +126,15 @@ class PublicAppPublicationRead:
         else:
             logo = self.logo
 
+        read_entity_types: list[str] | None | Unset
+        if isinstance(self.read_entity_types, Unset):
+            read_entity_types = UNSET
+        elif isinstance(self.read_entity_types, list):
+            read_entity_types = self.read_entity_types
+
+        else:
+            read_entity_types = self.read_entity_types
+
         sources: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.sources, Unset):
             sources = []
@@ -179,6 +192,8 @@ class PublicAppPublicationRead:
             field_dict["favicon"] = favicon
         if logo is not UNSET:
             field_dict["logo"] = logo
+        if read_entity_types is not UNSET:
+            field_dict["read_entity_types"] = read_entity_types
         if sources is not UNSET:
             field_dict["sources"] = sources
         if subdomain_base is not UNSET:
@@ -277,6 +292,23 @@ class PublicAppPublicationRead:
 
         logo = _parse_logo(d.pop("logo", UNSET))
 
+        def _parse_read_entity_types(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                read_entity_types_type_0 = cast(list[str], data)
+
+                return read_entity_types_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        read_entity_types = _parse_read_entity_types(d.pop("read_entity_types", UNSET))
+
         _sources = d.pop("sources", UNSET)
         sources: list[PublicAppSourceRead] | Unset = UNSET
         if _sources is not UNSET:
@@ -336,6 +368,7 @@ class PublicAppPublicationRead:
             evidence_documents=evidence_documents,
             favicon=favicon,
             logo=logo,
+            read_entity_types=read_entity_types,
             sources=sources,
             subdomain_base=subdomain_base,
             subdomain_slug=subdomain_slug,

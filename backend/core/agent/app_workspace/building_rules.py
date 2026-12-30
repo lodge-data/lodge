@@ -230,7 +230,9 @@ NO_EMBEDDED_DATA_RULE = (
     "with record images in entity image properties or AssetAvatar. Writes that add or update "
     "hardcoded record arrays, large JSON data files, or inline media dumps are refused. This "
     "includes short lists someone will want to correct without publishing the app, such as "
-    "accounts, handles, schedules, targets, or a table a script generates into the source."
+    "accounts, handles, schedules, targets, or a table a script generates into the source. An "
+    "app that already holds such data must have it moved: tell the person, save every record in "
+    "Lodge, check the counts match, switch the screen, then delete the file."
 )
 
 SCREEN_TEXT_RULE = (
