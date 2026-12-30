@@ -22,6 +22,7 @@ from backend.modules.lineage.service.materializations import (
 )
 from backend.modules.lineage.service.traversal import (
     downstream_of,
+    edge_counts,
     record_run_output,
     runs_that_produced,
     upstream_of,
@@ -56,6 +57,7 @@ __all__ = [
     "UnknownCitationEdgeTypeError",
     "delete_edge",
     "downstream_of",
+    "edge_counts",
     "latest_materialization",
     "record_citations",
     "record_correction",

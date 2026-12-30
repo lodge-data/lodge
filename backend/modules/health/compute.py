@@ -43,7 +43,7 @@ from sqlmodel import Session
 from backend.modules.assets import AssetKind
 from backend.modules.assets.descriptor import AssetDescriptor
 from backend.modules.health.service import record_health
-from backend.modules.lineage import downstream_of, upstream_of
+from backend.modules.lineage import edge_counts
 
 logger = logging.getLogger(__name__)
 
@@ -73,20 +73,12 @@ def compute_asset_health(
 
     try:
         effective_tenant_id = tenant_id if tenant_id is not None else descriptor.tenant_id
-        upstream = upstream_of(
+        up_count, down_count = edge_counts(
             session,
             asset_kind=kind,
             asset_id=descriptor.id,
             tenant_id=effective_tenant_id,
         )
-        downstream = downstream_of(
-            session,
-            asset_kind=kind,
-            asset_id=descriptor.id,
-            tenant_id=effective_tenant_id,
-        )
-        up_count = len(upstream)
-        down_count = len(downstream)
 
         record_health(
             session,

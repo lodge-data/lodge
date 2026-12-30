@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import pytest
+from sqlalchemy import event
 from sqlmodel import Session, select
 
+from backend.models.assets.edges import AssetEdge
 from backend.models.assets.health import AssetHealth
 from backend.models.documents.documents import Document
 from backend.models.knowledge.entities import Entity
@@ -75,6 +77,42 @@ def _document_descriptor(session: Session, project: Project, title: str) -> Asse
 
 
 class TestComputeAssetHealth:
+    def test_counts_edges_without_loading_them(self, db_session: Session, project: Project) -> None:
+        """One table can feed a million records; loading them killed the scheduler."""
+        source = _document_descriptor(db_session, project, "source")
+        for index in range(3):
+            target = _entity_descriptor(db_session, project, f"target {index}")
+            record_edge(
+                db_session,
+                upstream_kind=AssetKind.DOCUMENT,
+                upstream_id=source.id,
+                downstream_kind=AssetKind.ENTITY,
+                downstream_id=target.id,
+                edge_type="produces",
+            )
+        db_session.commit()
+        tenant_id = project.tenant_id
+        loaded: list[object] = []
+
+        def note(edge: AssetEdge, _context: object) -> None:
+            loaded.append(edge)
+
+        event.listen(AssetEdge, "load", note)
+        db_session.expunge_all()
+        try:
+            assert compute_asset_health(db_session, source, tenant_id=tenant_id) == 4
+        finally:
+            event.remove(AssetEdge, "load", note)
+
+        counted = db_session.exec(
+            select(AssetHealth).where(
+                AssetHealth.asset_id == source.id,
+                AssetHealth.metric_name == "downstream_count",
+            )
+        ).one()
+        assert counted.value == {"count": 3}
+        assert loaded == []
+
     def test_writes_four_metrics_for_isolated_asset(
         self, db_session: Session, project: Project
     ) -> None:

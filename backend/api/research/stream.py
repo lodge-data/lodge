@@ -894,17 +894,19 @@ async def active_run_status(
     ``waiting_for`` names the background work whose end starts the chat's next
     turn by itself. The client keeps asking while it is set, then attaches.
     """
-    actor_id = parse_actor(user)
-    with get_session() as session:
-        load_owned_conversation_across_branches(
-            session,
-            conversation_id=conversation_id,
-            actor_id=actor_id,
-            user=user,
-        )
 
-        awaited = waiting_for(session, conversation_id)
+    def awaited_work() -> str | None:
+        with get_session() as session:
+            load_owned_conversation_across_branches(
+                session,
+                conversation_id=conversation_id,
+                actor_id=parse_actor(user),
+                user=user,
+            )
+            return waiting_for(session, conversation_id)
 
+    # Idle chats ask this every few seconds, so it stays off the event loop.
+    awaited = await asyncio.to_thread(awaited_work)
     active = await run_manager.is_active(conversation_id)
     return {"active": active, "waiting_for": None if active else awaited}
 

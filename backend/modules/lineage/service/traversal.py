@@ -112,6 +112,36 @@ def downstream_of(
     return [_visible_endpoint(edge, asset_id, ids) for edge in session.scalars(stmt).all()]
 
 
+def edge_counts(
+    session: Session,
+    *,
+    asset_kind: AssetKind,
+    asset_id: uuid.UUID,
+    tenant_id: Optional[uuid.UUID] = None,
+) -> tuple[int, int]:
+    """How many edges lead into this asset, and how many lead out of it.
+
+    Counted in the database: one table can feed a million records.
+    """
+    ids = lineage_endpoint_ids(
+        session, asset_kind=asset_kind, asset_id=asset_id, tenant_id=tenant_id
+    )
+
+    def count(kind: Any, endpoint: Any) -> int:
+        stmt = (
+            select(sa.func.count())
+            .select_from(AssetEdge)
+            .where(col(kind) == asset_kind.value)
+            .where(col(endpoint).in_(ids))
+        )
+        return int(session.exec(_tenant_filter(stmt, tenant_id)).one())
+
+    return (
+        count(AssetEdge.downstream_kind, AssetEdge.downstream_id),
+        count(AssetEdge.upstream_kind, AssetEdge.upstream_id),
+    )
+
+
 def record_run_output(
     session: Session,
     *,
