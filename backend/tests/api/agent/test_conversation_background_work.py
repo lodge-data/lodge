@@ -121,12 +121,17 @@ def test_finished_work_starts_the_next_turn_with_its_outcome(
         lambda _factory: SimpleNamespace(embedder=None, vectors=None),
     )
     # The worker runs in its own event loop, so it needs its own Redis client.
-    worker_redis = fakeredis.aioredis.FakeRedis(decode_responses=True)
+    server = fakeredis.FakeServer()
+    worker_redis = fakeredis.aioredis.FakeRedis(server=server, decode_responses=True)
 
     async def worker_get_redis():
         return worker_redis
 
     monkeypatch.setattr("backend.api.research.run_manager.get_redis", worker_get_redis)
+    monkeypatch.setattr(
+        "backend.api.research.run_manager._renewal_redis",
+        lambda: fakeredis.FakeRedis(server=server),
+    )
     monkeypatch.setattr("backend.core.auth.tokens.get_redis", worker_get_redis)
     asyncio.run(_continue_agent_goal(row.id, session_factory=session_factory))
 

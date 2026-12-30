@@ -11,6 +11,7 @@ sharing the same (fake) Redis.
 from __future__ import annotations
 
 import asyncio
+import time
 import uuid
 
 import pytest
@@ -40,6 +41,7 @@ def fake_run_redis(monkeypatch):
         return fakeredis.aioredis.FakeRedis(server=server, decode_responses=True)
 
     monkeypatch.setattr(rm, "get_redis", _get_redis)
+    monkeypatch.setattr(rm, "_renewal_redis", lambda: fakeredis.FakeRedis(server=server))
     return server
 
 
@@ -373,6 +375,72 @@ async def test_active_heartbeat_does_not_depend_on_stream_events(
 
     release.set()
     await asyncio.gather(*manager._tasks)
+
+
+async def test_a_busy_event_loop_does_not_let_a_second_turn_in(fake_run_redis, monkeypatch) -> None:
+    """The turn's own loop held for longer than the claim lasts."""
+    monkeypatch.setattr(rm, "_HEARTBEAT_INTERVAL_SECONDS", 0.05)
+    monkeypatch.setattr(rm, "_HEARTBEAT_TTL_SECONDS", 1)
+    worker_a, worker_b = RunManager(), RunManager()
+    conversation_id = uuid.uuid4()
+    release = asyncio.Event()
+
+    async def session(publish) -> None:
+        await asyncio.sleep(0.05)
+        time.sleep(1.6)  # noqa: ASYNC251 - blocking the loop is the case under test
+        await release.wait()
+
+    await worker_a.start(conversation_id, session)
+    await asyncio.sleep(0.2)
+    with pytest.raises(RunAlreadyActiveError):
+        await worker_b.start(conversation_id, session)
+    release.set()
+    await asyncio.gather(*worker_a._tasks)
+    assert await worker_a.is_active(conversation_id) is False
+
+
+async def test_a_lapsed_claim_is_taken_back(fake_run_redis, monkeypatch) -> None:
+    monkeypatch.setattr(rm, "_HEARTBEAT_INTERVAL_SECONDS", 0.05)
+    manager = RunManager()
+    conversation_id = uuid.uuid4()
+    release = asyncio.Event()
+
+    async def session(publish) -> None:
+        await release.wait()
+
+    await manager.start(conversation_id, session)
+    client = await rm.get_redis()
+    await client.delete(rm._active_key(conversation_id))
+    await asyncio.sleep(0.4)
+    assert await manager.is_active(conversation_id) is True
+    release.set()
+    await asyncio.gather(*manager._tasks)
+    assert await manager.is_active(conversation_id) is False
+
+
+async def test_a_turn_that_lost_its_chat_stops_and_leaves_the_other_one(
+    fake_run_redis, monkeypatch
+) -> None:
+    monkeypatch.setattr(rm, "_HEARTBEAT_INTERVAL_SECONDS", 0.05)
+    manager = RunManager()
+    conversation_id = uuid.uuid4()
+    finished: list[str] = []
+    handed_over: list[str] = []
+
+    async def session(publish) -> None:
+        await asyncio.sleep(30)
+        finished.append("ran on")
+
+    async def on_released() -> None:
+        handed_over.append("successor started")
+
+    await manager.start(conversation_id, session, on_released=on_released)
+    client = await rm.get_redis()
+    await client.set(rm._active_key(conversation_id), "host=other turn=other", ex=60)
+    await asyncio.wait_for(asyncio.gather(*manager._tasks), timeout=5)
+
+    assert finished == [] and handed_over == []
+    assert await client.get(rm._active_key(conversation_id)) == "host=other turn=other"
 
 
 async def test_streams_and_flags_carry_ttls_no_leak(fake_run_redis) -> None:

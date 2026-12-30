@@ -19,7 +19,8 @@ Keys (all under the shared Redis instance, same one steering uses):
 - ``run:stream:{conversation_id}``  Stream of SSE events (+ terminal marker)
 - ``run:active:{conversation_id}``  Presence flag; ``SET NX`` is the
   atomic cross-worker concurrent-start guard. The value names the owning
-  host so the deploy gate holds back only the API replica running the turn.
+  host, so the deploy gate holds back only the API replica running the turn,
+  and the turn, so only that turn renews or removes it.
 - ``run:user:{user_id}``           Set of the user's active conversations,
   for the per-user concurrency cap.
 """
@@ -35,6 +36,8 @@ from typing import Optional
 
 import redis.asyncio as aioredis
 
+import backend.core.clients.redis as redis_client
+from backend.api.research.run_ownership import RunOwnership
 from backend.config import settings
 from backend.core.conversation_runtime import conversation_runtime_key
 from backend.core.io.sse import format_sse
@@ -54,7 +57,7 @@ _TERMINAL = "\x00__terminal__"
 _DRAIN_SENTINEL = object()
 
 # Heartbeat TTL on the active flag and the in-flight stream. A dedicated
-# ownership task refreshes these every _HEARTBEAT_INTERVAL_SECONDS
+# ownership thread (``run_ownership``) refreshes these every _HEARTBEAT_INTERVAL_SECONDS
 # independent of event cadence, so liveness does not depend on LLM/tool
 # gaps: three missed refreshes means the owning worker is gone (SIGKILL,
 # deploy restart) and never reached its cleanup ``finally``. Keeping this
@@ -146,6 +149,11 @@ async def get_redis() -> aioredis.Redis:
     return _redis
 
 
+def _renewal_redis():
+    """The client the ownership thread uses (monkeypatched in tests)."""
+    return redis_client.get_redis()
+
+
 class RunManager:
     """Cross-worker run lifecycle over Redis Streams."""
 
@@ -193,12 +201,13 @@ class RunManager:
         successor run for the same conversation.
         """
         client = await get_redis()
+        token = f"{holder_tag()} turn={uuid.uuid4()}"
         # Atomic cross-worker guard: only one POST can claim a conversation.
-        # The heartbeat TTL is refreshed on every event, so a live run keeps
-        # the claim while a killed run releases it within one window.
+        # A live run keeps renewing the claim, while a killed run releases it
+        # within one window.
         claimed = await client.set(
             _active_key(conversation_id),
-            holder_tag(),
+            token,
             nx=True,
             ex=_HEARTBEAT_TTL_SECONDS,
         )
@@ -224,6 +233,7 @@ class RunManager:
             self._run(
                 client,
                 conversation_id,
+                token,
                 session,
                 user_id,
                 cancel_event,
@@ -237,13 +247,13 @@ class RunManager:
         self,
         client: aioredis.Redis,
         conversation_id: uuid.UUID,
+        token: str,
         session: Callable[[Callable[[str], None]], Awaitable[None]],
         user_id: Optional[uuid.UUID],
         cancel_event: asyncio.Event,
         on_released: Optional[Callable[[], Awaitable[None]]],
     ) -> None:
         stream = _stream_key(conversation_id)
-        active = _active_key(conversation_id)
         cancel_flag = _cancel_key(conversation_id)
         # The loop publishes synchronously (it is not redis-aware); a
         # bridge queue hands events to an async drain that does the
@@ -302,35 +312,31 @@ class RunManager:
             except asyncio.CancelledError:
                 return
 
-        async def heartbeat(loop: asyncio.Task) -> None:
-            try:
-                while not loop.done():
-                    try:
-                        pipe = client.pipeline(transaction=False)
-                        pipe.expire(active, _HEARTBEAT_TTL_SECONDS)
-                        pipe.expire(stream, _HEARTBEAT_TTL_SECONDS)
-                        if user_id is not None:
-                            pipe.expire(_user_key(user_id), _HEARTBEAT_TTL_SECONDS)
-                        await pipe.execute()
-                    except Exception:  # noqa: BLE001
-                        logger.exception("run heartbeat failed (conv=%s)", conversation_id)
-                    await asyncio.sleep(_HEARTBEAT_INTERVAL_SECONDS)
-            except asyncio.CancelledError:
-                return
-
         async def _invoke_session() -> None:
             await session(publish)
 
         drain_task = asyncio.create_task(drain())
         loop_task: asyncio.Task = asyncio.create_task(_invoke_session())
         watcher = asyncio.create_task(watch_cancel(loop_task))
-        heartbeat_task = asyncio.create_task(heartbeat(loop_task))
+        running_loop = asyncio.get_running_loop()
+        ownership = RunOwnership(
+            _renewal_redis(),
+            key=_active_key(conversation_id),
+            token=token,
+            companions=[stream, *([_user_key(user_id)] if user_id is not None else [])],
+            ttl_seconds=_HEARTBEAT_TTL_SECONDS,
+            interval_seconds=_HEARTBEAT_INTERVAL_SECONDS,
+            on_lost=lambda: running_loop.call_soon_threadsafe(loop_task.cancel),
+        )
+        ownership.start()
         try:
             await loop_task
         except asyncio.CancelledError:
             if cancel_event.is_set():
                 # Our own stop hard-aborted the loop past the grace window.
                 logger.info("research run cancelled (conv=%s)", conversation_id)
+            elif ownership.lost:
+                logger.error("research run stopped for another (conv=%s)", conversation_id)
             else:
                 # The _run task itself was cancelled (graceful worker
                 # shutdown): stop the loop, let the finally flush + mark
@@ -343,12 +349,11 @@ class RunManager:
             logger.exception("research run failed (conversation=%s)", conversation_id)
         finally:
             watcher.cancel()
-            heartbeat_task.cancel()
+            ownership.stop()
             with contextlib.suppress(asyncio.CancelledError):
                 await watcher
-            with contextlib.suppress(asyncio.CancelledError):
-                await heartbeat_task
-            self._cancel_events.pop(conversation_id, None)
+            if self._cancel_events.get(conversation_id) is cancel_event:
+                del self._cancel_events[conversation_id]
             bridge.put_nowait(_DRAIN_SENTINEL)
             # Shield so a cancellation (graceful worker shutdown) still
             # flushes buffered events and writes the terminal marker
@@ -358,16 +363,19 @@ class RunManager:
             except asyncio.CancelledError:
                 await drain_task
             released = False
-            try:
-                await client.xadd(stream, {"data": _TERMINAL})
-                await client.expire(stream, _COMPLETED_TTL_SECONDS)
-                await client.delete(active)
-                await client.delete(cancel_flag)
-                if user_id is not None:
-                    await client.srem(_user_key(user_id), str(conversation_id))  # type: ignore[misc]
-                released = True
-            except Exception:  # noqa: BLE001
-                logger.exception("run teardown failed (conv=%s)", conversation_id)
+            if not ownership.lost:
+                # Otherwise the stream, the flags and the user's slot are the
+                # other turn's to end.
+                try:
+                    await client.xadd(stream, {"data": _TERMINAL})
+                    await client.expire(stream, _COMPLETED_TTL_SECONDS)
+                    await asyncio.to_thread(ownership.release)
+                    await client.delete(cancel_flag)
+                    if user_id is not None:
+                        await client.srem(_user_key(user_id), str(conversation_id))  # type: ignore[misc]
+                    released = True
+                except Exception:  # noqa: BLE001
+                    logger.exception("run teardown failed (conv=%s)", conversation_id)
             if released and on_released is not None:
                 try:
                     await on_released()

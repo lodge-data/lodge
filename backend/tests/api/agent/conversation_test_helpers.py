@@ -151,6 +151,9 @@ def install_stream_fakes(monkeypatch, session_factory) -> None:
         return client
 
     monkeypatch.setattr(run_manager_module, "get_redis", _fake_run_redis)
+    monkeypatch.setattr(
+        run_manager_module, "_renewal_redis", lambda: fakeredis.FakeRedis(server=fake_server)
+    )
     # Active goals now hand off after every completed turn, matching Codex's
     # outer goal extension. Unit tests replace this no-op when they need to
     # assert the queued goal id; never let a TestClient request enqueue a real
