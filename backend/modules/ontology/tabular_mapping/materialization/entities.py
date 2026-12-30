@@ -14,7 +14,7 @@ from sqlmodel import Session, col
 from backend.core.io.postgres_copy import copy_insert_values
 from backend.core.ontology.registry.property_merging import preserve_time_series_properties
 from backend.models.base import utcnow
-from backend.models.knowledge.entities import Entity
+from backend.models.knowledge.entities import ARCHIVE_REASON_SOURCE_REMOVED, Entity
 from backend.models.tables.data_tables import DataTable
 from backend.models.tables.tabular_ontology import TabularOntologyMapping
 from backend.modules.ontology.foreign_inbound import lift_foreign_link_tombstone
@@ -27,6 +27,7 @@ from backend.modules.ontology.tabular_mapping.common import (
     MappingValidation,
     _entity_output_properties,
     _tenant_filter,
+    mapping_lineage_key,
     normalized_row_filter,
 )
 from backend.modules.ontology.tabular_mapping.materialization.existing_contributions import (
@@ -42,7 +43,10 @@ from backend.modules.ontology.tabular_mapping.materialization.input_writes impor
 from backend.modules.ontology.tabular_mapping.materialization.property_merge_sql import (
     without_transaction_marker,
 )
-from backend.modules.ontology.tabular_mapping.replacement import replaced_chain
+from backend.modules.ontology.tabular_mapping.replacement import (
+    project_mappings_where,
+    replaced_chain,
+)
 
 _INSERT_CHUNK_SIZE = 5000
 _PROJECTION_UPDATE_CHUNK_SIZE = 5000
@@ -103,8 +107,9 @@ def upsert_tabular_entity(
                 projection_column_values=projection_column_values,
             )
             entity_created = True
-        elif entity.source_mapping_id == mapping.id or _is_superseded_version_of(
-            session, existing_entities_by_id.owner_mapping(entity.source_mapping_id), mapping
+        elif entity.source_mapping_id == mapping.id or existing_entities_by_id.taken_over(
+            entity.source_mapping_id,
+            lambda owner: _takes_over(session, owner, mapping),
         ):
             _refresh_tabular_entity(
                 entity,
@@ -127,6 +132,15 @@ def upsert_tabular_entity(
                 properties=properties,
                 reserved=existing_entities_by_id.owner_property_names(entity.source_mapping_id),
             )
+            if (
+                entity.archived_at is not None
+                and entity.archived_reason == ARCHIVE_REASON_SOURCE_REMOVED
+                and not existing_entities_by_id.resolution_merged(entity.id)
+            ):
+                # Its owner stopped listing the record; this row lists it again.
+                entity.archived_at = None
+                entity.archived_reason = None
+                lift_foreign_link_tombstone(session, entity.id)
     elif resolved_entity_id is not None:
         entity = existing_entities_by_id.get_or_load(resolved_entity_id)
         if entity is None:
@@ -191,12 +205,12 @@ def contribute_attached_properties(
         entity.properties = candidate
 
 
-def _is_superseded_version_of(
+def _takes_over(
     session: Session,
     owner: TabularOntologyMapping | None,
     mapping: TabularOntologyMapping,
 ) -> bool:
-    """Whether ``owner`` is an earlier version this mapping replaced.
+    """Whether the records ``owner`` made are now this mapping's to refresh.
 
     Approving a mapping replaces an active or retired predecessor for the same
     table, entity type and row filter, under a new id. Its entities are this mapping's to
@@ -205,6 +219,10 @@ def _is_superseded_version_of(
     another table takes over only the chain it declares through
     ``replaces_mapping_id``. Entities owned by any other mapping, such as the
     canonical owner a derived mapping attaches to, are still left alone.
+
+    One mapping may also replace several that split the table by row filter. An
+    inactive owner that no active version succeeds under its own filter will never
+    refresh its records again, so the mapping that now lists their rows does.
     """
     if owner is None or owner.status not in {"superseded", "retired"}:
         return False
@@ -216,7 +234,27 @@ def _is_superseded_version_of(
         owner.tenant_id == mapping.tenant_id
         and str(owner_config.get("entity_type") or "").strip()
         == str(config.get("entity_type") or "").strip()
-        and normalized_row_filter(owner_config) == normalized_row_filter(config)
+        and (
+            normalized_row_filter(owner_config) == normalized_row_filter(config)
+            or not _has_active_version(session, owner)
+        )
+    )
+
+
+def _has_active_version(session: Session, owner: TabularOntologyMapping) -> bool:
+    """Whether an active mapping on ``owner``'s table continues its lineage."""
+    lineage = mapping_lineage_key(owner.mapping_config)
+    return any(
+        mapping_lineage_key(candidate.mapping_config) == lineage
+        for candidate in project_mappings_where(
+            session,
+            project_id=owner.project_id,
+            tenant_id=owner.tenant_id,
+            criteria=[
+                col(TabularOntologyMapping.datatable_id) == owner.datatable_id,
+                col(TabularOntologyMapping.status) == "active",
+            ],
+        )
     )
 
 

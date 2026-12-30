@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from sqlalchemy.orm import object_session
 from sqlmodel import Session, col, select
@@ -52,6 +52,7 @@ class ExistingEntityCache(dict[uuid.UUID, Entity]):
         self._pinned_merged_member_ids: set[uuid.UUID] = set()
         self._owner_property_names: dict[uuid.UUID, frozenset[str]] = {}
         self._owner_mappings: dict[uuid.UUID, TabularOntologyMapping | None] = {}
+        self._taken_over: dict[uuid.UUID, bool] = {}
         self._note_resolution_merged(self.items())
         self._pinned_merged_member_ids.update(self._merged_member_ids)
 
@@ -77,6 +78,18 @@ class ExistingEntityCache(dict[uuid.UUID, Entity]):
                 owner if owner is not None and owner.project_id == self._project_id else None
             )
         return self._owner_mappings[mapping_id]
+
+    def taken_over(
+        self,
+        mapping_id: uuid.UUID | None,
+        decide: Callable[[TabularOntologyMapping | None], bool],
+    ) -> bool:
+        """Whether this run refreshes the records ``mapping_id`` made, decided once per run."""
+        if mapping_id is None:
+            return False
+        if mapping_id not in self._taken_over:
+            self._taken_over[mapping_id] = decide(self.owner_mapping(mapping_id))
+        return self._taken_over[mapping_id]
 
     def resolution_merged(self, entity_id: uuid.UUID) -> bool:
         """True when an active graph revision folded this entity into another.

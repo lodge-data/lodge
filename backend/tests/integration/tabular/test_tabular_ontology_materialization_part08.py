@@ -501,7 +501,7 @@ def test_a_mapping_version_run_before_the_takeover_fix_still_heals(
         actor_id=None,
     )
     with monkeypatch.context() as old_rule:
-        old_rule.setattr(entities_mod, "_is_superseded_version_of", lambda *_a: False)
+        old_rule.setattr(entities_mod, "_takes_over", lambda *_a: False)
         # That release also added nothing to an entity another mapping owned.
         old_rule.setattr(entities_mod, "contribute_attached_properties", lambda *_a, **_k: None)
         materialize_tabular_ontology_mapping(

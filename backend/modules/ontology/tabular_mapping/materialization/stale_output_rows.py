@@ -8,7 +8,7 @@ from collections.abc import Callable, Iterator, Sequence
 from sqlalchemy import delete, text, tuple_
 from sqlmodel import Session, col, select
 
-from backend.core.ontology.branch_scope import current_project_branch_id
+from backend.core.ontology.branch_scope import branch_scope_clause, current_project_branch_id
 from backend.core.ontology.branch_visibility import same_scope_sql
 from backend.models.base import utcnow
 from backend.models.knowledge.entities import ARCHIVE_REASON_SOURCE_REMOVED, EntityRelationship
@@ -216,10 +216,26 @@ def entity_ids_with_other_contributions(
     """Batch form of :func:`entity_has_other_contributions`.
 
     Same predicates, grouped: which of these entities have a document
-    contribution, or a tabular contribution from another datatable, and must
-    therefore survive this datatable's stale cleanup.
+    contribution, a tabular contribution from another datatable, or one from
+    another active mapping on this datatable, and must therefore survive this
+    mapping's stale cleanup. Mappings that split a table by row filter each see
+    the others' rows as missing; only the mapping that listed a row can say it left.
     """
 
+    siblings = list(
+        session.scalars(
+            _tenant_filter(
+                select(col(TabularOntologyMapping.id)).where(
+                    col(TabularOntologyMapping.datatable_id) == datatable_id,
+                    col(TabularOntologyMapping.id) != mapping_id,
+                    col(TabularOntologyMapping.status) == "active",
+                    branch_scope_clause(TabularOntologyMapping),
+                ),
+                TabularOntologyMapping,
+                tenant_id,
+            )
+        )
+    )
     protected: set[uuid.UUID] = set()
     for offset in range(0, len(entity_ids), 10_000):
         chunk = list(entity_ids[offset : offset + 10_000])
@@ -231,7 +247,10 @@ def entity_ids_with_other_contributions(
         table_stmt = (
             select(col(EntityTabularContribution.entity_id).distinct())
             .where(col(EntityTabularContribution.entity_id).in_(chunk))
-            .where(col(EntityTabularContribution.datatable_id) != datatable_id)
+            .where(
+                (col(EntityTabularContribution.datatable_id) != datatable_id)
+                | col(EntityTabularContribution.mapping_id).in_(siblings)
+            )
         )
         if affected_scope is not None:
             if mapping_id is None:
