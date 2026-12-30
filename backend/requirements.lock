@@ -493,7 +493,7 @@ psutil==7.2.2
     #   unstructured
 psycopg2==2.9.12
     # via -r backend/requirements.txt
-pyarrow==24.0.0
+pyarrow==26.0.1
     # via
     #   -r backend/requirements.txt
     #   pyiceberg

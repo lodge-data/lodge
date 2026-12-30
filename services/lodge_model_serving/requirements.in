@@ -7,7 +7,7 @@ joblib==1.5.2
 numpy==2.2.6
 pandas==2.3.2
 pydantic==2.12.5
-pyarrow==24.0.0
+pyarrow==26.0.1
 # Patched JWT key validation and JWKS trust handling.
 PyJWT>=2.14.0,<3.0.0
 scikit-learn==1.7.1

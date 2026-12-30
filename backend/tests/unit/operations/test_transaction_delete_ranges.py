@@ -25,7 +25,7 @@ def test_delete_ranges_preserve_rows_and_account_physical_bytes(
     class Measured(LocalFilesystemBackend):
         def download_range_to(self, key, destination, *, offset, length):
             ranges.append((offset, length))
-            if mode == "unsupported" or (mode == "late_fallback" and len(ranges) == 4):
+            if mode == "unsupported" or (mode == "late_fallback" and len(ranges) == 3):
                 ranges.pop()
                 raise NotImplementedError("legacy transport")
             return super().download_range_to(key, destination, offset=offset, length=length)

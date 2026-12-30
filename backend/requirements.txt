@@ -137,7 +137,7 @@ python-dateutil>=2.9.0
 # executor (PR 14.3) reads attacker-controlled parquet via
 # pd.read_parquet in the parent process — must stay above the
 # patched version regardless of unrelated callers.
-pyarrow>=14.0.1,<25.0.0
+pyarrow>=26.0.1,<27.0.0
 # PR-D0a: in-process SQL engine that reads Parquet snapshots
 # without a Postgres projection round-trip. Every consumer that
 # historically queried `pg_table_name` is migrating to query the
