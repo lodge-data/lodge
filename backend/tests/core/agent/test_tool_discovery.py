@@ -85,15 +85,11 @@ async def test_tool_search_loads_real_deferred_schema_for_next_model_call() -> N
         system_prompt="test",
     )
 
-    initial_names = {
-        schema["function"]["name"] for schema in loop._tool_schemas
-    }
+    initial_names = {schema["function"]["name"] for schema in loop._tool_schemas}
     assert initial_names == {"query_ontology_workspace", "tool_search"}
     assert {tool.name() for tool in initially_visible_tools(tools)} == initial_names
 
-    result = await search.execute(
-        {"query": "purge and rematerialize ontology table mapping"}
-    )
+    result = await search.execute({"query": "purge and rematerialize ontology table mapping"})
     loaded = load_deferred_tool_schemas(
         result,
         tools=loop._tools,
@@ -103,9 +99,7 @@ async def test_tool_search_loads_real_deferred_schema_for_next_model_call() -> N
     )
 
     assert loaded == ["control_ontology_workspace"]
-    final_names = {
-        schema["function"]["name"] for schema in loop._tool_schemas
-    }
+    final_names = {schema["function"]["name"] for schema in loop._tool_schemas}
     assert final_names == {
         "query_ontology_workspace",
         "tool_search",
@@ -160,6 +154,17 @@ async def test_tool_search_pages_every_match_without_shortening_or_duplicates() 
     assert set(search.paged_collections()) == {"loaded_tool_names"}
 
 
+@pytest.mark.asyncio
+async def test_tools_asked_for_by_name_all_load_however_large_they_are() -> None:
+    names = [f"large_{index}" for index in range(4)]
+    search = ToolSearchTool([DeferredTool(_Tool(n, "x" * 30_000), source="s") for n in names])
+
+    result = await search.execute({"query": f"select:{','.join(names)}"})
+
+    assert result["loaded_tool_names"] == names
+    assert result["has_more"] is False
+
+
 def test_deferred_tool_preserves_the_real_tools_result_contracts() -> None:
     deferred = DeferredTool(
         _ContractTool("query_records", "Query complete records"),
@@ -168,9 +173,7 @@ def test_deferred_tool_preserves_the_real_tools_result_contracts() -> None:
 
     assert deferred.history_token_budget() == 12_345
     assert set(deferred.paged_collections()) == {"rows"}
-    assert deferred.uncitable_reason({"aggregate": True}) == (
-        "aggregate has no addressable source"
-    )
+    assert deferred.uncitable_reason({"aggregate": True}) == ("aggregate has no addressable source")
 
 
 @pytest.mark.parametrize("provider_name", sorted(PROVIDERS))

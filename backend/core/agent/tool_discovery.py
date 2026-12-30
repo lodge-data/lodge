@@ -245,7 +245,11 @@ class ToolSearchTool(Tool):
             ranking.indexes,
             limit=limit,
             offset=offset,
-            schema_char_budget=DEFAULT_INTENT_SCHEMA_CHAR_BUDGET,
+            # Tools asked for by name all load. Dropping some told the agent it
+            # had a capability and then left it without one.
+            schema_char_budget=(
+                None if _selected_names(query) is not None else DEFAULT_INTENT_SCHEMA_CHAR_BUDGET
+            ),
         )
         total = len(ranking.indexes)
         next_offset = offset + len(tools)

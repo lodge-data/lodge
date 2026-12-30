@@ -121,7 +121,12 @@ def _load_full_messages_and_model_state(
                     # the preceding task. Steering already captured by this
                     # snapshot must not be appended a second time.
                     for later in msgs:
-                        if later.role != "user" or later.created_at <= msg.created_at:
+                        if later.created_at <= msg.created_at:
+                            continue
+                        if _was_cut_off(later):
+                            result.extend(_history_of(later))
+                            continue
+                        if later.role != "user":
                             continue
                         if (later.metadata_json or {}).get("steering") and (
                             later.created_at <= msg.updated_at
@@ -133,7 +138,23 @@ def _load_full_messages_and_model_state(
         # Fallback: simple role+content. Skip system messages — they're
         # UI-level markers (e.g. mode-switch provenance) and re-injecting
         # them would leak a second system prompt into the agent loop.
-        return _fallback_messages(msgs), None
+        history: list[dict] = []
+        for msg in msgs:
+            history.extend(_history_of(msg) if _was_cut_off(msg) else _fallback_messages([msg]))
+        return history, None
+
+
+def _was_cut_off(msg: Message) -> bool:
+    """Whether the process running this turn died before it could finish it."""
+    return msg.role == "assistant" and bool((msg.metadata_json or {}).get(TURN_IN_PROGRESS_KEY))
+
+
+def _history_of(msg: Message) -> list[dict]:
+    from backend.api.research.cut_off_turn import saved_steps
+    from backend.core.agent.prompt_sanitize import sanitize_replay_message
+
+    events = (msg.metadata_json or {}).get("research_events") or []
+    return [sanitize_replay_message(item) for item in saved_steps(events)]
 
 
 def _fallback_messages(msgs: list[Message]) -> list[dict]:

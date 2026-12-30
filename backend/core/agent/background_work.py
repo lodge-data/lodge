@@ -210,8 +210,8 @@ def take_wake_notice(session: Session, conversation_id: uuid.UUID) -> str | None
 def wake_message(notice: str | None) -> dict[str, str]:
     """The model-visible message that opens a turn the host started."""
     happened = notice or (
-        "Your last turn was cut off before it finished. Check what already exists before "
-        "repeating a step."
+        "Your last turn was cut off before it finished. Its steps are above. Go on from the last "
+        "one, and check whether that step took effect before repeating it."
     )
     escaped = happened.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     return {

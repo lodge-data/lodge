@@ -429,3 +429,52 @@ async def test_project_context_is_pinned_per_conversation_and_branch(
     assert second == first
     assert tool.calls == 2
     assert other_branch is not None and "Read 2" in other_branch["text"]
+
+
+def test_a_killed_turn_hands_its_steps_to_the_next_one(
+    db_session: Session,
+    session_factory,
+    project: Project,
+    admin_user: User,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.api.research.message_helpers import _checkpoint_assistant_turn, _save_message
+
+    conversation = Conversation(
+        id=uuid.uuid4(), project_id=project.id, user_id=admin_user.id, title="Killed"
+    )
+    db_session.add(conversation)
+    db_session.commit()
+    monkeypatch.setattr(research_api, "_session_factory", session_factory)
+
+    old = [{"role": "user", "content": "Load it"}, {"role": "assistant", "content": "Loaded."}]
+    _save_message(conversation.id, "user", "Load it")
+    _save_message(conversation.id, "assistant", "Loaded.", {"full_messages": old})
+    _save_message(conversation.id, "user", "Now tidy the tables")
+    _checkpoint_assistant_turn(
+        conversation.id,
+        None,
+        "",
+        [
+            {"type": "text", "text": "Looking first."},
+            {"type": "tool_start", "tool": "a", "input": {"n": 1}, "tool_call_id": "c1"},
+            {"type": "tool_start", "tool": "b", "input": {}, "tool_call_id": "c2"},
+            {"type": "tool_result", "tool": "a", "tool_call_id": "c1", "result": {"rows": 7}},
+        ],
+    )
+
+    messages, _state = _load_full_messages_and_model_state(conversation.id)
+
+    assert [m["role"] for m in messages] == [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "assistant",
+        "tool",
+        "assistant",
+        "tool",
+    ]
+    assert messages[4]["tool_calls"][0]["function"] == {"name": "a", "arguments": '{"n": 1}'}
+    assert '"rows": 7' in messages[5]["content"]
+    assert "Lodge restarted before this step finished" in messages[7]["content"]
