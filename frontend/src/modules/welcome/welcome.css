@@ -98,6 +98,7 @@
 .lw-do { display: grid; margin: 0 0 1.4rem; padding: 0; list-style: none; counter-reset: do; }
 .lw-do li { display: flex; align-items: baseline; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--lw-hair); counter-increment: do; }
 .lw-do li::before { content: "0" counter(do); color: var(--lw-blue); font: 500 0.7rem/1 var(--lw-mono); letter-spacing: 0.05em; }
+.lw-back { margin-top: 0.6rem; }
 .lw-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
 .lw-asks { margin: 0 0 1.4rem; padding: 14px; border-radius: 14px; }
 

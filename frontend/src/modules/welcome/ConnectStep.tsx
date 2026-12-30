@@ -13,17 +13,32 @@ export function ConnectStep({
   parts,
   aiName,
   onPart,
+  onOther,
 }: {
   ai: WelcomeAI;
   part: number;
   parts: ConnectPart[];
   aiName: string;
   onPart: (part: number) => void;
+  /** Back to choosing which AI to connect. */
+  onOther: () => void;
 }) {
   const { t: i18nT } = useI18n();
   const [copied, setCopied] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const current = parts[part];
+  const back = (
+    <div className={part > 0 ? "lw-pair" : "lw-list lw-back"}>
+      {part > 0 ? (
+        <button type="button" className="lw-alt" onClick={() => onPart(part - 1)}>
+          {i18nT("Back")}
+        </button>
+      ) : null}
+      <button type="button" className="lw-alt" onClick={onOther}>
+        {i18nT("Use a different AI")}
+      </button>
+    </div>
+  );
 
   if (!current) {
     return (
@@ -58,6 +73,7 @@ export function ConnectStep({
             {i18nT("Go through the steps again")}
           </button>
         </p>
+        {back}
       </>
     );
   }
@@ -96,6 +112,7 @@ export function ConnectStep({
           {i18nT("Your browser did not allow copying. Select the text above and copy it.")}
         </p>
       ) : null}
+      {back}
     </>
   );
 }

@@ -13932,6 +13932,7 @@
   "Two-factor authentication turned off": "Двухфакторная аутентификация выключена",
   "Type /mcp in Claude Code, pick Lodge and choose Authenticate. A Lodge page opens. Sign in, then choose Approve. This page moves on by itself.": "Введите /mcp в Claude Code, выберите Lodge, затем Authenticate. Откроется страница Lodge. Войдите и нажмите Approve. Эта страница обновится автоматически.",
   "Use 2–63 lowercase letters, digits, or hyphens (cannot start or end with a hyphen).": "Используйте от 2 до 63 строчных латинских букв, цифр или дефисов. Дефис не может стоять в начале или конце.",
+  "Use a different AI": "Использовать другой ИИ",
   "Use it": "Использовать",
   "Use sample orders": "Использовать примеры заказов",
   "Use your own domain": "Использовать свой домен",

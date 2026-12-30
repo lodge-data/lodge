@@ -58,6 +58,7 @@ import { webAICanReach } from "@/modules/welcome/reach";
 import { sampleOrders } from "@/modules/welcome/sampleOrders";
 import { useChatQuestions } from "@/modules/welcome/useChatQuestions";
 import { useLodgeBuild } from "@/modules/welcome/useLodgeBuild";
+import { useStepHistory } from "@/modules/welcome/useStepHistory";
 import { Picture } from "@/modules/welcome/Picture";
 import { brewTiles } from "@/modules/welcome/brewTiles";
 import { useBuildMap } from "@/modules/welcome/useBuildMap";
@@ -110,16 +111,24 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
 
   useEffect(() => claimWelcome(userId), [userId]);
 
-  const go = useCallback(
-    (change: Partial<WelcomeProgress>) => {
+  const change = useCallback(
+    (part: Partial<WelcomeProgress>) => {
       setProblem(null);
       setProgress((current) => {
-        const next = { ...current, ...change };
+        const next = { ...current, ...part };
         saveProgress(userId, projectId, next);
         return next;
       });
     },
     [projectId, userId],
+  );
+  const recordStep = useStepHistory(step, (earlier) => change({ step: earlier, part: 0 }));
+  const go = useCallback(
+    (part: Partial<WelcomeProgress>) => {
+      change(part);
+      if (part.step) recordStep(part.step);
+    },
+    [change, recordStep],
   );
 
   const aiName =
@@ -138,7 +147,10 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
   useEffect(() => {
     if (!connecting) return;
     if (connected) {
-      go({ step: "ask", part: 0 });
+      // Replaces the connect step in the browser's history: going back to it
+      // would only move on again.
+      change({ step: "ask", part: 0 });
+      recordStep("ask", true);
       return;
     }
     const controller = new AbortController();
@@ -151,7 +163,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
       controller.abort();
       window.clearInterval(timer);
     };
-  }, [apply, connected, connecting, go, projectId]);
+  }, [apply, change, connected, connecting, projectId, recordStep]);
 
   const building = step === "build";
   useEffect(() => {
@@ -319,7 +331,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     if (!result.app || !ai) return;
     const appPath = getWorkspaceOpenPath("app", projectId, result.app.id);
     startBuiltTour({ aiName, aiLink: AI_LINKS[ai] ?? null, chatHere: ai === "lodge", appPath });
-    go({ step: "pick", part: 0, want: "", known: [] });
+    change({ step: "pick", part: 0, want: "", known: [] });
     navigate(appPath);
   };
   const hover = (choice: WelcomeAI) => ({
@@ -344,7 +356,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
           <ol className="lw-steps" aria-label={i18nT("Steps")}>
             {STEP_LABELS.map((label, index) => {
               const state = index < stepIndex || finished ? "done" : index === stepIndex ? "now" : "next";
-              const back = index < stepIndex && index < 2;
+              const back = index < 2 && (index < stepIndex || (index === 0 && step === "connect"));
               return (
                 <li key={index}>
                   <button
@@ -415,6 +427,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                 parts={parts}
                 aiName={aiName}
                 onPart={(next) => go({ part: next })}
+                onOther={() => go({ step: "pick", part: 0 })}
               />
             ) : null}
             {step === "ask" ? (

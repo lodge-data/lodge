@@ -13932,6 +13932,7 @@
   "Two-factor authentication turned off": "已關閉雙重驗證",
   "Type /mcp in Claude Code, pick Lodge and choose Authenticate. A Lodge page opens. Sign in, then choose Approve. This page moves on by itself.": "在 Claude Code 中輸入 /mcp，選取 Lodge，然後選擇「驗證」。開啟 Lodge 頁面後，登入並選擇「核准」。此頁面會自動進入下一步。",
   "Use 2–63 lowercase letters, digits, or hyphens (cannot start or end with a hyphen).": "請使用 2–63 個小寫英文字母、數字或連字號，開頭和結尾不能是連字號。",
+  "Use a different AI": "使用其他 AI",
   "Use it": "使用",
   "Use sample orders": "使用範例訂單",
   "Use your own domain": "使用自己的網域",
