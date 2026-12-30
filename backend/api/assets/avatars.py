@@ -43,6 +43,7 @@ from backend.api.deps import (
 )
 from backend.core.auth.base import AuthUser
 from backend.core.middleware.tenant_context import tenant_scope
+from backend.core.ontology.branch_scope import current_project_branch_id
 from backend.models.assets.avatars import (
     AVATAR_SOURCE_AGENT,
     AVATAR_SOURCE_PROPERTY,
@@ -138,7 +139,18 @@ async def upload_asset_avatar(
     named_project_id: uuid.UUID | None = NamedProject,
     user: AuthUser = Depends(get_current_user),
 ) -> AssetAvatarRead:
-    """Attach an uploaded image to an asset (PNG/JPEG/WebP/SVG/GIF, max 5 MB)."""
+    """Attach an uploaded image to an asset (PNG/JPEG/WebP/SVG/GIF, max 5 MB).
+
+    An API key with ``write:entities`` may upload an entity's picture. Pictures are not
+    kept per branch, so a key working on one is refused instead of changing Main.
+    """
+    if user.api_key_id is not None and current_project_branch_id() is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Pictures are not kept on branches. Upload it without a branch to set it on Main."
+            ),
+        )
     data = await file.read()
     with get_session() as session:
         project_id = _owning_project(

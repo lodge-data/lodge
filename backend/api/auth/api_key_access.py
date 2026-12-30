@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from fastapi import HTTPException, Request, status
 
 from backend.api.public_contract import match_public_operation
@@ -14,6 +16,16 @@ from backend.core.auth.scopes import BRANCH_MERGE_DENIED, BRANCH_MERGE_SCOPE
 _UNPUBLISHED_KEY_OPERATIONS = {
     ("POST", "/api/ontology/entities/page"): frozenset({"read:entities"}),
 }
+# Uploading a record's picture is part of editing the record. Only entities: the same
+# route serves every asset kind, and those keep their pictures to signed-in people.
+_ENTITY_PICTURE = re.compile(r"/api/assets/entity/[0-9a-fA-F-]{36}/avatar")
+_ENTITY_PICTURE_SCOPES = frozenset({"write:entities"})
+
+
+def _unpublished_scopes(method: str, path: str) -> frozenset[str] | None:
+    if method == "POST" and _ENTITY_PICTURE.fullmatch(path):
+        return _ENTITY_PICTURE_SCOPES
+    return _UNPUBLISHED_KEY_OPERATIONS.get((method, path))
 
 
 def enforce_api_key_operation_boundary(user: AuthUser, request: Request) -> None:
@@ -26,9 +38,7 @@ def enforce_api_key_operation_boundary(user: AuthUser, request: Request) -> None
     scope = getattr(request, "scope", None) or {}
     operation = match_public_operation(method, path, scope.get("path_params"))
     required = (
-        set(operation["scopes"])
-        if operation is not None
-        else _UNPUBLISHED_KEY_OPERATIONS.get((method, path))
+        set(operation["scopes"]) if operation is not None else _unpublished_scopes(method, path)
     )
     if required is not None:
         missing = sorted(required - set(user.granted_scopes or []))

@@ -15,9 +15,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from backend.models.knowledge.entities import Entity
+from backend.models.project_branches import ProjectBranch
 from backend.models.projects.projects import Project
 from backend.modules.object_storage.local import LocalFilesystemBackend
 from backend.modules.object_storage.tenant_scoped import TenantScopedBackend
+from backend.tests.api.access.oauth_mcp_support import issue_key, make_project, make_user
 
 # The smallest valid PNG: 1x1, one pixel.
 PNG = bytes.fromhex(
@@ -122,3 +124,40 @@ def test_an_asset_outside_the_named_project_is_not_found(
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Asset not found."
+
+
+def _upload(client: TestClient, path: str, headers: dict[str, str]):
+    return client.post(path, files={"file": ("nick.png", PNG, "image/png")}, headers=headers)
+
+
+def test_a_key_that_edits_records_uploads_their_pictures_on_main_only(
+    client: TestClient, db_session: Session, scoped_storage: TenantScopedBackend
+) -> None:
+    owner = make_user(db_session, is_admin=True)
+    home, other = make_project(db_session, owner), make_project(db_session, owner)
+    record, elsewhere = _person(db_session, home), _person(db_session, other)
+
+    def key(*scopes: str) -> dict[str, str]:
+        token = issue_key(db_session, owner, list(scopes), [home.id])
+        return {"Authorization": f"Bearer {token}"}
+
+    writes = key("read:entities", "write:entities")
+    path = f"/api/assets/entity/{record.id}/avatar"
+    refused = _upload(client, path, key("read:entities"))
+    assert refused.status_code == 403, refused.text
+    assert "write:entities" in refused.json()["detail"]
+
+    stored = _upload(client, path, writes)
+    assert stored.status_code == 200, stored.text
+
+    assert _upload(client, f"/api/assets/entity/{elsewhere.id}/avatar", writes).status_code == 404
+    project_picture = _upload(client, f"/api/assets/project/{home.id}/avatar", writes)
+    assert project_picture.status_code in (403, 422), project_picture.text
+
+    branch = ProjectBranch(
+        tenant_id=home.tenant_id, project_id=home.id, name="Pictures", created_by=owner.id
+    )
+    db_session.add(branch)
+    db_session.commit()
+    on_branch = _upload(client, path, {**writes, "X-Lodge-Branch-Id": str(branch.id)})
+    assert on_branch.status_code == 409, on_branch.text

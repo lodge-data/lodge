@@ -8929,7 +8929,7 @@
   },
   "backend/api/assets/avatars.py:assign_asset_avatar_from_url:post:/{asset_kind}/{asset_id}/avatar/from-url": {
     "function": "assign_asset_avatar_from_url",
-    "line": 195,
+    "line": 207,
     "method": "post",
     "module": "backend/api/assets/avatars.py",
     "path": "/{asset_kind}/{asset_id}/avatar/from-url",
@@ -8949,7 +8949,7 @@
   },
   "backend/api/assets/avatars.py:remove_asset_avatar:delete:/{asset_kind}/{asset_id}/avatar": {
     "function": "remove_asset_avatar",
-    "line": 476,
+    "line": 488,
     "method": "delete",
     "module": "backend/api/assets/avatars.py",
     "path": "/{asset_kind}/{asset_id}/avatar",
@@ -8969,7 +8969,7 @@
   },
   "backend/api/assets/avatars.py:serve_asset_avatar:get:/{asset_kind}/{asset_id}/avatar": {
     "function": "serve_asset_avatar",
-    "line": 264,
+    "line": 276,
     "method": "get",
     "module": "backend/api/assets/avatars.py",
     "path": "/{asset_kind}/{asset_id}/avatar",
@@ -8989,7 +8989,7 @@
   },
   "backend/api/assets/avatars.py:upload_asset_avatar:post:/{asset_kind}/{asset_id}/avatar": {
     "function": "upload_asset_avatar",
-    "line": 134,
+    "line": 135,
     "method": "post",
     "module": "backend/api/assets/avatars.py",
     "path": "/{asset_kind}/{asset_id}/avatar",
