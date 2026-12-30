@@ -26,12 +26,12 @@ def _free(monkeypatch: pytest.MonkeyPatch, megabytes: int | None) -> None:
 
 
 def test_a_result_that_cannot_be_written_says_why(monkeypatch: pytest.MonkeyPatch) -> None:
-    _free(monkeypatch, 150)
-    with pytest.raises(TransformExecutionError, match="150 MB free. Nothing was written"):
+    _free(monkeypatch, 450)
+    with pytest.raises(TransformExecutionError, match="450 MB free. Nothing was written"):
         result_memory.check_room_for_result(_result(100))
 
 
-@pytest.mark.parametrize(("size", "free"), [(100, 300), (10, 1), (100, None)])
+@pytest.mark.parametrize(("size", "free"), [(100, 600), (10, 1), (100, None)])
 def test_a_result_that_fits_or_is_small_proceeds(
     monkeypatch: pytest.MonkeyPatch, size: int, free: int | None
 ) -> None:

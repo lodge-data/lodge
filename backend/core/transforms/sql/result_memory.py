@@ -13,10 +13,9 @@ from typing import Any
 from backend.core.middleware.memory_pressure import read_cgroup_memory
 from backend.core.transforms.errors import TransformExecutionError
 
-# Writing a result takes at least this many times its own size on top of it.
-# Measured near 3 for a wide text table; the lower figure refuses only a run
-# that would have been killed.
-_WRITE_COST = 2
+# Memory a build takes on top of its result, as a multiple of the result's size.
+# A 1.58M-row, 13-column production build took 5.8 times.
+_WRITE_COST = 5
 # A small result always proceeds: it is not what fills the server.
 _ALWAYS_ALLOWED_BYTES = 64 * 1024 * 1024
 _MB = 1024 * 1024
