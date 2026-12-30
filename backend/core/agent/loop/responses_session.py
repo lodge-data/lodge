@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import time
@@ -59,6 +60,16 @@ _AUTH_REJECTED_STATUSES = frozenset({401, 403})
 # The ChatGPT Codex transport can reject chains before the registry's public API
 # model window. This ceiling also leaves room for Lodge's 32k output allowance.
 _CHATGPT_CODEX_COMPACT_THRESHOLD_CAP = 200_000
+
+
+# Token limits refill by the minute, so these waits (about two and a half
+# minutes together) outlast one window.
+_RATE_LIMIT_WAITS_S = (5.0, 15.0, 30.0, 45.0, 60.0)
+_RATE_LIMIT_CODES = frozenset({"rate_limit_exceeded", "too_many_requests"})
+
+
+class ResponsesRateLimited(RuntimeError):
+    """The provider refused a request for now; the same request can succeed later."""
 
 
 class ResponsesWebSocketUnavailable(RuntimeError):
@@ -294,6 +305,25 @@ class ResponsesWebSocketSession:
         return self._stream(payload)
 
     async def _stream(self, payload: dict[str, Any]) -> AsyncIterator[Any]:
+        """Stream one response, waiting out a rate limit that came before any output.
+
+        A long run would otherwise end, with its work half done, because one
+        request landed in a busy minute.
+        """
+        for wait in (*_RATE_LIMIT_WAITS_S, None):
+            yielded_output = False
+            try:
+                async for chunk in self._stream_once(payload):
+                    yielded_output = True
+                    yield chunk
+                return
+            except ResponsesRateLimited:
+                if yielded_output or wait is None:
+                    raise
+                logger.info("Model rate limit reached; trying again in %.0f s", wait)
+                await asyncio.sleep(wait)
+
+    async def _stream_once(self, payload: dict[str, Any]) -> AsyncIterator[Any]:
         for attempt in range(2):
             # Retry only before handing any text or tool-call output to the caller.
             yielded_output = False
@@ -320,9 +350,12 @@ class ResponsesWebSocketSession:
                             await self.close()
                             self._previous_response_id = None
                             break
-                        raise RuntimeError(
-                            f"Responses WebSocket error: {safe_error_detail(detail)}"
-                        )
+                        message = f"Responses WebSocket error: {safe_error_detail(detail)}"
+                        if isinstance(detail, dict) and (
+                            {detail.get("code"), detail.get("type")} & _RATE_LIMIT_CODES
+                        ):
+                            raise ResponsesRateLimited(message)
+                        raise RuntimeError(message)
                     chunk = stream_event_to_chunk(event, self._model)
                     if chunk is not None:
                         yielded_output = True

@@ -258,3 +258,52 @@ async def test_active_stream_may_outlast_one_idle_interval(short_silence: None) 
             assert chunks[0].choices[0].delta.content == "Ready."
         finally:
             await session.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("code,recovers", [("rate_limit_exceeded", True), ("quota_gone", False)])
+async def test_a_rate_limit_is_waited_out_before_any_output(
+    monkeypatch: pytest.MonkeyPatch, code: str, recovers: bool
+) -> None:
+    requests = []
+    monkeypatch.setattr(responses_session, "_RATE_LIMIT_WAITS_S", (0.0, 0.0))
+
+    async def handler(socket: ServerConnection) -> None:
+        async for raw in socket:
+            requests.append(json.loads(raw))
+            if len(requests) < 3:
+                await socket.send(json.dumps({"type": "error", "error": {"code": code}}))
+            else:
+                await complete(socket)
+
+    async with serve(handler, "127.0.0.1", 0) as server:
+        session = session_for(server.sockets[0].getsockname()[1])
+        messages = [{"role": "user", "content": "Build it."}]
+        try:
+            if recovers:
+                assert await drain(session, messages)
+                assert len(requests) == 3
+                assert requests[0]["input"] == requests[2]["input"]
+            else:
+                with pytest.raises(RuntimeError, match=code):
+                    await drain(session, messages)
+                assert len(requests) == 1
+        finally:
+            await session.close()
+
+
+@pytest.mark.asyncio
+async def test_a_rate_limit_that_never_clears_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(responses_session, "_RATE_LIMIT_WAITS_S", (0.0,))
+
+    async def handler(socket: ServerConnection) -> None:
+        async for _raw in socket:
+            await socket.send(json.dumps({"type": "error", "error": {"type": "too_many_requests"}}))
+
+    async with serve(handler, "127.0.0.1", 0) as server:
+        session = session_for(server.sockets[0].getsockname()[1])
+        try:
+            with pytest.raises(responses_session.ResponsesRateLimited):
+                await drain(session, [{"role": "user", "content": "Build it."}])
+        finally:
+            await session.close()
