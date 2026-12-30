@@ -22,9 +22,11 @@ def _tool(session_factory, project: Project, user: User) -> VerifyDocumentQuoteT
     return VerifyDocumentQuoteTool(session_factory, project.id, user_id=user.id)
 
 
-def test_registered_read_only_with_a_description_when_documents_exist(
-    session_factory, db_session, project: Project, admin_user: User
+def test_registered_read_only_with_a_description_before_any_document_exists(
+    session_factory, project: Project, admin_user: User
 ) -> None:
+    """The first document can be uploaded while the turn is running."""
+
     def _names() -> dict:
         registry, _ = build_tool_registry(
             project.id,
@@ -36,9 +38,6 @@ def test_registered_read_only_with_a_description_when_documents_exist(
             auth_user=auth_user(admin_user),
         )
         return {tool.name(): tool for tool in registry.manifest(ConversationContext())}
-
-    assert "verify_document_quote" not in _names()
-    make_paged_document(db_session, project)
 
     tool = _names()["verify_document_quote"]
 

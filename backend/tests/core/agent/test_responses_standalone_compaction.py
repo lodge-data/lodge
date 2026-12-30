@@ -10,6 +10,7 @@ import httpx
 import pytest
 from websockets.asyncio.server import ServerConnection, serve
 
+from backend.core.agent.loop.responses_compaction import CompactionResult
 from backend.core.agent.loop.responses_session import (
     ResponsesHostCompactionRequired,
     ResponsesWebSocketSession,
@@ -221,8 +222,36 @@ async def test_threshold_fallback_replays_complete_compacted_window(
         "output": '{"ok":true}',
     }
     assert "previous_response_id" not in websocket[1]
-    assert websocket[1]["input"] == compacted
+    # A model resuming from the opaque summary alone tends to decide it has no
+    # tools and end the turn, so the host says what is still true.
+    *replayed, note = websocket[1]["input"]
+    assert replayed == compacted
+    assert note["role"] == "developer"
+    assert "every tool you had is still available" in note["content"][0]["text"]
+    assert websocket[1]["tools"]
     assert session.completed_standalone_compactions() == (compacted[-1],)
+
+
+@pytest.mark.asyncio
+async def test_a_second_compaction_keeps_one_note(monkeypatch: pytest.MonkeyPatch) -> None:
+    summary = {"type": "compaction_summary", "id": "cmp-1", "encrypted_content": "opaque"}
+    _, _, session = await _run_two_turns(monkeypatch, compact_output=[summary])
+    note = session._canonical_items[-1]
+    assert note["role"] == "developer"
+
+    async def hands_the_note_back(**_kwargs: Any) -> CompactionResult:
+        return CompactionResult(output=[note, summary])
+
+    async def no_socket() -> None:
+        return None
+
+    monkeypatch.setattr(
+        "backend.core.agent.loop.responses_session.compact_context", hands_the_note_back
+    )
+    monkeypatch.setattr(session, "_connect", no_socket)
+    await session._compact_canonical_context()
+
+    assert session._canonical_items == [summary, note]
 
 
 @pytest.mark.asyncio
@@ -238,6 +267,7 @@ async def test_compaction_failure_requests_host_fallback_before_oversized_send(
             compact_output=None,
             compact_error=error,
         )
+
 
 @pytest.mark.asyncio
 async def test_chatgpt_compacts_completed_tool_exchange_on_active_socket(
@@ -284,9 +314,7 @@ async def test_chatgpt_compacts_completed_tool_exchange_on_active_socket(
                     "name": "record_work",
                     "arguments": "{}",
                 }
-                await socket.send(
-                    json.dumps({"type": "response.output_item.added", "item": call})
-                )
+                await socket.send(json.dumps({"type": "response.output_item.added", "item": call}))
                 output = []
                 usage = {"input_tokens": 100}
             else:
@@ -340,7 +368,8 @@ async def test_chatgpt_compacts_completed_tool_exchange_on_active_socket(
     assert compact_input[-3]["type"] == "function_call"
     assert compact_input[-2]["type"] == "function_call_output"
     assert compact_input[-1] == {"type": "compaction_trigger"}
-    assert requests[2]["input"][-1] == {
+    assert requests[2]["input"][-2] == {
         "type": "compaction",
         "encrypted_content": "opaque-context",
     }
+    assert requests[2]["input"][-1]["role"] == "developer"

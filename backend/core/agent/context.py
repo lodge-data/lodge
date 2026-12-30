@@ -93,7 +93,6 @@ def build_tool_registry(
     """Build identity-bound project tools and prompt data descriptions."""
     from backend.models.connectors.configs import ConnectorConfig
     from backend.models.documents.documents import Document
-    from backend.models.documents.workspaces import DocumentWorkspace
     from backend.models.projects.projects import get_project_tenant_id
     from backend.models.tables.data_tables import DataTable
 
@@ -211,16 +210,6 @@ def build_tool_registry(
             .where(Document.project_id == project_id)
             .where(col(Document.deleted_at).is_(None))
         ).one()
-        searchable_doc_count = session.exec(
-            select(func.count())
-            .select_from(Document)
-            .where(
-                Document.project_id == project_id,
-                Document.processing_status == "complete",
-                col(Document.deleted_at).is_(None),
-            )
-        ).one()
-
         connectors = session.exec(
             select(ConnectorConfig).where(
                 ConnectorConfig.project_id == project_id,
@@ -229,14 +218,6 @@ def build_tool_registry(
         ).all()
 
         project_tenant_id = get_project_tenant_id(session, project_id)
-
-        document_workspace_count = session.exec(
-            select(func.count())
-            .select_from(DocumentWorkspace)
-            .where(DocumentWorkspace.project_id == project_id)
-            .where(col(DocumentWorkspace.archived_at).is_(None))
-            .where(func.length(func.trim(DocumentWorkspace.materialized_text)) > 0)
-        ).one()
 
     # Without an embedder, retrieval degrades to lexical and graph expansion.
     registry.register_core(
@@ -256,14 +237,11 @@ def build_tool_registry(
     # characterizing the data from memory.
     registry.register_core(CorpusProfileTool(session_factory, project_id))
     registry.register_core(ProjectOverviewTool(session_factory, project_id, auth_user=auth_user))
-    if document_count > 0:
-        registry.register_core(ListDocumentsTool(session_factory, project_id))
-        registry.register_core(
-            VerifyDocumentQuoteTool(
-                session_factory, project_id, user_id=user_id, auth_user=auth_user
-            )
-        )
-    if searchable_doc_count > 0 and embedder is not None and vectors is not None:
+    registry.register_core(ListDocumentsTool(session_factory, project_id))
+    registry.register_core(
+        VerifyDocumentQuoteTool(session_factory, project_id, user_id=user_id, auth_user=auth_user)
+    )
+    if embedder is not None and vectors is not None:
         registry.register_core(
             SearchDocumentsTool(
                 embedder,
@@ -276,7 +254,6 @@ def build_tool_registry(
         registry.register_core(
             GetChunkContextTool(session_factory, project_id, conversation_id=conversation_id)
         )
-    if document_workspace_count > 0 and embedder is not None and vectors is not None:
         registry.register_core(
             SearchDocumentWorkspacesTool(
                 embedder,
@@ -391,16 +368,18 @@ def build_tool_registry(
         )
 
     tables_meta: list[dict] = table_metadata(agent_tables)
-    project_sql_tool: QueryProjectSqlTool | None = None
+    # Registered for an empty project too: data can arrive mid-turn, from a
+    # connection the person just made or a table the agent just loaded, and the
+    # tool reads the current tables on every call.
+    project_sql_tool = QueryProjectSqlTool(
+        session_factory,
+        project_id,
+        tables_meta,
+        user_id=user_id,
+        auth_user=auth_user,
+    )
+    registry.register_query(project_sql_tool)
     if tables or entity_count > 0:
-        project_sql_tool = QueryProjectSqlTool(
-            session_factory,
-            project_id,
-            tables_meta,
-            user_id=user_id,
-            auth_user=auth_user,
-        )
-        registry.register_query(project_sql_tool)
         # Loading takes seconds, so start before the model asks its first question.
         warm_up_readers()
 

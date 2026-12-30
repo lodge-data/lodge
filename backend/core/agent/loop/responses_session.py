@@ -63,6 +63,24 @@ _AUTH_REJECTED_STATUSES = frozenset({401, 403})
 _CHATGPT_CODEX_COMPACT_THRESHOLD_CAP = 200_000
 
 
+# A model that resumes from a provider's opaque summary sees no tool calls in its
+# context and tends to conclude it has no tools, ending the turn half done.
+_AFTER_COMPACTION_NOTE = (
+    "The earlier steps of this chat were just summarized to make room. Nothing else changed: "
+    "every tool you had is still available and works the same way, and files, branches, tables "
+    "and running work are exactly as you left them. If the latest request is not finished, "
+    "carry on with it now, and re-read anything you need that the summary leaves out."
+)
+
+
+def _after_compaction_item() -> dict[str, Any]:
+    return {
+        "type": "message",
+        "role": "developer",
+        "content": [{"type": "input_text", "text": _AFTER_COMPACTION_NOTE}],
+    }
+
+
 # Token limits refill by the minute, so these waits (about two and a half
 # minutes together) outlast one window.
 _RATE_LIMIT_WAITS_S = (5.0, 15.0, 30.0, 45.0, 60.0)
@@ -288,9 +306,12 @@ class ResponsesWebSocketSession:
         self._last_tool_payload = tool_payload
         request_input, previous_response_id = self._request_input(messages, signature)
         replay_tokens = estimate_tokens(self._replayable_context())
+        # Count what this request adds, so the host compacts before the provider
+        # does it mid-response, where no note can follow the summary.
+        added_tokens = estimate_tokens(request_input) if previous_response_id else 0
         if (
             self._compaction_due
-            or (self._active_context_tokens or 0) >= self._compact_threshold
+            or (self._active_context_tokens or 0) + added_tokens >= self._compact_threshold
             or replay_tokens >= self._compact_threshold
         ):
             self._compaction_due = False
@@ -450,7 +471,9 @@ class ResponsesWebSocketSession:
             raise ResponsesHostCompactionRequired(
                 "Provider-native context compaction failed; host compaction is required"
             ) from exc
-        self._canonical_items = result.output
+        note = _after_compaction_item()
+        # A later compaction can hand an earlier note back among its messages.
+        self._canonical_items = [item for item in result.output if item != note] + [note]
         self._canonical_is_standalone_compaction = True
         self._last_standalone_compactions = [
             item for item in result.output if is_compaction_item(item)

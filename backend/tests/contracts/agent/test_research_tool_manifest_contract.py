@@ -223,10 +223,11 @@ def test_agent_context_routes_every_provider_from_latest_request_and_goal(
     routed_chars = prompt_chars + schema_chars
     # Base prompt (~27k) plus goal controls, the shell, tool_search, and the
     # typed read workhorses (overview, search, ontology query and traversal,
-    # SQL): about 3k tokens of schemas buy direct calls with no discovery step.
+    # SQL, there before a project has data): about 4k tokens of schemas buy
+    # direct calls with no discovery step.
     # Every other capability stays deferred, so this ceiling does not grow
     # with the catalog.
-    assert routed_chars < 52_000
+    assert routed_chars < 58_000
 
     assert (
         conversation_request_text(
@@ -237,6 +238,33 @@ def test_agent_context_routes_every_provider_from_latest_request_and_goal(
         )
         is None
     )
+
+
+def test_an_empty_project_already_has_the_tools_for_data_that_arrives_mid_turn(
+    session_factory,
+    project: Project,
+    admin_user: User,
+) -> None:
+    """A person's first connection or upload lands while the turn is running."""
+    tools, _sources = build_agent_context(
+        project_id=project.id,
+        user_id=admin_user.id,
+        conversation_id=uuid.uuid4(),
+        embedder=object(),
+        vectors=object(),
+        session_factory=session_factory,
+        auth_user=admin_user,
+    )
+
+    names = {tool.name() for tool in tools}
+    shell = next(tool for tool in tools if tool.name() == "execute_shell")
+    assert {
+        "query_project_sql",
+        "list_documents",
+        "search_documents",
+        "verify_document_quote",
+    } <= names
+    assert "query_project_sql" in shell.capability_names
 
 
 def test_research_context_can_exclude_model_side_goal_creation(
