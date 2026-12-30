@@ -23,6 +23,18 @@ def enqueue_agent_goal_continuation(goal_id: uuid.UUID) -> None:
     continue_agent_goal.send(str(goal_id))
 
 
+def hand_over_chats(timeout: float = 30.0) -> None:
+    """Cut off the chat turns this worker runs, saved and queued for the next one."""
+    import backend.workers.runtime as runtime
+
+    async def cut_off() -> None:
+        from backend.api.research.stream import run_manager
+
+        await run_manager.shutdown()
+
+    runtime.run_on_durable_loop(cut_off, timeout)
+
+
 @dramatiq.actor(queue_name="agent_goals", max_retries=0, time_limit=86_400_000)
 def continue_agent_goal(goal_id: str) -> None:
     """Resume an active goal after its API-owned coroutine disappeared."""
@@ -33,7 +45,7 @@ def continue_agent_goal(goal_id: str) -> None:
         return
 
     import backend.workers.runtime as runtime
-    from backend.api.research.run_manager import run_manager
+    from backend.api.research.stream import run_manager
 
     if run_manager.closing:
         # This worker is stopping. The scheduler gives the chat to the next one.

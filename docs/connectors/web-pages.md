@@ -13,7 +13,7 @@ hardcoded connector batches.
 
 Retrieval defaults to **Automatic**:
 
-- normal HTML uses bounded native HTTP;
+- normal HTML, plain text, JSON and CSV use bounded native HTTP;
 - blocked, request-failed, or JavaScript-shell pages fall back to Firecrawl;
 - a prior `retrieval_method=firecrawl` value in the input registry skips the
   failed native attempt on later runs;

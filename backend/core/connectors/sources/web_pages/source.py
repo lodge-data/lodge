@@ -10,6 +10,7 @@ import httpx
 
 from backend.core.connectors.sources.base import Source, SourceOutputKind, Stream
 from backend.core.connectors.sources.errors import ConnectorError, classify_common_errors
+from backend.core.connectors.sources.firecrawl.config import firecrawl_key
 from backend.core.connectors.sources.firecrawl.durable_scrape import DurableScrapeRuntime
 from backend.core.connectors.sources.firecrawl.request_operations import (
     firecrawl_check_transport,
@@ -135,7 +136,9 @@ class WebPagesSource(Source):
                 error_cls=WebPagesConfigError,
                 field="firecrawl_api_base_url",
             )
-        self._firecrawl_api_key = str(credentials.get("firecrawl_api_key") or "").strip()
+        self._firecrawl_api_key = firecrawl_key(
+            credentials.get("firecrawl_api_key"), self._firecrawl_base_url
+        )
         if self._firecrawl_base_url == "https://api.firecrawl.dev" and not self._firecrawl_api_key:
             raise WebPagesConfigError("Firecrawl SaaS fallback requires firecrawl_api_key")
 

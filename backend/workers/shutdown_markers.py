@@ -32,7 +32,7 @@ class ChatHandoverMiddleware(dramatiq.Middleware):
     """Save the chat turns this worker runs and queue them for the next one."""
 
     def before_worker_shutdown(self, broker: Any, worker: Any) -> None:
-        from backend.workers.runtime import hand_over_chats
+        from backend.workers.agent_goals import hand_over_chats
 
         try:
             hand_over_chats()

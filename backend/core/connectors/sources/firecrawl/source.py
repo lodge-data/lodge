@@ -57,6 +57,7 @@ from backend.core.connectors.sources.firecrawl.config import (
     _coerce_uuid,
     _normalize_base_url,
     _require_http_urls,
+    firecrawl_key,
     native_structured_extraction_available,
 )
 from backend.core.connectors.sources.firecrawl.crawl_operations import (
@@ -133,7 +134,7 @@ class FirecrawlSource(Source):
 
         self._base_url: str = _normalize_base_url(config.get("api_base_url"))
         api_key = credentials.get("api_key") if isinstance(credentials, dict) else None
-        self._api_key: str = api_key.strip() if isinstance(api_key, str) else ""
+        self._api_key: str = firecrawl_key(api_key, self._base_url)
         if self._base_url == _SAAS_BASE_URL and not self._api_key:
             raise FirecrawlConfigError(
                 "Firecrawl SaaS requires credentials.api_key. Use a self-hosted "

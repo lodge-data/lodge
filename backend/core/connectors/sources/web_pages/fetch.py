@@ -129,7 +129,8 @@ async def fetch_native(source: Any, client: httpx.AsyncClient, url: str) -> Nati
 
 def native_row(page: NativePage, *, input_metadata: str | None) -> dict[str, Any]:
     content_type = page.content_type.lower()
-    if "text/plain" in content_type:
+    # Text and data files need no crawler and no reshaping.
+    if any(kind in content_type for kind in ("text/plain", "text/csv", "json")):
         text = page.body.decode("utf-8", errors="replace")
         return _base_row(
             requested_url=page.requested_url,

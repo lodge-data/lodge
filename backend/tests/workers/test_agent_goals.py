@@ -186,3 +186,28 @@ async def test_recovery_worker_pauses_goal_when_access_is_revoked(
     assert paused is not None
     assert paused.status == "paused"
     assert paused.continuation_not_before is None
+
+
+def test_a_stopping_worker_cuts_its_chats_off_on_the_loop_they_run_on(monkeypatch) -> None:
+    import threading
+
+    from backend.api.research import run_manager as rm
+    from backend.workers import runtime
+    from backend.workers.agent_goals import hand_over_chats
+
+    ran_on: list[str] = []
+
+    async def shutdown() -> None:
+        ran_on.append(threading.current_thread().name)
+
+    async def nothing() -> None:
+        return None
+
+    monkeypatch.setattr(rm.run_manager, "shutdown", shutdown)
+    monkeypatch.setattr(runtime, "_durable_loop", None)
+    hand_over_chats()
+    assert ran_on == []
+
+    runtime.run_durable_coroutine(nothing())
+    hand_over_chats()
+    assert ran_on == ["lodge-durable-worker-loop"]

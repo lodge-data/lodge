@@ -30,6 +30,16 @@ def test_blank_api_key_uses_self_hosted_default() -> None:
     assert src._base_url == FIRECRAWL_DEFAULT_BASE_URL
 
 
+def test_the_deployments_key_only_goes_to_the_deployments_crawler(monkeypatch) -> None:
+    monkeypatch.setenv("LODGE_FIRECRAWL_API_KEY", "deployment-key")
+    ours = FirecrawlSource(credentials={}, config=_scrape_config())
+    assert ours._api_key == "deployment-key"
+    elsewhere = {**_scrape_config(), "api_base_url": "https://crawler.example.com"}
+    assert FirecrawlSource(credentials={}, config=elsewhere)._api_key == ""
+    own = FirecrawlSource(credentials={"api_key": "mine"}, config=_scrape_config())
+    assert own._api_key == "mine"
+
+
 def test_unknown_operation_rejected() -> None:
     with pytest.raises(FirecrawlConfigError, match="operation"):
         FirecrawlSource(
@@ -243,11 +253,7 @@ def test_output_table_name_defaults_per_operation(op: str, expected: str) -> Non
                 if op == OPERATION_EXTRACT
                 else {}
             ),
-            **(
-                {"self_hosted_native_extraction_enabled": True}
-                if op == OPERATION_EXTRACT
-                else {}
-            ),
+            **({"self_hosted_native_extraction_enabled": True} if op == OPERATION_EXTRACT else {}),
         },
     )
     assert src._output_table_name == expected

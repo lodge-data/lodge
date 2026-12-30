@@ -672,3 +672,24 @@ async def test_heavy_pages_are_saved_in_smaller_batches(monkeypatch: pytest.Monk
 
     assert len(rows) == 6
     assert [len(batch) for batch in runtime.commits] == [4, 2]
+
+
+@pytest.mark.parametrize("content_type", ["application/json;charset=UTF-8", "text/csv"])
+def test_a_data_file_is_read_as_it_is(content_type: str) -> None:
+    from backend.core.connectors.sources.web_pages.fetch import NativePage, native_row
+
+    body = b'{"teams": [{"name": "Badgers"}]}'
+    row = native_row(
+        NativePage(
+            requested_url="https://example.com/teams",
+            final_url="https://example.com/teams",
+            status_code=200,
+            content_type=content_type,
+            body=body,
+            etag=None,
+            last_modified=None,
+            duration_ms=1,
+        ),
+        input_metadata=None,
+    )
+    assert row["status"] == "ok" and row["markdown"] == body.decode()

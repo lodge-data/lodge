@@ -26,6 +26,19 @@ _DEFAULT_BASE_URL = os.getenv(
 )
 FIRECRAWL_SAAS_BASE_URL = _SAAS_BASE_URL
 FIRECRAWL_DEFAULT_BASE_URL = _DEFAULT_BASE_URL
+
+
+def firecrawl_key(own_key: Any, base_url: str) -> str:
+    """The person's own key, or the deployment's for the deployment's own crawler.
+
+    The deployment's key is never sent to an address someone typed in.
+    """
+    key = own_key.strip() if isinstance(own_key, str) else ""
+    if key or base_url.rstrip("/") != _DEFAULT_BASE_URL.rstrip("/"):
+        return key
+    return (os.getenv("LODGE_FIRECRAWL_API_KEY") or "").strip()
+
+
 _USER_AGENT = "Mozilla/5.0 (compatible; LodgeFirecrawlBot/1.0; +https://joinlodge.com)"
 # Every request to the crawler is retried, so a full-length connect wait per
 # attempt stalls callers for minutes when a firewall drops the crawler's
@@ -36,6 +49,7 @@ _CONNECT_TIMEOUT_SECONDS = 5.0
 def firecrawl_http_timeout(seconds: float) -> httpx.Timeout:
     """The timeout every Firecrawl client uses: ``seconds`` to render, 5 to connect."""
     return httpx.Timeout(float(seconds), connect=_CONNECT_TIMEOUT_SECONDS)
+
 
 _HEALTH_ENDPOINT = "/"
 _SCRAPE_ENDPOINT = "/v1/scrape"
