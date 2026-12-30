@@ -92,13 +92,19 @@ def _decode(raw: Any) -> dict[str, Any] | None:
 
 
 def record_preview_request(
-    workspace_id: uuid.UUID, revision: int, *, requested_by: uuid.UUID | None
+    workspace_id: uuid.UUID,
+    revision: int,
+    *,
+    requested_by: uuid.UUID | None,
+    steps: list[dict[str, str]] | None = None,
 ) -> bool:
     """Record that the agent asked for ``revision`` to run, replacing any earlier ask.
 
     ``requested_by`` is the operator whose approval the run carries. Only that
     operator's browser may claim it, so approving a run never executes app code
     in a colleague's open tab under the colleague's identity.
+
+    ``steps`` are what the browser does in the app before it reports.
 
     Returns False when the request could not be stored. The caller tells the
     agent so, because a request nobody can claim is the loop this prevents.
@@ -109,6 +115,8 @@ def record_preview_request(
         "requested_by": str(requested_by) if requested_by is not None else None,
         "requested_at": time.time(),
         "claimed_at": None,
+        # Lua's JSON encoder turns an empty list into an object, so omit it.
+        **({"steps": steps} if steps else {}),
     }
     try:
         redis_client.get_redis().set(

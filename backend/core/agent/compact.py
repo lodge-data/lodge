@@ -14,7 +14,11 @@ from typing import Any
 
 from openai import AsyncOpenAI
 
-from backend.core.agent.loop.vision import estimate_content_tokens
+from backend.core.agent.loop.vision import (
+    IMAGES_KEY,
+    VISION_TOKENS_PER_IMAGE,
+    estimate_content_tokens,
+)
 from backend.core.ops.usage_introspection import UsageDetails, extract_usage_details
 
 logger = logging.getLogger(__name__)
@@ -72,9 +76,14 @@ def estimate_tokens(messages: list[dict]) -> int:
     total = 0
     for m in messages:
         content = m.get("content")
-        meta = {k: v for k, v in m.items() if k != "content"}
+        output = m.get("output")
+        apart = {"content", IMAGES_KEY} | ({"output"} if isinstance(output, list) else set())
+        meta = {k: v for k, v in m.items() if k not in apart}
         total += len(json.dumps(meta)) // 4
         total += estimate_content_tokens(content)
+        total += VISION_TOKENS_PER_IMAGE * len(m.get(IMAGES_KEY) or [])
+        if isinstance(output, list):
+            total += estimate_content_tokens(output)
     return total
 
 

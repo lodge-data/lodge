@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   embeddedNetworkTheme,
   embeddedNetworkThemeOverride,
+  parseEmbeddedNetwork,
   readFrameTheme,
 } from "./appEmbeddedNetworkPaneConfig";
 
@@ -36,6 +37,35 @@ describe("embeddedNetworkTheme", () => {
     expect(
       embeddedNetworkTheme(host, { embed_options: { theme: "light" } }),
     ).toEqual({ mode: "light", tone: "warm", tokens: {} });
+  });
+});
+
+describe("parseEmbeddedNetwork", () => {
+  const visibility = (controls?: unknown) =>
+    parseEmbeddedNetwork({
+      graphs: [{ kind: "ontology", view: "geographic" }],
+      embed_options: { controls },
+    }).visibility;
+
+  it("keeps the footer and replay clock for when they have something to say", () => {
+    expect(visibility()).toMatchObject({ status: "problems", timeline: "recorded" });
+    expect(visibility({ filters: false })).toMatchObject({
+      status: "problems",
+      timeline: "recorded",
+      filters: false,
+    });
+  });
+
+  it("does what the app asks for by name", () => {
+    expect(visibility({ status: true, timeline: false })).toMatchObject({
+      status: true,
+      timeline: false,
+    });
+    expect(visibility(false)).toMatchObject({ status: false, timeline: false });
+    expect(visibility({ all: false, timeline: true })).toMatchObject({
+      status: false,
+      timeline: true,
+    });
   });
 });
 

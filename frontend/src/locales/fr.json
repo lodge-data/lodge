@@ -7710,6 +7710,7 @@
   "Loading connections": "Chargement des connexions",
   "Nothing about this entity carries a date yet.": "Rien concernant cette entité ne porte encore de date.",
   "Nothing was connected to this at {value0}.": "Rien n’était connecté à ceci au {value0}.",
+  "Nothing was saved: the app is only being looked at.": "Rien n'a été enregistré : l'application est seulement consultée.",
   "Shaded areas show where the busiest rows have more than is drawn.": "Les zones ombrées indiquent où les lignes les plus chargées contiennent plus que ce qui est dessiné.",
   "Show the whole timeline": "Afficher toute la chronologie",
   "Since {value0}": "Depuis {value0}",

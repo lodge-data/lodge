@@ -133,6 +133,8 @@ export interface GeographicNetworkCanvasProps {
     target: GeoContextTarget,
     position: { x: number; y: number },
   ) => void;
+  /** Shown inside an app: its readers cannot act on deployment settings. */
+  embedded?: boolean;
   onViewportChange?: (bounds: GeoViewportBounds, zoom: number) => void;
   /** Windowed incidents shared with the replay lane. */
   alertResult: UseGeoAlertsResult;

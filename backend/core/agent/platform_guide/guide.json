@@ -74,8 +74,8 @@
         "frontend/src/modules/app-workspace/AppPreview.tsx"
       ],
       "review": {
-        "sha256": "3f3e816d657a94c24c3574f71270baf217be76c3dfaca431a799b8263cd97177",
-        "reason": "Verified the toolbar still opens approvals and App Preview keeps its dialog-only trigger."
+        "sha256": "a5b36c3be261a6fdda88f53e9725d7f9d55767d3a19d6f9e4b5d02d08787d8d8",
+        "reason": "Preview runs gained steps and pictures of embedded maps; the chat beside apps, the theme and the approval dialog are unchanged"
       }
     }
   ],
@@ -209,8 +209,8 @@
         }
       },
       "review": {
-        "sha256": "74b28fac88715e5b1d7f94f2ea3e5d9173c31317bd07be423f7f2eb9b5e78155",
-        "reason": "ResearchView only added the line that says what a chat is waiting for; the chat is still built in beside every app and publishContext is unchanged"
+        "sha256": "f85edb86d795738604829a60c6616bce7d96e582fd825ee18472c6cd4720fa2e",
+        "reason": "Preview runs gained steps and pictures of embedded maps; the chat beside apps, the theme and the approval dialog are unchanged"
       }
     },
     {
@@ -263,8 +263,8 @@
         }
       },
       "review": {
-        "reason": "static analysis gained findings for file rows parsed in app code and explanatory sentences on screen; the styling checks are unchanged",
-        "sha256": "93d47608f8b7a185238403b01ad1e08214fadd2076db95fc2ed12be5404be304"
+        "reason": "The changed preview host file adds pictures and steps for the agent and record photos; colours, fonts and the control baseline an app inherits are unchanged",
+        "sha256": "c9a1ae5ab0743aff7cc3e86082c010f9ea1d6f5f272cb5bae4a93e73477b5f2e"
       }
     },
     {

@@ -81,6 +81,7 @@ beforeEach(async () => {
     command: vi.fn(async (command: Record<string, unknown>) => ({
       ran: command.action,
     })),
+    picture: vi.fn(),
     configure: vi.fn(),
     theme: vi.fn(),
     dispose: vi.fn(),

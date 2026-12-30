@@ -58,7 +58,9 @@ afterEach(async () => {
 it("runs a queued agent revision with no chat stream involved", async () => {
   mocks.claim
     .mockResolvedValueOnce({ request: null })
-    .mockResolvedValueOnce({ request: { revision: 12 } })
+    .mockResolvedValueOnce({
+      request: { revision: 12, steps: [{ do: "click", on: "Rosters" }] },
+    })
     .mockResolvedValue({ request: null });
   const run = vi.fn().mockResolvedValue({ ok: true });
 
@@ -69,7 +71,7 @@ it("runs a queued agent revision with no chat stream involved", async () => {
   await advance(PREVIEW_RUN_POLL_MS);
 
   expect(run).toHaveBeenCalledTimes(1);
-  expect(run).toHaveBeenCalledWith(12);
+  expect(run).toHaveBeenCalledWith(12, [{ do: "click", on: "Rosters" }]);
 });
 
 it("builds a revision once when the live chat command and the claim both deliver it", async () => {
@@ -106,7 +108,7 @@ it("consumes the queued request when the live chat command runs first", async ()
   await advance(PREVIEW_RUN_POLL_MS * 2);
 
   expect(run).toHaveBeenCalledTimes(1);
-  expect(run).toHaveBeenCalledWith(6);
+  expect(run).toHaveBeenCalledWith(6, []);
 });
 
 it("runs the newer queued revision when the live command is behind it", async () => {
@@ -122,7 +124,7 @@ it("runs the newer queued revision when the live command is behind it", async ()
   });
 
   expect(run).toHaveBeenCalledTimes(1);
-  expect(run).toHaveBeenCalledWith(9);
+  expect(run).toHaveBeenCalledWith(9, []);
 });
 
 it("still runs a live command when the claim route is unreachable", async () => {
@@ -135,7 +137,7 @@ it("still runs a live command when the claim route is unreachable", async () => 
     await runCommanded(3);
   });
 
-  expect(run).toHaveBeenCalledWith(3);
+  expect(run).toHaveBeenCalledWith(3, []);
 });
 
 it("does not claim while the page is hidden and claims as soon as it shows", async () => {
@@ -151,7 +153,7 @@ it("does not claim while the page is hidden and claims as soon as it shows", asy
     document.dispatchEvent(new Event("visibilitychange"));
   });
 
-  expect(run).toHaveBeenCalledWith(2);
+  expect(run).toHaveBeenCalledWith(2, []);
 });
 
 it("stops polling once access to the workspace is gone", async () => {
@@ -174,7 +176,7 @@ it("keeps polling through a transient failure", async () => {
 
   await advance(PREVIEW_RUN_POLL_MS);
 
-  expect(run).toHaveBeenCalledWith(8);
+  expect(run).toHaveBeenCalledWith(8, []);
 });
 
 it("never claims for a viewer who cannot edit the app", async () => {

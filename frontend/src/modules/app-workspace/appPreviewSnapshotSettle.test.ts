@@ -65,10 +65,11 @@ function bootRunningApp(
   const document = {
     getElementById: () => null,
     querySelectorAll: () => [],
+    images: [],
     styleSheets: [],
     head: { append: vi.fn() },
     get body() {
-      return { innerText: bodyText() };
+      return { innerText: bodyText(), children: [], querySelectorAll: () => [] };
     },
     documentElement,
     visibilityState: "visible",

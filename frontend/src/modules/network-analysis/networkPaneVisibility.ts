@@ -8,8 +8,13 @@ export interface NetworkPaneVisibility {
   nodeSize: boolean;
   regions: boolean;
   canvasTools: boolean;
-  status: boolean;
-  timeline: boolean;
+  /** The footer: counts and projection state. ``"problems"`` (an app
+   *  map's default) shows a read that failed or data that is behind, and nothing
+   *  while all is well. */
+  status: boolean | "problems";
+  /** Replay controls. ``"recorded"`` (the app default) shows them on a map
+   *  only when its records have a recorded position history to replay. */
+  timeline: boolean | "recorded";
   search: boolean;
   inspector: boolean;
   contextActions: boolean;

@@ -51,6 +51,59 @@ describe("app data bridge", () => {
     });
   });
 
+  it("reads but never writes while the agent clicks through the app", async () => {
+    apiFetch.mockResolvedValue({ items: [] });
+    const channel = new MessageChannel();
+    const mount = vi.fn();
+    disposers.push(
+      attachAppDataBridge({
+        port: channel.port1,
+        projectId: "project-1",
+        onEvent: vi.fn(),
+        readOnly: true,
+        embeddedNetworkHost: {
+          mount, layout: vi.fn(), configure: vi.fn(), command: vi.fn(), unmount: vi.fn(),
+        },
+      }),
+    );
+    const read = await request(channel.port2, {
+      type: "rpc",
+      id: 1,
+      method: "api",
+      args: { method: "GET", path: "/projects/current/ontology/effective", query: {} },
+    });
+    expect(read).toMatchObject({ id: 1, result: { items: [] } });
+    const mounted = await request(channel.port2, {
+      type: "rpc",
+      id: 4,
+      method: "networkEmbedMount",
+      args: {
+        id: "map",
+        rect: { x: 0, y: 0, width: 10, height: 10 },
+        initialView: { graphs: [] },
+      },
+    });
+    expect(mounted).toMatchObject({ id: 4, result: { id: "map" } });
+    expect(mount).toHaveBeenCalledTimes(1);
+    apiFetch.mockClear();
+
+    // The report of what was seen does not open the door to a late save.
+    channel.port2.postMessage({
+      type: "preview-diagnostics", console: [], rendered: null, screenshot: null,
+    });
+    for (const [id, method, args] of [
+      [2, "api", { method: "POST", path: "/ontology/operation-runs", body: {} }],
+      [3, "someMethodAddedLater", {}],
+    ] as const) {
+      const refused = await request(channel.port2, { type: "rpc", id, method, args });
+      expect(refused).toMatchObject({
+        id,
+        error: "Nothing was saved: the app is only being looked at.",
+      });
+    }
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
   it("preserves the status, code and retry hint of a failed read for the app", async () => {
     apiFetch.mockRejectedValue({
       status: 503,

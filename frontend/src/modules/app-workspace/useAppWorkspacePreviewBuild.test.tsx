@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { reportAppDiagnostics } from "./api";
+import { fetchAppWorkspaceSource, reportAppDiagnostics } from "./api";
 import type { AppWorkspaceRead } from "./types";
 import { useAppWorkspacePreviewBuild } from "./useAppWorkspacePreviewBuild";
 
@@ -95,4 +95,29 @@ it("tells an app that never drew anything from one that is running with an error
   await act(async () => hook.handlePreviewDiagnostics(7, settled(0)));
   expect(hook.previewFailedToOpen).toBe(true);
   expect(console.error).toHaveBeenCalledWith("Request failed");
+});
+
+it("restarts the app after the agent used it and keeps the report of what it saw", async () => {
+  vi.mocked(fetchAppWorkspaceSource).mockResolvedValue(saved as never);
+  vi.mocked(reportAppDiagnostics).mockReset().mockResolvedValue(undefined as never);
+  const steps = [{ do: "click" as const, on: "Rosters" }];
+  const seen = (text: string) =>
+    ({ console: [], rendered: { element_count: 3, body_text_sample: text }, screenshot: null, steps: [] }) as unknown as Parameters<
+      Hook["handlePreviewDiagnostics"]
+    >[1];
+
+  await act(async () => { await hook.runLatestRevision(7, steps); });
+  expect(hook.runSteps).toEqual(steps);
+  const clickedRun = hook.runId;
+
+  await act(async () => hook.handlePreviewDiagnostics(7, seen("Rosters")));
+  expect(hook.runSteps).toEqual([]);
+  expect(hook.runId).toBe(clickedRun + 1);
+
+  await act(async () => hook.handlePreviewDiagnostics(7, seen("First screen")));
+  expect(hook.runId).toBe(clickedRun + 1);
+  expect(reportAppDiagnostics).toHaveBeenCalledTimes(1);
+  expect(vi.mocked(reportAppDiagnostics).mock.calls[0][1].rendered).toMatchObject({
+    body_text_sample: "Rosters",
+  });
 });

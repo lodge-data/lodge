@@ -182,6 +182,20 @@ The agent can use `wait_for_diagnostics` to wait at most 15 seconds for the
 browser to report that exact revision, closing the asynchronous command race
 without an unbounded worker or request.
 
+`run_preview` takes `steps`: up to 12 clicks, typed values, choices, key presses
+and scrolls the browser performs in the app, in order, before it reports. Each
+names what a person would point at, such as a button's words or a field's label.
+The report then describes the screen that is left, dialogs included: its text,
+the controls it offers, how many pictures loaded or failed, a screenshot, and
+what happened to each step. The first step that cannot be done stops the rest
+and says what the screen shows instead. An
+embedded map or network draws in a frame of its own, so it adds how many records
+it holds, the words over it and its own picture, taken once its records have
+loaded. The data bridge refuses every write from
+a frame opened with steps, for as long as that frame lives, so pressing Approve
+approves nothing. After the report the app restarts on its first screen with
+writes allowed as usual.
+
 A run does not depend on the chat. `run_preview` queues the revision in Redis,
 branch-namespaced beside the diagnostics slot, and every mounted app workspace
 the operator can edit claims queued runs through
@@ -194,9 +208,10 @@ report for that revision clears the request. A run that arrives both through a
 live chat block and a claim builds once. When `wait_for_diagnostics` finds no
 current report it says what happened to the request in `runtime.state`:
 `running_in_browser` and `waiting_for_browser` mean wait again, and
-`no_browser_attached` means no browser has the app open, so the agent stops
-retrying and asks the operator to open the app, which then runs the queued
-revision on its own.
+`no_browser_attached` means nobody has the app on screen. The agent then
+finishes, links the app and says it has not seen it run; the queued revision
+runs the next time the app opens. A chat on screen opens the app itself as soon
+as the agent asks for a run, so this is left for chats nobody is looking at.
 
 ## Build and preview boundary
 
@@ -353,6 +368,9 @@ that port nor session credentials. The app owns the chrome around the pane. It
 can retain Lodge's native search field,
 relational/map switcher, filters, visual controls, region tools, status,
 timeline, search, inspector, and context actions, or hide any of them.
+On a map, the footer shows only when a read failed or the data is behind, and
+the timeline only when the records have a position history to replay. Set
+`status` or `timeline` to `true` or `false` to decide that yourself.
 
 `initialView` selects the first entry in the native `graphs` snapshot shape and
 its parallel `pane_states` entry. `controls={false}` produces a canvas-only
@@ -522,6 +540,12 @@ returns identity, type, mention count, and the batch-hydrated `avatar_url`
 while omitting profiles, merged aggregates, properties, aliases, sources, and
 context. Directory apps should render `avatar_url` directly instead of calling
 `getEntityAvatar` for each row.
+
+The app frame has no network of its own, so the SDK reads a record's picture over
+the app's data channel when an `<img src>` names an `avatar_url`, as the person
+viewing the app and only once the picture nears the screen. The `error` event
+fires when the record has no picture. Pictures on other sites stay blocked, and
+the preview's console says so: set the entity type's `avatar_property` instead.
 
 Summary pages and projected directory reads use the compact directory read path:
 the governed visibility query's identity/projection columns are carried directly

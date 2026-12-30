@@ -94,7 +94,7 @@ class QueryAppWorkspaceTool(Tool):
                 "for the current revision exists yet, runtime.state says what happened to "
                 "the requested run: running_in_browser or waiting_for_browser (wait again, "
                 "do not request another run), or no_browser_attached (nobody has the app "
-                "open: stop retrying and end the turn asking the operator to open it)."
+                "on screen: stop retrying, finish the work and link the app)."
             ),
             "parameters": {
                 "type": "object",

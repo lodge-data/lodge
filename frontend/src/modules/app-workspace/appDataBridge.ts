@@ -94,6 +94,34 @@ function isRepeatableRequest(request: AppRpcRequest): boolean {
   );
 }
 
+const READ_ONLY_METHODS = new Set([
+  "apiBinary",
+  "capabilities",
+  "describe",
+  "getOutbox",
+  // A map or network pane draws; what it saves goes through its own frame.
+  "networkEmbedCommand",
+  "networkEmbedConfigure",
+  "networkEmbedLayout",
+  "networkEmbedMount",
+  "networkEmbedUnmount",
+  "publishContext",
+  "refreshData",
+  "searchAddresses",
+  "viewer",
+]);
+
+/** Whether a request does something rather than reads something. A method this
+ *  list does not know counts as doing something. */
+function changesData({ method, args }: AppRpcRequest): boolean {
+  if (isAppApiRpcMethod(method)) return isAppApiWriteRequest(args);
+  if (method === "fetch") {
+    const verb = (args as { method?: unknown } | null)?.method ?? "GET";
+    return verb !== "GET";
+  }
+  return !READ_ONLY_METHODS.has(method);
+}
+
 /** Answers one app request; a host's own replacement for the signed-in one. */
 export type AppRpcDispatcher = (
   request: AppRpcRequest,
@@ -141,6 +169,9 @@ export interface AppDataBridgeHostOptions {
   onValueMenu?: (request: ValueMenuRequest) => void;
   /** A host may exclude live, credential-bound reads from the frame cache. */
   cacheRead?: (request: AppRpcRequest) => boolean;
+  /** Refuses writes for the whole session. Set while the agent clicks through
+   *  an app, so a press on Approve approves nothing, now or after a delay. */
+  readOnly?: boolean;
   /** Optional host-scoped read cache shared across tab remounts. */
   readCache?: AppRpcReadCache;
 }
@@ -162,6 +193,7 @@ export function attachAppDataBridge(options: AppDataBridgeOptions): () => void {
     onValueMenu,
   } = options;
   let closed = false;
+  const readOnly = options.readOnly === true;
   const rpcTiming = timing ? new AppRpcTimingRecorder(timing) : null;
   const frameTiming = timing ? new AppFrameTiming(timing) : null;
   registerEmbedEventSender?.((embedId, name, payload) => {
@@ -310,6 +342,16 @@ export function attachAppDataBridge(options: AppDataBridgeOptions): () => void {
     }
     requestIds.add(id);
     const rpcRequest = request as AppRpcRequest;
+    if (readOnly && changesData(rpcRequest)) {
+      respond({
+        type: "rpc-result",
+        id,
+        error: defineSourceText(
+          "Nothing was saved: the app is only being looked at.",
+        ),
+      });
+      return;
+    }
     const timed = rpcTiming?.start(id, rpcRequest.method, rpcRequest.args);
     if (rpcRequest.method === "refreshData") {
       // Ignore mount-time refreshData() before the first read on a shared

@@ -1,7 +1,7 @@
 import { APP_FRAME_SANDBOX } from "./src/modules/app-workspace/appFrameSandbox";
 
 export const APP_PREVIEW_BOOTSTRAP_HASH =
-  "'sha256-pWdaDZavYgE72zczHNvdcc7V3s8w2ITdd6Skf89XLZ0='";
+  "'sha256-G6fTU0ALdi6f2cWEz6FUqi4pxx4G8SU8pme12waYnBs='";
 
 export function appPreviewCsp(origin: string): string {
   return `sandbox ${APP_FRAME_SANDBOX}; default-src 'none'; script-src ${APP_PREVIEW_BOOTSTRAP_HASH} blob:; style-src ${origin} 'unsafe-inline' https://fonts.googleapis.com; img-src data: blob:; connect-src 'none'; font-src https://fonts.gstatic.com; media-src ${origin}/api/media/ blob:; object-src 'none'; frame-src ${origin}/app-network-embed-host.html; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors ${origin}`;

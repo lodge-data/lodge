@@ -423,7 +423,7 @@ def claim_preview_run(
         ) from exc
     if request is None:
         return {"request": None}
-    return {"request": {"revision": request["revision"]}}
+    return {"request": {"revision": request["revision"], "steps": request.get("steps") or []}}
 
 
 @router.post("/{workspace_id}/timings", status_code=status.HTTP_202_ACCEPTED)

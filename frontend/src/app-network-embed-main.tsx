@@ -34,6 +34,10 @@ import {
   type AppThemeSnapshot,
 } from "@/modules/app-workspace/appTheme";
 import {
+  keepDrawingsReadable,
+  pictureOfPane,
+} from "@/modules/app-workspace/appNetworkPanePicture";
+import {
   attachAppNetworkFrameControlQueue,
   type AppNetworkFrameControlRequest,
 } from "@/modules/app-workspace/appNetworkFrameControlQueue";
@@ -325,6 +329,14 @@ export function EmbeddedNetworkRoot({
         if (next) setHostTheme(next);
         return;
       }
+      if (message.type === "picture") {
+        port.postMessage({
+          type: "request-result",
+          requestId: message.requestId,
+          result: pictureOfPane(),
+        } satisfies AppNetworkFrameResponse);
+        return;
+      }
       if (message.type !== "command") return;
       const command = commandRef.current;
       Promise.resolve(
@@ -446,6 +458,7 @@ const handleConnect = async (
   setApiFetchTransport(transport);
   installNativeFetchBridge(transport, initial.hostOrigin);
   installEmbeddedBasemapProtocol(initial.projectId);
+  if (initial.pictures === true) keepDrawingsReadable();
   const user = await apiFetch<User>("/auth/me").catch(() => null);
   // The host page ships the root with an inline loading style — padding and
   // a fixed dark background behind the startup text. React renders INTO that

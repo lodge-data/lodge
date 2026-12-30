@@ -146,7 +146,7 @@ describe("spatial pane chrome", () => {
   it("hides every spatial overlay controlled by an embedded app", () => {
     expect(WORLD_SOURCE).toContain("showControls={visibility.canvasTools}");
     expect(WORLD_SOURCE).toContain("<SpatialContextStatus");
-    expect(WORLD_SOURCE).toContain("visible={visibility.status}");
+    expect(WORLD_SOURCE).toContain("visible={visibility.status !== false}");
     expect(WORLD_SOURCE).toContain("visibility.timeline ?");
     expect(WORLD_SOURCE).toContain("projectId && visibility.inspector");
     expect(WORLD_SOURCE).toContain("selectedModel && visibility.canvasTools");

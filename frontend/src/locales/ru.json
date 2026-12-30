@@ -7710,6 +7710,7 @@
   "Loading connections": "Загрузка связей",
   "Nothing about this entity carries a date yet.": "Пока ничто об этой сущности не имеет даты.",
   "Nothing was connected to this at {value0}.": "На {value0} с этим ничто не было связано.",
+  "Nothing was saved: the app is only being looked at.": "Ничего не сохранено: приложение только просматривается.",
   "Shaded areas show where the busiest rows have more than is drawn.": "Затенённые области показывают, где в самых плотных строках больше, чем нарисовано.",
   "Show the whole timeline": "Показать всю хронологию",
   "Since {value0}": "С {value0}",

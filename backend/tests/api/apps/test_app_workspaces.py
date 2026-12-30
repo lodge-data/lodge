@@ -153,7 +153,7 @@ def test_mounted_app_claims_the_agent_run_and_its_report_fulfils_it(
     second = admin_client.post(endpoint)
 
     assert first.status_code == 200, first.text
-    assert first.json() == {"request": {"revision": created["revision"]}}
+    assert first.json() == {"request": {"revision": created["revision"], "steps": []}}
     assert second.json() == {"request": None}
     assert claims == [(workspace_id, created["revision"], admin_user.id)] * 2, (
         "only the scoped row's current revision may be claimed, by the caller"

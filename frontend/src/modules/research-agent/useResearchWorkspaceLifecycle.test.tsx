@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/api/client";
 import { setViewAs } from "@/api/viewAs";
 import { viewAsSomeone } from "@/api/viewAsTestSession";
+import type { ChatMessage } from "@/hooks/useResearchStream";
 import type { TabState } from "@/hooks/useWorkspaceTabs";
 
 const sonner = vi.hoisted(() => ({ toast: { error: vi.fn() } }));
@@ -32,8 +33,25 @@ const TABS: TabState[] = [
   } as unknown as TabState,
 ];
 const noop = vi.fn();
+const openTab = vi.fn(async () => {});
 
-function Harness() {
+function chat(result: unknown): ChatMessage[] {
+  return [
+    {
+      role: "assistant",
+      blocks: [
+        {
+          type: "tool_result",
+          tool: "control_app_workspace",
+          toolCallId: "call",
+          result,
+        },
+      ],
+    } as unknown as ChatMessage,
+  ];
+}
+
+function Harness({ messages = [] }: { messages?: ChatMessage[] }) {
   const initial = useRef(new Map<string, Record<string, unknown>>());
   useResearchWorkspaceLifecycle({
     conversationId: "conversation",
@@ -44,17 +62,17 @@ function Harness() {
     tabs: TABS,
     activeTab: TABS[0],
     activeTabId: "tab",
-    messages: [],
-    openTab: async () => {},
+    messages,
+    openTab,
     pushSnapshot: noop,
     hydrateFromServer: noop,
   });
   return null;
 }
 
-async function restore() {
+async function restore(messages?: ChatMessage[]) {
   const root = createRoot(document.createElement("div"));
-  await act(async () => root.render(<Harness />));
+  await act(async () => root.render(<Harness messages={messages} />));
   await act(async () => {});
   await act(async () => root.unmount());
 }
@@ -93,4 +111,22 @@ it("still reports a server failure while viewing as someone", async () => {
   expect(sonner.toast.error).toHaveBeenCalledWith(
     "Workspace snapshot could not be restored: Server error",
   );
+});
+
+it("opens the app the AI asks to run, so it is not left waiting for a person", async () => {
+  await restore(
+    chat({ command: { action: "run_preview", workspace_id: "app-1" } }),
+  );
+  expect(openTab).toHaveBeenCalledExactlyOnceWith({
+    workspaceKind: "app",
+    workspaceId: "app-1",
+    setActive: true,
+  });
+});
+
+it("leaves the tabs alone when the AI only edits an app", async () => {
+  await restore(
+    chat({ command: { action: "update_files", workspace_id: "app-1" } }),
+  );
+  expect(openTab).not.toHaveBeenCalled();
 });

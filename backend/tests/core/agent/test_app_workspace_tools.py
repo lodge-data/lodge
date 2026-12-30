@@ -190,6 +190,7 @@ def test_control_tool_requests_an_approved_current_revision_preview_run(
         "workspace_revision": workspace.revision,
         "view": "preview",
         "run": True,
+        "steps": [],
     }
     assert "wait_for_diagnostics" in result["_llm_summary"]
 

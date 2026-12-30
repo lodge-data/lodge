@@ -21,7 +21,7 @@ describe("app workspace agent commands", () => {
     });
 
     expect(result).toEqual({ ok: true });
-    expect(run).toHaveBeenCalledWith(46);
+    expect(run).toHaveBeenCalledWith(46, []);
     expect(setView).toHaveBeenCalledWith("preview");
   });
 

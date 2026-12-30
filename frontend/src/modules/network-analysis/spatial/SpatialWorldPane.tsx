@@ -480,7 +480,7 @@ export function SpatialWorldPane({
         </div>
       ) : null}
       <SpatialContextStatus
-        visible={visibility.status}
+        visible={visibility.status !== false}
         placements={displayedPlacements}
         selectedEntityId={selection.selectedEntityId}
         selectedEntity={selection.entity}

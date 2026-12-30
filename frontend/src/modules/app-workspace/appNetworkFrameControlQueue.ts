@@ -1,7 +1,12 @@
 import { defineSourceText } from "@/lib/i18n";
 import type { AppNetworkFrameRequest } from "./appNetworkEmbedProtocol";
 
-const CONTROL_TYPES = new Set(["command", "configure", "theme"] as const);
+const CONTROL_TYPES = new Set([
+  "command",
+  "configure",
+  "picture",
+  "theme",
+] as const);
 
 export type AppNetworkFrameControlRequest = Extract<
   AppNetworkFrameRequest,
@@ -42,7 +47,7 @@ export function attachAppNetworkFrameControlQueue(port: MessagePort): {
       return;
     }
     if (pending.length >= MAX_PENDING_CONTROL_REQUESTS) {
-      if (request.type === "command") {
+      if (request.type === "command" || request.type === "picture") {
         port.postMessage({
           type: "request-result",
           requestId: request.requestId,

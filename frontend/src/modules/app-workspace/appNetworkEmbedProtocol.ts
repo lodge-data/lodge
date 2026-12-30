@@ -14,6 +14,8 @@ export interface AppNetworkFrameInit {
   /** Whether the host can open an entity's Lodge page; a published app's
    *  visitors have no Lodge pages to open. Absent means it can. */
   entityPages?: boolean;
+  /** Whether the host will ask for a picture of the pane. */
+  pictures?: boolean;
 }
 
 export type AppNetworkFrameRequest =
@@ -31,6 +33,11 @@ export type AppNetworkFrameRequest =
       type: "command";
       requestId: number;
       command: Record<string, unknown>;
+    }
+  | {
+      /** What the pane shows right now, answered with a request-result. */
+      type: "picture";
+      requestId: number;
     }
   | {
       type: "configure";

@@ -6,6 +6,7 @@ import type {
   AppEmbeddedNetworkView,
 } from "./appEmbeddedNetwork";
 import type { AppNetworkFrameConnection } from "./appNetworkFrameBridge";
+import type { AppNetworkPanePicture } from "./appNetworkPanePicture";
 import {
   APP_NETWORK_FRAME_CONNECT,
   APP_NETWORK_FRAME_READY,
@@ -54,6 +55,7 @@ export function useAppEmbeddedNetworks({
   theme,
   attach,
   entityPages = true,
+  pictures = false,
 }: {
   iframeRef: RefObject<HTMLIFrameElement | null>;
   projectId: string;
@@ -62,9 +64,13 @@ export function useAppEmbeddedNetworks({
   attach: (port: MessagePort, embedId: string) => AppNetworkFrameConnection;
   /** Whether the host opens an entity's Lodge page for the frame. */
   entityPages?: boolean;
+  /** Whether this host asks panes for pictures of what they show. */
+  pictures?: boolean;
 }): {
   host: AppEmbeddedNetworkHost;
   views: () => AppEmbeddedNetworkView[];
+  /** A picture of one pane, or null while its frame is not connected. */
+  picture: (id: string) => Promise<AppNetworkPanePicture | null>;
   retheme: (theme: AppThemeSnapshot) => void;
 } {
   const connections = useRef(new Map<string, AppNetworkFrameConnection>());
@@ -182,6 +188,7 @@ export function useAppEmbeddedNetworks({
             theme: themeRef.current(),
             initialData: view.initialData,
             entityPages,
+            pictures,
           } satisfies AppNetworkFrameInit,
         },
         { targetOrigin: "*", transfer: [channel.port2] },
@@ -195,7 +202,7 @@ export function useAppEmbeddedNetworks({
       for (const connection of active.values()) connection.dispose();
       active.clear();
     };
-  }, [attachRef, entityPages, iframeRef, projectId, sessionKey, themeRef]);
+  }, [attachRef, entityPages, iframeRef, pictures, projectId, sessionKey, themeRef]);
 
   // A frame keeps announcing itself until it connects, so a waiting command
   // outlives the listener above and ends only when the host itself goes away.
@@ -216,6 +223,8 @@ export function useAppEmbeddedNetworks({
     () => ({
       host,
       views: () => [...views.current.values()],
+      picture: async (id: string) =>
+        (await connections.current.get(id)?.picture()) ?? null,
       retheme: (theme: AppThemeSnapshot) => {
         for (const connection of connections.current.values()) {
           connection.theme(theme);

@@ -37,6 +37,7 @@ from backend.models.workspaces.app import AppWorkspace
 from backend.modules.app_workspaces.ide_filesystem import (
     canonical_package_json,
 )
+from backend.modules.app_workspaces.preview_steps import STEPS_SCHEMA
 from backend.modules.app_workspaces.service import update_app_workspace
 from backend.modules.app_workspaces.source_changes import plan_source_changes
 from backend.modules.app_workspaces.source_diff import diff_source_trees
@@ -129,6 +130,7 @@ class ControlAppWorkspaceTool(Tool):
                     "dependencies": {"type": "object", "additionalProperties": {"type": "string"}},
                     "name": {"type": "string"},
                     "description": {"type": "string"},
+                    "steps": STEPS_SCHEMA,
                 },
                 "required": ["action"],
             },

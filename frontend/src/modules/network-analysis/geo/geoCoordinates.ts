@@ -375,6 +375,17 @@ export function geoNodeBounds(
   };
 }
 
+/** A latitude's height on the projected map, in degrees of longitude. */
+function mercatorY(latitude: number): number {
+  const radians = (clampLatitude(latitude) * Math.PI) / 180;
+  return (Math.log(Math.tan(Math.PI / 4 + radians / 2)) * 180) / Math.PI;
+}
+
+function mercatorLatitude(y: number): number {
+  const radians = (y * Math.PI) / 180;
+  return ((2 * Math.atan(Math.exp(radians)) - Math.PI / 2) * 180) / Math.PI;
+}
+
 /** Camera that frames ``bounds`` in a viewport of the given pixel size.
  *  A degenerate box (one node, or a cluster inside a building) would ask for
  *  an infinite zoom, so the span has a floor of 1e-4 degrees, matching
@@ -391,14 +402,18 @@ export function geoFitViewState(
   const width = Math.max(1, size.width - padding * 2);
   const height = Math.max(1, size.height - padding * 2);
   const lonSpan = Math.max(bounds.maxLon - bounds.minLon, 1e-4);
-  const latSpan = Math.max(bounds.maxLat - bounds.minLat, 1e-4);
-  // Web Mercator: 360 degrees of longitude spans 512 CSS pixels at zoom 0.
+  // Web Mercator: 360 degrees of longitude spans 512 CSS pixels at zoom 0, and
+  // a latitude is stretched the further it is from the equator, so height is
+  // measured, and centred, on the projected map.
+  const bottom = mercatorY(bounds.minLat);
+  const top = mercatorY(bounds.maxLat);
+  const latSpan = Math.max(top - bottom, 1e-4);
   const zoomX = Math.log2((width * 360) / (512 * lonSpan));
-  const zoomY = Math.log2((height * 180) / (512 * latSpan));
+  const zoomY = Math.log2((height * 360) / (512 * latSpan));
   const zoom = Math.min(maxZoom, Math.max(0, Math.min(zoomX, zoomY)));
   return {
     longitude: wrapLongitude((bounds.minLon + bounds.maxLon) / 2),
-    latitude: clampLatitude((bounds.minLat + bounds.maxLat) / 2),
+    latitude: clampLatitude(mercatorLatitude((bottom + top) / 2)),
     zoom,
   };
 }

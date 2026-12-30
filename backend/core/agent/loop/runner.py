@@ -88,9 +88,10 @@ from backend.core.agent.loop.tool_errors import (
 )
 from backend.core.agent.loop.ui_payload import bound_ui_tool_result
 from backend.core.agent.loop.vision import (
-    build_vision_user_message,
+    IMAGES_NOTE_KEY,
+    drop_older_images,
     extract_vision_images,
-    strip_prior_vision_images,
+    tool_images,
 )
 from backend.core.agent.provenance import provenance_emitted
 from backend.core.agent.steering import steering_user_message
@@ -996,12 +997,7 @@ class AgentLoop:
             # after every tool message for this assistant turn is in the
             # history, so strict providers still see a contiguous
             # assistant-tool_calls -> tool-results block.
-            pending_guidance: list[str] = []
             same_response_calls = SameResponseCallCache()
-            # Rendered-page images to surface to a vision-capable model,
-            # flushed as user messages after every tool result for this
-            # turn is in history (see the flush below the tool loop).
-            pending_vision_messages: list[dict] = []
             for idx in sorted(tool_calls_by_index):
                 tc = tool_calls_by_index[idx]
                 tool_name = tc["name"]
@@ -1386,8 +1382,6 @@ class AgentLoop:
                         result_str = json.dumps(_json_safe(parsed_result))
 
                 ui_result, llm_override = split_tool_result_payload(parsed_result)
-                if visual_verification_guidance is not None:
-                    pending_guidance.append(visual_verification_guidance)
                 any_tools_this_run = True
                 if not is_error:
                     self._record_consulted_refs(parsed_source_refs)
@@ -1397,6 +1391,14 @@ class AgentLoop:
                             self._goal_artifact_recorder,
                             produced_artifact,
                         )
+
+                # The pictures, or the reason there are none, belong to this
+                # result. A message of their own would read as a new request.
+                pictures: dict[str, Any] = {}
+                if visual_verification_guidance is not None:
+                    pictures = {IMAGES_NOTE_KEY: visual_verification_guidance}
+                elif self._images_to_model and not is_error:
+                    pictures = tool_images(parsed_result)
 
                 # Record before announcing. A consumer that stops on the
                 # tool_result event must already find that result in the
@@ -1428,8 +1430,10 @@ class AgentLoop:
                         "role": "tool",
                         "tool_call_id": tool_call_id,
                         "content": history_content,
+                        **pictures,
                     }
                 )
+                drop_older_images(full_messages)
 
                 # Bounded at the emission point, which is also the only
                 # source for the persisted copy: stream.py builds
@@ -1445,27 +1449,11 @@ class AgentLoop:
                         "result": bound_ui_tool_result(ui_result),
                     },
                 )
-                # If a vision-capable model is active and this tool rendered
-                # the deliverable, queue its pages to show the model after
-                # the tool batch closes.
-                if self._images_to_model and not is_error:
-                    vision_msg = build_vision_user_message(parsed_result)
-                    if vision_msg is not None:
-                        pending_vision_messages.append(vision_msg)
-            for guidance in pending_guidance:
-                full_messages.append({"role": "user", "content": guidance})
 
             budget_context = goal_controller.take_budget_limit_context(latest_goal_state)
             if budget_context is not None:
                 full_messages.append({"role": "user", "content": budget_context})
                 continue
-
-            # Surface rendered deliverable pages to the model. Strip prior
-            # renders' images first so only this turn's pages live in
-            # history (base64 blobs must not accumulate).
-            if pending_vision_messages:
-                strip_prior_vision_images(full_messages)
-                full_messages.extend(pending_vision_messages)
 
         yield AgentEvent(
             type="error",

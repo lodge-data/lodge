@@ -6,8 +6,10 @@ import {
   attachAppNetworkFrameBridge,
   workspaceFrameFetch,
 } from "./appNetworkFrameBridge";
+import { reportEmbeddedNetworks } from "./appEmbeddedNetworkReport";
+import type { EmbeddedNetworkPaneState } from "./appEmbeddedNetworkState";
 import { useAppEmbeddedNetworks } from "./useAppEmbeddedNetworks";
-import type { AppPreviewDiagnostics } from "./appPreviewProtocol";
+import type { AppPreviewDiagnostics, AppPreviewStep } from "./appPreviewProtocol";
 import { attachAppPreviewSession } from "./appPreviewSession";
 import type { AppRuntimeContext } from "./appRuntimeContext";
 import type { AppCompileResult } from "./types";
@@ -22,6 +24,7 @@ export function AppPreview({
   projectId,
   workspaceId,
   revision,
+  steps,
   colorScheme,
   tone,
   result,
@@ -34,6 +37,7 @@ export function AppPreview({
   projectId: string;
   workspaceId: string;
   revision: number;
+  steps?: AppPreviewStep[];
   colorScheme: "light" | "dark";
   tone: "neutral" | "warm";
   result: AppCompileResult;
@@ -68,7 +72,10 @@ export function AppPreview({
   // A right-clicked tagged value in the app frame, or a node in a network
   // pane nested in it, opens Lodge's source menu over the preview.
   const openValueMenuRef = useLatest(useValueMenu());
+  // What each embedded pane last said it shows, for the agent's report.
+  const paneStatesRef = useRef(new Map<string, EmbeddedNetworkPaneState>());
   const embeddedNetworks = useAppEmbeddedNetworks({
+    pictures: true,
     iframeRef,
     projectId,
     sessionKey: `${colorScheme}:${tone}`,
@@ -88,12 +95,14 @@ export function AppPreview({
             "_blank",
             "noopener,noreferrer",
           ),
-        onPaneState: (state) =>
+        onPaneState: (state) => {
+          paneStatesRef.current.set(embedId, state);
           embedEventSenderRef.current?.(
             embedId,
             "pane-state",
             state as unknown as Record<string, unknown>,
-          ),
+          );
+        },
       }),
   });
   const embeddedNetworkHost = embeddedNetworks.host;
@@ -105,44 +114,36 @@ export function AppPreview({
   const readyRef = useLatest(onReady);
   const diagnosticsRef = useLatest(onDiagnostics);
   const contextRef = useLatest(onContext);
+  const stepsRef = useLatest(steps);
 
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
+    let detached = false;
     const detach = attachAppPreviewSession({
       iframe,
       nonce,
       projectId,
       workspaceId,
       result,
+      steps: stepsRef.current,
       theme: () => captureAppTheme(colorScheme),
       onEvent: (event) => {
         if (event.level === "error") errorRef.current(i18nT(event.message));
         else readyRef.current();
       },
       onDiagnostics: (diagnostics) =>
-        diagnosticsRef.current?.(revision, {
-          ...diagnostics,
-          embeddedNetworks: embeddedNetworks.views().map((view) => ({
-            id: view.id,
-            rect: view.rect,
-            workspaceId:
-              typeof view.initialData.workspace_id === "string"
-                ? view.initialData.workspace_id
-                : null,
-            graphCount: Array.isArray(view.initialData.graphs)
-              ? view.initialData.graphs.length
-              : 0,
-            views: Array.isArray(view.initialData.graphs)
-              ? view.initialData.graphs
-                  .map((graph) =>
-                    graph && typeof graph === "object"
-                      ? (graph as Record<string, unknown>).view
-                      : null,
-                  )
-                  .filter((view): view is string => typeof view === "string")
-              : [],
-          })),
+        void reportEmbeddedNetworks(
+          embeddedNetworks.views(),
+          (id) => paneStatesRef.current.get(id),
+          embeddedNetworks.picture,
+        ).then((networks) => {
+          // A newer run owns the report by now.
+          if (detached) return;
+          diagnosticsRef.current?.(revision, {
+            ...diagnostics,
+            embeddedNetworks: networks,
+          });
         }),
       onContext: (context) => contextRef.current?.(context),
       onOperationApprovalRequired: (runId) =>
@@ -160,6 +161,7 @@ export function AppPreview({
         openValueMenuRef.current?.(request, { projectId }),
     });
     return () => {
+      detached = true;
       embedEventSenderRef.current = null;
       detach();
     };
@@ -183,6 +185,7 @@ export function AppPreview({
     embeddedNetworkHost,
     embeddedNetworks,
     i18nT,
+    stepsRef,
   ]);
 
   return (

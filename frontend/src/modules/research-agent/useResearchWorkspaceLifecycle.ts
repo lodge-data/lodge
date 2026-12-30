@@ -13,7 +13,11 @@ import {
 } from "@/modules/snapshots/api";
 import { hasApiStatus } from "@/api/client";
 import { getViewAs } from "@/api/viewAs";
-import { isTabToolName, isTabToolResultPayload } from "./tabToolGuards";
+import {
+  isTabToolName,
+  isTabToolResultPayload,
+  previewedAppId,
+} from "./tabToolGuards";
 import type { WorkspaceTabRefs } from "./WorkspacePanel";
 import { useI18n } from "@/lib/i18n";
 
@@ -216,8 +220,31 @@ export function useResearchWorkspaceLifecycle({
     for (let i = last.blocks.length - 1; i >= 0; i--) {
       const block = last.blocks[i];
       if (block.type !== "tool_result") continue;
-      if (!isTabToolName(block.tool)) continue;
+      const appId = previewedAppId(block);
+      if (!appId && !isTabToolName(block.tool)) continue;
       if (block.toolCallId === lastAppliedToolCallIdRef.current) return;
+      if (appId) {
+        lastAppliedToolCallIdRef.current = block.toolCallId;
+        const open = tabs.some(
+          (tab) =>
+            tab.tabId === activeTabId &&
+            tab.workspaceKind === "app" &&
+            tab.workspaceId === appId,
+        );
+        if (!open)
+          void openTab({
+            workspaceKind: "app",
+            workspaceId: appId,
+            setActive: true,
+          }).catch((err: unknown) => {
+            toast.error(
+              err instanceof Error
+                ? err.message
+                : i18nT("Failed to open workspace"),
+            );
+          });
+        return;
+      }
       if (!isTabToolResultPayload(block.result)) return;
       lastAppliedToolCallIdRef.current = block.toolCallId;
       hydrateFromServer({
@@ -226,7 +253,7 @@ export function useResearchWorkspaceLifecycle({
       });
       return;
     }
-  }, [messages, hydrateFromServer]);
+  }, [messages, hydrateFromServer, openTab, tabs, activeTabId, i18nT]);
 
   return {
     refsByTabId,

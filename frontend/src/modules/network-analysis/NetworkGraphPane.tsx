@@ -275,6 +275,7 @@ export function NetworkGraphPane({
               isActive={isActive}
               handleRef={handleRef}
               initialState={initialState}
+              embedded={embedded}
               visibility={visibility}
               temporal={temporal}
               summaryCard={summaryCard}

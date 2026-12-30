@@ -1,3 +1,4 @@
+import type { EmbeddedNetworkReport } from "./appEmbeddedNetworkReport";
 import type { LocalizedText } from "@/lib/i18n";
 import type { AppThemeSnapshot } from "./appTheme";
 
@@ -57,6 +58,20 @@ export interface AppPreviewRenderedElement {
   styled: boolean;
 }
 
+/** One thing the agent does in the app it is looking at, before the report. */
+export interface AppPreviewStep {
+  do: "click" | "type" | "choose" | "press" | "scroll";
+  /** Visible text, a field's label or placeholder, or a CSS selector. */
+  on: string;
+  text?: string;
+}
+
+export interface AppPreviewStepResult {
+  step: string;
+  ok: boolean;
+  problem?: string;
+}
+
 export interface AppPreviewDiagnostics {
   type: "preview-diagnostics";
   console: Array<{ level: string; text: string }>;
@@ -67,14 +82,12 @@ export interface AppPreviewDiagnostics {
     elements: AppPreviewRenderedElement[];
     /** Lodge data requests still unanswered when the snapshot was taken. */
     data_requests_pending?: number;
+    /** What a person could press or fill in on this screen. */
+    controls?: string[];
+    images?: { shown: number; failed: number; failed_examples: string[] };
   } | null;
-  embeddedNetworks?: Array<{
-    id: string;
-    rect: { x: number; y: number; width: number; height: number };
-    workspaceId: string | null;
-    graphCount: number;
-    views: string[];
-  }>;
+  steps?: AppPreviewStepResult[];
+  embeddedNetworks?: EmbeddedNetworkReport[];
   screenshot: string | null;
 }
 
@@ -83,6 +96,7 @@ export interface AppPreviewRun {
   javascript: string;
   css: string;
   theme: AppThemeSnapshot;
+  steps?: AppPreviewStep[];
 }
 
 /** Re-themes a running app in place, as when its viewer switches light/dark. */

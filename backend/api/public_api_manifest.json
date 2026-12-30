@@ -594,8 +594,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "ed7ef74f12524b2a162285fdb8e29c5e0916ccae727a88f62c84e40bcf448aad",
-        "reason": "Published-app read warming now keys each page by its own validated query; the publishing guidance describes no cache behavior and is unchanged"
+        "sha256": "87893577e8e6d48f8d2984b8d145127a3f7a5327ef4690d5f56d9a75b215e191",
+        "reason": "Publishing guidance re-read against the preview, record-picture and map-default changes: access modes, badge, subdomain, favicon and guest rules are unchanged"
       }
     },
     "branches": {

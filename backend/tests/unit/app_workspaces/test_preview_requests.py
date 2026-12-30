@@ -64,6 +64,16 @@ def test_one_browser_claims_the_current_revision_once(redis_server, clock) -> No
     assert preview_request_state(read_preview_request(workspace_id)) == "running_in_browser"
 
 
+def test_the_browser_is_given_the_steps_to_perform(redis_server, clock) -> None:
+    workspace_id = uuid.uuid4()
+    steps = [{"do": "click", "on": "Rosters"}, {"do": "type", "on": "Search", "text": "zz"}]
+    record_preview_request(workspace_id, 7, requested_by=OPERATOR, steps=steps)
+
+    claimed = claim_preview_request(workspace_id, 7, claimant=OPERATOR)
+
+    assert claimed is not None and claimed["steps"] == steps
+
+
 def test_only_the_approving_operator_can_claim_the_run(redis_server, clock) -> None:
     workspace_id = uuid.uuid4()
     record_preview_request(workspace_id, 7, requested_by=OPERATOR)
@@ -207,27 +217,31 @@ def test_run_preview_queues_the_exact_revision_for_any_mounted_app(monkeypatch, 
     from backend.core.agent.app_workspace import preview_run
 
     workspace = _workspace(5)
-    recorded: list[tuple[uuid.UUID, int, uuid.UUID | None]] = []
+    recorded: list[tuple[uuid.UUID, int, uuid.UUID | None, list[dict[str, str]]]] = []
     monkeypatch.setattr(preview_run, "record_agent_action", lambda *_a, **_k: True)
     monkeypatch.setattr(
         preview_run,
         "record_preview_request",
-        lambda workspace_id, revision, *, requested_by: (
-            recorded.append((workspace_id, revision, requested_by)) or queued
+        lambda workspace_id, revision, *, requested_by, steps: (
+            recorded.append((workspace_id, revision, requested_by, steps)) or queued
         ),
     )
+    cleared: list[uuid.UUID] = []
+    monkeypatch.setattr(preview_run, "clear_report", cleared.append)
     commits: list[bool] = []
     session = SimpleNamespace(commit=lambda: commits.append(True))
 
     result = preview_run.request_preview_run(
         session,  # type: ignore[arg-type]
         workspace,
-        {"expected_revision": 5},
+        {"expected_revision": 5, "steps": [{"do": "click", "on": "Map"}]},
         invocation_context=None,
         user_id=OPERATOR,
     )
 
-    assert recorded == [(workspace.id, 5, OPERATOR)]
+    assert recorded == [(workspace.id, 5, OPERATOR, [{"do": "click", "on": "Map"}])]
+    assert cleared == [workspace.id], "the last screen's report must not answer for this one"
+    assert result["command"]["steps"] == [{"do": "click", "on": "Map"}]
     assert commits == [True]
     assert result["command"]["workspace_revision"] == 5
     if queued:

@@ -149,7 +149,7 @@ async def test_agent_loop_warns_when_render_images_cannot_reach_model() -> None:
         for message in seen
     )
     assert any(
-        message.get("role") == "user"
+        message.get("role") == "tool"
         and "You have NOT visually inspected those images" in str(message.get("content"))
         for message in fake_client.completions.messages_seen[-1]
     )
@@ -174,14 +174,14 @@ async def test_agent_loop_passes_render_images_to_chatgpt_codex_when_vision_enab
 
     events = [event async for event in loop.run([{"role": "user", "content": "check it"}])]
     tool_result = next(event for event in events if event.type == "tool_result")
-    multimodal_messages = [
-        message
-        for message in fake_client.completions.messages_seen[-1]
-        if isinstance(message.get("content"), list)
-    ]
+    sent = fake_client.completions.messages_seen[-1]
+    multimodal_messages = [message for message in sent if isinstance(message.get("content"), list)]
 
     assert "visual_verification_unavailable" not in tool_result.data["result"]
     assert multimodal_messages
+    assert multimodal_messages[-1]["content"][0]["text"].startswith("Lodge sent this")
+    assert not any("images" in message for message in sent)
+    assert loop.full_messages[-2]["images"] == ["data:image/png;base64,aGVsbG8="]
     assert any(
         part.get("type") == "image_url"
         for message in multimodal_messages

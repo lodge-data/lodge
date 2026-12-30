@@ -9,6 +9,8 @@ import { startAppTimingReporter } from "./appTimingReporter";
 import type { AppEmbeddedNetworkHost } from "./appEmbeddedNetwork";
 import type {
   AppPreviewDiagnostics,
+  AppPreviewRun,
+  AppPreviewStep,
   AppPreviewThemeUpdate,
 } from "./appPreviewProtocol";
 import type { AppRuntimeContext } from "./appRuntimeContext";
@@ -59,6 +61,9 @@ export interface AppPreviewSessionHostOptions {
    *  document's viewport. */
   onValueMenu?: (request: ValueMenuRequest) => void;
   cacheRead?: (request: AppRpcRequest) => boolean;
+  /** What the agent does in the app before it is inspected. Nothing the app
+   *  sends while they run may change data: the agent is looking, not acting. */
+  steps?: AppPreviewStep[];
 }
 
 /** A preview of a project's app (``projectId``), or a host's own requests
@@ -147,6 +152,7 @@ export function attachAppPreviewSession(
       registerEmbedEventSender,
       timing,
       cacheRead: options.cacheRead,
+      readOnly: Boolean(options.steps?.length),
       ...(readCache ? { readCache } : {}),
       onValueMenu: onValueMenu
         ? (request) => {
@@ -172,7 +178,8 @@ export function attachAppPreviewSession(
         result.javascript,
       css: result.css,
       theme: theme(),
-    });
+      steps: options.steps ?? [],
+    } satisfies AppPreviewRun);
     registerThemeSender?.((next) => {
       if (detached) return;
       channel.port1.postMessage({

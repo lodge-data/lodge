@@ -44,6 +44,7 @@ from backend.core.agent.loop.responses_socket import (
     connection_expired,
     next_event,
 )
+from backend.core.agent.loop.vision import newest_output_images
 from backend.core.llm.chatgpt_codex import ChatGPTCodexAuthError
 from backend.core.llm.chatgpt_codex_protocol import (
     responses_tools,
@@ -245,8 +246,8 @@ class ResponsesWebSocketSession:
 
     def _replayable_context(self) -> list[dict[str, Any]]:
         if self._canonical_is_standalone_compaction:
-            return list(self._canonical_items)
-        return latest_compaction_suffix(self._canonical_items)
+            return newest_output_images(self._canonical_items)
+        return newest_output_images(latest_compaction_suffix(self._canonical_items))
 
     def _payload(
         self,
@@ -436,7 +437,7 @@ class ResponsesWebSocketSession:
                 headers=headers,
                 model=self._model,
                 instructions=self._instructions,
-                input_items=self._canonical_items,
+                input_items=newest_output_images(self._canonical_items),
                 tools=self._last_tool_payload,
                 prompt_cache_key=self._prompt_cache_key,
                 supports_reasoning=self._supports_reasoning,

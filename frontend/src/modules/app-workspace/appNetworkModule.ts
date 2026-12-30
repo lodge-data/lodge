@@ -55,6 +55,9 @@ const networkRpc = (method, args) => globalThis.__lodgeRpc(method, args);
  * timeline, search, inspector, and contextActions. nodeSize is the viewer's
  * "Size by connections" toggle; it follows styling unless named. lockView
  * prevents commands from changing the relational/geographic mode.
+ * On a map, status stays out of the way unless a read failed or the data is
+ * behind, and timeline appears only when the records have a position history
+ * to replay. Name either one (true or false) to decide it yourself.
  *
  * nodeSize sets how nodes and map points are sized (node size / size by
  * connections / size by degree):

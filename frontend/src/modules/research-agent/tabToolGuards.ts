@@ -55,6 +55,22 @@ export function isTabToolName(tool: string): tool is TabToolName {
   return (TAB_TOOL_NAMES as readonly string[]).includes(tool);
 }
 
+/** The app a ``run_preview`` result asks for. Only a mounted app can run, so the
+ *  chat opens it instead of leaving the agent waiting for a person to do that. */
+export function previewedAppId(block: {
+  tool: string;
+  result: unknown;
+}): string | null {
+  if (block.tool !== "control_app_workspace") return null;
+  const command = (block.result as { command?: unknown } | null)?.command as
+    | { action?: unknown; workspace_id?: unknown }
+    | undefined;
+  return command?.action === "run_preview" &&
+    typeof command.workspace_id === "string"
+    ? command.workspace_id
+    : null;
+}
+
 /** Find the most recent tab-tool ``tool_result`` toolCallId across a
  *  loaded message list. Used to seed ``lastAppliedToolCallIdRef`` when
  *  a conversation is loaded so historical tab-tool results don't
@@ -69,7 +85,7 @@ export function findLatestTabToolCallId(
     for (let bi = msg.blocks.length - 1; bi >= 0; bi--) {
       const block = msg.blocks[bi];
       if (block.type !== "tool_result") continue;
-      if (!isTabToolName(block.tool)) continue;
+      if (!isTabToolName(block.tool) && !previewedAppId(block)) continue;
       if (!block.toolCallId) continue;
       return block.toolCallId;
     }

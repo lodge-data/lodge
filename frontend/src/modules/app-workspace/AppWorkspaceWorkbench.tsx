@@ -15,6 +15,7 @@ import { AppPublishControl } from "./AppPublishControl";
 import { AppTemplateUpdateControl } from "@/modules/app-templates/InstalledApps";
 import { ActiveBranchesPill } from "@/modules/branches/ActiveBranchesPill";
 import { AppEditorSkeleton } from "./AppWorkspaceSkeletons";
+import type { AppPreviewStep } from "./appPreviewProtocol";
 import type { AppPreviewDiagnostics } from "./appPreviewProtocol";
 import type { AppRuntimeContext } from "./appRuntimeContext";
 import type {
@@ -46,6 +47,8 @@ interface AppWorkspaceWorkbenchProps {
   build: AppBuildState;
   runId: number;
   runRevision: number | null;
+  /** What the agent does in the app on this run, before it is inspected. */
+  runSteps?: AppPreviewStep[];
   /** The app reported an error and never mounted, so its frame is blank. */
   previewFailedToOpen: boolean;
   saving: boolean;
@@ -353,6 +356,7 @@ export function AppWorkspaceWorkbench(props: AppWorkspaceWorkbenchProps) {
                 projectId={workspace.project_id}
                 workspaceId={workspace.id}
                 revision={props.runRevision}
+                steps={props.runSteps}
                 colorScheme={colorScheme}
                 tone={tone}
                 result={build.result}

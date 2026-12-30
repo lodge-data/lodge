@@ -14,6 +14,7 @@ import pipelinesSource from "../../../../sdks/typescript/src/pipelines.ts?raw";
 import fileUploadsSource from "../../../../sdks/typescript/src/file_uploads.ts?raw";
 import networkSource from "../../../../sdks/typescript/src/network.ts?raw";
 import valueRefsSource from "../../../../sdks/typescript/src/value_refs.ts?raw";
+import recordPicturesSource from "./appRecordPictures.ts?raw";
 import viewerSource from "../../../../sdks/typescript/src/viewer.ts?raw";
 
 /**
@@ -44,6 +45,7 @@ export const APP_SDK_SHARED_MODULES: Readonly<Record<string, string>> = {
   "@lodge/sdk/network": networkSource,
   "@lodge/sdk/value-refs": valueRefsSource,
   "@lodge/sdk/viewer": viewerSource,
+  "@lodge/sdk/record-pictures": recordPicturesSource,
 };
 
 /**
@@ -64,6 +66,7 @@ import { createAssetReads } from "@lodge/sdk/assets";
 import { createPipelineRuns } from "@lodge/sdk/pipelines";
 import { createNetworkReads } from "@lodge/sdk/network";
 import * as valueRefs from "@lodge/sdk/value-refs";
+import { showRecordPictures } from "@lodge/sdk/record-pictures";
 export { holdsKey, tileVisible } from "@lodge/sdk/viewer";
 
 const rpc = (method, args) => globalThis.__lodgeRpc(method, args);
@@ -205,6 +208,8 @@ export const getEntityAvatar = async (entityId) => {
     new Blob([avatar.buffer], { type: avatar.contentType }),
   );
 };
+// A record's avatar_url works as an <img src> in here too.
+showRecordPictures(getEntityAvatar);
 export const getFileUrl = async (
   fileId,
   contentType = "application/octet-stream",

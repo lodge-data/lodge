@@ -7710,6 +7710,7 @@
   "Loading connections": "正在載入關聯",
   "Nothing about this entity carries a date yet.": "該實體目前沒有任何帶日期的資訊。",
   "Nothing was connected to this at {value0}.": "在 {value0} 時沒有任何內容與之關聯。",
+  "Nothing was saved: the app is only being looked at.": "未儲存任何內容：目前只是在檢視此應用程式。",
   "Shaded areas show where the busiest rows have more than is drawn.": "陰影區域表示最密集的列中還有未繪製的內容。",
   "Show the whole timeline": "顯示完整時間軸",
   "Since {value0}": "自 {value0} 起",

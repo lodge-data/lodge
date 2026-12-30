@@ -169,6 +169,9 @@
         const MAX_CONSOLE_ENTRIES = 200;
         const MAX_ENTRY_CHARS = 2000;
         const MAX_ELEMENTS = 200;
+        // The report's own allowance (runtime_diagnostics.MAX_SCREENSHOT_CHARS).
+        const MAX_SCREENSHOT_CHARS = 1_000_000;
+        const MAX_SCREENSHOT_SIDE = 1400;
         const consoleEntries = [];
 
         const describe = (value) => {
@@ -193,6 +196,21 @@
             });
           };
         }
+
+        // The browser says this only in its own console, which nobody building
+        // the app can read, and the app sees a picture that fails for no reason.
+        const blockedPictures = new Set();
+        globalThis.addEventListener?.("securitypolicyviolation", (event) => {
+          if (event.effectiveDirective !== "img-src") return;
+          const from = String(event.blockedURI).split("/").slice(0, 3).join("/");
+          if (blockedPictures.has(from) || blockedPictures.size >= 5) return;
+          blockedPictures.add(from);
+          console.error(
+            `Blocked pictures from ${from}: an app cannot load pictures from other sites. ` +
+              "Set the entity type's avatar_property to the property holding the address, " +
+              "then use each record's avatar_url as the <img src>.",
+          );
+        });
 
         // An element that no author rule matches is rendering on browser defaults.
         // That is exactly the failure a clean build cannot report: valid CSS, valid
@@ -225,6 +243,56 @@
             collectSelectors(rules, selectors);
           }
           return selectors;
+        };
+
+        const isVisible = (element) => {
+          const box = element.getBoundingClientRect();
+          if (box.width === 0 || box.height === 0) return false;
+          const style = getComputedStyle(element);
+          return style.visibility !== "hidden" && style.opacity !== "0";
+        };
+
+        const CONTROL_SELECTOR =
+          "button, a[href], input, select, textarea, summary, label, " +
+          "[role=button], [role=tab], [role=link], [role=option], [role=menuitem], " +
+          "[role=checkbox], [role=radio], [role=switch], [role=combobox], [tabindex='0']";
+
+        const visibleControls = () =>
+          Array.from(document.querySelectorAll(CONTROL_SELECTOR)).filter(
+            isVisible,
+          );
+
+        const squeeze = (value) =>
+          String(value || "").replace(/\s+/g, " ").trim();
+
+        // What a person would call it: its label or placeholder, else its words.
+        const controlNames = (element) =>
+          [
+            element.getAttribute("aria-label"),
+            ...Array.from(element.labels || []).map((label) => label.innerText),
+            element.innerText,
+            element.getAttribute("placeholder"),
+            element.getAttribute("title"),
+            element.getAttribute("alt"),
+          ]
+            .map(squeeze)
+            .filter(Boolean);
+        const controlName = (element) =>
+          (controlNames(element)[0] || "").slice(0, 120);
+
+        const snapshotImages = () => {
+          const images = Array.from(document.images).filter(isVisible);
+          // Offscreen lazy images have not been asked for, so they did not fail.
+          const failed = images.filter(
+            (image) => image.complete && image.src && !image.naturalWidth,
+          );
+          return {
+            shown: images.filter((image) => image.naturalWidth > 0).length,
+            failed: failed.length,
+            failed_examples: failed
+              .slice(0, 5)
+              .map((image) => squeeze(image.alt) || image.src.slice(0, 100)),
+          };
         };
 
         const snapshotRendered = () => {
@@ -262,8 +330,10 @@
           return {
             element_count: all.length,
             unstyled_count: unstyled,
-            body_text_sample: (document.body.innerText || "").slice(0, 2000),
+            body_text_sample: (document.body.innerText || "").slice(0, 8000),
             elements,
+            controls: visibleControls().map(controlName).filter(Boolean).slice(0, 60),
+            images: snapshotImages(),
           };
         };
 
@@ -288,17 +358,90 @@
             .replace(/</g, "&lt;");
         };
 
+        const escapeText = (text) =>
+          text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+        // An image inside an SVG image may not load anything, so a picture is
+        // drawn from its own pixels at the size it is shown.
+        const pictureData = (image) => {
+          if (!image.complete || !image.naturalWidth) return null;
+          const box = image.getBoundingClientRect();
+          if (box.top > MAX_SCREENSHOT_SIDE || box.bottom < 0) return null;
+          const canvas = document.createElement("canvas");
+          const width = Math.min(Math.max(Math.round(box.width), 1), 400);
+          canvas.width = width;
+          canvas.height = Math.max(
+            Math.round((width * image.naturalHeight) / image.naturalWidth),
+            1,
+          );
+          canvas
+            .getContext("2d")
+            .drawImage(image, 0, 0, canvas.width, canvas.height);
+          try {
+            return canvas.toDataURL("image/jpeg", 0.7);
+          } catch {
+            return null;
+          }
+        };
+
+        // Everything on the page, dialogs and menus included: those are drawn
+        // beside #root, not in it. Serialized as XML, because an SVG refuses
+        // HTML's unclosed <img>, <input> and <br>, and one of them used to cost
+        // the agent the whole picture.
+        const drawableBody = () => {
+          let markup = "";
+          for (const element of document.body.children) {
+            if (/^(script|style|link|template)$/i.test(element.tagName)) continue;
+            const copy = element.cloneNode(true);
+            const pairs = (selector) => {
+              const originals = element.querySelectorAll(selector);
+              return Array.from(copy.querySelectorAll(selector), (node, index) => [
+                originals[index],
+                node,
+              ]);
+            };
+            for (const [original, node] of pairs("img")) {
+              node.removeAttribute("srcset");
+              node.removeAttribute("loading");
+              const data = pictureData(original);
+              if (data) node.setAttribute("src", data);
+              else node.removeAttribute("src");
+            }
+            // What was typed lives in the property, not the attribute.
+            for (const [original, node] of pairs("input"))
+              node.setAttribute("value", original.value);
+            for (const [original, node] of pairs("textarea"))
+              node.textContent = original.value;
+            for (const [original, node] of pairs("option"))
+              node.toggleAttribute("selected", original.selected);
+            for (const [original, node] of pairs("canvas")) {
+              const image = document.createElement("img");
+              image.setAttribute("style", node.getAttribute("style") || "");
+              image.setAttribute("class", node.getAttribute("class") || "");
+              try {
+                image.setAttribute("src", original.toDataURL("image/png"));
+              } catch {
+                continue;
+              }
+              node.replaceWith(image);
+            }
+            markup += new XMLSerializer().serializeToString(copy);
+          }
+          return markup;
+        };
+
         // Rasterize through an SVG foreignObject: no dependency, and the strict CSP
         // here allows data: and blob: images. Best effort by design -- a failed
         // screenshot must never cost the textual diagnostics.
         const screenshot = async () => {
+          const scrolled = Math.round(document.scrollingElement?.scrollTop || 0);
           const width = Math.min(
             document.documentElement.scrollWidth || 1024,
-            1400,
+            MAX_SCREENSHOT_SIDE,
           );
           const height = Math.min(
             document.documentElement.scrollHeight || 768,
-            1400,
+            MAX_SCREENSHOT_SIDE,
           );
           const styles = Array.from(document.styleSheets)
             .map((sheet) => {
@@ -311,11 +454,11 @@
               }
             })
             .join("\n");
-          const markup = document.getElementById("root")?.outerHTML || "";
+          const markup = drawableBody();
           const svg =
             `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
             `<foreignObject width="100%" height="100%">` +
-            `<div xmlns="http://www.w3.org/1999/xhtml" style="${frameContextStyle()}"><style>${styles}</style>${markup}</div>` +
+            `<div xmlns="http://www.w3.org/1999/xhtml" style="${frameContextStyle()}${scrolled ? `margin-top:-${scrolled}px;` : ""}"><style>${escapeText(styles)}</style>${markup}</div>` +
             `</foreignObject></svg>`;
           const source = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
           const image = new Image();
@@ -333,7 +476,13 @@
             getComputedStyle(document.body).backgroundColor || "#ffffff";
           context.fillRect(0, 0, width, height);
           context.drawImage(image, 0, 0);
-          return canvas.toDataURL("image/png");
+          // A screen of photographs is too large to report as PNG.
+          const png = canvas.toDataURL("image/png");
+          if (png.length <= MAX_SCREENSHOT_CHARS) return png;
+          const smaller = canvas.toDataURL("image/jpeg", 0.8);
+          return smaller.length <= MAX_SCREENSHOT_CHARS
+            ? smaller
+            : canvas.toDataURL("image/jpeg", 0.5);
         };
 
         // Lodge data requests the app is waiting on the system for. A request
@@ -365,7 +514,162 @@
           }
         };
 
-        const sendDiagnostics = async () => {
+        // The agent uses the app the way its reader would. Each step finds what a
+        // person would point at, does it, and waits for the data it asked for.
+        const labelled = (wanted, elements) => {
+          const text = squeeze(wanted).toLowerCase();
+          const named = elements.map((element) => [
+            element,
+            controlNames(element).map((name) => name.toLowerCase()),
+          ]);
+          for (const matches of [
+            (name) => name === text,
+            (name) => name.startsWith(text),
+            (name) => name.includes(text),
+          ]) {
+            const found = named
+              .filter(([, names]) => names.some(matches))
+              .map(([element]) => element);
+            // The innermost match: a row's cell, not the page around it.
+            const inner = found.find(
+              (element) =>
+                !found.some((other) => other !== element && element.contains(other)),
+            );
+            if (inner) return inner;
+          }
+          return null;
+        };
+
+        const findOnScreen = (wanted, fieldsOnly) => {
+          const controls = visibleControls();
+          const fields = controls.filter((element) =>
+            /^(input|select|textarea)$/i.test(element.tagName),
+          );
+          const named =
+            labelled(wanted, fieldsOnly ? fields : controls) ||
+            (fieldsOnly
+              ? null
+              : labelled(
+                  wanted,
+                  Array.from(document.body.querySelectorAll("*")).filter(isVisible),
+                ));
+          if (named) return named;
+          try {
+            return (
+              Array.from(document.querySelectorAll(wanted)).find(isVisible) || null
+            );
+          } catch {
+            return null;
+          }
+        };
+
+        const setValue = (field, value) => {
+          // React reads a field through its own setter, so use the browser's.
+          const prototype = Object.getPrototypeOf(field);
+          Object.getOwnPropertyDescriptor(prototype, "value").set.call(field, value);
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+          field.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+
+        const press = (element) => {
+          const box = element.getBoundingClientRect();
+          const at = {
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+            button: 0,
+            clientX: box.left + box.width / 2,
+            clientY: box.top + box.height / 2,
+          };
+          const pointer = { ...at, pointerType: "mouse", isPrimary: true };
+          element.dispatchEvent(new PointerEvent("pointerdown", { ...pointer, buttons: 1 }));
+          element.dispatchEvent(new MouseEvent("mousedown", { ...at, buttons: 1 }));
+          element.focus?.();
+          element.dispatchEvent(new PointerEvent("pointerup", pointer));
+          element.dispatchEvent(new MouseEvent("mouseup", at));
+          if (typeof element.click === "function") element.click();
+          else element.dispatchEvent(new MouseEvent("click", at));
+        };
+
+        const performStep = async ({ do: action, on, text }) => {
+          if (action === "press") {
+            const target = document.activeElement || document.body;
+            for (const type of ["keydown", "keyup"])
+              target.dispatchEvent(
+                new KeyboardEvent(type, { key: on, bubbles: true, cancelable: true }),
+              );
+            return null;
+          }
+          const element = findOnScreen(on, action === "type");
+          if (!element) {
+            const names = visibleControls().map(controlName).filter(Boolean);
+            return (
+              `Nothing on this screen is called "${on}". It shows: ` +
+              ([...new Set(names)].slice(0, 40).join(" | ") || "no controls")
+            );
+          }
+          element.scrollIntoView({ block: "center" });
+          if (action === "scroll") return null;
+          if (element.disabled) return `"${on}" is disabled.`;
+          if (action === "type") {
+            element.focus();
+            setValue(element, text);
+            return null;
+          }
+          if (action === "choose") {
+            if (element.tagName === "SELECT") {
+              const wanted = squeeze(text).toLowerCase();
+              const option = Array.from(element.options).find(
+                (candidate) => squeeze(candidate.text).toLowerCase() === wanted,
+              );
+              if (!option)
+                return (
+                  `"${on}" has no option "${text}". It has: ` +
+                  Array.from(element.options, (candidate) => squeeze(candidate.text))
+                    .slice(0, 40)
+                    .join(" | ")
+                );
+              setValue(element, option.value);
+              return null;
+            }
+            press(element);
+            await settleAfterStep();
+            const option = findOnScreen(text, false);
+            if (!option) return `"${on}" opened without an option "${text}".`;
+            press(option);
+            return null;
+          }
+          press(element);
+          return null;
+        };
+
+        const settleAfterStep = async () => {
+          screenMarkedReady = false;
+          lastDataActivityAt = now();
+          await whenDataSettles();
+        };
+
+        const performSteps = async (steps) => {
+          const results = [];
+          for (const step of steps) {
+            const name = [step.do, step.on, step.text].filter(Boolean).join(": ");
+            let problem = null;
+            try {
+              problem = await performStep(step);
+              await settleAfterStep();
+            } catch (error) {
+              problem = String(error?.message || error);
+            }
+            results.push(
+              problem ? { step: name, ok: false, problem } : { step: name, ok: true },
+            );
+            // Later steps would act on a screen the agent did not expect.
+            if (problem) break;
+          }
+          return results;
+        };
+
+        const sendDiagnostics = async (steps) => {
           let rendered = null;
           try {
             rendered = snapshotRendered();
@@ -383,6 +687,7 @@
             type: "preview-diagnostics",
             console: consoleEntries.slice(),
             rendered,
+            steps,
             screenshot: image,
           });
         };
@@ -692,6 +997,7 @@
             requestAnimationFrame(() => {
               window.setTimeout(() => {
                 whenDataSettles()
+                  .then(() => performSteps(data.steps || []))
                   .then(sendDiagnostics)
                   .catch(() => {});
               }, 250);

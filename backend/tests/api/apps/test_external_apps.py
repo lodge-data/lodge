@@ -159,7 +159,7 @@ def test_an_unknown_or_revoked_app_id_is_a_404(
     listed = publisher.get(f"/api/projects/{project.id}/external-apps").json()
     assert listed == {
         "writeback_warnings": [],
-        "writeback_review": {"scope": "project", "can_configure": True, "sources": []},
+        "writeback_review": {"scope": "project", "can_configure": True, "sources": [], "sends": []},
         "apps": [],
         "can_manage": True,
     }

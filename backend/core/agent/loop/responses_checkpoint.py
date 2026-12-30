@@ -6,6 +6,8 @@ import hashlib
 import json
 from typing import Any
 
+from backend.core.agent.loop.vision import without_output_images
+
 _COMPACTION_ITEM_TYPES = frozenset({"compaction", "compaction_summary"})
 
 
@@ -131,10 +133,16 @@ def latest_compaction_suffix(items: list[dict[str, Any]]) -> list[dict[str, Any]
 
 
 def has_prefix(items: list[dict[str, Any]], prefix: list[dict[str, Any]]) -> bool:
-    return len(items) >= len(prefix) and items[: len(prefix)] == prefix
+    """Whether ``items`` continues ``prefix``, whatever pictures it has since dropped."""
+
+    return len(items) >= len(prefix) and all(
+        without_output_images(item) == without_output_images(earlier)
+        for item, earlier in zip(items, prefix, strict=False)
+    )
 
 
 def _items_digest(items: list[dict[str, Any]]) -> str:
+    items = [without_output_images(item) for item in items]
     encoded = json.dumps(items, sort_keys=True, separators=(",", ":"), default=str).encode()
     return hashlib.sha256(encoded).hexdigest()
 

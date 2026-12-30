@@ -18,6 +18,7 @@ from backend.core.agent.loop.responses_session import (
     ResponsesWebSocketSession,
     ResponsesWebSocketUnavailable,
 )
+from backend.core.agent.loop.vision import chat_messages
 
 CHAT_COMPLETIONS = "openai_compat"
 RESPONSES_WEBSOCKET = "responses_websocket"
@@ -63,7 +64,7 @@ class ChatCompletionsSession:
     ) -> AsyncIterator[Any]:
         return await self._client().chat.completions.create(
             model=self._model,
-            messages=messages,
+            messages=chat_messages(messages),
             tools=tools or None,
             max_tokens=max_output_tokens,
             stream=True,

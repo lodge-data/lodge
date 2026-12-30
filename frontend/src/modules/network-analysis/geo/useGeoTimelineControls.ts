@@ -73,6 +73,7 @@ export function useGeoTimelineControls(
   };
   return {
     controls,
+    hasRecordedTracks: tracks?.projectId === projectId && tracks.domain !== null,
     allTimeControl: {
       active: allTime,
       onChange: (active: boolean) => {

@@ -6,9 +6,11 @@ import {
 } from "react";
 import type { WorkspaceCommandHandler } from "@/modules/research-agent/workspaceCommandTypes";
 import type { WorkspaceCommandResult } from "@/modules/research-agent/workspaceCommandTypes";
+import type { AppPreviewStep } from "./appPreviewProtocol";
 import type { AppRuntimeContext } from "./appRuntimeContext";
 import { appAgentContext, type AppPreviewStatus } from "./appWorkspaceModel";
 import type { AppBuildState, AppWorkbenchView } from "./types";
+import type { RunAppPreview } from "./useAppPreviewRunRequests";
 import { defineSourceText } from "@/lib/i18n";
 
 interface AppWorkspaceAgentBridgeOptions {
@@ -22,7 +24,7 @@ interface AppWorkspaceAgentBridgeOptions {
   runtimeContext: AppRuntimeContext;
   editorSessionActive: boolean;
   reload: () => boolean;
-  run: (revision: number) => Promise<WorkspaceCommandResult>;
+  run: RunAppPreview;
   reloadBlockedMessage: string;
   setView: Dispatch<SetStateAction<AppWorkbenchView>>;
   commandRef?: MutableRefObject<WorkspaceCommandHandler | null>;
@@ -36,7 +38,7 @@ interface DispatchAppWorkspaceCommandOptions {
   workspaceId: string | null;
   reload: () => boolean;
   reloadBlockedMessage: string;
-  run: (revision: number) => Promise<WorkspaceCommandResult>;
+  run: RunAppPreview;
   setView: Dispatch<SetStateAction<AppWorkbenchView>>;
 }
 
@@ -85,7 +87,10 @@ export async function dispatchAppWorkspaceCommand({
       };
     }
     setView("preview");
-    return run(command.workspace_revision);
+    return run(
+      command.workspace_revision,
+      Array.isArray(command.steps) ? (command.steps as AppPreviewStep[]) : [],
+    );
   }
   return { ok: true };
 }

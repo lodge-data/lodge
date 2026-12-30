@@ -139,7 +139,17 @@ describe("geoFitViewState", () => {
     );
     expect(view.zoom).toBeGreaterThan(2);
     expect(view.zoom).toBeLessThan(6);
-    expect(view.latitude).toBeCloseTo(37, 6);
+    // The middle of the box on the projected map, a little north of halfway.
+    expect(view.latitude).toBeGreaterThan(37);
+    expect(view.latitude).toBeLessThan(39);
+  });
+
+  it("fills a wide pane with a worldwide box instead of repeating the world", () => {
+    const view = geoFitViewState(
+      { minLon: -185, minLat: -43, maxLon: 32, maxLat: 52 },
+      { width: 1462, height: 545 },
+    );
+    expect(512 * 2 ** view.zoom).toBeGreaterThan(1400);
   });
 });
 

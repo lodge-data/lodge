@@ -415,6 +415,7 @@ class AppWorkspaceDiagnosticsReport(SQLModel):
     console: list[dict] = Field(default_factory=list)
     rendered: Optional[dict] = None
     embedded_networks: list[dict] = Field(default_factory=list)
+    steps: list[dict] = Field(default_factory=list)
     screenshot: Optional[str] = None
 
 

@@ -6,6 +6,7 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
+from backend.core.agent.loop.vision import tool_output
 from backend.core.llm.base import TRUNCATION_FINISH_REASONS
 
 
@@ -328,7 +329,7 @@ def messages_to_responses_input(messages: list[dict[str, Any]]) -> list[dict[str
                     {
                         "type": "function_call_output",
                         "call_id": call_id,
-                        "output": "" if content is None else str(content),
+                        "output": tool_output(message),
                     }
                 )
                 pending_call_ids.remove(call_id)

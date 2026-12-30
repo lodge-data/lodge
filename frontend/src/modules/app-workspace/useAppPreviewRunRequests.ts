@@ -3,20 +3,26 @@ import { ApiRequestError } from "@/api/response";
 import { useLatest } from "@/hooks/useLatest";
 import type { WorkspaceCommandResult } from "@/modules/research-agent/workspaceCommandTypes";
 import { claimAppPreviewRequest } from "./api";
+import type { AppPreviewStep } from "./appPreviewProtocol";
 
 /** How often a visible, editable app asks whether the agent queued a run. */
 export const PREVIEW_RUN_POLL_MS = 3_000;
 
 interface InFlightRun {
-  revision: number;
+  key: string;
   promise: Promise<WorkspaceCommandResult>;
 }
 
 interface AppPreviewRunRequestsOptions {
   workspaceId: string | null;
   enabled: boolean;
-  run: (revision: number) => Promise<WorkspaceCommandResult>;
+  run: RunAppPreview;
 }
+
+export type RunAppPreview = (
+  revision: number,
+  steps?: AppPreviewStep[],
+) => Promise<WorkspaceCommandResult>;
 
 /**
  * Run the preview revisions the agent asks for, whatever delivered the ask.
@@ -32,19 +38,18 @@ export function useAppPreviewRunRequests({
   workspaceId,
   enabled,
   run,
-}: AppPreviewRunRequestsOptions): (
-  revision: number,
-) => Promise<WorkspaceCommandResult> {
+}: AppPreviewRunRequestsOptions): RunAppPreview {
   const inFlightRef = useRef<InFlightRun | null>(null);
 
   const runRequested = useCallback(
-    (revision: number) => {
+    (revision: number, steps: AppPreviewStep[] = []) => {
       const inFlight = inFlightRef.current;
-      if (inFlight && inFlight.revision === revision) return inFlight.promise;
-      const promise = run(revision).finally(() => {
+      const key = JSON.stringify([revision, steps]);
+      if (inFlight && inFlight.key === key) return inFlight.promise;
+      const promise = run(revision, steps).finally(() => {
         if (inFlightRef.current?.promise === promise) inFlightRef.current = null;
       });
-      inFlightRef.current = { revision, promise };
+      inFlightRef.current = { key, promise };
       return promise;
     },
     [run],
@@ -55,17 +60,17 @@ export function useAppPreviewRunRequests({
   // does not rebuild a revision this command already ran. If the queue holds
   // a newer ask than the command, the newer one is what the agent wants.
   const runCommanded = useCallback(
-    async (revision: number) => {
+    async (revision: number, steps: AppPreviewStep[] = []) => {
       if (enabled && workspaceId) {
         const claimed = await claimAppPreviewRequest(workspaceId).then(
           ({ request }) => request,
           () => null,
         );
         if (claimed && claimed.revision > revision) {
-          return runRequested(claimed.revision);
+          return runRequested(claimed.revision, claimed.steps);
         }
       }
-      return runRequested(revision);
+      return runRequested(revision, steps);
     },
     [enabled, runRequested, workspaceId],
   );
@@ -85,7 +90,9 @@ export function useAppPreviewRunRequests({
       claiming = true;
       try {
         const { request } = await claimAppPreviewRequest(id);
-        if (!stopped && request) await runRequestedRef.current(request.revision);
+        if (!stopped && request) {
+          await runRequestedRef.current(request.revision, request.steps);
+        }
       } catch (error) {
         // Losing access is permanent for this mount; anything else is retried
         // on the next tick.

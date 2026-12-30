@@ -296,6 +296,7 @@ export function GeographicNetworkCanvas({
   onMapModeChange,
   onSelectNode: onSelectNodeProp,
   onMapContextMenu,
+  embedded = false,
   onViewportChange,
   temporal,
   playing,
@@ -2460,7 +2461,7 @@ export function GeographicNetworkCanvas({
           <div className="pointer-events-auto rounded-md border border-border/60 bg-background/85 px-2 py-1 text-caption text-muted-foreground shadow-sm backdrop-blur">
             {basemapUnavailableMessage(
               basemapUnavailable,
-              basemapUnavailableDetail,
+              embedded ? null : basemapUnavailableDetail,
             )}
           </div>
         ) : null}
@@ -2484,8 +2485,12 @@ export function GeographicNetworkCanvas({
          *  no elevation, or the reverse. */}
         {geographic ? (
           <GeoTerrainNotice
-            reason={terrainUnavailable}
-            detail={terrainUnavailableDetail}
+            reason={
+              embedded && terrainUnavailable === "not_configured"
+                ? null
+                : terrainUnavailable
+            }
+            detail={embedded ? null : terrainUnavailableDetail}
           />
         ) : null}
         <GeoTemporalReadErrorNotice message={tracks.readError} />

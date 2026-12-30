@@ -308,7 +308,9 @@ LAYOUT_RULES = (
 
 FINISH_CHECKLIST = (
     "Before calling an app done, open it at a laptop size and check what renders, not "
-    f"the source: {NAVIGATION_SECTION_THRESHOLD}; "
+    "the source. Use it as its reader would: run_preview takes `steps`, so open a record, "
+    "every page and tab, a filter and an empty search, one screen per run. Check that "
+    f"{NAVIGATION_SECTION_THRESHOLD}; "
     "no sentence on screen explains the data; "
     "the landing page fits about one screen and no panel scrolls inside it; every "
     "shortened list names its total and opens the rest; a record opens in a modal whose "

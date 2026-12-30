@@ -7,6 +7,8 @@ import { useI18n, getActiveLocale } from "@/lib/i18n";
 
 interface CompactOntologyStatusOverlaysProps {
   geographic: boolean;
+  /** Only what a reader should know is wrong: no counts, no healthy state. */
+  problemsOnly?: boolean;
   pickMode: PickMode;
   error: string | null;
   graphNodeCount: number;
@@ -24,6 +26,7 @@ interface CompactOntologyStatusOverlaysProps {
 
 export function CompactOntologyStatusOverlays({
   geographic,
+  problemsOnly = false,
   pickMode,
   error,
   graphNodeCount,
@@ -39,6 +42,11 @@ export function CompactOntologyStatusOverlays({
   recomputeProjection,
 }: CompactOntologyStatusOverlaysProps) {
   const { t: i18nT, rich: i18nRich } = useI18n();
+  // A map draws what is in view, so what it holds back is only worth a line
+  // when some of the places themselves are missing.
+  const showCounts = !problemsOnly || Boolean(graphWindow?.has_more_nodes);
+  const showProjection =
+    Boolean(projectionLabel) && !(problemsOnly && projection?.status === "fresh");
   return (
     <>
       {pickMode && (
@@ -77,12 +85,14 @@ export function CompactOntologyStatusOverlays({
       )}
       <div
         className={
-          geographic
-            ? "row-start-2 flex flex-row-reverse items-center gap-2 border-t border-border px-2 py-0.5"
-            : "contents"
+          problemsOnly
+            ? "absolute bottom-2 left-2 z-10 flex flex-row-reverse items-center gap-2"
+            : geographic
+              ? "row-start-2 flex flex-row-reverse items-center gap-2 border-t border-border px-2 py-0.5"
+              : "contents"
         }
       >
-        <div
+        {showCounts ? <div
           className={`flex min-w-0 items-center gap-1 text-caption text-muted-foreground ${geographic ? "" : "pointer-events-none absolute bottom-1 right-2 z-10 max-w-[calc(100%-12rem)]"}`}
           data-testid="network-graph-counts"
         >
@@ -127,8 +137,8 @@ export function CompactOntologyStatusOverlays({
                 {i18nT("Window")}
               </span>
             )}
-        </div>
-        {projectionLabel && (
+        </div> : null}
+        {showProjection && (
           <div
             className={`flex min-w-0 items-center gap-1 whitespace-nowrap rounded border px-2 py-1 text-caption shadow-sm backdrop-blur ${geographic ? "mr-auto" : "absolute bottom-1 left-2 z-10 max-w-[calc(100%-12rem)]"} ${projectionTone}`}
             role="status"

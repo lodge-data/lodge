@@ -2,6 +2,10 @@ import {
   parseEmbeddedNetworkState,
   type EmbeddedNetworkPaneState,
 } from "./appEmbeddedNetworkState";
+import {
+  parsePanePicture,
+  type AppNetworkPanePicture,
+} from "./appNetworkPanePicture";
 import { apiFetchStream, getApiEnvironmentContext } from "@/api/client";
 import { UUID_PATTERN } from "./appRuntimeContext";
 import type { AppThemeSnapshot } from "./appTheme";
@@ -351,6 +355,7 @@ async function proxyFetch(
 
 export interface AppNetworkFrameConnection {
   command: (command: Record<string, unknown>) => Promise<unknown>;
+  picture: () => Promise<AppNetworkPanePicture>;
   configure: (initialData: Record<string, unknown>) => void;
   theme: (theme: AppThemeSnapshot) => void;
   dispose: () => void;
@@ -449,34 +454,39 @@ export function attachAppNetworkFrameBridge(
     if (!closed) port.postMessage(message);
   };
 
+  const ask = (question: (requestId: number) => AppNetworkFrameRequest) =>
+    new Promise<unknown>((resolve, reject) => {
+      if (closed) {
+        reject(
+          new Error(defineSourceText("Embedded network frame is closed.")),
+        );
+        return;
+      }
+      const requestId = nextRequestId++;
+      const timeout = globalThis.setTimeout(() => {
+        pending.delete(requestId);
+        reject(
+          new Error(defineSourceText("Embedded network command timed out.")),
+        );
+      }, 30_000);
+      pending.set(requestId, {
+        resolve: (value) => {
+          globalThis.clearTimeout(timeout);
+          resolve(value);
+        },
+        reject: (error) => {
+          globalThis.clearTimeout(timeout);
+          reject(error);
+        },
+      });
+      post(question(requestId));
+    });
+
   return {
     command: (command) =>
-      new Promise((resolve, reject) => {
-        if (closed) {
-          reject(
-            new Error(defineSourceText("Embedded network frame is closed.")),
-          );
-          return;
-        }
-        const requestId = nextRequestId++;
-        const timeout = globalThis.setTimeout(() => {
-          pending.delete(requestId);
-          reject(
-            new Error(defineSourceText("Embedded network command timed out.")),
-          );
-        }, 30_000);
-        pending.set(requestId, {
-          resolve: (value) => {
-            globalThis.clearTimeout(timeout);
-            resolve(value);
-          },
-          reject: (error) => {
-            globalThis.clearTimeout(timeout);
-            reject(error);
-          },
-        });
-        post({ type: "command", requestId, command });
-      }),
+      ask((requestId) => ({ type: "command", requestId, command })),
+    picture: async () =>
+      parsePanePicture(await ask((requestId) => ({ type: "picture", requestId }))),
     configure: (initialData) => post({ type: "configure", initialData }),
     theme: (theme) => post({ type: "theme", theme }),
     dispose: () => {

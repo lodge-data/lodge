@@ -14,6 +14,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from sqlmodel import col, select
 
 from backend.api.deps import get_session, parse_actor, verify_project_access
+from backend.core.agent.loop.vision import MAX_VISION_IMAGES, drop_older_images
 from backend.core.auth.base import AuthUser
 from backend.models.communications.conversations import Conversation, Message
 
@@ -393,7 +394,9 @@ def _save_turn_messages(
 
         if last_assistant is not None:
             meta = dict(last_assistant.metadata_json or {})
-            meta["full_messages"] = full_messages
+            stored = list(full_messages)
+            drop_older_images(stored, keep=MAX_VISION_IMAGES)
+            meta["full_messages"] = stored
             if model_session_state is not None:
                 meta["model_session_state"] = model_session_state
             else:

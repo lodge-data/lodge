@@ -13,7 +13,11 @@ from backend.core.agent.loop.model_payload import (
     bound_model_tool_result,
     formatted_truncate_text,
 )
-from backend.core.agent.loop.vision import extract_vision_images
+from backend.core.agent.loop.vision import (
+    chat_messages,
+    extract_vision_images,
+    without_vision_keys,
+)
 
 _SIGNATURE_REQUIRED_PROVIDER_MARKERS = (
     "gemini",
@@ -116,6 +120,7 @@ def sanitize_messages_for_provider(
     if not provider_requires_signed_tool_history(provider=provider, model=model):
         return messages
 
+    messages = chat_messages(messages)
     sanitized: list[dict[str, Any]] = []
     idx = 0
     changed = False
@@ -360,13 +365,15 @@ def build_tool_history_content(
         if runtime_provenance is not None
         else None
     )
-    model_result = parsed_result
-    model_result_str = result_str
-    if runtime_provenance is not None and isinstance(parsed_result, dict):
-        model_result = {**parsed_result, "_agent_runtime": runtime_provenance}
+    model_result = without_vision_keys(parsed_result)
+    model_result_str = (
+        result_str if model_result is parsed_result else json.dumps(model_result, default=str)
+    )
+    if runtime_provenance is not None and isinstance(model_result, dict):
+        model_result = {**model_result, "_agent_runtime": runtime_provenance}
         model_result_str = json.dumps(model_result, default=str)
     elif runtime_note is not None:
-        model_result_str = f"{result_str}\n\n{runtime_note}"
+        model_result_str = f"{model_result_str}\n\n{runtime_note}"
 
     policy = history_policy(model_result, is_error=is_error, tool_budget_tokens=tool_budget_tokens)
     if llm_override is not None:

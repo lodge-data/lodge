@@ -1,4 +1,5 @@
 import { apiFetch } from "@/api/client";
+import type { AppPreviewStep } from "./appPreviewProtocol";
 import type { AppTimingReport } from "./appTimingAggregator";
 import type {
   AppIdeSession,
@@ -83,6 +84,7 @@ export function reportAppDiagnostics(
 
 export interface AppPreviewRunRequest {
   revision: number;
+  steps?: AppPreviewStep[];
 }
 
 /**

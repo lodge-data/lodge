@@ -115,6 +115,8 @@ interface CompactOntologyPaneProps {
   handleRef?: NetworkPaneHandleRef;
   initialState?: Record<string, unknown> | null;
   visibility?: NetworkPaneVisibility;
+  /** Shown inside an app, to people who cannot configure this deployment. */
+  embedded?: boolean;
   temporal: GeoTemporalControllerState;
   /** Author customization for the node summary card. When absent, pane
    *  settings may still carry the same JSON under ``initialState.card``. */
@@ -152,6 +154,7 @@ export function CompactOntologyPane({
   handleRef,
   initialState,
   visibility = DEFAULT_NETWORK_PANE_VISIBILITY,
+  embedded = false,
   temporal: geographicTemporal,
   summaryCard,
   onCardLink,
@@ -1077,6 +1080,7 @@ export function CompactOntologyPane({
   const {
     controls: geographicTemporalControls,
     allTimeControl: geoAllTimeControl,
+    hasRecordedTracks,
     onRecordedTimeDomain,
   } = useGeoTimelineControls(
     projectId,
@@ -1085,6 +1089,15 @@ export function CompactOntologyPane({
     setGeoAllTime,
     relationalTemporal.validTimeDomain,
   );
+
+  const problemsOnly = geographic && visibility.status === "problems";
+
+  // Replaying a map means replaying where things were. A graph's clock runs on
+  // its links' dates, which the relational view already works out for itself.
+  const showTimeline =
+    visibility.timeline === "recorded"
+      ? !geographic || hasRecordedTracks
+      : visibility.timeline;
 
   // The map key's "Colored by" section: the same model the colour panel
   // derives, computed here because the map overlay renders outside that
@@ -1191,7 +1204,7 @@ export function CompactOntologyPane({
     <NodeCardPrefetch projectId={projectId} options={summaryCardOptions} typeCards={entityTypeCards.byType}>
     <div
       ref={setPaneRootElement}
-      className={`relative h-full bg-background ${geographic && visibility.status ? "grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto]" : ""}`}
+      className={`relative h-full bg-background ${geographic && visibility.status && !problemsOnly ? "grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto]" : ""}`}
       onPointerDownCapture={(event) => {
         lastPointerDownRef.current = {
           x: event.clientX,
@@ -1336,6 +1349,7 @@ export function CompactOntologyPane({
       {visibility.status ? (
         <CompactOntologyStatusOverlays
           geographic={geographic}
+          problemsOnly={problemsOnly}
           pickMode={pickMode}
           error={error}
           graphNodeCount={graphNodeCount}
@@ -1354,7 +1368,7 @@ export function CompactOntologyPane({
       {visibility.status && locatorSelectionKey ? (
         <LocatorSelectionBanner onDismiss={dismissLocatorSelection} />
       ) : null}
-      {visibility.timeline && !loading && (geographic || graphNodeCount > 0) ? (
+      {showTimeline && !loading && (geographic || graphNodeCount > 0) ? (
         <NetworkGraphBottomControls
           geographicView={geographic}
           relational={relationalTemporal}
@@ -1398,6 +1412,7 @@ export function CompactOntologyPane({
       {geographic && (
         <GeographicNetworkCanvas
           projectId={projectId}
+          embedded={embedded}
           typePresentation={typePresentation}
           graph={binaryGraph}
           loading={loading}

@@ -24,6 +24,7 @@ from typing import Any
 import backend.core.clients.redis as redis_client
 from backend.core.project_branches.namespace import current_project_branch_namespace
 from backend.modules.app_workspaces.output_truncation import bounded_output
+from backend.modules.app_workspaces.preview_steps import normalize_step_results
 from backend.modules.app_workspaces.runtime_timings import read_timings
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,8 @@ MAX_ERROR_ENTRIES = 50
 MAX_WARNING_ENTRIES = 50
 MAX_ELEMENT_ENTRIES = 200
 MAX_ENTRY_CHARS = 2_000
+MAX_SCREEN_TEXT_CHARS = 8_000
+MAX_CONTROLS = 60
 # A rendered screenshot as a data URL. Roughly a 700KB PNG at base64 expansion.
 MAX_SCREENSHOT_CHARS = 1_000_000
 # Text budget: every capped list at its maximum, with headroom for the rest.
@@ -47,7 +50,12 @@ MAX_TEXT_CHARS = (MAX_CONSOLE_ENTRIES + MAX_ERROR_ENTRIES + MAX_WARNING_ENTRIES)
 # One stored report. Large enough that the screenshot allowance above is real:
 # a cap the screenshot could never fit under would silently drop it from every
 # non-trivial page, which is exactly where it earns its keep.
-MAX_REPORT_CHARS = MAX_SCREENSHOT_CHARS + MAX_TEXT_CHARS
+# Embedded maps and networks draw in frames of their own, so each sends its picture.
+MAX_PANE_PICTURES = 2
+MAX_PANE_PICTURE_CHARS = 400_000
+MAX_REPORT_CHARS = (
+    MAX_SCREENSHOT_CHARS + MAX_PANE_PICTURES * MAX_PANE_PICTURE_CHARS + MAX_TEXT_CHARS
+)
 
 _LEVELS = frozenset({"log", "info", "warn", "error", "debug"})
 _STORE_IF_NOT_STALE_SCRIPT = """
@@ -129,14 +137,6 @@ def normalize_report(payload: dict[str, Any], revision: int | None = None) -> di
     could make a forged report read as current.
     """
 
-    screenshot = payload.get("screenshot")
-    if not (
-        isinstance(screenshot, str)
-        and screenshot.startswith("data:image/")
-        and len(screenshot) <= MAX_SCREENSHOT_CHARS
-    ):
-        screenshot = None
-
     report = {
         "revision": revision,
         "build_status": _text(payload.get("build_status", "unknown"), 40),
@@ -151,7 +151,8 @@ def normalize_report(payload: dict[str, Any], revision: int | None = None) -> di
         "console": _entries(payload.get("console"), MAX_CONSOLE_ENTRIES),
         "rendered": _rendered(payload.get("rendered")),
         "embedded_networks": _embedded_networks(payload.get("embedded_networks")),
-        "screenshot": screenshot,
+        "steps": normalize_step_results(payload.get("steps")),
+        "screenshot": _picture(payload.get("screenshot"), MAX_SCREENSHOT_CHARS),
     }
     return report
 
@@ -162,10 +163,34 @@ def _rendered(raw: Any) -> dict[str, Any] | None:
     return {
         "element_count": _count(raw.get("element_count")),
         "unstyled_count": _count(raw.get("unstyled_count")),
-        "body_text_sample": _text(raw.get("body_text_sample", ""), 2_000),
+        "body_text_sample": _text(raw.get("body_text_sample", ""), MAX_SCREEN_TEXT_CHARS),
         "elements": _elements(raw.get("elements")),
+        "controls": _names(raw.get("controls"), MAX_CONTROLS),
+        "images": _images(raw.get("images")),
         "data_requests_pending": _count(raw.get("data_requests_pending")),
     }
+
+
+def _names(raw: Any, limit: int) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    return [name[:120] for name in raw[:limit] if isinstance(name, str)]
+
+
+def _images(raw: Any) -> dict[str, Any] | None:
+    if not isinstance(raw, dict):
+        return None
+    return {
+        "shown": _count(raw.get("shown")),
+        "failed": _count(raw.get("failed")),
+        "failed_examples": _names(raw.get("failed_examples"), 5),
+    }
+
+
+def _picture(raw: Any, limit: int) -> str | None:
+    if isinstance(raw, str) and raw.startswith("data:image/") and len(raw) <= limit:
+        return raw
+    return None
 
 
 def _count(raw: Any) -> int | None:
@@ -173,11 +198,27 @@ def _count(raw: Any) -> int | None:
     return raw if isinstance(raw, int) and not isinstance(raw, bool) and raw >= 0 else None
 
 
+def _showing(raw: Any) -> dict[str, Any] | None:
+    """What an embedded map or network says it draws; None when it never loaded."""
+
+    if not isinstance(raw, dict):
+        return None
+    return {
+        "loading": raw.get("loading") is True,
+        "node_count": _count(raw.get("nodeCount")),
+        "edge_count": _count(raw.get("edgeCount")),
+        "hidden_node_count": _count(raw.get("hiddenNodeCount")),
+        "total_entities": _count(raw.get("totalEntities")),
+        "entity_types": _names(raw.get("entityTypes"), 50),
+        "map_mode": _text(raw["mapMode"], 32) if raw.get("mapMode") else None,
+    }
+
+
 def _embedded_networks(raw: Any) -> list[dict[str, Any]]:
     if not isinstance(raw, list):
         return []
     embedded: list[dict[str, Any]] = []
-    for item in raw[:8]:
+    for index, item in enumerate(raw[:8]):
         if not isinstance(item, dict):
             continue
         rect = item.get("rect")
@@ -201,6 +242,13 @@ def _embedded_networks(raw: Any) -> list[dict[str, Any]]:
                     key: rect.get(key) if isinstance(rect.get(key), (int, float)) else None
                     for key in ("x", "y", "width", "height")
                 },
+                "showing": _showing(item.get("showing")),
+                "text": _text(item.get("text") or "", 1_000),
+                "picture": (
+                    _picture(item.get("picture"), MAX_PANE_PICTURE_CHARS)
+                    if index < MAX_PANE_PICTURES
+                    else None
+                ),
             }
         )
     return embedded
@@ -220,6 +268,8 @@ def store_report(
         # Drop the screenshot first: it is the largest field by far and the
         # textual diagnostics are what the agent reasons over.
         report["screenshot"] = None
+        for network in report["embedded_networks"]:
+            network["picture"] = None
         encoded = json.dumps(report, default=str)
     if len(encoded) > MAX_REPORT_CHARS:
         report["console"] = report["console"][: MAX_CONSOLE_ENTRIES // 4]
@@ -281,6 +331,19 @@ def read_report(workspace_id: uuid.UUID, *, include_timings: bool = True) -> dic
     return report
 
 
+def clear_report(workspace_id: uuid.UUID) -> None:
+    """Forget the last run, because another run of the same revision was asked for.
+
+    A report is matched to its request by revision only. Left in place, the
+    earlier screen would answer for the one the agent is about to look at.
+    """
+
+    try:
+        redis_client.get_redis().delete(_key(workspace_id))
+    except Exception:  # noqa: BLE001 - diagnostics must never break a preview
+        logger.warning("Could not clear preview diagnostics for %s", workspace_id, exc_info=True)
+
+
 def wait_for_report(
     workspace_id: uuid.UUID,
     *,
@@ -322,6 +385,7 @@ __all__ = [
     "MAX_CONSOLE_ENTRIES",
     "MAX_REPORT_CHARS",
     "REPORT_TTL_SECONDS",
+    "clear_report",
     "format_console",
     "normalize_report",
     "read_report",

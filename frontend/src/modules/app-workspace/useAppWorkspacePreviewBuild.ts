@@ -12,7 +12,7 @@ import {
   saveAndCompileAppWorkspace,
 } from "./appIdeRun";
 import { fetchAppWorkspaceSource, reportAppDiagnostics } from "./api";
-import type { AppPreviewDiagnostics } from "./appPreviewProtocol";
+import type { AppPreviewDiagnostics, AppPreviewStep } from "./appPreviewProtocol";
 import type { AppRuntimeContext } from "./appRuntimeContext";
 import type { AppPreviewStatus } from "./appWorkspaceModel";
 import type {
@@ -41,12 +41,15 @@ export function useAppWorkspacePreviewBuild({
   const [build, setBuild] = useState<AppBuildState>({ status: "idle" });
   const [runId, setRunId] = useState(0);
   const [runRevision, setRunRevision] = useState<number | null>(null);
+  const [runSteps, setRunSteps] = useState<AppPreviewStep[]>([]);
   const [previewErrors, setPreviewErrors] = useState<string[]>([]);
   const [previewOpened, setPreviewOpened] = useState(false);
   const [previewStatus, setPreviewStatus] =
     useState<AppPreviewStatus>("not_run");
   const [runtimeContext, setRuntimeContext] = useState<AppRuntimeContext>({});
   const buildGenerationRef = useRef(0);
+  // The run now mounting only puts the app back after the agent used it.
+  const restartingRef = useRef(false);
 
   const invalidateBuild = useCallback(() => {
     buildGenerationRef.current += 1;
@@ -66,6 +69,8 @@ export function useAppWorkspacePreviewBuild({
       setPreviewOpened(false);
       setPreviewStatus("building");
       setRunRevision(workspace.revision);
+      setRunSteps([]);
+      restartingRef.current = false;
       setRuntimeContext({});
       setView("preview");
       return true;
@@ -173,7 +178,10 @@ export function useAppWorkspacePreviewBuild({
   );
 
   const runLatestRevision = useCallback(
-    async (expectedRevision?: number): Promise<WorkspaceCommandResult> => {
+    async (
+      expectedRevision?: number,
+      steps: AppPreviewStep[] = [],
+    ): Promise<WorkspaceCommandResult> => {
       if (!workspaceId) {
         return { ok: false, message: i18nT("No app workspace is active.") };
       }
@@ -188,6 +196,7 @@ export function useAppWorkspacePreviewBuild({
           onLoaded: (latest) => {
             revision = latest.revision;
             if (!prepareBuild(latest, generation)) return false;
+            setRunSteps(steps);
             setWorkspace(latest);
             return true;
           },
@@ -214,6 +223,19 @@ export function useAppWorkspacePreviewBuild({
       // "Ready" means the code loaded. An app that crashes on its first render
       // leaves nothing on screen, which only the settled result can tell.
       if (diagnostics.rendered?.element_count === 0) setPreviewOpened(false);
+      // The restart's first screen must not replace the report of the screen
+      // the agent asked to see.
+      if (restartingRef.current) {
+        restartingRef.current = false;
+        return;
+      }
+      if (runSteps.length > 0) {
+        // The frame the agent clicked through stays read-only. The person gets
+        // a fresh one, on its first screen, that saves as usual.
+        restartingRef.current = true;
+        setRunSteps([]);
+        setRunId((current) => current + 1);
+      }
       if (!workspaceId) return;
       void reportAppDiagnostics(workspaceId, {
         revision,
@@ -225,10 +247,11 @@ export function useAppWorkspacePreviewBuild({
         console: diagnostics.console,
         rendered: diagnostics.rendered,
         embedded_networks: diagnostics.embeddedNetworks ?? [],
+        steps: diagnostics.steps ?? [],
         screenshot: diagnostics.screenshot,
       }).catch(() => {});
     },
-    [build, previewErrors, previewStatus, workspaceId],
+    [build, previewErrors, previewStatus, runSteps, workspaceId],
   );
 
   const handlePreviewError = useCallback((message: string) => {
@@ -261,6 +284,7 @@ export function useAppWorkspacePreviewBuild({
     build,
     runId,
     runRevision,
+    runSteps,
     previewErrors,
     previewFailedToOpen: previewErrors.length > 0 && !previewOpened,
     previewStatus,

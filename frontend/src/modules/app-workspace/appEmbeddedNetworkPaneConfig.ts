@@ -110,12 +110,15 @@ export function parseEmbeddedNetwork(
     rawControls.all !== undefined
       ? rawControls.all === true
       : rawControls !== false;
-  const explicitControl = (key: keyof NetworkPaneVisibility) =>
-    rawControls &&
-    typeof rawControls === "object" &&
-    typeof rawControls[key] === "boolean"
-      ? rawControls[key]
-      : undefined;
+  const explicitControl = (
+    key: keyof NetworkPaneVisibility,
+  ): boolean | undefined => {
+    const value =
+      rawControls && typeof rawControls === "object"
+        ? rawControls[key]
+        : undefined;
+    return typeof value === "boolean" ? value : undefined;
+  };
   const visibility = Object.fromEntries(
     VISIBILITY_KEYS.map((key) => [key, explicitControl(key) ?? baseVisible]),
   ) as unknown as NetworkPaneVisibility;
@@ -123,6 +126,13 @@ export function parseEmbeddedNetwork(
   // toggle existed must not grow a new button, so it follows styling unless
   // the app names it.
   visibility.nodeSize = explicitControl("nodeSize") ?? visibility.styling;
+  // An app's reader is looking at places or people, not at a graph being
+  // operated: the footer and the replay clock appear when they have something
+  // to say, unless the app asks for them by name.
+  if (baseVisible) {
+    visibility.status = explicitControl("status") ?? "problems";
+    visibility.timeline = explicitControl("timeline") ?? "recorded";
+  }
   const lockView = options.lockView === true;
   if (lockView) visibility.viewSwitcher = false;
   const card = parseNodeSummaryCardOptions(options.card);
