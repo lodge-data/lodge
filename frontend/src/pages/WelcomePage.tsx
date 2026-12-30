@@ -309,6 +309,10 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     );
   }
 
+  // A build goes on without this page, so going back a step must not lose it.
+  const canReturn = !building && (progress.chat !== null || progress.sent);
+  const returnToBuild = () =>
+    go({ step: "build", ...(progress.chat ? { ai: "lodge" as const } : {}) });
   const stepIndex = finished ? 3 : { pick: 0, connect: 0, ask: 1, build: pasting ? 1 : 2 }[step];
 
   const picture =
@@ -329,12 +333,16 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     systems: map.systems,
     onPick: (choice) => void pick(choice),
   });
+  // Once the work is done, the next visit starts fresh. Not a step in the
+  // browser's history: the page they go to comes next there.
+  const startOver = () =>
+    change({ step: "pick", part: 0, want: "", known: [], chat: null, sent: false });
   // Lodge opens with a short tour of what their AI made.
   const openApp = () => {
     if (!result.app || !ai) return;
     const appPath = getWorkspaceOpenPath("app", projectId, result.app.id);
     startBuiltTour({ aiName, aiLink: AI_LINKS[ai] ?? null, chatHere: ai === "lodge", appPath });
-    change({ step: "pick", part: 0, want: "", known: [] });
+    startOver();
     navigate(appPath);
   };
   const hover = (choice: WelcomeAI) => ({
@@ -358,16 +366,20 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
         <div className="lw-col">
           <ol className="lw-steps" aria-label={i18nT("Steps")}>
             {STEP_LABELS.map((label, index) => {
-              const state = index < stepIndex || finished ? "done" : index === stepIndex ? "now" : "next";
+              const forward = index === 2 && canReturn;
+              const state =
+                index < stepIndex || finished || forward ? "done" : index === stepIndex ? "now" : "next";
               const back = index < 2 && (index < stepIndex || (index === 0 && step === "connect"));
               return (
                 <li key={index}>
                   <button
                     type="button"
                     data-state={state}
-                    disabled={!back}
+                    disabled={!back && !forward}
                     aria-current={index === stepIndex ? "step" : undefined}
-                    onClick={() => go({ step: index === 0 ? "pick" : "ask", part: 0 })}
+                    onClick={() =>
+                      forward ? returnToBuild() : go({ step: index === 0 ? "pick" : "ask", part: 0 })
+                    }
                   >
                     {i18nT(label)}
                   </button>
@@ -543,7 +555,6 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                   questions.reload();
                 }}
                 onAgain={() => go({ step: "ask", want: "" })}
-                onLeave={() => go({ step: "pick", part: 0, want: "", known: [] })}
               />
             ) : null}
             {building && !pasting && ai && (!inside || finished) ? (
@@ -561,9 +572,14 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                   setCopied(false);
                   go({ sent: false, doneBefore: tasksDone(setup) });
                 }}
-                onLeave={() => go({ step: "pick", part: 0, want: "", known: [] })}
+                onLeave={() => finished && startOver()}
                 onOpenApp={openApp}
               />
+            ) : null}
+            {canReturn ? (
+              <button type="button" className="lw-link" onClick={returnToBuild}>
+                {i18nT("Go back to your build")}
+              </button>
             ) : null}
             {problem ? (
               <p className="lw-error" role="alert">

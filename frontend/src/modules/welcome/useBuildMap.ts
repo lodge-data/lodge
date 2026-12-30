@@ -32,7 +32,8 @@ const byAge = (a: { created_at: string }, b: { created_at: string }) =>
 
 /** What the project holds right now: data, objects, links and record counts,
  * read again every few seconds so each one shows up as the AI makes it. A part
- * that cannot be read keeps its last answer. */
+ * that cannot be read keeps its last answer. Empty on every other step, so going
+ * back never leaves the cards behind the AIs to pick from. */
 export function useBuildMap(projectId: string, live: boolean): BuildMap {
   const [map, setMap] = useState<BuildMap>(EMPTY);
   useEffect(() => {
@@ -94,5 +95,5 @@ export function useBuildMap(projectId: string, live: boolean): BuildMap {
       document.removeEventListener("visibilitychange", check);
     };
   }, [projectId, live]);
-  return map;
+  return live ? map : EMPTY;
 }

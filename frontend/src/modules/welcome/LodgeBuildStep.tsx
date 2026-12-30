@@ -25,7 +25,6 @@ export function LodgeBuildStep({
   seatsLeft,
   onChanged,
   onAgain,
-  onLeave,
 }: {
   projectId: string;
   build: LodgeBuild;
@@ -38,7 +37,6 @@ export function LodgeBuildStep({
   seatsLeft: number | null;
   onChanged: () => void;
   onAgain: () => void;
-  onLeave: () => void;
 }) {
   const { t: i18nT } = useI18n();
   const [answer, setAnswer] = useState("");
@@ -192,7 +190,7 @@ export function LodgeBuildStep({
         <button type="button" className="lw-alt" onClick={onAgain}>
           {i18nT("Ask for something else")}
         </button>
-        <Link className="lw-alt" to={`/projects/${projectId}/workspace`} onClick={onLeave}>
+        <Link className="lw-alt" to={`/projects/${projectId}/workspace`}>
           {i18nT("Look around Lodge")}
         </Link>
       </div>
