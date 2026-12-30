@@ -250,7 +250,11 @@ export function chatMessagesFromApiMessages(
     }
     rendered.push(...splitTurnAtSteering(message));
   }
-  markInterruptedTurn(rendered, visibleMessages[visibleMessages.length - 1]);
+  // Messages sent to a running turn are saved after it, so it is not always last.
+  markInterruptedTurn(
+    rendered,
+    visibleMessages.findLast((message) => !message.metadata_json?.steering),
+  );
   return rendered;
 }
 
@@ -259,7 +263,7 @@ export function chatMessagesFromApiMessages(
  *  was cut off: say so, and let Retry resume it from its checkpoint. */
 function markInterruptedTurn(rendered: ChatMessage[], last: APIMessage | undefined) {
   if (last?.role !== "assistant" || !last.metadata_json?.turn_in_progress) return;
-  const turn = rendered[rendered.length - 1];
+  const turn = rendered.findLast((message) => message.role === "assistant");
   if (turn?.role !== "assistant") return;
   if (turn.blocks.some((block) => block.type === "error")) return;
   turn.blocks = [

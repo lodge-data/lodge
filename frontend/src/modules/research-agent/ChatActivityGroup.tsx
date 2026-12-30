@@ -40,6 +40,7 @@ export function ToolGroup({
   onExpand,
   onWorkspaceCommand,
   projectId,
+  openWhileWorking = false,
 }: {
   blocks: { block: ContentBlock; index: number }[];
   toolInputByCallId: Map<string, Record<string, unknown>>;
@@ -50,9 +51,13 @@ export function ToolGroup({
   onStop?: () => void;
   onWorkspaceCommand?: (command: Record<string, unknown>) => void;
   projectId: string | null;
+  /** Lists the steps while they happen and folds them once the group is done. */
+  openWhileWorking?: boolean;
 }) {
   const { t: i18nT } = useI18n();
-  const [expanded, setExpanded] = useState(false);
+  // What the reader chose wins over the default.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const expanded = chosen ?? (openWhileWorking && Boolean(liveStatus));
   useEffect(() => {
     if (!onWorkspaceCommand) return;
     for (const { block, index } of blocks) {
@@ -129,7 +134,7 @@ export function ToolGroup({
     <div className="min-w-0 py-0.5 text-xs">
       <button
         type="button"
-        onClick={() => setExpanded((current) => !current)}
+        onClick={() => setChosen(!expanded)}
         aria-expanded={expanded}
         className={
           liveStatus
@@ -191,9 +196,14 @@ export function ToolGroup({
       ))}
       {expanded ? (
         <div className="ml-2.5 mt-1 border-l border-border/60 pl-2.5">
-          <ActivityScrollRegion scrollToFirstAttention={hasAttention}>
-            {renderedBlocks}
-          </ActivityScrollRegion>
+          {openWhileWorking ? (
+            // The page around it follows the newest step, so it must not scroll by itself.
+            renderedBlocks
+          ) : (
+            <ActivityScrollRegion scrollToFirstAttention={hasAttention}>
+              {renderedBlocks}
+            </ActivityScrollRegion>
+          )}
         </div>
       ) : null}
     </div>

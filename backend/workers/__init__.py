@@ -53,7 +53,7 @@ from backend.workers.resource_metering import ResourceMeteringMiddleware
 from backend.workers.rollout_admission import RolloutAdmissionMiddleware
 from backend.workers.runtime import get_control_session as get_worker_control_session
 from backend.workers.runtime import get_session as get_worker_session
-from backend.workers.shutdown_markers import ShutdownMarkersMiddleware
+from backend.workers.shutdown_markers import ChatHandoverMiddleware, ShutdownMarkersMiddleware
 
 
 class TenantContextMiddleware(dramatiq.Middleware):
@@ -219,6 +219,7 @@ broker.add_middleware(ResourceMeteringMiddleware())
 # Ahead of ShutdownNotifications: the markers are written before any
 # interrupted actor hands its run back and clears its own.
 broker.add_middleware(ShutdownMarkersMiddleware(), before=ShutdownNotifications)
+broker.add_middleware(ChatHandoverMiddleware(), before=ShutdownNotifications)
 # ``after_*`` hooks run in reverse order. Installing before Retries keeps the
 # branch active while Dramatiq re-enqueues a failed message, then clears it.
 broker.add_middleware(ProjectBranchContextMiddleware(), before=Retries)

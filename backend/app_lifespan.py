@@ -14,6 +14,7 @@ from backend.api.deps import set_session_factory
 from backend.api.documents.upload import set_pipeline
 from backend.api.mcp.protocol import tool_catalog
 from backend.api.research.router import set_research_providers
+from backend.api.research.run_manager import run_manager
 from backend.api.search import set_search_providers
 from backend.app_database import (
     control_engine,
@@ -208,6 +209,9 @@ async def lifespan(app: FastAPI):
     # sync-handler thread pool stays exhausted (docs/operations/api-stalls.md).
     async with running_stall_watchdog():
         yield
+
+    # A turn still running is saved here and carried on by the agent worker.
+    await run_manager.shutdown()
 
     from backend.modules.analytics.client import shutdown as shutdown_analytics
 

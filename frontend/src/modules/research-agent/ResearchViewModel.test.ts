@@ -339,6 +339,16 @@ describe("a turn whose run ended without finishing", () => {
     ).toBe(false);
   });
 
+  it("marks the turn behind a message that was sent to it", () => {
+    const rendered = chatMessagesFromApiMessages([
+      question,
+      partialAnswer(true),
+      { ...question, id: "msg-steer", metadata_json: { steering: true } },
+    ]);
+    const turn = rendered.find((message) => message.role === "assistant");
+    expect(turn?.blocks.at(-1)).toMatchObject({ type: "error", kind: "interrupted" });
+  });
+
   it("only marks the trailing turn", () => {
     const rendered = chatMessagesFromApiMessages([
       question,

@@ -596,7 +596,7 @@ function ResearchWorkbench() {
         pendingUrlConversationLoad={pendingUrlConversationLoad}
         isStreaming={isStreaming}
         isStopping={isStopping}
-        waitingFor={waitingFor}
+        waitingFor={waitingFor ?? null}
         conversationId={conversationId}
         onExpand={(type, data) => {
           handleExpand(type, data);

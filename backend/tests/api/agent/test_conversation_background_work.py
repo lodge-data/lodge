@@ -8,7 +8,7 @@ import fakeredis.aioredis
 import pytest
 from sqlmodel import Session, select
 
-from backend.api.research.background_resume import _resume_if_ready
+from backend.api.research.background_resume import resume_if_ready
 from backend.core.agent.background_work import note_changed_ids
 from backend.core.agent.events import AgentEvent
 from backend.core.agent.goal_snapshot import load_goal
@@ -102,12 +102,12 @@ def test_finished_work_starts_the_next_turn_with_its_outcome(
 ):
     _send(admin_client, project, chat)
     assert chat["watched"] == [chat["id"]]
-    assert _resume_if_ready(chat["id"], session_factory) is True
+    assert resume_if_ready(chat["id"], session_factory) is True
     assert chat["queued"] == []
     job.status = "complete"
     db_session.add(job)
     db_session.commit()
-    assert _resume_if_ready(chat["id"], session_factory) is False
+    assert resume_if_ready(chat["id"], session_factory) is False
     db_session.expire_all()
     row = load_goal(db_session, chat["id"])
     assert chat["queued"] == [row.id]
@@ -158,3 +158,47 @@ def test_stop_forgets_the_work_the_chat_waits_for(admin_client, project, chat):
 
     status = admin_client.get(f"/api/research/stream/{chat['id']}/active").json()
     assert status == {"active": False, "waiting_for": None}
+
+
+@pytest.mark.parametrize(("mode", "queued"), [("auto", 1), ("approve", 0)])
+def test_an_update_hands_a_running_turn_over(
+    admin_client, db_session, project, chat, monkeypatch, mode, queued
+):
+    from backend.api.research import run_manager as rm
+
+    class CutOff:
+        def __init__(self, *args, **kwargs) -> None:
+            self.full_messages: list[dict] = []
+            self.total_input_tokens = self.total_output_tokens = 0
+
+        async def run(self, messages: list[dict]):
+            self.full_messages = [*messages, {"role": "assistant", "content": "Loading games"}]
+            yield AgentEvent(type="tool_start", data={"tool": "query_ontology", "input": {}})
+            # What a stopping server does to the turn.
+            monkeypatch.setattr(rm.run_manager, "_closing", True)
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr("backend.core.agent.loop.AgentLoop", CutOff)
+    admin_client.post(
+        "/api/research/stream",
+        json={
+            "question": "Build me a games app",
+            "project_id": str(project.id),
+            "conversation_id": str(chat["id"]),
+            "permission_mode": mode,
+        },
+    )
+    wait_for_stream_task()
+
+    db_session.expire_all()
+    assert len(chat["queued"]) == queued
+    assert chat["watched"] == []
+    answer = db_session.exec(
+        select(Message).where(Message.conversation_id == chat["id"], Message.role == "assistant")
+    ).one()
+    # What it did is kept for the next turn, which sees no made-up failure.
+    assert "Loading games" in str(answer.metadata_json["full_messages"])
+    errors = [e for e in answer.metadata_json["research_events"] if e["type"] == "error"]
+    assert [("updated" in e["message"]) for e in errors] == [True] * (1 - queued)
+    status = admin_client.get(f"/api/research/stream/{chat['id']}/active").json()
+    assert status["waiting_for"] == ("lodge_update" if queued else None)

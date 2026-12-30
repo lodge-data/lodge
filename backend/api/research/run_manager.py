@@ -101,6 +101,8 @@ _CANCEL_POLL_SECONDS = 0.25
 # next event boundary and run its own persistence) for this long before
 # hard-aborting the task. Codex does the same: cooperative first, then abort.
 _CANCEL_GRACE_SECONDS = 8.0
+# How long a stopping server waits for its cut-off turns to save themselves.
+_SHUTDOWN_SECONDS = 20.0
 # Refresh active ownership independently of streamed events. LLM and tool calls
 # can be silent for minutes, so event-driven expiry is not a reliable liveness
 # signal and can release the cross-worker start guard while work is still live.
@@ -165,6 +167,7 @@ class RunManager:
         # so a same-worker cancel signals instantly instead of waiting for the
         # Redis poll. Cross-worker cancels go through the Redis flag.
         self._cancel_events: dict[uuid.UUID, asyncio.Event] = {}
+        self._closing = False
 
     async def is_active(self, conversation_id: uuid.UUID) -> bool:
         client = await get_redis()
@@ -400,6 +403,25 @@ class RunManager:
             # A turn that read tables and pictures leaves hundreds of megabytes
             # freed but still held, and a few of those reach the container's limit.
             await asyncio.to_thread(release_native_memory)
+
+    @property
+    def closing(self) -> bool:
+        """This process is going away, so a turn that ends now was cut off."""
+        return self._closing
+
+    async def shutdown(self) -> None:
+        """Cut every turn off and wait until each has saved itself.
+
+        A stopping server calls this while its database and Redis still work.
+        Without it a turn ends with the process, and nothing it did since its
+        last checkpoint is kept.
+        """
+        self._closing = True
+        running = [task for task in self._tasks if not task.done()]
+        for task in running:
+            task.cancel()
+        if running:
+            await asyncio.wait(running, timeout=_SHUTDOWN_SECONDS)
 
     async def cancel(self, conversation_id: uuid.UUID) -> bool:
         """Request an explicit stop of an active run. Returns whether one was

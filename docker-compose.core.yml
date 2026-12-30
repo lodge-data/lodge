@@ -174,7 +174,12 @@ services:
         "--workers",
         "${LODGE_API_WORKERS_PER_REPLICA:-1}",
         "--no-access-log",
+        # Open pages hold their connection for as long as a chat runs. Past this
+        # the server ends them, saves the running chats and hands them over.
+        "--timeout-graceful-shutdown",
+        "20",
       ]
+    stop_grace_period: 60s
     ports:
       - "127.0.0.1:${LODGE_PORT:-8000}:8000"
     env_file:

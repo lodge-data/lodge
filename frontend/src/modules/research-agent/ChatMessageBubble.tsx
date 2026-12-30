@@ -57,6 +57,7 @@ export const MessageBubble = memo(function MessageBubble({
   onDecideApproval,
   canAct,
   isStreamingThis,
+  openWhileWorking,
 }: {
   message: ChatMessage;
   projectId: string | null;
@@ -68,6 +69,8 @@ export const MessageBubble = memo(function MessageBubble({
   onDecideApproval?: ApprovalDecider;
   canAct: boolean;
   isStreamingThis: boolean;
+  /** Lists the steps while they happen instead of folding them. */
+  openWhileWorking?: boolean;
 }) {
   const { t: i18nT } = useI18n();
   const [editing, setEditing] = useState(false);
@@ -214,6 +217,7 @@ export const MessageBubble = memo(function MessageBubble({
               onStop={onStop}
               onWorkspaceCommand={onWorkspaceCommand}
               projectId={projectId}
+              openWhileWorking={openWhileWorking}
             />
           </Suspense>
         ) : (

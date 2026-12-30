@@ -82,6 +82,23 @@ export const JOINED_IDEAS: readonly LocalizedText[] = [
 /** Only for people whose role can change apps. */
 export const JOINED_CHANGE_IDEA: LocalizedText = defineText("Change something in an app");
 
+/** For someone who does not know what to ask for: their own AI knows their work. */
+export const SUGGEST_IDEA: LocalizedText = defineText(
+  "Not sure. Suggest something from what you know about me",
+);
+export const SUGGEST_REQUEST: LocalizedText = defineText(
+  "Look at what you know about me and my work, and tell me the three most useful things you could build for me in Lodge. For each one, say what it does, what it saves me and which of my data it needs. Then build the one I pick",
+);
+
+/** The same question for an AI that has never heard of Lodge. */
+export const OUTSIDE_QUESTION: LocalizedText = defineText(
+  "Lodge (lodgelabs.ai) is a platform where AI works across a company's systems. It connects spreadsheets, databases and tools like Slack, turns them into one shared picture of things like customers, orders and people, and builds the apps and automations a team uses every day.\n\nFrom what you know about me and my work, what are the three most useful things I could have built in Lodge first? For each one, say what it does, what it saves me and which of my data it needs. If you do not know enough about my work, ask me a question or two first. Finish with a short message for the best one that I can paste into Lodge to have it built.",
+);
+
+/** Opens an AI with the question already written. */
+export const askOutsideLink = (ai: "chatgpt" | "claude", question: string): string =>
+  `${ai === "chatgpt" ? "https://chatgpt.com/" : "https://claude.ai/new"}?q=${encodeURIComponent(question)}`;
+
 const key = (userId: string, projectId: string) =>
   `lodge.welcome.${userId}.${projectId}`;
 

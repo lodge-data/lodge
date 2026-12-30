@@ -18,6 +18,7 @@ const WAITING_TEXT: Record<string, ReturnType<typeof defineText>> = {
   operation_run: defineText(
     "Waiting for a review. This chat carries on once it is decided.",
   ),
+  lodge_update: defineText("Lodge was just updated. This chat carries on in a moment."),
 };
 
 const WAITING_FALLBACK = defineText(

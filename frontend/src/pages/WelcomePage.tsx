@@ -22,6 +22,7 @@ import { mcpServerUrl } from "@/modules/setup/codingAgent";
 import { fetchSetupState, saveSetupAgent, saveSetupGoal } from "@/modules/setup/api";
 import { useProjectSetup } from "@/modules/setup/useProjectSetup";
 import { AILogo } from "@/modules/welcome/AILogo";
+import { AskYourAI } from "@/modules/welcome/AskYourAI";
 import { AppStage } from "@/modules/welcome/AppStage";
 import { Arrow } from "@/modules/welcome/Arrow";
 import { BrewView } from "@/modules/welcome/BrewView";
@@ -42,6 +43,8 @@ import {
   JOINED_CHANGE_IDEA,
   JOINED_IDEAS,
   NEW_PROJECT_IDEAS,
+  SUGGEST_IDEA,
+  SUGGEST_REQUEST,
   readProgress,
   saveProgress,
   STEP_LABELS,
@@ -260,7 +263,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     if (ai !== "lodge") setCopied(await copyText(message));
     let latest = setup;
     try {
-      if (canSaveGoal && !joining && goal !== setup?.goal) {
+      if (canSaveGoal && !joining && goal !== setup?.goal && goal !== i18nT(SUGGEST_REQUEST)) {
         apply(await saveSetupGoal(projectId, goal));
         latest = await saveSetupAgent(
           projectId,
@@ -498,7 +501,17 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                       {i18nT(idea)}
                     </button>
                   ))}
+                  {inside || joining ? null : (
+                    <button
+                      type="button"
+                      aria-pressed={want === i18nT(SUGGEST_REQUEST)}
+                      onClick={() => go({ want: i18nT(SUGGEST_REQUEST) })}
+                    >
+                      {i18nT(SUGGEST_IDEA)}
+                    </button>
+                  )}
                 </div>
+                {inside && !joining ? <AskYourAI /> : null}
               </>
             ) : null}
             {pasting && ai ? (

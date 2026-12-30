@@ -47,7 +47,7 @@ async def _watch(conversation_id: uuid.UUID, session_factory: Callable[[], Any])
     started = time.monotonic()
     while True:
         try:
-            waiting = await asyncio.to_thread(_resume_if_ready, conversation_id, session_factory)
+            waiting = await asyncio.to_thread(resume_if_ready, conversation_id, session_factory)
         except Exception:  # noqa: BLE001 - the scheduler still resumes the chat
             logger.exception("Could not check awaited work (conversation=%s)", conversation_id)
             return
@@ -57,7 +57,7 @@ async def _watch(conversation_id: uuid.UUID, session_factory: Callable[[], Any])
         await asyncio.sleep(FAST_POLL_SECONDS if elapsed < FAST_FOR_SECONDS else SLOW_POLL_SECONDS)
 
 
-def _resume_if_ready(conversation_id: uuid.UUID, session_factory: Callable[[], Any]) -> bool:
+def resume_if_ready(conversation_id: uuid.UUID, session_factory: Callable[[], Any]) -> bool:
     """Start the next turn if the work is done. True while it still runs."""
     from backend.core.agent.goal_snapshot import load_goal
     from backend.core.agent.goal_wait import AGENT_GOAL_WAITING, sweep_goal_waits
@@ -74,4 +74,4 @@ def _resume_if_ready(conversation_id: uuid.UUID, session_factory: Callable[[], A
         return row.status == AGENT_GOAL_WAITING
 
 
-__all__ = ["continue_after_release"]
+__all__ = ["continue_after_release", "resume_if_ready"]

@@ -55,10 +55,13 @@ services:
     # closes its listener at shutdown start, giving nginx an instant RST to
     # retry against the other replica. Scale capacity with
     # LODGE_API_REPLICAS, never with workers-per-replica.
+    # A page following a chat keeps its connection open until the chat ends, so
+    # the graceful timeout must stay well under stop_grace_period: what is left
+    # is when running chats are saved and handed to the agent worker.
     # (LODGE_API_WORKERS_PER_REPLICA deliberately replaces the old
     # LODGE_API_WORKERS variable so stale .env values cannot re-multiply
     # capacity per replica.)
-    command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "${LODGE_API_WORKERS_PER_REPLICA:-1}", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]
+    command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "${LODGE_API_WORKERS_PER_REPLICA:-1}", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log", "--timeout-graceful-shutdown", "85"]
     deploy:
       replicas: ${LODGE_API_REPLICAS:-2}
     env_file:

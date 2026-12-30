@@ -40,6 +40,7 @@ from backend.core.agent.goal_wait import (
     waited_subjects,
 )
 from backend.core.agent.goal_wait_kinds import (
+    WAIT_KIND_INPUT_REQUEST,
     WAIT_KIND_OPERATION_RUN,
     SubjectState,
     WaitScope,
@@ -50,7 +51,14 @@ from backend.models.base import utcnow
 from backend.models.communications.agent_goals import ConversationAgentGoal
 from backend.models.communications.conversations import Conversation
 
-TurnOutcome = Literal["finished", "failed", "stopped"]
+TurnOutcome = Literal["finished", "failed", "stopped", "cut_off"]
+
+# What a chat waits for while it moves to another process after an update.
+CARRYING_ON = "lodge_update"
+_CUT_OFF = (
+    "Lodge was updated while you were working, which cut your last turn off. A step that was "
+    "still running may or may not have happened, so check what exists before repeating it."
+)
 
 # Ids kept per turn. A turn that touches more objects than this still resumes on
 # the work whose ids it saw first.
@@ -131,6 +139,21 @@ def resumes_by_itself(session: Session, conversation_id: uuid.UUID) -> bool:
     return conversation is not None and conversation.visible_in_chat_list
 
 
+def _new_row(session: Session, conversation_id: uuid.UUID) -> ConversationAgentGoal:
+    conversation = session.get(Conversation, conversation_id)
+    if conversation is None:
+        raise LookupError("Conversation not found")
+    scope = project_wait_scope(session, conversation.project_id)
+    return ConversationAgentGoal(
+        conversation_id=conversation.id,
+        project_id=conversation.project_id,
+        user_id=conversation.user_id,
+        tenant_id=conversation.tenant_id or (scope.tenant_id if scope else None),
+        objective=(conversation.title or "Chat").strip() or "Chat",
+        project_branch_id=current_project_branch_id(),
+    )
+
+
 def wait_for(
     session: Session,
     *,
@@ -142,11 +165,9 @@ def wait_for(
     """Have the host start this chat's next turn once all of ``work`` finishes."""
     if not work:
         raise ValueError("there is no running work to wait for")
-    conversation = session.exec(
+    session.exec(
         select(Conversation).where(Conversation.id == conversation_id).with_for_update()
     ).first()
-    if conversation is None:
-        raise LookupError("Conversation not found")
     row = load_goal(session, conversation_id, for_update=True)
     pending = [(item.kind, item.id) for item in work]
     if row is not None and row.status == AGENT_GOAL_WAITING:
@@ -154,15 +175,7 @@ def wait_for(
         pending += [item for item in waited_subjects(row.wait_condition) if item not in pending]
     pending = cards_last(pending)
     if row is None or row.status in {"complete", "stopped"}:
-        scope = project_wait_scope(session, conversation.project_id)
-        row = ConversationAgentGoal(
-            conversation_id=conversation.id,
-            project_id=conversation.project_id,
-            user_id=conversation.user_id,
-            tenant_id=conversation.tenant_id or (scope.tenant_id if scope else None),
-            objective=(conversation.title or "Chat").strip() or "Chat",
-            project_branch_id=current_project_branch_id(),
-        )
+        row = _new_row(session, conversation_id)
     now = utcnow()
     row.status = AGENT_GOAL_WAITING
     row.wait_condition = subject_condition(pending, note=note)
@@ -214,6 +227,77 @@ def wake_message(notice: str | None) -> dict[str, str]:
     }
 
 
+def _still_running(
+    session: Session,
+    conversation_id: uuid.UUID,
+    started_at: datetime,
+    changed_ids: set[uuid.UUID],
+) -> list[Work]:
+    """The background work a turn started that has not finished."""
+    scope = conversation_scope(session, conversation_id)
+    if scope is None:
+        return []
+    return [
+        Work(kind, work_id, state)
+        for kind, work_id, state in work_started_since(
+            session,
+            scope=scope,
+            ids=changed_ids,
+            since=started_at,
+            conversation_id=conversation_id,
+        )
+    ]
+
+
+def _carry_on(
+    session: Session,
+    conversation_id: uuid.UUID,
+    started_at: datetime,
+    changed_ids: set[uuid.UUID],
+) -> str:
+    """Have another process start this chat's next turn where this one was cut off."""
+    running = _still_running(session, conversation_id, started_at, changed_ids)
+    questions = [item for item in running if item.kind == WAIT_KIND_INPUT_REQUEST]
+    if questions:
+        # It was waiting for the person, and their answer starts the next turn.
+        wait_for(
+            session,
+            conversation_id=conversation_id,
+            work=questions,
+            note="asked in this chat and not answered yet",
+        )
+        return questions[0].kind
+    row = load_goal(session, conversation_id, for_update=True)
+    told = row.wake_notice if row is not None and row.status == "active" else None
+    scope = conversation_scope(session, conversation_id)
+    if row is not None and row.status == AGENT_GOAL_WAITING and scope is not None:
+        # Work an earlier turn waits for is not forgotten.
+        known = {item.id for item in running}
+        earlier = [
+            find_work(session, work_id, scope)
+            for _kind, work_id in waited_subjects(row.wait_condition)
+            if work_id not in known
+        ]
+        running += [item for item in earlier if item is not None]
+    if row is None or row.status in {"complete", "stopped"}:
+        row = _new_row(session, conversation_id)
+    release_goal_wait(row)
+    row.status = "active"
+    row.wake_notice = "\n".join(
+        [
+            _CUT_OFF,
+            *([told] if told and not told.startswith(_CUT_OFF) else []),
+            *(f"{item.state.description} (work id {item.id})" for item in running),
+        ]
+    )
+    # The turn is handed over at once; the scheduler does it if that is lost.
+    row.continuation_not_before = utcnow() + timedelta(seconds=30)
+    row.terminal_reason = row.progress_message = None
+    session.add(row)
+    session.commit()
+    return CARRYING_ON
+
+
 def settle_chat_turn(
     session_factory: Callable[[], Any],
     *,
@@ -226,6 +310,8 @@ def settle_chat_turn(
     with session_factory() as session:
         if not resumes_by_itself(session, conversation_id):
             return None
+        if outcome == "cut_off":
+            return _carry_on(session, conversation_id, started_at, changed_ids)
         row = load_goal(session, conversation_id, for_update=True)
         if outcome != "finished":
             if row is not None and row.status in {"active", AGENT_GOAL_WAITING}:
@@ -248,24 +334,13 @@ def settle_chat_turn(
             # Work finished while this turn ran. The next turn carries it.
             session.commit()
             return "background_work"
-        scope = conversation_scope(session, conversation_id)
-        running = (
-            [
-                Work(kind, work_id, state)
-                for kind, work_id, state in work_started_since(
-                    session,
-                    scope=scope,
-                    ids=changed_ids,
-                    since=started_at,
-                    conversation_id=conversation_id,
-                )
-                # A governed action can wait days for its reviewer. The agent
-                # chooses to wait for one; the host does not.
-                if kind != WAIT_KIND_OPERATION_RUN
-            ]
-            if scope is not None
-            else []
-        )
+        # A governed action can wait days for its reviewer. The agent
+        # chooses to wait for one; the host does not.
+        running = [
+            item
+            for item in _still_running(session, conversation_id, started_at, changed_ids)
+            if item.kind != WAIT_KIND_OPERATION_RUN
+        ]
         if running:
             wait_for(
                 session,
@@ -298,10 +373,15 @@ def waiting_for(session: Session, conversation_id: uuid.UUID) -> str | None:
         return None
     if row.status == AGENT_GOAL_WAITING:
         return _waiting_kind(row)
-    return "background_work" if row.status == "active" else None
+    if row.status != "active":
+        return None
+    if row.wake_notice and row.wake_notice.startswith(_CUT_OFF):
+        return CARRYING_ON
+    return "background_work"
 
 
 __all__ = [
+    "CARRYING_ON",
     "Work",
     "conversation_scope",
     "find_work",

@@ -167,3 +167,19 @@ describe("deliverSteering", () => {
     ]);
   });
 });
+
+it("shows an interjection once when a reload rejoins the turn that took it in", () => {
+  const text = "Use ESPN";
+  const saved = (id: string): ChatMessage => ({
+    id,
+    role: "user",
+    blocks: [{ type: "text", text }],
+    steering: "delivered",
+  });
+  const loaded: ChatMessage[] = [saved("row-1"), saved("row-2"), { id: "live", role: "assistant", blocks: [] }];
+  const once = deliverSteering(loaded, { text, assistantId: "a" });
+  expect(once.map((message) => message.id)).toEqual(["row-1", "live", "a-steer", "a"]);
+  // Sent twice, so it shows twice, each where it landed.
+  const twice = deliverSteering(once, { text, assistantId: "b" });
+  expect(twice.map((message) => message.id)).toEqual(["live", "a-steer", "a", "b-steer", "b"]);
+});

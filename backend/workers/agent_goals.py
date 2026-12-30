@@ -33,7 +33,11 @@ def continue_agent_goal(goal_id: str) -> None:
         return
 
     import backend.workers.runtime as runtime
+    from backend.api.research.run_manager import run_manager
 
+    if run_manager.closing:
+        # This worker is stopping. The scheduler gives the chat to the next one.
+        return
     runtime.refresh_settings_overrides()
     runtime.run_durable_coroutine(
         _continue_agent_goal(parsed_goal_id, session_factory=runtime.get_session)

@@ -17,7 +17,7 @@ interface ChatRunStatus {
  *
  * A turn can end while work it started still runs. The server starts the next
  * turn when that work finishes, so an open chat keeps asking and joins the run
- * the moment it begins.
+ * the moment it begins. ``undefined`` until the server has said which it is.
  */
 export function useWaitingChat({
   conversationId,
@@ -29,16 +29,18 @@ export function useWaitingChat({
   isStreaming: boolean;
   reattachToRun: (conversationId: string) => Promise<boolean>;
   setMessages: (messages: ChatMessage[]) => void;
-}): string | null {
-  const [waitingFor, setWaitingFor] = useState<string | null>(null);
+}): string | null | undefined {
+  const [answer, setAnswer] = useState<{ chat: string; waitingFor: string | null }>();
   const reattach = useRef(reattachToRun);
   useEffect(() => {
     reattach.current = reattachToRun;
   }, [reattachToRun]);
 
   useEffect(() => {
-    setWaitingFor(null);
+    setAnswer(undefined);
     if (!conversationId || isStreaming) return;
+    const setWaitingFor = (waitingFor: string | null) =>
+      setAnswer({ chat: conversationId, waitingFor });
     let stopped = false;
     let wasWaiting = false;
     let timer: ReturnType<typeof globalThis.setTimeout> | undefined;
@@ -51,13 +53,21 @@ export function useWaitingChat({
         );
       } catch {
         // Unreachable for a moment: keep what is shown and ask again.
-        if (!stopped && wasWaiting) schedule();
+        if (stopped) return;
+        if (wasWaiting) schedule();
+        else setWaitingFor(null);
         return;
       }
       if (stopped) return;
       if (status.active) {
         // The loader attaches a chat it opens; join only a turn we saw coming.
         if (wasWaiting) void reattach.current(conversationId);
+        else if (status.waiting_for) {
+          // The turn that just ended is still closing, or the next one is already on.
+          wasWaiting = true;
+          setWaitingFor(status.waiting_for);
+          schedule();
+        } else setWaitingFor(null);
         return;
       }
       if (wasWaiting && !status.waiting_for) {
@@ -83,5 +93,6 @@ export function useWaitingChat({
     };
   }, [conversationId, isStreaming, setMessages]);
 
-  return waitingFor;
+  if (!conversationId || isStreaming) return null;
+  return answer?.chat === conversationId ? answer.waitingFor : undefined;
 }

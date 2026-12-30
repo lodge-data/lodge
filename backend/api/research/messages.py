@@ -138,6 +138,17 @@ async def clear_conversation_context(
         return {"ok": True}
 
 
+def _checkpoint_index(msgs: list[Message]) -> int | None:
+    """Where the unfinished turn is, with only messages steered into it after it."""
+    for index in range(len(msgs) - 1, -1, -1):
+        metadata = msgs[index].metadata_json or {}
+        if msgs[index].role == "assistant":
+            return index if metadata.get(TURN_IN_PROGRESS_KEY) else None
+        if not metadata.get("steering"):
+            return None
+    return None
+
+
 @router.get("/conversations/{conversation_id}", response_model=list[MessageRead])
 async def get_conversation_messages(
     conversation_id: uuid.UUID,
@@ -160,20 +171,17 @@ async def get_conversation_messages(
                 .order_by(col(Message.created_at).asc())
             ).all()
         )
-    # A trailing assistant message still flagged in-progress is a durability
+    # The latest assistant message still flagged in-progress is a durability
     # checkpoint of the CURRENT turn. While its run is alive, the live stream
     # (or attach replay) is already rendering that content, so returning the
     # row too would double-render it on reload. Once the run is dead --
     # deploy, reload, crash -- the checkpoint IS the transcript, and
     # returning it is the whole point: the operator keeps everything that
-    # streamed up to the last checkpoint instead of losing the turn.
-    if (
-        msgs
-        and msgs[-1].role == "assistant"
-        and (msgs[-1].metadata_json or {}).get(TURN_IN_PROGRESS_KEY)
-        and await run_manager.is_active(conversation_id)
-    ):
-        msgs = msgs[:-1]
+    # streamed up to the last checkpoint instead of losing the turn. Messages
+    # sent to the running turn sort after it, so it is not always the last row.
+    running = _checkpoint_index(msgs)
+    if running is not None and await run_manager.is_active(conversation_id):
+        del msgs[running]
 
     # Transcript responses average megabytes (research_events dominate), and
     # the pane refetches on every open. The validator must reflect everything

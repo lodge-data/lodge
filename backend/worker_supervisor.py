@@ -100,6 +100,17 @@ def _reap_adopted_descendants() -> None:
             return
 
 
+def _signal_launcher(child: subprocess.Popen[bytes], signum: int) -> None:
+    """Ask Dramatiq to stop. It passes the signal on to its worker processes.
+
+    Signalling the whole group gives each worker process the signal twice, and
+    Dramatiq takes the second one as an order to quit at once: every running
+    job would be killed instead of getting the shutdown grace.
+    """
+    if child.poll() is None:
+        child.send_signal(signum)
+
+
 def _wait_for_process_group_exit(
     child: subprocess.Popen[bytes],
     process_group_id: int,
@@ -180,8 +191,8 @@ def run_supervised(
         if shutdown_deadline is None:
             shutdown_deadline = time.monotonic() + shutdown_grace_seconds
             pending_signal = forwarded_signal
-            if process_group_id is not None:
-                _signal_process_group(process_group_id, forwarded_signal)
+            if child is not None:
+                _signal_launcher(child, forwarded_signal)
             return
         forced = True
         if process_group_id is not None:
@@ -216,7 +227,7 @@ def run_supervised(
         if forced:
             _signal_process_group(process_group_id, signal.SIGKILL)
         elif pending_signal is not None:
-            _signal_process_group(process_group_id, pending_signal)
+            _signal_launcher(child, pending_signal)
         while child.poll() is None:
             try:
                 status_buffer += os.read(status_read_fd, 4096)
@@ -241,7 +252,7 @@ def run_supervised(
             if shutdown_deadline is None and (reported_worker_died or worker_startup_expired):
                 worker_failed = True
                 shutdown_deadline = time.monotonic() + shutdown_grace_seconds
-                _signal_process_group(process_group_id, signal.SIGTERM)
+                _signal_launcher(child, signal.SIGTERM)
             if shutdown_deadline is not None and time.monotonic() >= shutdown_deadline:
                 forced = True
                 _signal_process_group(process_group_id, signal.SIGKILL)

@@ -205,6 +205,57 @@ while True:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="process groups require POSIX signals")
+def test_a_stop_reaches_each_worker_process_once(tmp_path: Path) -> None:
+    """Dramatiq takes a second signal as an order to drop running jobs."""
+    ready, stops = tmp_path / "ready", tmp_path / "stops"
+    worker = """
+import signal, sys, time
+def stop(*_args):
+    open(sys.argv[2], 'a').write('stop\\n')
+    time.sleep(0.5)
+    sys.exit(0)
+signal.signal(signal.SIGTERM, stop)
+open(sys.argv[1], 'w').write('ready')
+time.sleep(60)
+"""
+    # The launcher passes the signal on and waits, as Dramatiq's does.
+    launcher = f"""
+import signal, subprocess, sys
+worker = subprocess.Popen([sys.executable, '-c', {worker!r}, *sys.argv[1:]])
+signal.signal(signal.SIGTERM, lambda *_args: worker.send_signal(signal.SIGTERM))
+sys.exit(worker.wait())
+"""
+    supervisor = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys; from backend.worker_supervisor import run_supervised; "
+                "raise SystemExit(run_supervised(sys.argv[1:], shutdown_grace_seconds=5, "
+                "expected_worker_processes=1))"
+            ),
+            sys.executable,
+            "-c",
+            launcher,
+            str(ready),
+            str(stops),
+        ],
+        cwd=Path(__file__).parents[4],
+    )
+    try:
+        deadline = time.monotonic() + 5
+        while not ready.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        supervisor.send_signal(signal.SIGTERM)
+        assert supervisor.wait(timeout=10) == 0
+        assert stops.read_text().splitlines() == ["stop"]
+    finally:
+        if supervisor.poll() is None:
+            supervisor.kill()
+            supervisor.wait(timeout=3)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="process groups require POSIX signals")
 def test_supervisor_detects_real_worker_exit_while_launcher_and_metrics_survive(
     tmp_path: Path,
 ) -> None:

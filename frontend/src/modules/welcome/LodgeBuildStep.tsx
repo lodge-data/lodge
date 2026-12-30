@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { MarkdownText } from "@/components/shared/MarkdownText";
 import { useI18n } from "@/lib/i18n";
 import { ConnectCard } from "@/modules/connections/ConnectCard";
 import { DecisionInbox } from "@/modules/setup/DecisionInbox";
-import { ApprovalPromptCard } from "@/modules/research-agent/ApprovalPromptCard";
 import { Arrow } from "./Arrow";
 import { BuildTasks } from "./BuildTasks";
+import { BuildTranscript } from "./BuildTranscript";
 import { DropFiles } from "./DropFiles";
 import { FilePicker } from "./FilePicker";
 import { connectionsAsked } from "./connectionsAsked";
@@ -49,8 +48,7 @@ export function LodgeBuildStep({
     types: [],
   });
   const waiting = build.phase === "waiting";
-  const asked = connectionsAsked(build.said);
-  const toConnect = waiting && !build.failed ? asked.types : [];
+  const toConnect = waiting && !build.failed ? connectionsAsked(build.said) : [];
 
   // Once everything it asked for is connected it carries on by itself.
   const onConnected = (type: string) => {
@@ -102,18 +100,19 @@ export function LodgeBuildStep({
               ? i18nT("Your turn")
               : i18nT("Lodge is building it")}
       </h1>
-      {(toConnect.length ? asked.rest : build.said) && !build.failed && questions === 0 ? (
-        <div className="lw-said" data-now={waiting ? undefined : ""}>
-          <MarkdownText
-            components={{ a: ({ children }) => <>{children}</>, h1: "h4", h2: "h4", h3: "h4" }}
-          >
-            {toConnect.length ? asked.rest : build.said}
-          </MarkdownText>
-        </div>
-      ) : null}
+      <BuildTranscript
+        projectId={projectId}
+        messages={build.messages}
+        working={build.phase === "working"}
+        onDecide={build.decide}
+      />
       {build.reconnecting ? (
         <p className="lw-lead">
           {i18nT("Your build keeps going in the meantime. This page picks it up as soon as it can.")}
+        </p>
+      ) : build.updated ? (
+        <p className="lw-lead">
+          {i18nT("Lodge was just updated. This chat carries on in a moment.")}
         </p>
       ) : build.failed ? (
         <>
@@ -127,11 +126,6 @@ export function LodgeBuildStep({
             <Arrow />
           </button>
         </>
-      ) : null}
-      {build.approval ? (
-        <div className="lw-asks dark bg-card text-card-foreground">
-          <ApprovalPromptCard {...build.approval} onDecide={build.decide} />
-        </div>
       ) : null}
       {questions > 0 && !build.failed ? (
         <div className="lw-asks dark bg-card text-card-foreground">

@@ -1,4 +1,4 @@
-"""Record, at worker shutdown, which resumable runs this process is executing.
+"""What a stopping worker does about the resumable runs it is executing.
 
 dramatiq raises ``Shutdown`` in an opted-in actor when the worker stops, but
 the exception lands only when the actor next runs Python code. A statement
@@ -28,4 +28,16 @@ class ShutdownMarkersMiddleware(dramatiq.Middleware):
             logger.exception("Could not record in-flight runs at worker shutdown")
 
 
-__all__ = ["ShutdownMarkersMiddleware"]
+class ChatHandoverMiddleware(dramatiq.Middleware):
+    """Save the chat turns this worker runs and queue them for the next one."""
+
+    def before_worker_shutdown(self, broker: Any, worker: Any) -> None:
+        from backend.workers.runtime import hand_over_chats
+
+        try:
+            hand_over_chats()
+        except Exception:  # noqa: BLE001 - the scheduler still resumes the chats
+            logger.exception("Could not hand over chats at worker shutdown")
+
+
+__all__ = ["ChatHandoverMiddleware", "ShutdownMarkersMiddleware"]

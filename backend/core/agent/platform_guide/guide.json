@@ -47,8 +47,8 @@
         "frontend/src/modules/library/LibraryCreateTray.tsx"
       ],
       "review": {
-        "sha256": "497a88fa9488c997c23f90757da46a5ec9f729b0ea562aa6e81207fcd1964272",
-        "reason": "A new chat keeps its place beside the workspace and cards the AI asks show in the chat; how tabs, launcher and Library open is unchanged"
+        "sha256": "88c148c93904440dab12b714ea63381e8a26efb7cda590369b93fc116f85df55",
+        "reason": "ResearchView only passes an empty waiting state while the server has not answered yet; nothing the guide describes changed"
       }
     },
     {
@@ -210,8 +210,8 @@
         }
       },
       "review": {
-        "sha256": "f85edb86d795738604829a60c6616bce7d96e582fd825ee18472c6cd4720fa2e",
-        "reason": "Preview runs gained steps and pictures of embedded maps; the chat beside apps, the theme and the approval dialog are unchanged"
+        "sha256": "288ab007188858ccc17a29b8c0a57401ca49ad9713e6e4e22b7e9445b9292999",
+        "reason": "ResearchView only passes an empty waiting state while the server has not answered yet; nothing the guide describes changed"
       }
     },
     {

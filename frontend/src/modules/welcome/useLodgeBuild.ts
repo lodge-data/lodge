@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { apiFetch } from "@/api/client";
-import { useResearchStream, type ApprovalDecision } from "@/hooks/useResearchStream";
+import { useResearchStream, type ChatMessage } from "@/hooks/useResearchStream";
 import { defineSourceText, useI18n } from "@/lib/i18n";
 import { decideApproval, type ApprovalChoice } from "@/modules/research-agent/approvalsApi";
 import { extractAssistantText } from "@/modules/research-agent/ChatMessageModel";
@@ -13,28 +13,25 @@ import {
 } from "@/modules/research-agent/ResearchViewModel";
 import type { APIMessage } from "@/modules/research-agent/researchMessageTypes";
 import { dismissInputRequest, fetchPendingInputRequests } from "@/modules/setup/api";
+import { useWaitingChat } from "@/modules/research-agent/useWaitingChat";
 import { createWorkspaceConversationOnce } from "@/modules/research-agent/workspaceTabRequests";
 
 import { appProgress, type AppProgress } from "./appProgress";
 
-export interface LodgeApproval {
-  requestId: string;
-  tool: string;
-  summary: string;
-  details: { label: string; value: string }[];
-  reversible: boolean;
-  decision: ApprovalDecision | null;
-}
-
 export interface LodgeBuild {
   /** "reading" until a reloaded page knows whether the run is still going. */
   phase: "reading" | "working" | "waiting";
+  /** The whole conversation. What stopped the last turn is in `failed`, not here. */
+  messages: ChatMessage[];
   /** The last thing it said, and whether its turn failed instead. */
   said: string;
   failed: string | null;
   /** The page lost Lodge and is trying to rejoin by itself. */
   reconnecting: boolean;
-  approval: LodgeApproval | null;
+  /** An update cut it off, and it is about to carry on by itself. */
+  updated: boolean;
+  /** It is waiting for an OK, which is given in the conversation. */
+  approval: boolean;
   /** What it is doing with the app, once there is one. */
   app: AppProgress;
   start: (goal: string, files: File[]) => Promise<string>;
@@ -47,6 +44,8 @@ export interface LodgeBuild {
 }
 
 const RECONNECT_MS = 3_000;
+/** What it waits for from the person. Everything else ends without them. */
+const FROM_THE_PERSON = new Set(["input_request", "operation_run"]);
 
 /** Runs the AI inside Lodge from the first-run page, in an ordinary chat, so
  * the person finds the same conversation in Lodge afterwards. */
@@ -66,6 +65,8 @@ export function useLodgeBuild(
   } = useResearchStream();
   const { t: i18nT } = useI18n();
   const opened = useRef<string | null>(null);
+  // Between stopping its turn and starting the one with the files, it is not the person's turn.
+  const [handingOver, setHandingOver] = useState(false);
   const [reading, setReading] = useState(live && conversationId !== null);
 
   /** Shows the saved chat and follows its run to the end; false when none is going. */
@@ -138,14 +139,19 @@ export function useLodgeBuild(
     async (text: string, files: File[]) => {
       const chat = conversationId ?? opened.current;
       if (!chat) return;
-      if (isStreaming) await stopResearch();
-      const open = await fetchPendingInputRequests(projectId);
-      await Promise.all(
-        open
-          .filter((request) => request.conversation_id === chat && request.kind === "connect")
-          .map((request) => dismissInputRequest(projectId, request.id)),
-      );
-      await send(text, chat, files);
+      setHandingOver(true);
+      try {
+        if (isStreaming) await stopResearch();
+        const open = await fetchPendingInputRequests(projectId);
+        await Promise.all(
+          open
+            .filter((request) => request.conversation_id === chat && request.kind === "connect")
+            .map((request) => dismissInputRequest(projectId, request.id)),
+        );
+        await send(text, chat, files);
+      } finally {
+        setHandingOver(false);
+      }
     },
     [conversationId, isStreaming, projectId, send, stopResearch],
   );
@@ -185,6 +191,17 @@ export function useLodgeBuild(
   const said = lastText?.type === "text" ? lastText.text.trim() : "";
   const block = last?.blocks.findLast((item) => item.type === "error");
   const error = !isStreaming && block?.type === "error" ? block : null;
+  const shown = useMemo(
+    () =>
+      error
+        ? messages.map((message) =>
+            message === last
+              ? { ...message, blocks: message.blocks.filter((item) => item !== error) }
+              : message,
+          )
+        : messages,
+    [error, last, messages],
+  );
 
   // The run goes on without this page, so a lost connection only needs rejoining.
   // Once Lodge says no run is going, the build has stopped and the person decides.
@@ -212,16 +229,28 @@ export function useLodgeBuild(
     return () => window.clearInterval(timer);
   }, [chat, dropped, live, reopen]);
 
+  // Its turn ended, but Lodge starts the next one by itself, so it is still at work.
+  const waitingFor = useWaitingChat({
+    conversationId: live && !handingOver ? chat : null,
+    isStreaming,
+    reattachToRun,
+    setMessages,
+  });
+  // Until Lodge says so either way, it is not the person's turn yet.
+  const carriesOn = waitingFor !== null && !FROM_THE_PERSON.has(waitingFor ?? "");
+
   const approval = last?.blocks.findLast(
     (block) => block.type === "approval" && block.decision === null,
   );
   return {
-    phase: isStreaming ? "working" : reading ? "reading" : "waiting",
+    messages: shown,
+    phase: isStreaming || handingOver || carriesOn ? "working" : reading ? "reading" : "waiting",
     said,
-    reconnecting: dropped,
-    failed: error?.message ?? null,
+    reconnecting: dropped && !carriesOn,
+    failed: carriesOn ? null : (error?.message ?? null),
     app: appProgress(last),
-    approval: isStreaming && approval?.type === "approval" ? approval : null,
+    updated: waitingFor === "lodge_update",
+    approval: isStreaming && approval !== undefined,
     start,
     reply,
     replyWithFiles,

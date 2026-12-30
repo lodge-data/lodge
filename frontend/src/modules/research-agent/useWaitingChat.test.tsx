@@ -23,7 +23,7 @@ function Chat({ id, isStreaming = false }: { id: string | null; isStreaming?: bo
     reattachToRun,
     setMessages,
   });
-  return <WaitingChatLine waitingFor={waitingFor} />;
+  return <WaitingChatLine waitingFor={waitingFor ?? null} />;
 }
 
 const show = (id: string | null, isStreaming = false) =>
@@ -57,6 +57,15 @@ describe("a chat waiting for background work", () => {
     expect(reattachToRun).not.toHaveBeenCalled();
 
     apiFetch.mockResolvedValueOnce({ active: true, waiting_for: null });
+    await nextCheck();
+    expect(reattachToRun).toHaveBeenCalledExactlyOnceWith("c1");
+  });
+
+  it("joins the next turn when the last one is still closing as it asks", async () => {
+    apiFetch.mockResolvedValue({ active: true, waiting_for: "lodge_update" });
+    await show("c1");
+    expect(container.textContent).toContain("Lodge was just updated");
+    expect(reattachToRun).not.toHaveBeenCalled();
     await nextCheck();
     expect(reattachToRun).toHaveBeenCalledExactlyOnceWith("c1");
   });

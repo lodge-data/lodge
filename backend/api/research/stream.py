@@ -23,7 +23,7 @@ from backend.api.deps import (
     verify_project_capability,
 )
 from backend.api.research.approval_stream import with_heartbeat
-from backend.api.research.background_resume import continue_after_release
+from backend.api.research.background_resume import continue_after_release, resume_if_ready
 from backend.api.research.contracts import (
     AgentModelOption,
     ResearchCapabilities,
@@ -622,14 +622,30 @@ async def _stream_research(
             # listening for -- clicking it would appear to do nothing.
             approvals.clear_conversation(conversation_id)
             approvals.clear_listener(conversation_id)
+            cut_off = (
+                run_manager.closing
+                and not turn_settled
+                and not turn_failed
+                and not cancel_event.is_set()
+            )
             if not turn_settled:
-                settle_chat_turn(
+                # The next turn runs without anyone there to approve a step, so
+                # a chat that asks first is left for the person to carry on.
+                carries_on = cut_off and body.permission_mode == "auto"
+                awaited = settle_chat_turn(
                     get_session,
                     conversation_id=conversation_id,
-                    outcome="stopped" if cancel_event.is_set() else "failed",
+                    outcome=(
+                        "stopped"
+                        if cancel_event.is_set()
+                        else "cut_off"
+                        if carries_on
+                        else "failed"
+                    ),
                     started_at=turn_started_at,
                     changed_ids=changed_ids,
                 )
+                chat_waits = awaited is not None
             # Host approvals are scoped to the chat, not to one turn, so
             # they intentionally survive here; only the run-scoped state
             # is dropped.
@@ -645,10 +661,15 @@ async def _stream_research(
                 research_events.append({"type": "text", "text": pending_stream_text})
                 pending_stream_text = ""
             final_response = strip_think_tags(full_response)
-            terminal_feedback = ensure_terminal_feedback(
-                final_response,
-                research_events,
-                cancelled=cancel_event.is_set(),
+            terminal_feedback = (
+                None
+                if cut_off and chat_waits
+                else ensure_terminal_feedback(
+                    final_response,
+                    research_events,
+                    cancelled=cancel_event.is_set(),
+                    cut_off=cut_off,
+                )
             )
             if terminal_feedback is not None:
                 publish(format_sse(*terminal_feedback))
@@ -759,7 +780,7 @@ async def _stream_research(
                 # Auto-generate title from first exchange
                 if not resume_checkpoint:
                     _maybe_update_title(conversation_id, body.question, persisted_response)
-                if not checkpointed.is_set():
+                if not checkpointed.is_set() and not cut_off:
                     _replace_last_assistant_content(agent.full_messages, persisted_response)
                 # Save the full message array for follow-up context
                 _save_turn_messages(
@@ -787,8 +808,13 @@ async def _stream_research(
                     )
 
     async def resume_when_work_finishes() -> None:
-        if chat_waits and not cancel_event.is_set():
-            continue_after_release(conversation_id, get_session)
+        if not chat_waits or cancel_event.is_set():
+            return
+        if run_manager.closing:
+            # No time left to watch: hand the chat over now, or leave it to the scheduler.
+            await asyncio.to_thread(resume_if_ready, conversation_id, get_session)
+            return
+        continue_after_release(conversation_id, get_session)
 
     # Run the loop as a detached task that buffers its events and runs
     # its own persistence; the HTTP response only tails it. A reload
@@ -892,7 +918,9 @@ async def active_run_status(
     """Whether a run is in progress, and what an idle chat waits for.
 
     ``waiting_for`` names the background work whose end starts the chat's next
-    turn by itself. The client keeps asking while it is set, then attaches.
+    turn by itself. The client keeps asking while it is set, then attaches. It
+    is also set while a run is in progress, because a turn that hands over is
+    still closing when the client asks.
     """
 
     def awaited_work() -> str | None:
@@ -908,7 +936,7 @@ async def active_run_status(
     # Idle chats ask this every few seconds, so it stays off the event loop.
     awaited = await asyncio.to_thread(awaited_work)
     active = await run_manager.is_active(conversation_id)
-    return {"active": active, "waiting_for": None if active else awaited}
+    return {"active": active, "waiting_for": awaited}
 
 
 @router.post("/stream/{conversation_id}/cancel", status_code=202)

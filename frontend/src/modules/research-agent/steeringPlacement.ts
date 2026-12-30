@@ -40,6 +40,26 @@ export function streamingAssistantIndex(messages: ChatMessage[]): number {
   return -1;
 }
 
+const PLACED = /-steer(-\d+)?$/;
+
+/** The saved copy of an interjection that has no place in the turn yet, or -1.
+ *
+ *  Reloading mid-turn loads the interjection as its own row, because the turn
+ *  that took it in is still being streamed. That stream then says where it
+ *  belongs, so the loose copy has to go or the same message shows twice.
+ */
+function savedSteeringIndex(messages: ChatMessage[], text: string): number {
+  return messages.findLastIndex((message) => {
+    const block = message.blocks[0];
+    return (
+      message.steering === "delivered" &&
+      !PLACED.test(message.id) &&
+      block?.type === "text" &&
+      block.text === text
+    );
+  });
+}
+
 /** Settle a steering interjection once the running loop has taken it in, and
  *  open a fresh assistant bubble underneath it.
  *
@@ -62,10 +82,11 @@ export function deliverSteering(
   { text, assistantId }: { text: string; assistantId: string },
 ): ChatMessage[] {
   const pending = messages.findIndex((message) => message.steering === "sent");
+  const saved = pending === -1 ? savedSteeringIndex(messages, text) : -1;
   const settled =
     pending === -1
       ? [
-          ...messages,
+          ...messages.filter((_, index) => index !== saved),
           {
             id: `${assistantId}-steer`,
             role: "user" as const,

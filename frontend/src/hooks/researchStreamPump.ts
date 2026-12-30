@@ -53,6 +53,28 @@ export class StreamClosedEarlyError extends Error {
   }
 }
 
+/** Lodge writes to an open stream every few seconds even when a run is quiet,
+ *  so silence this long means the connection is gone and nothing said so. */
+export const SILENT_STREAM_MS = 30_000;
+
+async function readOrGiveUp(reader: ReadableStreamDefaultReader<Uint8Array>) {
+  let timer: ReturnType<typeof globalThis.setTimeout> | undefined;
+  const silence = new Promise<never>((_resolve, reject) => {
+    timer = globalThis.setTimeout(
+      () => reject(new StreamClosedEarlyError()),
+      SILENT_STREAM_MS,
+    );
+  });
+  try {
+    return await Promise.race([reader.read(), silence]);
+  } catch (error) {
+    void reader.cancel().catch(() => undefined);
+    throw error;
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
+
 /** Drop live-only progress markers (phase / tool_pending) from the tail of
  *  the block list. Called whenever real output arrives — the marker's job is
  *  done the moment there is something concrete to show. */
@@ -155,7 +177,7 @@ export async function pumpResearchStream(
   };
 
   while (true) {
-    const { done, value } = await reader.read();
+    const { done, value } = await readOrGiveUp(reader);
     if (done) {
       if (!ctx.finished) throw new StreamClosedEarlyError();
       return;

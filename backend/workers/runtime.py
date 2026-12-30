@@ -210,6 +210,17 @@ def run_durable_coroutine(coroutine: Coroutine[Any, Any, _ResultT]) -> _ResultT:
     return asyncio.run_coroutine_threadsafe(coroutine, loop).result()
 
 
+def hand_over_chats(timeout: float = 30.0) -> None:
+    """Cut off the chat turns on this process's durable loop, saved and queued again."""
+    with _durable_loop_lock:
+        loop = _durable_loop
+        if loop is None or loop.is_closed() or _durable_loop_pid != os.getpid():
+            return
+    from backend.api.research.run_manager import run_manager
+
+    asyncio.run_coroutine_threadsafe(run_manager.shutdown(), loop).result(timeout)
+
+
 def _get_durable_loop() -> asyncio.AbstractEventLoop:
     global _durable_loop
     global _durable_loop_pid

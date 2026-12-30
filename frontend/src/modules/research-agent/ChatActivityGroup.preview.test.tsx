@@ -38,3 +38,21 @@ it("runs a live nested preview command once, but never replays a saved or failed
   await render([block("saved-preview-test", false), block("failed-preview-test", true, true)]);
   expect(apply).toHaveBeenCalledTimes(1);
 });
+
+it("lists the steps while they happen when asked to, folds them after, and keeps the reader's choice", async () => {
+  const block: ContentBlock = { type: "tool_result", tool: "execute", toolCallId: "one", isError: false, result: {} };
+  const render = async (live: boolean, key: string) => {
+    await act(async () => root.render(
+      <ToolGroup key={key} blocks={[{ block, index: 0 }]} toolInputByCallId={new Map()} projectId="project"
+        openWhileWorking liveStatus={live ? { label: "Working", phase: "tool" } as never : null} />,
+    ));
+  };
+  const toggle = () => host.querySelector<HTMLButtonElement>("button[aria-expanded]")!;
+  await render(true, "a");
+  expect(toggle().getAttribute("aria-expanded")).toBe("true");
+  await render(false, "a");
+  expect(toggle().getAttribute("aria-expanded")).toBe("false");
+  await render(true, "b");
+  await act(async () => toggle().click());
+  expect(toggle().getAttribute("aria-expanded")).toBe("false");
+});

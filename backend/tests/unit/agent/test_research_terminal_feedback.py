@@ -1,4 +1,5 @@
 from backend.api.research.terminal_feedback import (
+    CUT_OFF_MESSAGE,
     EMPTY_RESPONSE_DETAIL,
     EMPTY_RESPONSE_MESSAGE,
     STOPPED_TEXT,
@@ -41,3 +42,12 @@ def test_existing_answer_or_error_is_not_replaced() -> None:
     assert ensure_terminal_feedback("", error_events, cancelled=False) is None
     assert answer_events == [{"type": "done"}]
     assert error_events == [{"type": "error", "message": "Provider failed"}]
+
+
+def test_a_turn_an_update_cut_off_says_so() -> None:
+    events = [{"type": "tool_start", "tool": "query_ontology"}]
+
+    outgoing = ensure_terminal_feedback("", events, cancelled=False, cut_off=True)
+
+    assert outgoing is not None and outgoing[1]["message"] == CUT_OFF_MESSAGE
+    assert events[-1]["type"] == "error"

@@ -554,3 +554,33 @@ async def test_viewer_with_empty_stream_closes_silently(fake_run_redis) -> None:
     manager = RunManager()
     events = [event async for event in manager.viewer(uuid.uuid4())]
     assert events == []
+
+
+async def test_a_stopping_server_waits_until_its_turns_are_saved(fake_run_redis) -> None:
+    manager = RunManager()
+    conversation_id = uuid.uuid4()
+    order: list[str] = []
+
+    async def session(publish) -> None:
+        try:
+            await asyncio.sleep(60)
+        finally:
+            assert manager.closing
+            await asyncio.sleep(0.05)
+            order.append("saved")
+
+    async def released() -> None:
+        assert await manager.is_active(conversation_id) is False
+        order.append("released")
+
+    await manager.start(conversation_id, session, on_released=released)
+    await asyncio.sleep(0.05)
+    await asyncio.wait_for(manager.shutdown(), timeout=5)
+
+    assert order == ["saved", "released"]
+
+
+async def test_a_stopping_server_with_nothing_running_stops_at_once() -> None:
+    manager = RunManager()
+    await asyncio.wait_for(manager.shutdown(), timeout=1)
+    assert manager.closing
