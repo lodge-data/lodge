@@ -30,6 +30,7 @@ from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlencode
 
 from fastapi import Request
 from pydantic import TypeAdapter
@@ -87,9 +88,22 @@ def _viewer(recorded: Mapping[str, Any] | None) -> AppViewer | None:
     )
 
 
-def _synthetic_request() -> Request:
+def _synthetic_request(params: Mapping[str, Any]) -> Request:
+    """A request that names the read's own parameters, as the viewer's request did.
+
+    Handlers pass the request on to code that may read it; an empty one would make
+    every warmed read look like the same request there.
+    """
+
+    query = {name: value for name, value in params.items() if value is not None}
     return Request(
-        {"type": "http", "method": "GET", "path": "/", "headers": [], "query_string": b""}
+        {
+            "type": "http",
+            "method": "GET",
+            "path": "/",
+            "headers": [],
+            "query_string": urlencode(query, doseq=True).encode(),
+        }
     )
 
 
@@ -163,7 +177,7 @@ def _plan(
     if read is None or (project != scope.project_id and project not in scope.source_project_ids):
         return None
     app = PublicAppRequest(scope=scope, token="", viewer=_viewer(spec.get("viewer")))
-    request = _synthetic_request()
+    request = _synthetic_request(spec["params"])
     call = rebuild_call(read, spec["params"], app.principal, request)
     if call is None:
         return None

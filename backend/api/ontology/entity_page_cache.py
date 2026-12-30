@@ -1,15 +1,16 @@
 """Response-cache inputs of ``GET /entities/page``.
 
 The route owns authentication, authorization and computation; this module only
-turns its request into the cache's request spec.
+turns its validated query into the cache's request spec.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import uuid
+from typing import Any
 
 from fastapi import Request
-from fastapi.routing import APIRoute
 from sqlmodel import Session
 
 from backend.api.ontology.entity_page_compute import PageQuery
@@ -22,7 +23,7 @@ from backend.modules.permissions.data_access.caller_dependence import (
 PAGE_SURFACE = "ontology.page_entities"
 
 #: Filters combine with AND, so their order is not part of the request.
-_UNORDERED_PARAMETERS = frozenset({"prop", "related_prop"})
+_UNORDERED_FIELDS = frozenset({"prop", "related_prop"})
 
 
 def open_page_fence(session: Session, project_id: uuid.UUID, query: PageQuery) -> str | None:
@@ -32,40 +33,20 @@ def open_page_fence(session: Session, project_id: uuid.UUID, query: PageQuery) -
     return open_summary_and_profile_fence(session, project_id)
 
 
-def page_spec(request: Request) -> dict[str, list[str]]:
-    """Accepted query parameters the caller sent, grouped by name.
+def page_spec(query: PageQuery) -> dict[str, Any]:
+    """Every input of the page, by name, taken from the query it is computed from.
 
-    Read the route's actual query parameters, including its dependencies, so a
-    new input changes the key automatically. Unknown parameters are ignored by
-    FastAPI and must not create distinct cache entries or duplicate page fills.
-    Value order is kept except where order is not part of the request.
+    The key and the computation read the same object, so two pages that differ can
+    never share an entry, whoever asks and however they ask: a request, or a worker
+    that recomputes the page with no request at all. A field added to ``PageQuery``
+    is part of the key without anyone mentioning it here. Value order is kept
+    except where order is not part of the request.
     """
-    route = request.scope.get("route")
-    if not isinstance(route, APIRoute):
-        # Direct callers do not have a routed request. Import only after route
-        # registration to avoid the entity_query import cycle.
-        from backend.api.ontology.entity_query import router
 
-        route = next(
-            route
-            for route in router.routes
-            if isinstance(route, APIRoute)
-            and route.path == "/entities/page"
-            and "GET" in route.methods
-        )
-    accepted: set[str] = set()
-    dependants = [route.dependant]
-    while dependants:
-        dependant = dependants.pop()
-        accepted.update(param.alias for param in dependant.query_params)
-        dependants.extend(dependant.dependencies)
-    grouped: dict[str, list[str]] = {}
-    for name, value in request.query_params.multi_items():
-        if name in accepted:
-            grouped.setdefault(name, []).append(value)
+    values = {field.name: getattr(query, field.name) for field in dataclasses.fields(query)}
     return {
-        name: sorted(values) if name in _UNORDERED_PARAMETERS else values
-        for name, values in sorted(grouped.items())
+        name: sorted(value) if name in _UNORDERED_FIELDS else value
+        for name, value in values.items()
     }
 
 
@@ -93,7 +74,7 @@ def page_lookup(
         tenant_id=tenant_id,
         capabilities=capabilities,
         entity_type=query.entity_type,
-        spec=lambda: {"query": page_spec(request)},
+        spec=lambda: {"query": page_spec(query)},
         eligible=query.replayable or related_summary,
         conditional=True,
         replay=query.replay if query.replayable or related_summary else None,

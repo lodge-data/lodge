@@ -32,6 +32,7 @@ from backend.models.workspaces.app_publication_sources import (
     PublicationSourceProject,
 )
 from backend.models.workspaces.app_publications import PublicAppPublication
+from backend.modules.ontology.read_cache.fence import read_fence
 from backend.modules.permissions.data_access.store import replace_principal_grants
 from backend.modules.permissions.members import add_member
 from backend.tests.api.access.test_public_app_organization_access import (
@@ -50,7 +51,7 @@ from backend.tests.support.guest_access import (
     owner_role,
     restrict_entity,
 )
-from backend.tests.support.read_cache import public_app_commit_boundary
+from backend.tests.support.read_cache import commit_boundary, public_app_commit_boundary
 
 pytestmark = pytest.mark.integration
 
@@ -464,3 +465,64 @@ def test_warming_computes_each_read_once_and_forgets_superseded_specs(
     assert outcomes[WARMED] == 1
     assert [entry["identity"] for entry in remaining] == [spec["identity"]]
     assert hosted.page(headers) == {"Redeployed task"}
+
+
+def test_warming_never_answers_one_read_with_another(
+    publisher, hosted: _App, db_session: Session, operational_project: Project, monkeypatch
+) -> None:
+    """Two projected reads of different types, or of different fields, stay apart.
+
+    The warmer has no request to hand the page handler. When the handler's own cache
+    was keyed by that empty request, every warmed read shared one key, and an app was
+    served another type's rows until the next change.
+    """
+    monkeypatch.setattr(viewer_read_warm, "host_busy", lambda session: False)
+    task = _task(db_session, operational_project, "Call the supplier")
+    db_session.add(
+        Entity(
+            project_id=operational_project.id,
+            tenant_id=operational_project.tenant_id,
+            entity_type="warm_measure",
+            canonical_name="Weekly reach",
+            properties={"metric": "reach"},
+        )
+    )
+    db_session.commit()
+    headers = _headers(publisher, _editor(db_session, operational_project), hosted)
+    reads = [
+        {"entity_type": "review_task", "fields": ["title"], "limit": 1000},
+        {"entity_type": "warm_measure", "fields": ["metric"], "limit": 1000},
+        {"entity_type": "warm_measure", "fields": ["other"], "limit": 1000},
+    ]
+
+    def answers() -> list[list[tuple[str, dict]]]:
+        pages = [
+            hosted.get("entities/page", headers, include_all=True, **read).json() for read in reads
+        ]
+        return [
+            [(row["entity_type"], row["properties"]) for row in page["items"]] for page in pages
+        ]
+
+    before = answers()
+    assert [{kind for kind, _ in page} for page in before] == [
+        {"review_task"},
+        {"warm_measure"},
+        {"warm_measure"},
+    ]
+    task.canonical_name = "Call the other supplier"
+    db_session.add(task)
+    db_session.commit()
+
+    # Both caches must see the change as committed, or the page handler's own cache
+    # (where the reads were mixed up) stands aside and proves nothing.
+    commit_boundary(db_session)
+    public_app_commit_boundary(db_session)
+    assert read_fence(
+        db_session, project_id=operational_project.id, entity_type="warm_measure"
+    ).invariant
+    outcomes = warm_publication(hosted.publication_id)
+    hits = _count(PAGE, "hit")
+
+    assert outcomes[WARMED] == len(reads)
+    assert answers() == before
+    assert _count(PAGE, "hit") - hits == len(reads)

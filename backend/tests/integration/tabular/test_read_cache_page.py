@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import uuid
 from typing import Any
 
@@ -11,6 +12,8 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from backend.api.ontology import entity_query
+from backend.api.ontology.entity_page_cache import page_spec
+from backend.api.ontology.entity_page_compute import PageQuery
 from backend.config import settings
 from backend.core.ontology.branch_scope import selected_branch_scope
 from backend.models.access.users import User
@@ -580,53 +583,34 @@ def test_a_failing_redis_trips_the_breaker_so_later_reads_skip_it(
     assert calls == ["get"]
 
 
-def test_every_parameter_of_the_route_is_part_of_the_key(monkeypatch) -> None:
-    """A parameter added to the route changes the key without anyone listing it."""
-    from types import SimpleNamespace
+def test_every_input_of_a_page_is_part_of_its_key() -> None:
+    """A field left out of the key would let one page be served as another."""
 
-    from starlette.requests import Request
-
-    from backend.api.ontology.entity_page_cache import page_spec
-
-    route = next(
-        route
-        for route in entity_query.router.routes
-        if getattr(route, "path", "") == "/entities/page" and "GET" in route.methods
+    baseline = PageQuery(
+        entity_type="a", view="full", projected=("x", "y"), requested_limit=5, effective_limit=5
     )
-    names = {param.alias for param in route.dependant.query_params}
-    assert {"project_id", "fields", "prop", "limit"} <= names
+    other: dict[str, object] = {
+        "entity_type": "b",
+        "view": "summary",
+        "projected": ("y", "x"),
+        "requested_limit": 6,
+        "effective_limit": 6,
+        "prop": ("k:eq:1",),
+        "related_prop": ("k:eq:1",),
+        "relationship_direction": "incoming",
+    }
+    for field in dataclasses.fields(PageQuery):
+        changed = dataclasses.replace(baseline, **{field.name: other.get(field.name, "changed")})
+        assert page_spec(changed) != page_spec(baseline), field.name
 
-    def spec(**query: str) -> dict[str, list[str]]:
-        request = Request(
-            {
-                "type": "http",
-                "query_string": "&".join(f"{k}={v}" for k, v in query.items()).encode(),
-                "headers": [],
-            }
-        )
-        return page_spec(request)
 
-    baseline = spec(project_id="p")
-    for name in sorted(names - {"project_id"}):
-        assert spec(project_id="p", **{name: "x"}) != baseline, name
-    assert spec(project_id="p", brand_new_parameter="x") == baseline
-    monkeypatch.setattr(
-        route.dependant,
-        "query_params",
-        [*route.dependant.query_params, SimpleNamespace(alias="brand_new_parameter")],
+def test_filter_order_is_not_part_of_the_key() -> None:
+    query = PageQuery(
+        entity_type="a", view="summary", projected=(), requested_limit=5, effective_limit=5
     )
-    assert spec(project_id="p", brand_new_parameter="x") != baseline
-    monkeypatch.setattr(
-        route.dependant,
-        "dependencies",
-        [
-            *route.dependant.dependencies,
-            SimpleNamespace(
-                query_params=[SimpleNamespace(alias="new_dependency_parameter")], dependencies=[]
-            ),
-        ],
-    )
-    assert spec(project_id="p", new_dependency_parameter="x") != baseline
+    one = dataclasses.replace(query, prop=("a:eq:1", "b:eq:2"))
+    two = dataclasses.replace(query, prop=("b:eq:2", "a:eq:1"))
+    assert page_spec(one) == page_spec(two)
 
 
 def test_an_unknown_parameter_reuses_the_same_entry(
