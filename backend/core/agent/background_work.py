@@ -32,6 +32,7 @@ from backend.core.agent.goal_wait import (
     AGENT_GOAL_WAITING,
     DEFAULT_WAIT_TIMEOUT,
     WAIT_KINDS,
+    cards_last,
     clamp_wait_timeout,
     project_wait_scope,
     release_goal_wait,
@@ -151,6 +152,7 @@ def wait_for(
     if row is not None and row.status == AGENT_GOAL_WAITING:
         # Earlier work this chat still waits for is not forgotten.
         pending += [item for item in waited_subjects(row.wait_condition) if item not in pending]
+    pending = cards_last(pending)
     if row is None or row.status in {"complete", "stopped"}:
         scope = project_wait_scope(session, conversation.project_id)
         row = ConversationAgentGoal(

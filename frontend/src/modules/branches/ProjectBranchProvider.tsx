@@ -254,8 +254,16 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       if (event.detail?.projectId !== projectId) return;
       const environmentId = event.detail?.environmentId;
       const conversationId = event.detail?.conversationId;
-      if (typeof environmentId !== "string" || !environmentId) return;
       if (typeof conversationId !== "string" || !conversationId) return;
+      if (environmentId === null) {
+        rebindProjectAgentRunToBranch(projectId, conversationId, null);
+        applyScope(null);
+        rememberBranch(projectId, null);
+        setActiveId(null);
+        void refreshEnvironments();
+        return;
+      }
+      if (typeof environmentId !== "string" || !environmentId) return;
       void refreshEnvironments()
         .then((available) => {
           const target = available.find(

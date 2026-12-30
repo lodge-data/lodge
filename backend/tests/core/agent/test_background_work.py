@@ -243,6 +243,40 @@ def test_a_question_left_open_brings_the_chat_back_with_the_answer(
     assert '"2026"' in take_wake_notice(db_session, chat.id)
 
 
+@pytest.mark.parametrize("card_first", [True, False])
+def test_an_unanswered_card_does_not_hold_back_finished_work(
+    db_session, session_factory, project, admin_user, chat, monkeypatch, card_first
+):
+    """Someone who types "yes" never clicks the card; the chat must not sit there."""
+    monkeypatch.setattr(wait_tools, "IN_PLACE_WAIT_SECONDS", 0)
+    card = AgentInputRequest(
+        project_id=project.id,
+        tenant_id=project.tenant_id,
+        conversation_id=chat.id,
+        kind="confirm",
+        title="Go ahead with this plan?",
+        requested_via="in_app_agent",
+    )
+    db_session.add(card)
+    db_session.commit()
+    first, second = (_import(db_session, project, admin_user) for _ in range(2))
+    order = [card.id, first.id, second.id] if card_first else [first.id, second.id, card.id]
+    for work_id in order:
+        _wait(session_factory, chat, work_id)
+
+    _finish(db_session, first)
+    sweep_goal_waits(db_session)
+    assert _row(db_session, chat).status == "waiting"
+
+    _finish(db_session, second)
+    sweep_goal_waits(db_session)
+    row = _row(db_session, chat)
+    assert row.status == "active"
+    assert "Go ahead with this plan?" in row.wake_notice
+    assert str(card.id) in row.wake_notice
+    assert "already answered that in the chat" in row.wake_notice
+
+
 def test_a_pipelines_own_agent_run_is_left_to_the_pipeline(
     db_session, session_factory, project, admin_user, monkeypatch
 ):

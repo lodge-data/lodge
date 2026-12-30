@@ -73,6 +73,38 @@ describe("agent project-branch checkout", () => {
     });
   });
 
+  it("follows the agent back to Main", async () => {
+    const listener = vi.fn();
+    window.addEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);
+
+    try {
+      await pumpResearchStream(
+        stream({
+          tool: "execute_shell",
+          tool_call_id: "switch-to-main",
+          is_error: false,
+          result: {
+            ok: true,
+            checked_out: true,
+            project_id: "project-456",
+            conversation_id: "conversation-789",
+            branch: { id: null, name: "Main", is_main: true },
+          },
+        }),
+        context(),
+      );
+    } finally {
+      window.removeEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);
+    }
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({
+      projectId: "project-456",
+      environmentId: null,
+      conversationId: "conversation-789",
+    });
+  });
+
   it("does not switch branches for ordinary branch inspection", async () => {
     const listener = vi.fn();
     window.addEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);

@@ -30,7 +30,10 @@ class ToolBranchScope:
 
     @staticmethod
     def is_checkout(tool_name: str, tool_input: dict[str, Any]) -> bool:
-        return tool_name == "control_project_branch" and tool_input.get("action") == "create"
+        return tool_name == "control_project_branch" and tool_input.get("action") in {
+            "create",
+            "switch_to_main",
+        }
 
     def observe_result(self, tool_name: str, result: Any) -> None:
         """Adopt a branch checked out directly or through the shell SDK."""

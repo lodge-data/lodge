@@ -196,6 +196,7 @@ class ProjectBranchTool(Tool):
                             "delete",
                             "restore",
                             "recover_leftovers",
+                            "switch_to_main",
                             "get_run",
                             "cancel_run",
                         ],
@@ -337,7 +338,15 @@ class ProjectBranchTool(Tool):
                         session.refresh(run)
                     except (ValueError, TypeError) as exc:
                         return {"ok": False, "error": str(exc)}
-                return {"ok": True, "run": run_payload(session, run)}
+                payload = run_payload(session, run)
+                if run.action == "merge" and run.status == "succeeded":
+                    payload["next_step"] = (
+                        "The merged branch is read-only. Call switch_to_main before any other "
+                        "work in this conversation."
+                    )
+                return {"ok": True, "run": payload}
+        if action == "switch_to_main":
+            return self._switch_to_main()
         if action == "recover_leftovers":
             return self._recover_leftovers(tool_input)
         if action == "restore":
@@ -1146,30 +1155,7 @@ class ProjectBranchTool(Tool):
                     description="Created and checked out by the Lodge agent.",
                 )
                 session.info["agent_checkout_rebind_target"] = branch.id
-                conversation.project_branch_id = branch.id
-                session.add(conversation)
-                goals = session.exec(
-                    select(ConversationAgentGoal).where(
-                        ConversationAgentGoal.conversation_id == conversation.id
-                    )
-                ).all()
-                for goal in goals:
-                    goal.project_branch_id = branch.id
-                    session.add(goal)
-                tabs = session.exec(
-                    select(ConversationWorkspaceTab).where(
-                        ConversationWorkspaceTab.conversation_id == conversation.id
-                    )
-                ).all()
-                for tab in tabs:
-                    tab.project_branch_id = branch.id
-                    session.add(tab)
-                messages = session.exec(
-                    select(Message).where(Message.conversation_id == conversation.id)
-                ).all()
-                for message in messages:
-                    message.project_branch_id = branch.id
-                    session.add(message)
+                self._bind_conversation(session, conversation, branch.id)
                 session.commit()
                 session.refresh(branch)
             except IntegrityError:
@@ -1204,19 +1190,71 @@ class ProjectBranchTool(Tool):
             records=1,
         )
 
+    @staticmethod
+    def _bind_conversation(
+        session, conversation: Conversation, branch_id: uuid.UUID | None
+    ) -> None:
+        """Move a conversation and everything it carries to one branch, or to Main."""
+
+        conversation.project_branch_id = branch_id
+        session.add(conversation)
+        for model in (ConversationAgentGoal, ConversationWorkspaceTab, Message):
+            rows = session.exec(
+                select(model)
+                .where(model.conversation_id == conversation.id)
+                .execution_options(include_all_project_branches=True)
+            ).all()
+            for row in rows:
+                row.project_branch_id = branch_id
+                session.add(row)
+
+    def _switch_to_main(self) -> dict[str, Any]:
+        """The equivalent of ``git switch main``. Work on the branch stays there."""
+
+        context = self._invocation_context
+        if context is None or context.conversation_id is None:
+            return {"ok": False, "error": "Switching requires an active agent conversation."}
+        # The branch being left may be merged and refuse every write.
+        with selected_branch_scope(None), self._session_factory() as session:
+            conversation = session.exec(
+                select(Conversation)
+                .where(Conversation.id == context.conversation_id)
+                .execution_options(include_all_project_branches=True)
+            ).one_or_none()
+            if (
+                conversation is None
+                or conversation.project_id != self._project_id
+                or conversation.user_id != self._user_id
+            ):
+                return {"ok": False, "error": "This conversation cannot be switched."}
+            self._bind_conversation(session, conversation, None)
+            session.commit()
+        pin_project_branch(None)
+        return provenance_marker(
+            {
+                "ok": True,
+                "branch": {"id": None, "name": "Main", "status": "active", "is_main": True},
+                "checked_out": True,
+                "ui_refresh_required": True,
+                "project_id": str(self._project_id),
+                "conversation_id": str(context.conversation_id),
+            },
+            records=1,
+        )
+
     def paged_collections(self) -> dict[str, PageSpec]:
         return _PAGED_COLLECTIONS
 
     def mutation_kind(self, tool_input: dict[str, Any]) -> str:
-        return (
-            permissions.READ
-            if tool_input.get("action", "inspect") in _READ_ACTIONS
-            else "project_branch"
-        )
+        action = tool_input.get("action", "inspect")
+        if action == "switch_to_main":
+            # Changes which branch this chat looks at, not the project.
+            return permissions.SESSION
+        return permissions.READ if action in _READ_ACTIONS else "project_branch"
 
     def preview(self, tool_input: dict[str, Any]) -> ToolPreview | None:
         action = str(tool_input.get("action", "inspect"))
-        if action in _READ_ACTIONS:
+        if action in _READ_ACTIONS or action == "switch_to_main":
             return None
         details = []
         if tool_input.get("name"):

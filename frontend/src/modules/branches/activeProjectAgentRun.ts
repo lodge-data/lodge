@@ -62,7 +62,7 @@ export function assertProjectAgentIdle(projectId: string): void {
 export function rebindProjectAgentRunToBranch(
   projectId: string,
   conversationId: string,
-  destinationEnvironmentId: string,
+  destinationEnvironmentId: string | null,
 ): void {
   const runs = activeRuns.get(projectId);
   if (!runs) return;

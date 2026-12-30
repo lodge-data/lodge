@@ -12,6 +12,7 @@ from backend.api.research.router import (
 )
 from backend.core.agent.context import build_agent_context
 from backend.core.agent.contracts import AgentInvocationContext
+from backend.core.agent.loop.tool_branch_scope import ToolBranchScope
 from backend.core.agent.manifest_routing import conversation_request_text
 from backend.core.agent.project_branch_tool import ProjectBranchTool
 from backend.core.agent.prompts import build_system_prompt
@@ -588,5 +589,61 @@ async def test_project_branch_tool_create_atomically_checks_out_for_agent(
         assert moved_tab.project_branch_id == project_branch_id
         assert moved_message is not None
         assert moved_message.project_branch_id == project_branch_id
+    finally:
+        pin_project_branch(None)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["active", "merged"])
+async def test_project_branch_tool_returns_the_conversation_to_main(
+    db_session: Session,
+    session_factory,
+    project: Project,
+    admin_user: User,
+    status: str,
+) -> None:
+    """After its own merge the agent is on a read-only branch and must be able to leave."""
+    branch = ProjectBranch(
+        tenant_id=project.tenant_id,
+        project_id=project.id,
+        name="feat/finished",
+        created_by=admin_user.id,
+    )
+    db_session.add(branch)
+    db_session.commit()
+    with branch_scope(branch.id):
+        conversation = Conversation(project_id=project.id, user_id=admin_user.id, title="Build")
+        db_session.add(conversation)
+        db_session.flush()
+        message = Message(conversation_id=conversation.id, role="user", content="Build")
+        db_session.add(message)
+        db_session.commit()
+        assert message.project_branch_id == branch.id
+    branch.status = status
+    db_session.commit()
+    tool = ProjectBranchTool(session_factory, project.id, admin_user.id, auth_user=admin_user)
+    tool.set_invocation_context(
+        AgentInvocationContext(
+            conversation_id=conversation.id,
+            model_id="gpt-5.6",
+            tool_name=tool.name(),
+            tool_call_id="switch",
+            turn_index=1,
+            user_id=admin_user.id,
+        )
+    )
+    scope = ToolBranchScope(branch_id=branch.id)
+
+    pin_project_branch(branch.id)
+    try:
+        result = await tool.execute({"action": "switch_to_main"})
+        assert result["ok"] is True
+        assert result["branch"]["is_main"] is True
+        assert current_project_branch_id() is None
+        scope.observe_result(tool.name(), result)
+        assert scope.branch_id is None
+        db_session.expire_all()
+        assert db_session.get(Conversation, conversation.id).project_branch_id is None
+        assert db_session.get(Message, message.id).project_branch_id is None
     finally:
         pin_project_branch(None)

@@ -118,17 +118,17 @@ function notifyBranchCheckout(
     !result.project_id ||
     typeof result.conversation_id !== "string" ||
     !result.conversation_id ||
-    !branch ||
-    typeof branch.id !== "string" ||
-    !branch.id
+    !branch
   ) {
     return;
   }
+  const isMain = branch.id === null && branch.is_main === true;
+  if (!isMain && (typeof branch.id !== "string" || !branch.id)) return;
   window.dispatchEvent(
     new CustomEvent(AGENT_BRANCH_CHECKOUT_EVENT, {
       detail: {
         projectId: result.project_id,
-        environmentId: branch.id,
+        environmentId: isMain ? null : branch.id,
         conversationId: result.conversation_id,
       },
     }),

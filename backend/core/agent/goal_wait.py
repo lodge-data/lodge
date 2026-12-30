@@ -143,6 +143,11 @@ def subject_condition(subjects: list[tuple[str, uuid.UUID]], *, note: str) -> di
     return condition
 
 
+def cards_last(subjects: list[tuple[str, uuid.UUID]]) -> list[tuple[str, uuid.UUID]]:
+    """Work before questions, so an unanswered card does not hide a finished run."""
+    return sorted(subjects, key=lambda subject: subject[0] == WAIT_KIND_INPUT_REQUEST)
+
+
 def waited_subjects(condition: dict[str, Any] | None) -> list[tuple[str, uuid.UUID]]:
     """Every subject a condition still waits for, the current one first."""
     if not condition:
@@ -430,24 +435,38 @@ def _wait_for_next(
 
     Returns what finished so far. The goal keeps waiting when its condition
     still names a running subject afterwards, and is ready to wake otherwise.
+
+    An open decision card never holds back finished work: the person may have
+    answered it in words and will not come back to it. The agent is told the
+    card is open and decides whether it still needs the answer.
     """
     condition = goal.wait_condition or {}
     finished = [*(condition.get("finished") or []), notice]
-    remaining = waited_subjects(condition)[1:]
-    while remaining and scope is not None:
-        kind, subject_id = remaining[0]
+    running: list[tuple[str, uuid.UUID]] = []
+    open_cards: list[str] = []
+    for kind, subject_id in waited_subjects(condition)[1:] if scope is not None else []:
         state = WAIT_KINDS[kind].probe(session, subject_id, scope)
         if state.exists and not state.terminal:
-            goal.wait_condition = {
-                **subject_condition(remaining, note=str(condition.get("note") or "")),
-                "finished": finished,
-            }
-            session.add(goal)
-            session.flush()
-            return finished
-        finished.append(f"The {state.description}; {state.next_step}.")
-        remaining = remaining[1:]
+            running.append((kind, subject_id))
+            if kind == WAIT_KIND_INPUT_REQUEST:
+                open_cards.append(f"The {state.description} (work id {subject_id}).")
+        else:
+            finished.append(f"The {state.description}; {state.next_step}.")
+    if len(running) > len(open_cards):
+        goal.wait_condition = {
+            **subject_condition(cards_last(running), note=str(condition.get("note") or "")),
+            "finished": finished,
+        }
+        session.add(goal)
+        session.flush()
+        return finished
     goal.wait_condition = None
+    if open_cards:
+        finished += [
+            *open_cards,
+            "If the person already answered that in the chat, go on without the card. If you "
+            "still need it, do what you can first, then wait for it with await_background_work.",
+        ]
     return finished
 
 
@@ -509,6 +528,7 @@ __all__ = [
     "WaitKind",
     "WaitScope",
     "WaitSweepStats",
+    "cards_last",
     "clamp_wait_timeout",
     "park_goal_on_background_work",
     "project_wait_scope",

@@ -61,7 +61,9 @@ def require_writable_branch(
     if session.info.get(_SETTLES_RUNS_KEY):
         return
     if status == "merged":
-        raise violation("this branch was merged into Main and is read-only")
+        raise violation(
+            "this branch was merged into Main and is read-only. Switch to Main, then try again"
+        )
     if status in ("archived", "deleted"):
         # No run ever leaves these: waiting does not help, switching does.
         raise violation(
