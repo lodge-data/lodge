@@ -15,9 +15,10 @@ One ESPN league per connector (``league``, a ``sport/league`` path such as
 
 Games come from :mod:`.config`'s seed modes. In the three game modes (list,
 datatable, dates) every game is fetched and checked before any row is
-committed. With ``incomplete_games='fail'`` (the default) a game that is
-unknown, not final, or missing a requested table fails the sync naming each
-such event, and every table is left as it was. With ``'skip'`` those games are
+committed, except a date range too long for that (:mod:`.date_sync`). With
+``incomplete_games='fail'`` (the default) a game that is unknown, not final, or
+missing a requested table fails the sync naming each such event, and every
+table is left as it was. With ``'skip'`` those games are
 left out and listed, each with its reason, in the sync result. The season mode
 discovers every team, roster and game of each season and writes them in
 batches (:mod:`.season_sync`). Re-running a sync upserts by key, so a game
@@ -58,10 +59,12 @@ from backend.core.connectors.sources.espn.client import (
     fetch_summary,
 )
 from backend.core.connectors.sources.espn.config import (
+    MAX_EVENTS_PER_SYNC,
     EspnConfigError,
     parse_config,
     table_names,
 )
+from backend.core.connectors.sources.espn.date_sync import DateSync
 from backend.core.connectors.sources.espn.game import (
     EspnGameError,
     EspnGamesUnavailable,
@@ -132,6 +135,10 @@ class EspnPlaysStream(Stream):
         if not seed.event_ids:
             source.accept_games([], [], seed.not_final)
             return
+        if len(seed.event_ids) > MAX_EVENTS_PER_SYNC:
+            async for row in source.date_sync(seed).rows():
+                yield StreamRecord(data=row, file_info=None)
+            return
         games: list[LoadedGame] = []
         failures: list[EspnGameError] = []
         for index, event_id in enumerate(seed.event_ids, start=1):
@@ -189,7 +196,8 @@ class EspnSource(Source):
         self._skipped: list[dict[str, str]] = []
         self._not_final: list[dict[str, str]] = []
         self._rosters = RosterCache(self.settings.league)
-        self._season_sync: Optional[SeasonSync] = None
+        #: A sync that writes as it reads, and so has its own account of itself.
+        self._batched: Optional[SeasonSync | DateSync] = None
 
     def __repr__(self) -> str:
         return (f"<EspnSource league={self.settings.league.path!r} "
@@ -247,15 +255,23 @@ class EspnSource(Source):
             )
         )
 
+    def _writer(self) -> EspnTableWriter:
+        if self._session_factory is None or self._connector is None:
+            raise EspnConfigError("the connector runtime must be bound before the sync")
+        return EspnTableWriter(self.settings, session_factory=self._session_factory,
+                               connector=self._connector, job_id=self._job_id)
+
     def season_sync(self) -> SeasonSync:
         """The season sync of this run, which writes as it reads."""
 
-        if self._session_factory is None or self._connector is None:
-            raise EspnConfigError("the connector runtime must be bound before the sync")
-        writer = EspnTableWriter(self.settings, session_factory=self._session_factory,
-                                 connector=self._connector, job_id=self._job_id)
-        self._season_sync = SeasonSync(self, writer)
-        return self._season_sync
+        self._batched = sync = SeasonSync(self, self._writer())
+        return sync
+
+    def date_sync(self, seed: Seed) -> DateSync:
+        """The sync of a date range too long to hold in memory, which writes as it reads."""
+
+        self._batched = sync = DateSync(self, self._writer(), seed)
+        return sync
 
     def fetch_game(self, event_id: str) -> LoadedGame:
         """Fetch and load one game. Blocking: run on a worker thread."""
@@ -325,11 +341,11 @@ class EspnSource(Source):
         self._games, self._skipped, self._not_final = [], [], []
         # A later sync reads rosters afresh: they change during a season.
         self._rosters = RosterCache(self.settings.league)
-        season_sync, self._season_sync = self._season_sync, None
+        batched, self._batched = self._batched, None
         details: dict[str, Any] = {"tables": [], "games": [], "rosters": [],
                                    "skipped": skipped, "not_final": not_final}
-        if season_sync is not None:
-            details.update(season_sync.details())
+        if batched is not None:
+            details.update(batched.details())
             return {self.connector_type: details}
         if not games:
             return {self.connector_type: details}
@@ -369,7 +385,7 @@ class EspnSource(Source):
                 ConnectorErrorKind.CONFIG_INVALID, message=message, is_terminal=True
             )
         if isinstance(exc, EspnApiError):
-            if exc.status == 429:
+            if exc.status in (403, 429):
                 return ConnectorError.from_kind(ConnectorErrorKind.RATE_LIMITED, message=message)
             if exc.status >= 500:
                 return ConnectorError.from_kind(ConnectorErrorKind.UPSTREAM_5XX, message=message)

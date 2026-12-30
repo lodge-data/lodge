@@ -74,9 +74,16 @@ refused.
 7. `video_id` (optional, `list` mode with exactly one game): a project video
    of the game, written on that game's row in the games table.
 
-A `list`, `datatable` or `dates` sync loads at most 1,000 distinct games. A
-seed column or date range that names more is refused. It is never read in
-part. A `season` sync has no game limit, since it writes as it goes.
+A `list` or `datatable` sync loads at most 1,000 distinct games. A list or
+column that names more is refused. It is never read in part. `dates` and
+`season` have no game limit. A date range holding more than 1,000 games is
+written 100 games at a time into the same tables, so load a whole season with
+one connector instead of one per week. If such a sync stops partway, the games
+already written stay, and running it again fills in the rest.
+
+ESPN answers HTTP 403 when it has had many requests in a short time. The sync
+then holds all its requests and tries again after 15 seconds, one minute and
+three minutes before it gives up.
 
 ## 2. The games and teams tables
 

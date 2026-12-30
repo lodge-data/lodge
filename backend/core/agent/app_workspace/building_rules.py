@@ -274,9 +274,20 @@ REUSE_EXISTING_SOURCES_RULE = (
     "verifying changes on a branch before finishing."
 )
 
+TIDY_LIBRARY_RULE = (
+    "Everything you make stays in the person's Library, so leave only what they need. Load "
+    "one kind of data into one table. When a source does not fit in one run, change the same "
+    "connector's range and run it again if its sync updates rows by key, or combine the parts "
+    "and archive them. Never leave a connector, pipeline or table per week, page or batch. Try "
+    "a source out on the connector you will keep, with a small range. Before you finish, "
+    "archive what you made that nothing reads or runs, and name the rest the way a person "
+    "would: Men's games, not basketball_men_week_04_games."
+)
+
 # The rules for how an app reads its data, in the order both agents read them.
 DATA_RULES = (
     RECORDS_BEFORE_APP_RULE,
+    TIDY_LIBRARY_RULE,
     NO_EMBEDDED_DATA_RULE,
     REUSE_EXISTING_SOURCES_RULE,
     DATA_LOADING_RULE,

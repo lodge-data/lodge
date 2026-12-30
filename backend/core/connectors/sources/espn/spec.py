@@ -62,7 +62,9 @@ def espn_spec(connector_type: str) -> ConfigSpec:
                         "'season' loads everything ESPN has for the seasons below: every "
                         "team, roster and game. 'list' loads the event ids below. "
                         "'datatable' reads event ids from a column of a table in this "
-                        "project. 'dates' loads every final game ESPN lists between two dates."
+                        "project. 'dates' loads every final game ESPN lists between two dates, "
+                        "however many: one connector holds a whole season. Syncing again "
+                        "with other dates adds to the same tables."
                     ),
                 },
                 "seasons": {

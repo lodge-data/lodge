@@ -11,6 +11,8 @@ from typing import Any
 import httpx
 import pytest
 
+from backend.core.connectors.sources.errors import ConnectorErrorKind
+from backend.core.connectors.sources.espn import EspnSource
 from backend.core.connectors.sources.espn import client as espn_client
 from backend.core.connectors.sources.espn.client import (
     EspnApiError,
@@ -131,6 +133,43 @@ def test_rate_limit_asking_for_a_long_wait_fails_now(monkeypatch) -> None:
     with pytest.raises(EspnApiError, match="HTTP 429"):
         fetch_summary(EVENT, MEN, sleep=sleeps.append)
     assert sleeps == []
+
+
+def test_a_refusal_holds_every_request_then_asks_again(monkeypatch) -> None:
+    monkeypatch.setattr(espn_client, "_HOLD", espn_client._Hold())
+    now = [100.0]
+    monkeypatch.setattr(espn_client.time, "monotonic", lambda: now[0])
+    sleeps: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        now[0] += seconds
+
+    answers = [_result(403), _result(403), _result(200, _summary()), _result(200, _summary())]
+    monkeypatch.setattr(espn_client, "egress_fetch", lambda url, **kw: answers.pop(0))
+
+    fetch_summary(EVENT, MEN, sleep=sleep)
+    assert sleeps == [15.0, 60.0]
+    fetch_summary(EVENT, MEN, sleep=sleep)
+    assert sleeps == [15.0, 60.0]
+
+    # Another request waits out a refusal it did not get itself.
+    espn_client._HOLD.extend(60.0)
+    answers.append(_result(200, _summary()))
+    fetch_summary(EVENT, MEN, sleep=sleep)
+    assert sleeps == [15.0, 60.0, 60.0]
+
+
+def test_a_lasting_refusal_says_so_and_can_be_retried_later(monkeypatch) -> None:
+    monkeypatch.setattr(espn_client, "_HOLD", espn_client._Hold())
+    asked: list[str] = []
+    monkeypatch.setattr(
+        espn_client, "egress_fetch", lambda url, **kw: asked.append(url) or _result(403)
+    )
+    with pytest.raises(EspnApiError, match="HTTP 403.*refusing requests for now") as caught:
+        fetch_summary(EVENT, MEN, sleep=lambda _: None)
+    assert len(asked) == 4
+    assert EspnSource.categorize_error(caught.value).kind == ConnectorErrorKind.RATE_LIMITED
 
 
 def test_non_numeric_score_names_the_play(monkeypatch) -> None:

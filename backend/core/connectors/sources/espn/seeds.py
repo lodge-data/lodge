@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, Any
 
 from backend.core.connectors.sources.espn.client import fetch_scoreboard
 from backend.core.connectors.sources.espn.config import (
-    MAX_EVENTS_PER_SYNC,
     EspnConfig,
     EspnConfigError,
     event_ids,
@@ -89,12 +88,6 @@ def scoreboard_seed(
                 not_final.pop(event.event_id, None)
             elif event.event_id not in final:
                 not_final[event.event_id] = {"event_id": event.event_id, "status": event.status}
-        if len(final) > MAX_EVENTS_PER_SYNC:
-            raise EspnConfigError(
-                f"{config.start_date.isoformat()} to {config.end_date.isoformat()} holds more "
-                f"than {MAX_EVENTS_PER_SYNC} final games, the most one sync loads. "
-                "Narrow the date range"
-            )
         report(offset + 1, days)
     return Seed(list(final), list(not_final.values()))
 

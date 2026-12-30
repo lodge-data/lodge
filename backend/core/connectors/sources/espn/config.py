@@ -47,8 +47,9 @@ MAX_SEASONS_PER_SYNC = 5
 _SEASON_YEARS = range(1900, 2201)
 INCOMPLETE_GAME_POLICIES = ("fail", "skip")
 # Holding a sync's rows in memory bounds it: about a month of a full college
-# basketball slate, or a season of an NFL or NHL team's games. A season sync
-# writes its games in batches and is not bound by it.
+# basketball slate, or a season of an NFL or NHL team's games. A list or table
+# naming more is refused; a date range holding more is written in batches, as a
+# season is.
 MAX_EVENTS_PER_SYNC = 1000
 MAX_DATE_SPAN_DAYS = 366
 
@@ -99,7 +100,8 @@ def event_ids(values: Iterable[Any], *, where: str) -> list[str]:
         ids[event_id] = None
         if len(ids) > MAX_EVENTS_PER_SYNC:
             raise EspnConfigError(
-                f"{where} names more than {MAX_EVENTS_PER_SYNC} games, the most one sync loads"
+                f"{where} names more than {MAX_EVENTS_PER_SYNC} games, the most one sync loads. "
+                "seed_mode 'dates' and 'season' have no such limit"
             )
     return list(ids)
 

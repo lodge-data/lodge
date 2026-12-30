@@ -28,6 +28,7 @@ from backend.core.connectors.sources.espn import (
     EspnSource,
 )
 from backend.core.connectors.sources.espn import config as espn_config
+from backend.core.connectors.sources.espn import date_sync as espn_date_sync
 from backend.core.connectors.sources.espn import seeds as espn_seeds
 from backend.core.connectors.sources.espn import source as espn_source
 from backend.core.connectors.sources.espn.client import (
@@ -45,6 +46,7 @@ from backend.core.connectors.sources.espn.leagues import (
     summary_url,
 )
 from backend.core.connectors.sources.espn.plays import play_columns
+from backend.core.connectors.sources.espn.source import LoadedGame
 
 pytestmark = pytest.mark.unit
 
@@ -334,7 +336,7 @@ async def test_datatable_mode_requires_the_runtime_binding() -> None:
         (EspnResponseError("scoreboard lists no events"), "config_invalid", True),
         (EspnApiError(429, "u"), "rate_limited", False),
         (EspnApiError(503, "u"), "upstream_5xx", False),
-        (EspnApiError(403, "u"), "config_invalid", True),
+        (EspnApiError(403, "u"), "rate_limited", False),
         (httpx.ConnectError("down"), "network", False),
     ],
 )
@@ -418,17 +420,61 @@ async def test_scoreboard_group_can_be_set_and_pro_leagues_send_none(monkeypatch
     assert asked[-1] == ("basketball/nba", "2026-11-03", None)
 
 
-@pytest.mark.asyncio
-async def test_date_range_holding_too_many_games_is_refused(monkeypatch) -> None:
-    monkeypatch.setattr(espn_seeds, "MAX_EVENTS_PER_SYNC", 2)
+class _Writer:
+    """Records each write in place of the table writer."""
+
+    def __init__(self) -> None:
+        self.batches: list[list[str]] = []
+
+    def write(self, *, games, rosters) -> None:
+        del rosters
+        self.batches.append([game.event_id for game in games])
+
+    def tables(self) -> list[dict[str, Any]]:
+        return [{"rows": sum(map(len, self.batches))}]
+
+
+def _long_range(monkeypatch, count: int, **over: Any) -> tuple[EspnSource, _Writer]:
+    """A date range holding more games than one sync keeps in memory."""
+
+    monkeypatch.setattr(espn_source, "MAX_EVENTS_PER_SYNC", 2)
+    monkeypatch.setattr(espn_date_sync, "GAME_BATCH", 2)
     _scoreboards(
         monkeypatch,
-        {
-            "2026-11-03": [ScoreboardEvent(str(n), True, "Final") for n in range(3)],
-        },
+        {"2026-11-03": [ScoreboardEvent(str(n), True, "Final") for n in range(1, count + 1)]},
     )
-    with pytest.raises(EspnConfigError, match="more than 2 final games.*Narrow the date range"):
-        await EspnSource({}, _dates()).resolve_seed()
+    source, writer = EspnSource({}, _dates(**over)), _Writer()
+    monkeypatch.setattr(source, "_writer", lambda: writer)
+
+    def fetch_game(event_id: str) -> LoadedGame:
+        if event_id == "3":
+            raise EspnGameError(event_id, "no play-by-play")
+        return LoadedGame(event_id=event_id, url="", row={}, plays=[{"game_id": event_id}])
+
+    monkeypatch.setattr(source, "fetch_game", fetch_game)
+    return source, writer
+
+
+@pytest.mark.asyncio
+async def test_a_long_date_range_is_written_in_batches_into_the_same_tables(monkeypatch) -> None:
+    source, writer = _long_range(monkeypatch, 5, incomplete_games="skip")
+
+    rows = await _drain(source)
+
+    assert writer.batches == [["1", "2"], ["4"], ["5"]]
+    assert len(rows) == 4
+    details = source.finalize_sync(session_factory=None, connector=None, processed_document_ids=[])
+    assert details["espn"]["games_loaded"] == 4
+    assert details["espn"]["skipped"] == [{"event_id": "3", "reason": "no play-by-play"}]
+    assert details["espn"]["tables"] == [{"rows": 4}]
+
+
+@pytest.mark.asyncio
+async def test_a_long_date_range_told_to_fail_keeps_the_batches_before(monkeypatch) -> None:
+    source, writer = _long_range(monkeypatch, 5, incomplete_games="fail")
+    with pytest.raises(EspnGamesUnavailable, match="earlier batches stay written.*'skip'"):
+        await _drain(source)
+    assert writer.batches == [["1", "2"]]
 
 
 @pytest.mark.asyncio

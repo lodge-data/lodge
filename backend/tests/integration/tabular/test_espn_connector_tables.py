@@ -20,7 +20,10 @@ from sqlmodel import Session, select
 from backend.config import settings
 from backend.core.connectors.sources.base import SyncMode
 from backend.core.connectors.sources.espn import EspnConfigError, EspnSource
+from backend.core.connectors.sources.espn import date_sync as espn_date_sync
+from backend.core.connectors.sources.espn import seeds as espn_seeds
 from backend.core.connectors.sources.espn import source as espn_source
+from backend.core.connectors.sources.espn.client import ScoreboardEvent
 from backend.core.connectors.sources.espn.leagues import parse_league, summary_url
 from backend.core.connectors.sources.espn.plays import play_key_columns, plays_rows
 from backend.core.connectors.sources.tabular_sync import commit_tabular_table
@@ -529,3 +532,46 @@ async def test_skipped_games_are_listed_and_the_rest_are_written(
         {"event_id": "400000004", "reason": "the game is not final (11/10 - TBD)"}
     ]
     assert len(read_datatable_rows(db_session, _plays_table(db_session, connector)).rows) == 40
+
+
+@pytest.mark.asyncio
+async def test_a_long_date_range_fills_one_set_of_tables_and_can_run_again(
+    db_session, session_factory, connector, espn_storage, monkeypatch
+):
+    connector.connector_type = "espn"
+    db_session.add(connector)
+    db_session.commit()
+    events = [EVENT, "400000091", "400000092"]
+    text = (_FIXTURES / f"summary_{EVENT}.json").read_text()
+    monkeypatch.setattr(
+        espn_source,
+        "fetch_summary",
+        lambda event_id, league: (
+            summary_url(event_id, league),
+            json.loads(text.replace(EVENT, event_id)),
+        ),
+    )
+    monkeypatch.setattr(
+        espn_seeds,
+        "fetch_scoreboard",
+        lambda league, day, group: [ScoreboardEvent(event, True, "Final") for event in events],
+    )
+    monkeypatch.setattr(espn_source, "MAX_EVENTS_PER_SYNC", 1)
+    monkeypatch.setattr(espn_date_sync, "GAME_BATCH", 1)
+    config = {
+        "seed_mode": "dates",
+        "start_date": "2024-03-22",
+        "end_date": "2024-03-22",
+        "teams_table_name": "teams",
+    }
+
+    for job in ("job-1", "job-2"):
+        details = await _sync(EspnSource({}, config), session_factory, connector, job)
+        assert details["espn"]["games_loaded"] == 3
+        games = read_datatable_rows(db_session, _espn_games_table(db_session, connector)).rows
+        assert sorted(row["espn_event_id"] for row in games) == sorted(events)
+        assert len(read_datatable_rows(db_session, _plays_table(db_session, connector)).rows) == 120
+    tables = db_session.scalars(
+        select(DataTable).where(DataTable.connector_config_id == connector.id)
+    ).all()
+    assert len(tables) == 3

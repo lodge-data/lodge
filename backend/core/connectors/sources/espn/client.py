@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -52,6 +53,10 @@ _ATTEMPTS: Final = 3
 # A rate limit asking for a longer wait than this fails the sync now rather
 # than parking a worker thread; the job's own retry comes back later.
 _MAX_RETRY_WAIT_SECONDS: Final = 60.0
+# ESPN answers 403 to an address that has asked for a lot in a short time, and
+# serves it again some minutes later. A long sync waits that out.
+_REFUSED_STATUS: Final = 403
+_REFUSED_WAITS: Final = (15.0, 60.0, 180.0)
 # A roster is one request per athlete; this many run at once (a 171-athlete
 # college football roster loads in about four seconds).
 _ROSTER_WORKERS: Final = 8
@@ -68,7 +73,8 @@ class EspnApiError(RuntimeError):
     """ESPN answered with an error status after the retry budget."""
 
     def __init__(self, status: int, url: str) -> None:
-        super().__init__(f"ESPN returned HTTP {status} for {url}")
+        refused = " (ESPN is refusing requests for now)" if status == _REFUSED_STATUS else ""
+        super().__init__(f"ESPN returned HTTP {status} for {url}{refused}")
         self.status = status
 
 
@@ -102,7 +108,53 @@ def authorize(url: str) -> bool:
     return parts.scheme == "https" and (parts.hostname or "").lower() in ALLOWED_HOSTS
 
 
+class _Hold:
+    """Holds every ESPN request in this process while ESPN is refusing them.
+
+    A sync has dozens of requests in flight. If only the refused one waited, the
+    others would keep ESPN refusing.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._until = 0.0
+
+    def remaining(self) -> float:
+        with self._lock:
+            return max(0.0, self._until - time.monotonic())
+
+    def extend(self, seconds: float) -> None:
+        with self._lock:
+            self._until = max(self._until, time.monotonic() + seconds)
+
+
+_HOLD = _Hold()
+
+
 def _get_json(
+    url: str,
+    *,
+    on_not_found: Callable[[], Exception],
+    on_bad_body: Callable[[str], Exception],
+    sleep: Callable[[float], None],
+) -> dict[str, Any]:
+    for wait in _REFUSED_WAITS:
+        if (held := _HOLD.remaining()) > 0:
+            sleep(held)
+        try:
+            return _request_json(
+                url, on_not_found=on_not_found, on_bad_body=on_bad_body, sleep=sleep
+            )
+        except EspnApiError as exc:
+            if exc.status != _REFUSED_STATUS:
+                raise
+            _HOLD.extend(wait)
+    if (held := _HOLD.remaining()) > 0:
+        sleep(held)
+    return _request_json(url, on_not_found=on_not_found, on_bad_body=on_bad_body, sleep=sleep)
+
+
+def _request_json(
     url: str,
     *,
     on_not_found: Callable[[], Exception],
