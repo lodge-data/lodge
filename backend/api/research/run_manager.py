@@ -42,6 +42,7 @@ from backend.config import settings
 from backend.core.conversation_runtime import conversation_runtime_key
 from backend.core.io.sse import format_sse
 from backend.core.ops.drain_lease import holder_tag
+from backend.core.ops.native_memory import release_native_memory
 
 logger = logging.getLogger(__name__)
 
@@ -396,6 +397,9 @@ class RunManager:
                     await on_released()
                 except Exception:  # noqa: BLE001 - teardown must stay terminal
                     logger.exception("post-release run handoff failed (conv=%s)", conversation_id)
+            # A turn that read tables and pictures leaves hundreds of megabytes
+            # freed but still held, and a few of those reach the container's limit.
+            await asyncio.to_thread(release_native_memory)
 
     async def cancel(self, conversation_id: uuid.UUID) -> bool:
         """Request an explicit stop of an active run. Returns whether one was

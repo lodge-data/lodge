@@ -36,6 +36,7 @@ export function requestResearchStream(
       attachment_asset_ids: options?.attachmentAssetIds ?? [],
       permission_mode: runSettings.permissionMode,
       model_id: runSettings.modelId,
+      time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       project_branch_id: getApiEnvironmentContext()?.environmentId,
     }),
     signal,

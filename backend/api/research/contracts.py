@@ -38,6 +38,8 @@ class StreamRequest(BaseModel):
     # choices must identify exactly one registered model. Unavailable or
     # ambiguous choices are rejected rather than switching providers.
     model_id: Optional[str] = Field(default=None, max_length=321)
+    # The person's IANA time zone, such as America/Chicago. An unknown one is ignored.
+    time_zone: Optional[str] = Field(default=None, max_length=64)
 
     @model_validator(mode="after")
     def validate_resume(self) -> "StreamRequest":

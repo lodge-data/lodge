@@ -11,6 +11,7 @@ from sqlmodel import col, select
 from backend.api.deps import get_session
 from backend.api.research.contracts import StreamRequest
 from backend.api.research.message_helpers import _load_full_messages_and_model_state, _save_message
+from backend.api.research.person_clock import person_clock_message
 from backend.models.automation import AgentProjectAsset
 from backend.models.communications.conversations import Conversation
 
@@ -27,6 +28,9 @@ def prepare_turn_input(
             raise HTTPException(status_code=409, detail="There is no saved progress to resume.")
         return messages, model_state, None
 
+    clock = person_clock_message(messages, body.time_zone)
+    if clock is not None:
+        messages.append(clock)
     messages.append({"role": "user", "content": body.question})
     attachments = _message_attachment_metadata(conversation_id, body.attachment_asset_ids)
     metadata: dict[str, Any] = {"hidden": True} if body.hidden_user_message else {}
