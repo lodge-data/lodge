@@ -112,6 +112,12 @@ def _validate_parameter_schema(schema: dict[str, Any]) -> None:
         jsonschema.Draft7Validator.check_schema(schema or {"type": "object"})
     except jsonschema.SchemaError as exc:
         raise OperationValidationError(f"invalid parameter schema: {exc.message}") from exc
+    from backend.core.connectors.providers.slack.forms import validate_slack_form
+
+    try:
+        validate_slack_form(schema)
+    except ValueError as exc:
+        raise OperationValidationError(str(exc)) from exc
 
 
 #: How many schema problems one refusal lists. Enough to fix a whole report in

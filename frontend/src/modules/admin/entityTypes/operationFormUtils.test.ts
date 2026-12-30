@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isOfferedInSlack,
   operationFormFromSummary,
   operationPayloadFromForm,
   RUN_BINDING_FIELDS,
+  SLACK_FORM_KEY,
+  withSlackOffer,
 } from "./operationFormUtils";
 import type { OperationTypeSummary } from "./types";
 
@@ -199,5 +202,37 @@ describe("steps the editor cannot edit field by field", () => {
 
     const payload = operationPayloadFromForm(form, "bid", "project-1");
     expect((payload.effect_schema as { effects: unknown[] }).effects).toEqual([effect]);
+  });
+});
+
+describe("offering an action in Slack", () => {
+  const setting = { label: "Log a visit", ask: [{ name: "note" }] };
+  const form = operationFormFromSummary({
+    id: "op-5",
+    name: "log_visit",
+    display_name: "Log visit",
+    status: "active",
+    allowed_source_states: [],
+    resulting_state: null,
+    execution_adapter: "noop",
+    parameter_schema: {
+      type: "object",
+      properties: { note: { type: "string" } },
+      [SLACK_FORM_KEY]: setting,
+    },
+  });
+  const saved = (value: typeof form) =>
+    operationPayloadFromForm(value, "home", "project-1").parameter_schema;
+
+  it("keeps a form set up elsewhere when the action is edited", () => {
+    expect(isOfferedInSlack(form)).toBe(true);
+    expect(saved(withSlackOffer(form, true))[SLACK_FORM_KEY]).toEqual(setting);
+  });
+
+  it("removes the setting when turned off, and starts with every input when turned on", () => {
+    const off = withSlackOffer(form, false);
+    expect(isOfferedInSlack(off)).toBe(false);
+    expect(saved(off)).not.toHaveProperty(SLACK_FORM_KEY);
+    expect(saved(withSlackOffer(off, true))[SLACK_FORM_KEY]).toEqual({});
   });
 });

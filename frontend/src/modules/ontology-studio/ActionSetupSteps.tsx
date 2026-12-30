@@ -3,6 +3,10 @@ import type { Dispatch, SetStateAction } from "react";
 import { OperationEffectEditor } from "@/modules/admin/entityTypes/OperationEffectEditor";
 import { OperationInputEditor } from "@/modules/admin/entityTypes/OperationInputEditor";
 import { TextField } from "@/modules/admin/entityTypes/TextField";
+import {
+  isOfferedInSlack,
+  withSlackOffer,
+} from "@/modules/admin/entityTypes/operationFormUtils";
 import type {
   EntityType,
   OperationalStateDefinition,
@@ -163,12 +167,34 @@ export function ActionAvailabilityStep({
 }
 
 export function ActionInputsStep(props: FormProps) {
+  const { t: i18nT } = useI18n();
   return (
     <StepFrame
       title="What must the operator provide?"
       description="Add only values that must be entered at run time. Leave this empty if the action needs no operator input."
     >
       <OperationInputEditor {...props} />
+      <label className="flex items-start gap-3 border border-border p-3">
+        <input
+          type="checkbox"
+          className="mt-0.5 accent-primary"
+          checked={isOfferedInSlack(props.form)}
+          onChange={(event) => {
+            const offered = event.target.checked;
+            props.onFormChange((current) => withSlackOffer(current, offered));
+          }}
+        />
+        <span className="min-w-0">
+          <span className="block text-sm font-medium">
+            {i18nT("Show in Slack")}
+          </span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">
+            {i18nT(
+              "People can type /lodge in Slack and fill in this action as a form. It runs with their own access in Lodge.",
+            )}
+          </span>
+        </span>
+      </label>
     </StepFrame>
   );
 }

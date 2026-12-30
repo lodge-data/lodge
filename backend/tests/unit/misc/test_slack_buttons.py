@@ -7,10 +7,13 @@ import uuid
 import pytest
 
 from backend.core.connectors.providers.slack.buttons import (
+    CHOICES_READ,
     Pointer,
     answered_values,
     form_view,
     message_blocks,
+    record_options,
+    refilled,
     text_blocks,
     validate_buttons,
 )
@@ -58,7 +61,11 @@ def test_a_button_that_could_not_work_is_refused_before_sending(buttons, message
 def test_a_pointer_survives_the_trip_and_nothing_else_passes_for_one():
     pointer = Pointer(uuid.uuid4(), uuid.uuid4(), uuid.uuid4(), 2)
 
+    form = Pointer(None, uuid.uuid4(), uuid.uuid4())
+    seen = Pointer(None, form.connector_id, form.source, viewer=("U1", "p"))
     assert Pointer.unseal(pointer.seal()) == pointer
+    assert Pointer.unseal(form.seal()) == form
+    assert Pointer.unseal(form.seal(viewer=("U1", "p"))) == seen
     for forged in ["", "x", None, 7, encrypt_string("{}"), encrypt_string('["other",1,2,3,4]')]:
         assert Pointer.unseal(forged) is None
 
@@ -86,7 +93,7 @@ def test_message_buttons_carry_only_a_sealed_pointer():
     assert len(button["value"]) <= 2000
 
 
-def _form(ask, choices=lambda kind: [("1", "Ana"), ("2", "Ben")], values=None):
+def _form(ask, choices=lambda kind, typed: [("1", "Ana"), ("2", "Ben")], values=None):
     button = {**BUTTON, "ask": ask, "values": values or {}}
     return form_view(button, SCHEMA, sealed="s", choices=choices)["blocks"]
 
@@ -113,14 +120,50 @@ def test_the_form_follows_the_actions_own_inputs():
     assert blocks[0]["element"]["multiline"] and not blocks[1]["element"]["multiline"]
 
 
-def test_every_choice_is_offered_when_there_are_more_than_slack_lists_at_once():
-    block = _form(
-        [{"name": "owner_ids", "choose": "staff"}],
-        choices=lambda kind: [(str(n), f"Person {n}") for n in range(250)],
-    )[0]
+def test_more_records_than_slack_lists_are_searched_as_the_person_types():
+    many = [(str(n), f"Person {n}") for n in range(CHOICES_READ)]
 
-    groups = block["element"]["option_groups"]
-    assert [len(g["options"]) for g in groups] == [100, 100, 50]
+    one, several = _form(
+        [{"name": "owner_ids", "choose": "staff"}, {"name": "watcher_ids", "choose": "staff"}],
+        choices=lambda kind, typed: many,
+    )
+
+    assert one["element"]["type"] == "external_select"
+    assert several["element"]["type"] == "multi_external_select"
+    assert len(record_options(many)) == 100
+
+
+def test_known_inputs_are_already_in_the_form():
+    values = {"note": "Hi", "due": "2026-01-02", "stage": "sent", "watcher_ids": ["2"], "count": 3}
+    asked = [{"name": n} for n in ("note", "due", "stage", "count")]
+    blocks = _form([*asked, {"name": "watcher_ids", "choose": "staff"}], values=values)
+
+    shown = {b["block_id"]: b["element"] for b in blocks}
+    assert shown["note"]["initial_value"] == "Hi"
+    assert shown["due"]["initial_date"] == "2026-01-02"
+    assert shown["stage"]["initial_option"]["value"] == "sent"
+    assert shown["count"]["initial_value"] == "3"
+    assert [o["value"] for o in shown["watcher_ids"]["initial_options"]] == ["2"]
+
+
+def test_a_form_that_comes_back_keeps_every_answer():
+    blocks = _form([{"name": n} for n in ("note", "due", "stage")], values={"note": "Preset"})
+    option = {"text": {"type": "plain_text", "text": "Sent"}, "value": "sent"}
+    warning = {"type": "section", "text": {"type": "mrkdwn", "text": "Earlier reason"}}
+
+    again = refilled(
+        [warning, *blocks],
+        {
+            "note": {"value": {"type": "plain_text_input", "value": "Typed"}},
+            "due": {"value": {"selected_date": None}},
+            "stage": {"value": {"selected_option": option}},
+        },
+    )
+
+    assert [b["block_id"] for b in again] == ["note", "due", "stage"]
+    assert again[0]["element"]["initial_value"] == "Typed"
+    assert "initial_date" not in again[1]["element"]
+    assert again[2]["element"]["initial_option"] == option
 
 
 @pytest.mark.parametrize("name", ["extra", "missing"])

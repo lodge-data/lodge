@@ -132,7 +132,8 @@ the Slack app these bot scopes, then reinstall it to the workspace:
 |---|---|
 | `chat:write` | Post and edit messages |
 | `im:write`, `mpim:write` | Open a direct message, or a group DM when someone is copied |
-| `users:read`, `users:read.email` | Find a person by their email |
+| `users:read`, `users:read.email` | Find a person by their email, and match who clicked |
+| `commands` | The `/lodge` command |
 | `channels:history`, `groups:history` | Read selected channels (the table above) |
 
 Invite the app to every channel it posts in. Grant the connection
@@ -177,7 +178,7 @@ opening Lodge:
 | `keep` | Leave the buttons on the message afterwards. Otherwise the message shows who did it and the buttons go |
 
 The form is built from the action's own inputs: text, a date, a number, yes or no, a
-listed choice, or records of a type. The run takes only what the button asks for.
+listed choice, or records of a type, searched by name when there are over 100. The run takes only what the button asks for.
 
 **Who a click counts as.** Lodge matches the person by the email Slack has confirmed for
 them, in the workspace this connection is signed in to. They must be an active member of
@@ -187,10 +188,51 @@ like any other run. Anyone who controls a person's Slack account can press the b
 person can. Someone Lodge cannot match, or who may not run the action, is told so in Slack
 and nothing changes.
 
-To turn this on, open **Interactivity & Shortcuts** in the Slack app, set the request URL to
-`https://<your Lodge address>/api/connectors/slack/interactions`, and save the app's signing
+To turn this on, open **Interactivity & Shortcuts** in the Slack app and set both the
+**Request URL** and the **Options Load URL** to
+`https://<your Lodge address>/api/connectors/slack/interactions`. Save the app's signing
 secret with its client ID and secret in Lodge. Lodge refuses any request without a valid
-Slack signature from the last five minutes.
+Slack signature from the last five minutes. The Options Load URL is what lets a form search
+more than 100 records as someone types.
+
+#### Forms under `/lodge`
+
+Someone types `/lodge` in any channel or direct message. Only they see the list of forms
+they can use. A form asks which record it is about and for the action's inputs, then runs
+the action as them, by the same rules as a click. If Lodge refuses it, the form comes back
+with their answers and the reason.
+
+To turn it on, open **Slash Commands** in the Slack app, create `/lodge` with the same
+address as its Request URL, then reconnect Slack in Lodge so the workspace gets the command.
+The connection must allow sending messages, and it must be on Main.
+
+To offer an action, turn on **Show in Slack** where you edit its inputs. That form asks for
+every input Slack can show. To choose what it asks for, set `x-slack-form` in the action's
+input schema:
+
+```json
+"x-slack-form": {
+  "label": "Log a visit",
+  "record_label": "Home",
+  "ask": [
+    {"name": "channel"},
+    {"name": "summary", "label": "What happened?"},
+    {"name": "visited_on"},
+    {"name": "owner_ids", "label": "Responsible", "choose": "staff_member", "optional": true}
+  ],
+  "values": {"title": "{{channel}} with {{record}}", "visited_on": "{{today}}"}
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `label` | The form's name in the list, up to 24 characters. Without it, the action's name |
+| `record_label` | What to call the record the action runs on |
+| `ask` | Up to ten inputs, as for a button |
+| `values` | Inputs already known. `{{today}}` is the date where the person is, `{{record}}` the record's name, and any other name an answer in the form. An input that is also asked for starts with this value |
+
+The setting is part of the action, so on a branch it takes effect once the branch is merged.
+Lodge refuses to save a form that leaves out a required input.
 
 Alerts reach Slack three ways, all through this writer with the connection's
 grants and a receipt per message:

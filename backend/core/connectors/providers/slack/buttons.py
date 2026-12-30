@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from cryptography.fernet import InvalidToken
@@ -25,39 +25,52 @@ SECTION_TEXT = 3000
 _LABEL = 24  # Slack's limit for a form title, which repeats the button's label.
 _OPTIONS = 100
 _KIND = "slack_button"
+_FORM_KIND = "slack_form"
 _KEYS = {"label", "action", "record", "values", "ask", "keep"}
 _ASK_KEYS = {"name", "label", "choose", "optional"}
 
-#: ``(id, name)`` of the records a person may choose from, for one record type.
-Choices = Callable[[str], list[tuple[str, str]]]
+#: ``(id, name)`` of records a person may choose from: one record type, names containing
+#: the typed text, and never more than ``CHOICES_READ`` of them.
+Choices = Callable[[str, str], list[tuple[str, str]]]
+#: One more than Slack shows, which is how a form knows it must search instead of list.
+CHOICES_READ = _OPTIONS + 1
 
 
 @dataclass(frozen=True)
 class Pointer:
-    """Which button of which sent message. Only Lodge can make or read one."""
+    """Which form or button this is. Only Lodge can make or read one.
+
+    ``source`` is a sent message's receipt with the button's ``index``, or, without an
+    index, the action a ``/lodge`` form runs. ``viewer`` is the Slack user a form was
+    opened for and the Lodge person they were matched to.
+    """
 
     tenant_id: uuid.UUID | None
     connector_id: uuid.UUID
-    receipt_id: uuid.UUID
-    index: int
+    source: uuid.UUID
+    index: int | None = None
+    viewer: tuple[str, str] | None = None
 
-    def seal(self) -> str:
+    def seal(self, *, viewer: tuple[str, str] | None = None) -> str:
         tenant = str(self.tenant_id) if self.tenant_id else None
+        kind = _FORM_KIND if self.index is None else _KIND
+        parts = [kind, tenant, str(self.connector_id), str(self.source), self.index]
         return encrypt_string(
-            json.dumps(
-                [_KIND, tenant, str(self.connector_id), str(self.receipt_id), self.index],
-                separators=(",", ":"),
-            )
+            json.dumps([*parts, viewer] if viewer else parts, separators=(",", ":"))
         )
 
     @classmethod
     def unseal(cls, sealed: Any) -> Pointer | None:
         try:
-            kind, tenant, connector, receipt, index = json.loads(decrypt_string(sealed))
-            if kind != _KIND or type(index) is not int:
+            kind, tenant, connector, source, index, *rest = json.loads(decrypt_string(sealed))
+            if (kind, type(index)) not in ((_KIND, int), (_FORM_KIND, type(None))):
                 return None
             tenant_id = uuid.UUID(tenant) if tenant else None
-            return cls(tenant_id, uuid.UUID(connector), uuid.UUID(receipt), index)
+            pointer = cls(tenant_id, uuid.UUID(connector), uuid.UUID(source), index)
+            if rest:
+                slack_user, person = rest[0]
+                pointer = replace(pointer, viewer=(str(slack_user), str(person)))
+            return pointer
         except (InvalidToken, AttributeError, TypeError, ValueError):
             return None
 
@@ -147,24 +160,14 @@ def _option(text: str, value: str) -> dict[str, Any]:
 
 
 def _select(options: list[dict[str, Any]], *, many: bool) -> dict[str, Any]:
-    kind = "multi_static_select" if many else "static_select"
-    if len(options) <= _OPTIONS:
-        return {"type": kind, "options": options}
-    if len(options) > _OPTIONS * _OPTIONS:
-        _refuse("There are too many records to choose from in Slack. Do this one in Lodge.")
-    groups = [options[start : start + _OPTIONS] for start in range(0, len(options), _OPTIONS)]
-    return {
-        "type": kind,
-        "option_groups": [
-            {
-                "label": _option(f"{g[0]['text']['text'][:30]} – {g[-1]['text']['text'][:30]}", "")[
-                    "text"
-                ],
-                "options": g,
-            }
-            for g in groups
-        ],
-    }
+    if len(options) > _OPTIONS:
+        _refuse("There are too many choices for Slack. Do this one in Lodge.")
+    return {"type": "multi_static_select" if many else "static_select", "options": options}
+
+
+def record_options(found: list[tuple[str, str]]) -> list[dict[str, Any]]:
+    """What Slack shows for the records found."""
+    return [_option(name, value) for value, name in found[:_OPTIONS]]
 
 
 def _types(schema: dict[str, Any]) -> set[Any]:
@@ -175,11 +178,15 @@ def _types(schema: dict[str, Any]) -> set[Any]:
 def _element(asked: dict[str, Any], schema: dict[str, Any], choices: Choices) -> dict[str, Any]:
     kinds = _types(schema)
     if asked.get("choose"):
-        found = choices(str(asked["choose"]))
+        found = choices(str(asked["choose"]), "")
         if not found:
             _refuse("There is nothing you can choose here.")
         many = "array" in kinds and schema.get("maxItems") != 1
-        return _select([_option(name, value) for value, name in found], many=many)
+        if len(found) < CHOICES_READ:
+            return _select(record_options(found), many=many)
+        # Too many to list: Slack asks Lodge for matches as the person types.
+        kind = "multi_external_select" if many else "external_select"
+        return {"type": kind, "min_query_length": 1}
     if isinstance(schema.get("enum"), list) and all(isinstance(v, str) for v in schema["enum"]):
         return _select(
             [_option(v.replace("_", " ").capitalize(), v) for v in schema["enum"]], many=False
@@ -197,6 +204,44 @@ def _element(asked: dict[str, Any], schema: dict[str, Any], choices: Choices) ->
     raise AssertionError  # pragma: no cover
 
 
+def _prefilled(element: dict[str, Any], value: Any) -> dict[str, Any]:
+    """The field, already holding a known input. An input it cannot show stays out."""
+    kind = element["type"]
+    if kind == "datepicker" and isinstance(value, str):
+        return {**element, "initial_date": value}
+    if kind in ("plain_text_input", "number_input") and isinstance(value, (str, int, float)):
+        return {**element, "initial_value": str(value)}
+    wanted = value if isinstance(value, list) else [value]
+    if kind in ("static_select", "multi_static_select"):
+        wanted = [str(item).lower() if isinstance(item, bool) else item for item in wanted]
+        chosen = [option for option in element["options"] if option["value"] in wanted]
+        if chosen and kind == "static_select":
+            return {**element, "initial_option": chosen[0]}
+        if chosen:
+            return {**element, "initial_options": chosen}
+    return element
+
+
+def refilled(blocks: list[dict[str, Any]], state: dict[str, Any]) -> list[dict[str, Any]]:
+    """A submitted form's own fields, still holding what the person gave them."""
+    out = []
+    for block in blocks:
+        if block.get("type") != "input":
+            continue
+        given = (state.get(str(block.get("block_id"))) or {}).get("value") or {}
+        element = {k: v for k, v in block["element"].items() if not k.startswith("initial_")}
+        for answer, initial in (
+            ("value", "initial_value"),
+            ("selected_date", "initial_date"),
+            ("selected_option", "initial_option"),
+            ("selected_options", "initial_options"),
+        ):
+            if given.get(answer):
+                element[initial] = given[answer]
+        out.append({**block, "element": element})
+    return out
+
+
 def form_view(
     button: dict[str, Any], schema: dict[str, Any], *, sealed: str, choices: Choices
 ) -> dict[str, Any]:
@@ -210,25 +255,34 @@ def form_view(
         if name not in properties:
             _refuse(f"This action no longer takes {name}. Do this one in Lodge.")
         label = asked.get("label") or properties[name].get("title") or name.replace("_", " ")
+        element = _element(asked, properties[name], choices)
+        if name in preset:
+            element = _prefilled(element, preset[name])
         blocks.append(
             {
                 "type": "input",
                 "block_id": name,
                 "optional": asked.get("optional", name not in required or name in preset) is True,
                 "label": {"type": "plain_text", "text": str(label)[:1].upper() + str(label)[1:]},
-                "element": {**_element(asked, properties[name], choices), "action_id": "value"},
+                "element": {**element, "action_id": "value"},
             }
         )
+    return modal(button["label"], blocks, sealed=sealed)
+
+
+def modal(title: str, blocks: list[dict[str, Any]], *, sealed: str | None = None) -> dict[str, Any]:
+    """A Slack window: a form to save when it is ``sealed``, else only something to read."""
     plain = lambda text: {"type": "plain_text", "text": text}  # noqa: E731
-    return {
+    view = {
         "type": "modal",
         "callback_id": "lodge_action",
-        "title": plain(button["label"].strip()),
-        "submit": plain("Save"),
-        "close": plain("Cancel"),
-        "private_metadata": sealed,
+        "title": plain(title.strip()),
+        "close": plain("Cancel" if sealed else "Close"),
         "blocks": blocks,
     }
+    if sealed:
+        view |= {"submit": plain("Save"), "private_metadata": sealed}
+    return view
 
 
 def _answer(state: Any, schema: dict[str, Any]) -> Any:
@@ -266,10 +320,14 @@ def answered_values(
 
 
 __all__ = [
+    "CHOICES_READ",
     "Pointer",
     "answered_values",
     "form_view",
     "message_blocks",
+    "modal",
+    "record_options",
+    "refilled",
     "text_blocks",
     "validate_buttons",
 ]

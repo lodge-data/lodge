@@ -11,6 +11,7 @@ from sqlmodel import Session
 from backend.api.deps import get_session
 from backend.core.auth.base import AuthUser
 from backend.core.connectors.oauth import OAuthProviderSpec, get_provider
+from backend.core.connectors.oauth.catalog_apps import SLACK_SEND_SCOPES
 from backend.core.connectors.oauth.google import DIRECTORY_ALIAS_SCOPE, DIRECTORY_USER_SCOPE
 from backend.core.connectors.sources import SourceRegistry
 from backend.core.connectors.sources.registry import SourceRegistryError
@@ -81,7 +82,7 @@ def provider_for_access(provider: OAuthProviderSpec, actions: list[str]) -> OAut
         "airtable": ("data.records:write",),
         "onedrive": ("Files.ReadWrite",),
         "jira": ("write:jira-work",),
-        "slack": ("chat:write",),
+        "slack": SLACK_SEND_SCOPES,
         "asana": ("tasks:write", "stories:write"),
     }
     if provider.key in write_scopes and not any(

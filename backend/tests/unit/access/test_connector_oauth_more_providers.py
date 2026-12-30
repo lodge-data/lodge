@@ -89,8 +89,10 @@ def test_only_provider_issued_credentials_count_as_provider_sign_in() -> None:
 
 
 def test_write_scopes_are_asked_for_only_when_changes_are_allowed() -> None:
-    assert "chat:write" not in provider_for_access(SLACK_OAUTH, ["read"]).scopes
-    assert "chat:write" in provider_for_access(SLACK_OAUTH, ["read", "slack.Message.create"]).scopes
+    # Sending includes messaging a person, matching who clicked, and the /lodge command.
+    sending = {"chat:write", "im:write", "mpim:write", "users:read", "users:read.email", "commands"}
+    assert not sending & set(provider_for_access(SLACK_OAUTH, ["read"]).scopes)
+    assert sending <= set(provider_for_access(SLACK_OAUTH, ["read", "slack.Message.create"]).scopes)
     read_only = provider_for_access(ASANA_OAUTH, ["read"]).scopes
     assert "tasks:write" not in read_only and "stories:write" not in read_only
     assert "tasks:read" in read_only

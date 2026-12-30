@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 import pytest
 from sqlmodel import select
 
-from backend.api.connectors import slack_interactions
+from backend.api.connectors import slack_click, slack_interactions
 from backend.core.connectors.providers.slack.buttons import Pointer
 from backend.models.access.users import TenantMembership, User, belongs_to
 from backend.models.connectors.configs import ConnectorConfig
@@ -36,6 +36,7 @@ TEAM = "T1"
 class FakeSlack:
     def __init__(self, email: str) -> None:
         self.calls: list[tuple[str, dict]] = []
+        self.team = TEAM
         self.user = {
             "team_id": TEAM,
             "is_email_confirmed": True,
@@ -44,7 +45,7 @@ class FakeSlack:
 
     def __call__(self, context, token, method, body=None, *, params=None, before_send=None):
         self.calls.append((method, body or params or {}))
-        return {"team_id": TEAM, "user": self.user}
+        return {"team_id": self.team, "user": self.user}
 
     def sent(self, method: str) -> list[dict]:
         return [body for name, body in self.calls if name == method]
@@ -148,8 +149,8 @@ def world(admin_client, db_session, project, normal_user, admin_user, monkeypatc
     db_session.commit()
 
     slack = FakeSlack(normal_user.email)
-    monkeypatch.setattr(slack_interactions, "call_slack", slack)
-    monkeypatch.setattr(slack_interactions, "bot_token", lambda context, action: ("xoxb", TEAM))
+    monkeypatch.setattr(slack_click, "call_slack", slack)
+    monkeypatch.setattr(slack_click, "bot_token", lambda context, action: ("xoxb", TEAM))
     monkeypatch.setattr(slack_interactions, "signing_secret", lambda tenant: SECRET)
 
     def message(*buttons: dict) -> list[Pointer]:

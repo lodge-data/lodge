@@ -171,19 +171,30 @@ DOCUSIGN_OAUTH = OAuthProviderSpec(
 )
 
 
+#: Asked for only when sending messages is allowed: posting, messaging a person, matching
+#: the person who clicks by their email, and the /lodge command.
+SLACK_SEND_SCOPES = (
+    "chat:write",
+    "im:write",
+    "mpim:write",
+    "users:read",
+    "users:read.email",
+    "commands",
+)
+
 SLACK_OAUTH = OAuthProviderSpec(
     key="slack",
     display_name="Slack",
     authorize_url="https://slack.com/oauth/v2/authorize",
     token_url="https://slack.com/api/oauth.v2.access",
-    # Bot scopes. Reading and listing channels always; chat:write only when
+    # Bot scopes. Reading and listing channels always; the rest only when
     # posting or editing messages is allowed (see provider_for_access).
     scopes=(
         "channels:read",
         "channels:history",
         "groups:read",
         "groups:history",
-        "chat:write",
+        *SLACK_SEND_SCOPES,
     ),
     client_id_setting="slack_client_id",
     client_secret_setting="slack_client_secret",
@@ -204,8 +215,10 @@ SLACK_OAUTH = OAuthProviderSpec(
             "Leave token rotation off.",
             "Under Manage Distribution, turn on public distribution so other workspaces can "
             "install the app.",
-            "To let people answer from Slack, turn on Interactivity & Shortcuts and set the "
-            "request URL to your Lodge address followed by /api/connectors/slack/interactions.",
+            "To let people answer from Slack, turn on Interactivity & Shortcuts. Set both the "
+            "Request URL and the Options Load URL to your Lodge address followed by "
+            "/api/connectors/slack/interactions.",
+            "Under Slash Commands, create /lodge with that same address as its Request URL.",
             "Under Basic Information, copy the client ID, client secret, and signing secret, "
             "then save them in Lodge.",
         ),

@@ -1,0 +1,330 @@
+"""/lodge lists a person's forms, and a form runs its action as them."""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+import uuid
+from types import SimpleNamespace
+from urllib.parse import urlencode
+
+import pytest
+from sqlmodel import select
+
+from backend.api.connectors import slack_click, slack_commands, slack_interactions
+from backend.core.connectors.providers.slack.buttons import Pointer
+from backend.core.connectors.providers.slack.forms import RECORD, SETTING
+from backend.models.connectors.configs import ConnectorConfig
+from backend.models.knowledge.entities import Entity
+from backend.models.knowledge.entity_type_definitions import (
+    STRATUM_WORLD,
+    EntityTypeDefinition,
+)
+from backend.models.knowledge.ontology_operations import OntologyOperationRun
+from backend.modules.permissions.members import add_member, remove_member
+from backend.tests.api.operations.test_slack_interactions import (
+    SECRET,
+    TEAM,
+    URL,
+    FakeSlack,
+    _join,
+)
+from backend.tests.support.http_fixtures import _create_user
+
+pytestmark = pytest.mark.integration
+FORM = {
+    "label": "Log a visit",
+    "ask": [
+        {"name": "channel"},
+        {"name": "note", "label": "What happened?"},
+        {"name": "on"},
+        {"name": "owner", "choose": "staff", "optional": True},
+    ],
+    "values": {"title": "{{channel}} with {{record}}", "on": "{{today}}"},
+}
+
+
+@pytest.fixture
+def world(admin_client, db_session, project, normal_user, monkeypatch):
+    _join(db_session, normal_user, project)
+    add_member(db_session, project_id=project.id, user_id=normal_user.id, role="editor")
+    for name in ("home", "staff"):
+        db_session.add(
+            EntityTypeDefinition(
+                tenant_id=project.tenant_id,
+                project_id=project.id,
+                name=name,
+                display_name=name.title(),
+                stratum=STRATUM_WORLD,
+            )
+        )
+    home, staff = (
+        Entity(
+            tenant_id=project.tenant_id,
+            project_id=project.id,
+            entity_type=kind,
+            canonical_name=name,
+            properties={},
+        )
+        for kind, name in (("home", "Elm Street"), ("staff", "Ana"))
+    )
+    connector = ConnectorConfig(
+        project_id=project.id,
+        tenant_id=project.tenant_id,
+        connector_type="slack",
+        display_name="Slack",
+        credentials_encrypted="unused",
+        config_json={"workspace_id": TEAM},
+        status="active",
+    )
+    db_session.add_all([home, staff, connector])
+    db_session.commit()
+
+    def action(name: str, setting: dict | None):
+        names = ("title", "note", "owner")
+        properties = {
+            **{key: {"type": "string"} for key in names},
+            "channel": {"type": "string", "enum": ["in_person", "call"]},
+            "on": {"type": "string", "format": "date"},
+        }
+        made = admin_client.post(
+            "/api/ontology/operation-types",
+            json={
+                "project_id": str(project.id),
+                "name": name,
+                "display_name": name.replace("_", " ").title(),
+                "target_entity_type": "home",
+                "execution_adapter": "noop",
+                "parameter_schema": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["title", "on", "channel"],
+                    "properties": properties,
+                    **({SETTING: setting} if setting is not None else {}),
+                },
+                "approval_policy": {"requires_approval": False, "allow_auto_execute": True},
+                "effect_schema": {
+                    "version": 1,
+                    "effects": [
+                        {
+                            "kind": "update_target_properties",
+                            "properties": {key: {"parameter": key} for key in properties},
+                        }
+                    ],
+                },
+            },
+        )
+        assert made.status_code == 201, made.text
+        return uuid.UUID(made.json()["id"])
+
+    visit = action("log_visit", FORM)
+    action("not_offered", None)
+
+    slack = FakeSlack(normal_user.email)
+    answers: list[dict] = []
+    monkeypatch.setattr(slack_click, "call_slack", slack)
+    monkeypatch.setattr(slack_click, "bot_token", lambda context, action: ("xoxb", TEAM))
+    monkeypatch.setattr(slack_interactions, "signing_secret", lambda tenant: SECRET)
+    monkeypatch.setattr(slack_commands, "signing_secret", lambda tenant: SECRET)
+    monkeypatch.setattr(slack_commands, "respond", lambda url, body: answers.append(body))
+
+    def post(fields: dict, secret=SECRET):
+        body = urlencode(fields).encode()
+        stamp = str(int(time.time()))
+        digest = hmac.new(secret.encode(), b"v0:" + stamp.encode() + b":" + body, hashlib.sha256)
+        return admin_client.post(
+            URL,
+            content=body,
+            headers={
+                "content-type": "application/x-www-form-urlencoded",
+                "x-slack-request-timestamp": stamp,
+                "x-slack-signature": "v0=" + digest.hexdigest(),
+            },
+        )
+
+    def command(team=TEAM, **options):
+        fields = {"command": "/lodge", "team_id": team, "user_id": "U1", "response_url": "r"}
+        return post(fields, **options)
+
+    def interact(kind: str, user="U1", **payload):
+        body = {"type": kind, "user": {"id": user}, "trigger_id": "t", "response_url": "r"}
+        return post({"payload": json.dumps({**body, **payload})})
+
+    def opened() -> dict:
+        """Open the only listed form, as a person would."""
+        command()
+        [button] = [e for b in answers[-1]["blocks"] if "elements" in b for e in b["elements"]]
+        interact("block_actions", actions=[{"value": button["value"]}])
+        return slack.sent("views.open")[-1]["view"]
+
+    def submit(view: dict, answered: dict, view_id="V1", view_hash="1"):
+        values = {name: {"value": value} for name, value in answered.items()}
+        sent = {**view, "id": view_id, "hash": view_hash, "state": {"values": values}}
+        return interact("view_submission", view=sent)
+
+    def properties() -> dict:
+        db_session.expire_all()
+        return dict(db_session.get(Entity, home.id).properties)
+
+    complete = {
+        RECORD: {"selected_option": {"value": str(home.id)}},
+        "channel": {"selected_option": {"value": "in_person"}},
+        "note": {"value": "Fixed the {{today}} door"},
+        "on": {"selected_date": "2026-01-02"},
+    }
+    return SimpleNamespace(
+        slack=slack,
+        answers=answers,
+        command=command,
+        interact=interact,
+        opened=opened,
+        submit=submit,
+        properties=properties,
+        complete=complete,
+        connector=connector,
+        visit=visit,
+        home=home,
+        staff=staff,
+    )
+
+
+def test_the_command_lists_only_the_forms_offered_in_slack(world):
+    response = world.command()
+
+    assert response.json()["response_type"] == "ephemeral"
+    [answer] = world.answers
+    labels = [e["text"]["text"] for b in answer["blocks"] if "elements" in b for e in b["elements"]]
+    assert labels == ["Log a visit"]
+
+
+def test_a_form_opens_filled_in_and_saves_as_the_person(world, normal_user, db_session):
+    view = world.opened()
+
+    fields = {b["block_id"]: b["element"] for b in view["blocks"]}
+    assert list(fields) == [RECORD, "channel", "note", "on", "owner"]
+    assert fields[RECORD]["options"][0]["text"]["text"] == "Elm Street"
+    assert fields["on"]["initial_date"]
+    assert world.answers[-1] == {"delete_original": True}
+
+    response = world.submit(view, world.complete)
+
+    assert response.json()["response_action"] == "update"
+    assert world.properties() == {
+        "title": "In person with Elm Street",
+        "note": "Fixed the {{today}} door",
+        "on": "2026-01-02",
+        "channel": "in_person",
+    }
+    [shown] = world.slack.sent("views.update")
+    assert "Log a visit for Elm Street: saved." in str(shown["view"]["blocks"])
+    assert db_session.exec(select(OntologyOperationRun)).one().executed_by == normal_user.id
+
+
+def test_a_refused_form_comes_back_with_its_answers_and_can_be_corrected(world):
+    view = world.opened()
+
+    world.submit(view, {k: v for k, v in world.complete.items() if k != "channel"})
+
+    assert world.properties() == {}
+    back = world.slack.sent("views.update")[-1]["view"]
+    assert "did not go through" in str(back["blocks"][0])
+    note = next(b for b in back["blocks"] if b.get("block_id") == "note")
+    assert note["element"]["initial_value"] == "Fixed the {{today}} door"
+
+    world.submit(back, world.complete, view_hash="2")
+
+    assert world.properties()["channel"] == "in_person"
+
+
+def test_slack_repeating_a_form_does_not_save_it_twice(world, db_session):
+    view = world.opened()
+
+    world.submit(view, world.complete)
+    world.submit(view, world.complete)
+
+    assert len(db_session.exec(select(OntologyOperationRun)).all()) == 1
+
+
+def test_a_long_list_is_searched_by_the_person_who_opened_the_form(world, db_session, project):
+    db_session.add_all(
+        Entity(
+            tenant_id=project.tenant_id,
+            project_id=project.id,
+            entity_type="home",
+            canonical_name=f"Oak {n}%",
+            properties={},
+        )
+        for n in range(120)
+    )
+    db_session.commit()
+    view = world.opened()
+    assert view["blocks"][0]["element"]["type"] == "external_select"
+    asked = len(world.slack.calls)
+
+    def names(typed, user="U1", block=RECORD):
+        found = world.interact(
+            "block_suggestion", user=user, view=view, block_id=block, value=typed
+        ).json()
+        return [option["text"]["text"] for option in found["options"]]
+
+    assert names("elm") == ["Elm Street"]
+    assert len(names("%")) == 100
+    assert names("an", block="owner") == ["Ana"]
+    assert names("elm", user="U2") == []
+    assert names("elm", block="note") == []
+    assert len(world.slack.calls) == asked
+
+
+@pytest.mark.parametrize("unsigned", [True, False])
+def test_a_command_lodge_cannot_trust_or_place_reads_nothing(world, unsigned):
+    response = world.command(secret="wrong") if unsigned else world.command(team="T9")
+
+    assert response.status_code == (403 if unsigned else 200)
+    assert unsigned or "not connected" in response.json()["text"]
+    assert world.answers == [] and world.slack.calls == []
+
+
+def test_a_connection_that_only_claims_the_workspace_shows_nothing(world):
+    """Its own sign-in is to another workspace, whatever its settings say."""
+    world.slack.team = "T2"
+    world.slack.user["team_id"] = "T2"
+
+    world.command()
+
+    assert "blocks" not in world.answers[-1]
+
+
+def test_losing_access_after_opening_a_form_stops_it(world, db_session, project, normal_user):
+    view = world.opened()
+    remove_member(db_session, project_id=project.id, user_id=normal_user.id)
+    db_session.commit()
+
+    world.submit(view, world.complete)
+    world.command()
+
+    assert world.properties() == {}
+    assert "do not have access" in str(world.slack.sent("views.update")[-1]["view"]["blocks"][0])
+    assert "blocks" not in world.answers[-1]
+
+
+def test_a_stranger_sees_no_forms(world, db_session):
+    world.slack.user["profile"] = {"email": _create_user(db_session, email="x@test.local").email}
+
+    world.command()
+
+    assert "not a member" in world.answers[-1]["text"]
+
+
+def test_a_click_cannot_run_an_action_that_is_not_offered(world, admin_client, project, db_session):
+    listed = admin_client.get(
+        "/api/ontology/operation-types", params={"project_id": str(project.id)}
+    ).json()
+    hidden = next(row["id"] for row in listed if row["name"] == "not_offered")
+    pointer = Pointer(project.tenant_id, world.connector.id, uuid.UUID(hidden))
+
+    world.interact("block_actions", actions=[{"value": pointer.seal()}])
+
+    assert world.slack.sent("views.open") == []
+    assert "no longer offered" in world.answers[-1]["text"]

@@ -11819,19 +11819,19 @@
   },
   "backend/api/connectors/slack_interactions.py:receive_slack_interaction:post:/slack/interactions": {
     "function": "receive_slack_interaction",
-    "line": 352,
+    "line": 297,
     "method": "post",
     "module": "backend/api/connectors/slack_interactions.py",
     "path": "/slack/interactions",
     "proof_helpers": {
       "auth_protocol": [
-        "_accept_interaction"
+        "_accept"
       ],
       "project_policy": [
-        "_accept_interaction"
+        "_accept"
       ],
       "tenant_context": [
-        "_accept_interaction"
+        "_accept"
       ]
     },
     "requirements": [
@@ -11839,7 +11839,7 @@
       "project_policy",
       "tenant_context"
     ],
-    "review_rationale": "Public Slack interactivity address. The bounded raw body must carry an encrypted pointer only Lodge can make, and Slack's v0 HMAC-SHA256 signature with a five-minute window, verified with the pointer's organization's Slack app secret, before any record is read. Organization, project, branch, action, target and preset inputs come from the message's write receipt, never from the click. The clicker is matched to exactly one active member of that organization by the email Slack confirmed in the connected workspace, never as an administrator and only for the message's project, and the action runs through the ordinary operation-run route under that person's own capabilities and data access."
+    "review_rationale": "Public Slack interactivity address. The bounded raw body must carry an encrypted pointer only Lodge can make, and Slack's v0 HMAC-SHA256 signature with a five-minute window, verified with the pointer's organization's Slack app secret, before any record is read. Organization, project, branch, action, target and preset inputs come from the message's write receipt, never from the click. The clicker is matched to exactly one active member of that organization by the email Slack confirmed in the connected workspace, never as an administrator and only for the message's project, and the action runs through the ordinary operation-run route under that person's own capabilities and data access. A /lodge command carries no pointer: only the ids of the Main connections signed in to the named workspace are looked up, the same signature is checked with each one's app secret, and a connection whose own Slack sign-in is to another workspace shows nothing. Its forms are the project's active actions explicitly offered in Slack."
   },
   "backend/api/connectors/sync_history.py:list_connector_sync_jobs:get:/{connector_id}/sync-runs": {
     "function": "list_connector_sync_jobs",

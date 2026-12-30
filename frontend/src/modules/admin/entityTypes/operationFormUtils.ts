@@ -61,6 +61,27 @@ export function operationFormFromSummary(
   };
 }
 
+/** The key in an action's input schema that offers it under /lodge in Slack. */
+export const SLACK_FORM_KEY = "x-slack-form";
+
+export function isOfferedInSlack(form: OperationFormState): boolean {
+  return isRecord(form.parameterSchema[SLACK_FORM_KEY]);
+}
+
+/** Turning it off removes the setting; an empty one asks for every input Slack can show. */
+export function withSlackOffer(
+  form: OperationFormState,
+  offered: boolean,
+): OperationFormState {
+  const { [SLACK_FORM_KEY]: current, ...rest } = form.parameterSchema;
+  return {
+    ...form,
+    parameterSchema: offered
+      ? { ...rest, [SLACK_FORM_KEY]: isRecord(current) ? current : {} }
+      : rest,
+  };
+}
+
 export function upsertOperation(
   operations: OperationTypeSummary[],
   operation: OperationTypeSummary,
