@@ -9,6 +9,8 @@ export interface ConnectPart {
   title: string;
   lead: string;
   code?: string;
+  /** Which accounts the AI's maker lets add Lodge, said before they start. */
+  limit?: string;
   /** Opens the person's app instead of copying something. */
   href?: string;
   copyLabel?: string;
@@ -78,24 +80,32 @@ export function useConnectParts(ai: WelcomeAI | null): ConnectPart[] {
       add: i18nT("Add custom connector"),
       title: i18nT("In Claude, open Settings, then Connectors"),
       after: i18nT("Name it Lodge. Leave everything else as it is, then choose Add."),
+      limit: i18nT("On a Team or Enterprise plan, an owner of your Claude organization adds it first."),
     },
     chatgpt: {
       page: i18nT("Plugins"),
       add: i18nT("Add custom MCP server"),
       title: i18nT("In ChatGPT, open Plugins and select +"),
       after: i18nT("Name it Lodge and select OAuth. Then choose Create as a plugin and install it."),
+      limit: i18nT(
+        "OpenAI lists this for ChatGPT Business, Enterprise and Edu. On other plans you may not see it.",
+      ),
     },
     gemini: {
       page: i18nT("Connected Apps"),
       add: i18nT("Custom apps"),
       title: i18nT("In Gemini, open Settings, then Connected Apps"),
-      after: i18nT("Name it Lodge. This needs a personal Google account in the US; work and school accounts do not have it yet."),
+      after: i18nT("Name it Lodge, then choose Next and follow the steps."),
+      limit: i18nT(
+        "Google allows this only on a personal account in the US, in English, with history turned on. Work and school accounts do not have it yet.",
+      ),
     },
   }[ai];
   return [
     {
       title: where.title,
       lead: i18nT("Keep this page open next to it. The picture shows where to click."),
+      limit: where.limit,
       next: i18nT("I'm there"),
       picture: (
         <Picture ai={ai} title={i18nT("{value0} settings", { value0: name })}>

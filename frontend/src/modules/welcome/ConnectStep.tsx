@@ -14,6 +14,7 @@ export function ConnectStep({
   aiName,
   onPart,
   onOther,
+  onInside,
 }: {
   ai: WelcomeAI;
   part: number;
@@ -22,11 +23,21 @@ export function ConnectStep({
   onPart: (part: number) => void;
   /** Back to choosing which AI to connect. */
   onOther: () => void;
+  /** Goes on with the AI inside Lodge, for someone who cannot connect theirs. */
+  onInside: () => void;
 }) {
   const { t: i18nT } = useI18n();
   const [copied, setCopied] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const current = parts[part];
+  const inside = (
+    <p className="lw-hint">
+      {i18nT("Can't connect it?")}{" "}
+      <button type="button" className="lw-link" onClick={onInside}>
+        {i18nT("Use the AI inside Lodge")}
+      </button>
+    </p>
+  );
   const back = (
     <div className={part > 0 ? "lw-pair" : "lw-list lw-back"}>
       {part > 0 ? (
@@ -73,6 +84,7 @@ export function ConnectStep({
             {i18nT("Go through the steps again")}
           </button>
         </p>
+        {inside}
         {back}
       </>
     );
@@ -83,6 +95,7 @@ export function ConnectStep({
     <>
       <h1>{current.title}</h1>
       <p className="lw-lead">{current.lead}</p>
+      {current.limit ? <p className="lw-note">{current.limit}</p> : null}
       {current.code ? <code className="lw-code">{current.code}</code> : null}
       {current.href ? (
         <a className="lw-go" href={current.href} onClick={() => onPart(part + 1)}>
@@ -112,6 +125,7 @@ export function ConnectStep({
           {i18nT("Your browser did not allow copying. Select the text above and copy it.")}
         </p>
       ) : null}
+      {inside}
       {back}
     </>
   );

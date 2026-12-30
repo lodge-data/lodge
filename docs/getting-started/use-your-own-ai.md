@@ -43,8 +43,10 @@ Gemini currently requires a personal Google Account, age 18+, US availability, E
 Work and school accounts are excluded. See [Google's custom app requirements and instructions](https://support.google.com/gemini/answer/17209137?hl=en).
 Lodge supports automatic OAuth client registration; you do not need to enter a client ID or secret.
 
-Your plan with Claude or ChatGPT decides whether custom connectors are available to you. If you do not see the
-option, ask your account owner.
+Your plan decides whether you can add Lodge. OpenAI lists custom servers for
+[ChatGPT Business, Enterprise and Edu](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt-beta).
+Claude includes them [on every plan](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp),
+and on Team and Enterprise an owner adds Lodge first. If you do not see the option, use Lodge's built-in agent.
 
 ## Lodge's built-in agent
 

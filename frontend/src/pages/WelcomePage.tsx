@@ -443,6 +443,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                 aiName={aiName}
                 onPart={(next) => go({ part: next })}
                 onOther={() => go({ step: "pick", part: 0 })}
+                onInside={() => void pick("lodge")}
               />
             ) : null}
             {step === "ask" ? (
