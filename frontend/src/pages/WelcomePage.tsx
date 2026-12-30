@@ -1,12 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 
+import { apiFetch } from "@/api/client";
 import { FullScreenLoader } from "@/components/layout/FullScreenLoader";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useActiveProject } from "@/hooks/useActiveProject";
+import { useIsSystemAdmin } from "@/hooks/useIsSystemAdmin";
 import { useProjectEntitlements } from "@/hooks/useProjectEntitlements";
 import { useI18n } from "@/lib/i18n";
 import { ConnectAIWalkthrough } from "@/modules/admin/ai/ConnectAIWalkthrough";
+import { PlatformAISetup } from "@/modules/admin/ai/PlatformAISetup";
 import { useWorkspaceAI } from "@/modules/admin/ai/useWorkspaceAI";
+import type { ResearchCapabilities } from "@/modules/research-agent/ResearchViewModel";
+import { mcpServerUrl } from "@/modules/setup/codingAgent";
 import { fetchSetupState, saveSetupAgent, saveSetupGoal } from "@/modules/setup/api";
 import { useProjectSetup } from "@/modules/setup/useProjectSetup";
 import { AILogo } from "@/modules/welcome/AILogo";
@@ -24,6 +36,7 @@ import {
   CHAT_AIS,
   CODING_AIS,
   firstMessage,
+  isChatAI,
   isCodingAI,
   isJoining,
   JOINED_CHANGE_IDEA,
@@ -36,10 +49,12 @@ import {
   type WelcomeAI,
   type WelcomeProgress,
 } from "@/modules/welcome/model";
+import { OutOfReach } from "@/modules/welcome/OutOfReach";
 import { PasteStep } from "@/modules/welcome/PasteStep";
 import { DropFiles } from "@/modules/welcome/DropFiles";
 import { FilePicker } from "@/modules/welcome/FilePicker";
 import { LodgeBuildStep } from "@/modules/welcome/LodgeBuildStep";
+import { webAICanReach } from "@/modules/welcome/reach";
 import { sampleOrders } from "@/modules/welcome/sampleOrders";
 import { useChatQuestions } from "@/modules/welcome/useChatQuestions";
 import { useLodgeBuild } from "@/modules/welcome/useLodgeBuild";
@@ -82,6 +97,9 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
   const canSaveGoal = entitlements.has("agent.engagement.manage");
   const workspaceAI = useWorkspaceAI();
   const [connectingAI, setConnectingAI] = useState(false);
+  // Whoever runs this installation connects the model everyone here uses.
+  const runsLodge = useIsSystemAdmin();
+  const [connectingModel, setConnectingModel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [progress, setProgress] = useState(() => readProgress(userId, projectId));
@@ -107,6 +125,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
   const aiName =
     ai === null ? "" : AI_NAMES[ai];
   const parts = useConnectParts(ai);
+  const outOfReach = isChatAI(ai) && !webAICanReach(mcpServerUrl());
   const joining = setup !== null && isJoining(setup);
   const connected =
     setup?.agent_connections.some(
@@ -182,14 +201,35 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     });
   }
 
-  function pick(choice: WelcomeAI) {
+  async function pick(choice: WelcomeAI) {
     setFocus(null);
     if (choice === "lodge" && workspaceAI.needsConnection) {
       setConnectingAI(true);
       return;
     }
+    if (choice === "lodge" && !(await insideAIReady())) {
+      if (runsLodge) setConnectingModel(true);
+      else {
+        setProblem(
+          i18nT(
+            "The AI inside Lodge is not set up here yet. Ask the person who runs this Lodge to connect a model, or use your own AI.",
+          ),
+        );
+      }
+      return;
+    }
     const skip = choice === "lodge" || connected;
     go({ ai: choice, step: skip ? "ask" : "connect", part: 0 });
+  }
+
+  /** Asked before they write their request, not after it fails. */
+  async function insideAIReady(): Promise<boolean> {
+    try {
+      const now = await apiFetch<ResearchCapabilities>("/research/capabilities");
+      return now.agent_configured;
+    } catch {
+      return true;
+    }
   }
 
   // The same name again replaces the earlier copy.
@@ -257,7 +297,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
   const stepIndex = finished ? 3 : { pick: 0, connect: 0, ask: 1, build: pasting ? 1 : 2 }[step];
 
   const picture =
-    step === "connect"
+    step === "connect" && !outOfReach
       ? (parts[part]?.picture ?? (
           <Picture title={i18nT("Lodge")} light>
             <div className="lw-pad">
@@ -272,7 +312,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     ai,
     sources: map.data,
     systems: map.systems,
-    onPick: pick,
+    onPick: (choice) => void pick(choice),
   });
   // Lodge opens with a short tour of what their AI made.
   const openApp = () => {
@@ -351,13 +391,13 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                 ) : null}
                 <div className="lw-ais">
                   {[...CHAT_AIS, ...CODING_AIS].map((choice) => (
-                    <button key={choice} type="button" onClick={() => pick(choice)} {...hover(choice)}>
+                    <button key={choice} type="button" onClick={() => void pick(choice)} {...hover(choice)}>
                       <AILogo ai={choice} />
                       {AI_NAMES[choice]}
                       <Arrow />
                     </button>
                   ))}
-                  <button type="button" data-wide onClick={() => pick("lodge")}>
+                  <button type="button" data-wide onClick={() => void pick("lodge")}>
                     <AILogo ai="lodge" />
                     {i18nT("I don't have one. Use the AI inside Lodge")}
                     <Arrow />
@@ -365,7 +405,10 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                 </div>
               </>
             ) : null}
-            {step === "connect" && ai ? (
+            {step === "connect" && outOfReach ? (
+              <OutOfReach aiName={aiName} onPick={(choice) => void pick(choice)} />
+            ) : null}
+            {step === "connect" && ai && !outOfReach ? (
               <ConnectStep
                 ai={ai}
                 part={part}
@@ -530,6 +573,24 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
           onSaved={workspaceAI.setStatus}
         />
       ) : null}
+      <Dialog open={connectingModel} onOpenChange={setConnectingModel}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{i18nT("Connect a model")}</DialogTitle>
+            <DialogDescription>
+              {i18nT(
+                "The AI inside Lodge runs on a model you choose, with your own API key. You can change it later in Admin.",
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <PlatformAISetup
+            onConnected={() => {
+              setConnectingModel(false);
+              go({ ai: "lodge", step: "ask", part: 0 });
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

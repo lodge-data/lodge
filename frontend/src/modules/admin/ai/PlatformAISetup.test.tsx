@@ -107,6 +107,10 @@ describe("PlatformAISetup", () => {
       agent_model: "openai:gpt-test",
     });
     expect(field("status").textContent).toBe("openai gpt-test");
+    // Inside a project too, every call is made for the installation.
+    for (const [, init] of apiFetch.mock.calls) {
+      expect(init.headers).toEqual({ "X-Tenant-Id": "" });
+    }
     expect(container.querySelector("form")).toBeNull();
   });
 

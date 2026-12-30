@@ -13947,5 +13947,13 @@
   "Your test versions": "Ваши тестовые версии",
   "Your test versions could not be loaded: {error}": "Не удалось загрузить ваши тестовые версии: {error}",
   "Your turn": "Ваша очередь",
-  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending."
+  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
+  "{value0} can't reach this Lodge yet": "{value0} пока не может подключиться к этому Lodge",
+  "Connect a model": "Подключить модель",
+  "It connects over the internet, and this Lodge runs at {value0}. Use an AI on this computer instead:": "Подключение идёт через интернет, а этот Lodge работает по адресу {value0}. Используйте ИИ на этом компьютере:",
+  "See how": "Как это сделать",
+  "The AI inside Lodge is not set up here yet. Ask the person who runs this Lodge to connect a model, or use your own AI.": "ИИ внутри Lodge здесь ещё не настроен. Попросите того, кто управляет этим Lodge, подключить модель или используйте свой ИИ.",
+  "The AI inside Lodge runs on a model you choose, with your own API key. You can change it later in Admin.": "ИИ внутри Lodge работает на выбранной вами модели с вашим ключом API. Позже это можно изменить в разделе администрирования.",
+  "To use {value0}, give Lodge an https address.": "Чтобы использовать {value0}, дайте Lodge адрес https.",
+  "AI inside Lodge": "ИИ внутри Lodge"
 }

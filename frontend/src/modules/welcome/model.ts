@@ -11,6 +11,8 @@ export type WelcomeAI = ChatAI | CodingAI | "lodge";
 
 export const isCodingAI = (ai: WelcomeAI | null): ai is CodingAI =>
   (CODING_AIS as readonly (string | null)[]).includes(ai);
+export const isChatAI = (ai: WelcomeAI | null): ai is ChatAI =>
+  (CHAT_AIS as readonly (string | null)[]).includes(ai);
 export type WelcomeStep = "pick" | "connect" | "ask" | "build";
 
 /** Where the person is, kept in this browser so a reload resumes there. */

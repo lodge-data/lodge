@@ -22,9 +22,14 @@ interface ProviderTest {
   detail?: string;
 }
 
+// These settings belong to the installation. Opened inside a project, a call
+// would otherwise carry that project's organization, which may not change them.
+const forInstallation = <T,>(path: string, init: RequestInit = {}): Promise<T> =>
+  apiFetch<T>(path, { ...init, headers: { "X-Tenant-Id": "" } });
+
 /** The chat model this installation provides, for the person who runs it.
  *  Saves the provider key, tests it, and only then makes the model the default. */
-export function PlatformAISetup() {
+export function PlatformAISetup({ onConnected }: { onConnected?: () => void } = {}) {
   const { t: i18nT } = useI18n();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +42,8 @@ export function PlatformAISetup() {
 
   const load = useCallback(async () => {
     const [models, config] = await Promise.all([
-      apiFetch<LLMModel[]>("/admin/models"),
-      apiFetch<ConfigResponse>("/admin/config"),
+      forInstallation<LLMModel[]>("/admin/models"),
+      forInstallation<ConfigResponse>("/admin/config"),
     ]);
     return { models, config };
   }, []);
@@ -100,7 +105,7 @@ export function PlatformAISetup() {
         await saveSetting(`provider_${provider}_api_base`, apiBase.trim());
       }
       if (apiKey.trim()) await saveSetting(`provider_${provider}_api_key`, apiKey.trim());
-      const test = await apiFetch<ProviderTest>(`/admin/providers/${provider}/test`, {
+      const test = await forInstallation<ProviderTest>(`/admin/providers/${provider}/test`, {
         method: "POST",
       });
       if (!test.ok) {
@@ -111,6 +116,7 @@ export function PlatformAISetup() {
       setLoaded(await load());
       setApiKey("");
       setEditing(false);
+      onConnected?.();
     } catch (failure) {
       setError(extractErrorMessage(failure, i18nT("Could not connect your AI.")));
     } finally {
@@ -239,7 +245,7 @@ export function PlatformAISetup() {
 }
 
 function saveSetting(key: string, value: string): Promise<unknown> {
-  return apiFetch("/admin/config", {
+  return forInstallation("/admin/config", {
     method: "PATCH",
     body: JSON.stringify({ key, value }),
   });

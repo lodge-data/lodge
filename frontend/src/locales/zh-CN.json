@@ -13947,5 +13947,13 @@
   "Your test versions": "你的测试版",
   "Your test versions could not be loaded: {error}": "无法加载你的测试版：{error}",
   "Your turn": "轮到你了",
-  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending."
+  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
+  "{value0} can't reach this Lodge yet": "{value0} 还无法访问此 Lodge",
+  "Connect a model": "连接模型",
+  "It connects over the internet, and this Lodge runs at {value0}. Use an AI on this computer instead:": "它通过互联网连接，而此 Lodge 运行在 {value0}。请改用这台电脑上的 AI：",
+  "See how": "查看方法",
+  "The AI inside Lodge is not set up here yet. Ask the person who runs this Lodge to connect a model, or use your own AI.": "这里还没有设置 Lodge 内置 AI。请让管理此 Lodge 的人连接模型，或使用您自己的 AI。",
+  "The AI inside Lodge runs on a model you choose, with your own API key. You can change it later in Admin.": "Lodge 内置 AI 使用您选择的模型和您自己的 API 密钥。以后可以在管理中更改。",
+  "To use {value0}, give Lodge an https address.": "要使用 {value0}，请为 Lodge 设置 https 地址。",
+  "AI inside Lodge": "Lodge 内置 AI"
 }

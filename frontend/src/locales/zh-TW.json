@@ -13947,5 +13947,13 @@
   "Your test versions": "你的測試版本",
   "Your test versions could not be loaded: {error}": "無法載入你的測試版本：{error}",
   "Your turn": "換你了",
-  "_meta.translation_status": "Traditional Chinese machine seed from Simplified Chinese with OpenCC s2twp; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending."
+  "_meta.translation_status": "Traditional Chinese machine seed from Simplified Chinese with OpenCC s2twp; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
+  "{value0} can't reach this Lodge yet": "{value0} 還無法連到此 Lodge",
+  "Connect a model": "連接模型",
+  "It connects over the internet, and this Lodge runs at {value0}. Use an AI on this computer instead:": "它透過網際網路連線，而此 Lodge 執行於 {value0}。請改用這台電腦上的 AI：",
+  "See how": "查看方法",
+  "The AI inside Lodge is not set up here yet. Ask the person who runs this Lodge to connect a model, or use your own AI.": "這裡還沒有設定 Lodge 內建 AI。請讓管理此 Lodge 的人連接模型，或使用您自己的 AI。",
+  "The AI inside Lodge runs on a model you choose, with your own API key. You can change it later in Admin.": "Lodge 內建 AI 使用您選擇的模型和您自己的 API 金鑰。之後可以在管理中變更。",
+  "To use {value0}, give Lodge an https address.": "若要使用 {value0}，請為 Lodge 設定 https 位址。",
+  "AI inside Lodge": "Lodge 內建 AI"
 }

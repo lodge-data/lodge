@@ -13947,5 +13947,13 @@
   "Your test versions": "Tus versiones de prueba",
   "Your test versions could not be loaded: {error}": "No se pudieron cargar tus versiones de prueba: {error}",
   "Your turn": "Tu turno",
-  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending."
+  "_meta.translation_status": "Argos Translate machine seed; ICU structure and technical tokens preserved; strings added 2026-12-24 translated by Claude; native review pending.",
+  "{value0} can't reach this Lodge yet": "{value0} aún no puede llegar a este Lodge",
+  "Connect a model": "Conectar un modelo",
+  "It connects over the internet, and this Lodge runs at {value0}. Use an AI on this computer instead:": "Se conecta por internet y este Lodge funciona en {value0}. Usa una IA en este ordenador:",
+  "See how": "Ver cómo",
+  "The AI inside Lodge is not set up here yet. Ask the person who runs this Lodge to connect a model, or use your own AI.": "La IA de Lodge aún no está configurada aquí. Pide a quien administra este Lodge que conecte un modelo, o usa tu propia IA.",
+  "The AI inside Lodge runs on a model you choose, with your own API key. You can change it later in Admin.": "La IA de Lodge funciona con el modelo que elijas y tu propia clave de API. Puedes cambiarlo después en Administración.",
+  "To use {value0}, give Lodge an https address.": "Para usar {value0}, dale a Lodge una dirección https.",
+  "AI inside Lodge": "IA de Lodge"
 }
