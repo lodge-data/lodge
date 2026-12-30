@@ -275,9 +275,9 @@ async def _stream_research(
         # with nothing in the UI to say the choice had been ignored.
         #
         # The pin belongs to policy-bound work: entity-resolution adjudication
-        # is categorical and quality-gated, and agent goals are judged against
-        # it, so those two keep it. Research carries no such contract, and the
-        # model picker below already lets an operator override per session.
+        # is categorical and quality-gated, so it keeps it. Research carries
+        # no such contract, and the model picker below already lets an
+        # operator override per session.
         # Enforce spend limits before kicking off the stream. Done here
         # rather than relying on the resolver's own gate because only this
         # call knows the actor, and the per-user cap has no ambient source

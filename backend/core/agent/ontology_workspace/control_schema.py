@@ -317,6 +317,23 @@ CONTROL_ONTOLOGY_WORKSPACE_SCHEMA = {
                 "type": "string",
                 "description": ("Hex like '#112233'. Send null or \"\" on update to remove it."),
             },
+            "avatar_property": {
+                "type": "string",
+                "description": (
+                    "Entity types: the url or string property that holds each record's "
+                    "picture (a photo, a logo). Lodge fetches it once and serves it as "
+                    "the record's avatar_url, on the map and graph, and through "
+                    'getEntityAvatar in apps. Send null or "" on update to remove it.'
+                ),
+            },
+            "summary_card": {
+                "type": "object",
+                "description": (
+                    "Entity types: what a record's summary card shows. title_property, "
+                    "fields (ordered property names), image (true, or {'property': name}), "
+                    "stats, links. {} is the standard card."
+                ),
+            },
             "from_entity_type": {"type": "string"},
             "to_entity_type": {"type": "string"},
             "cardinality": {"type": "string"},

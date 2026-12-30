@@ -17,7 +17,11 @@ from backend.api.admin_entity.type_field_docs import (
     PROPERTIES_DESCRIPTION,
     TIME_BINDING_DESCRIPTION,
 )
-from backend.models.knowledge.entity_type_definitions import STRATA, STRATUM_WORLD
+from backend.models.knowledge.entity_type_definitions import (
+    STRATA,
+    STRATUM_WORLD,
+    SUMMARY_CARD_MAX_CHARS,
+)
 
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -210,7 +214,7 @@ class EntityTypeUpdate(BaseModel):
     def _check_summary_card(cls, v: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
         # Display preference with a tolerant client parser; the only server
         # concern is that a runaway payload cannot bloat every ontology read.
-        if v is not None and len(json.dumps(v)) > 16_384:
+        if v is not None and len(json.dumps(v)) > SUMMARY_CARD_MAX_CHARS:
             raise ValueError("summary_card exceeds the 16 KB limit")
         return v
 

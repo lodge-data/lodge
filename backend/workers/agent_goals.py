@@ -70,7 +70,7 @@ async def _continue_scoped_agent_goal(goal_id: uuid.UUID, *, session_factory) ->
     from backend.core.auth.base import AuthUser
     from backend.core.auth.system_admin import is_system_admin_user
     from backend.core.db.session import set_session_factory
-    from backend.core.llm.dispatch import get_preferred_codex_agent
+    from backend.core.llm.dispatch import get_active_agent
     from backend.core.middleware.principal_context import AccessPrincipal, principal_scope
     from backend.core.middleware.tenant_context import tenant_scope
     from backend.models.access.users import User
@@ -110,12 +110,14 @@ async def _continue_scoped_agent_goal(goal_id: uuid.UUID, *, session_factory) ->
         )
         try:
             with tenant_scope(goal.tenant_id), principal_scope(principal):
-                get_preferred_codex_agent(session)
+                # The model the chat uses. Pinning Codex here left every other
+                # model waiting forever for work it had promised to resume.
+                get_active_agent(session)
         except RuntimeError as exc:
             defer_goal_recovery(
                 session_factory,
                 goal_id=goal_id,
-                message=f"Continuation waiting for Codex: {exc}",
+                message=f"Continuation waiting for a chat model: {exc}",
                 delay=timedelta(minutes=10),
             )
             return

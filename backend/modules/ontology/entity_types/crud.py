@@ -178,6 +178,8 @@ def create_type_definition(
     parent_type: Optional[str] = None,
     icon: Optional[str] = None,
     color: Optional[str] = None,
+    summary_card: Optional[dict[str, Any]] = None,
+    avatar_property: Optional[str] = None,
     created_by: Optional[uuid.UUID] = None,
 ) -> EntityTypeDefinition:
     """Create a new entity type definition. Raises
@@ -211,6 +213,8 @@ def create_type_definition(
     validate_geo_binding(binding, properties=props)
     validate_geo_track_binding(track_binding, properties=props)
     validate_time_binding(when_binding, properties=props)
+    if avatar_property:
+        validate_avatar_property(avatar_property, properties=props)
     _validate_stratum(stratum)
     _validate_parent_type(
         session,
@@ -237,6 +241,8 @@ def create_type_definition(
         parent_type=parent_type,
         icon=icon,
         color=color,
+        summary_card=summary_card or {},
+        avatar_property=avatar_property,
         created_by=created_by,
     )
     session.add(row)

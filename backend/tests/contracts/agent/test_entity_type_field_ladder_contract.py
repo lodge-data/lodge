@@ -19,6 +19,10 @@ import inspect
 
 import pytest
 
+from backend.api.admin_entity.type_schemas import EntityTypeUpdate
+from backend.core.agent.ontology_workspace.control_schema import (
+    CONTROL_ONTOLOGY_WORKSPACE_SCHEMA,
+)
 from backend.core.agent.ontology_workspace.definition_helpers import (
     ENTITY_TYPE_CLEARABLE_FIELDS,
     ENTITY_TYPE_WRITABLE_FIELDS,
@@ -58,6 +62,7 @@ def _update_keys() -> frozenset[str]:
         geo_track_binding: dict = {}
         time_binding: dict = {}
         type_aliases: list = []
+        summary_card: dict = {}
 
     return frozenset(_entity_type_update_kwargs({}, _Row()))
 
@@ -66,6 +71,20 @@ def test_both_ladders_cover_every_declared_writable_field() -> None:
     declared = frozenset(ENTITY_TYPE_WRITABLE_FIELDS)
     assert declared - _create_keys() == frozenset()
     assert declared - _update_keys() == frozenset()
+
+
+def test_the_agent_can_write_every_field_a_person_can() -> None:
+    """A person sets it in the Data Map; the agent's tool must take it too.
+
+    The app rules told the agent to set ``avatar_property``, which only the
+    HTTP route accepted, so a build stopped short of showing its photos.
+    """
+
+    on_the_route = frozenset(EntityTypeUpdate.model_fields) - _CALL_SITE_ONLY - _UPDATE_ONLY
+    assert on_the_route - frozenset(ENTITY_TYPE_WRITABLE_FIELDS) == frozenset()
+
+    described = frozenset(CONTROL_ONTOLOGY_WORKSPACE_SCHEMA["parameters"]["properties"])
+    assert frozenset(ENTITY_TYPE_WRITABLE_FIELDS) - described == frozenset()
 
 
 def test_neither_ladder_writes_a_field_the_other_cannot() -> None:
@@ -104,6 +123,7 @@ def test_every_writable_field_is_visible_in_the_readback() -> None:
         type_aliases: list = []
         icon = None
         color = None
+        avatar_property = None
         deprecated_at = None
         summary_card: dict = {}
         updated_at = None

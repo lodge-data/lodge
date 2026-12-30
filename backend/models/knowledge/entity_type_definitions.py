@@ -59,6 +59,9 @@ from backend.models.knowledge.geo_shape_style import GEO_SHAPE_STYLE_KEYS
 STRATUM_WORLD = "world"
 STRATUM_OPERATIONAL = "operational"
 
+# A display preference; the bound keeps one from bloating every ontology read.
+SUMMARY_CARD_MAX_CHARS = 16_384
+
 STRATA: tuple[str, ...] = (
     STRATUM_WORLD,
     STRATUM_OPERATIONAL,

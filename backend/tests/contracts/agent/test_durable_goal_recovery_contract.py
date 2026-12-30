@@ -25,7 +25,8 @@ from backend.workers.agent_goals import (
 def test_goal_recovery_keeps_canonical_authorization_and_provider_boundaries() -> None:
     source = inspect.getsource(_continue_scoped_agent_goal)
 
-    assert "get_preferred_codex_agent" in source
+    assert "get_active_agent(session)" in source
+    assert "get_preferred_codex_agent" not in source
     assert "tenant_scope(tenant_id)" in source
     call = "response = await _stream_research("
     assert call in source

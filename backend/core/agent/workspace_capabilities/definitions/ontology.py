@@ -91,7 +91,8 @@ ONTOLOGY_WORKSPACE_CAPABILITY = WorkspaceCapability(
     command_shape=(
         "Data Map is the project tool; do not create, copy, or rename it. "
         "control_ontology_workspace actions: update_settings, create_entity_type, "
-        "update_entity_type, deprecate_entity_type, undeprecate_entity_type, "
+        "update_entity_type (avatar_property shows each record's picture from "
+        "its image URL property), deprecate_entity_type, undeprecate_entity_type, "
         "create_relationship_type, update_relationship_type, "
         "deprecate_relationship_type, undeprecate_relationship_type, "
         "start_extraction_batch, pause_extraction_batch, "

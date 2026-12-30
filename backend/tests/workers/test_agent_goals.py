@@ -59,8 +59,8 @@ async def test_recovery_worker_reenters_canonical_hidden_stream(
         return FakeResponse()
 
     monkeypatch.setattr(
-        "backend.core.llm.dispatch.get_preferred_codex_agent",
-        lambda _session: SimpleNamespace(provider="chatgpt_codex"),
+        "backend.core.llm.dispatch.get_active_agent",
+        lambda _session: SimpleNamespace(provider="azure_openai"),
     )
     monkeypatch.setattr(
         "backend.api.research.stream._stream_research",
@@ -123,8 +123,8 @@ async def test_recovery_worker_resumes_pending_completion_audit(
             return chunks()
 
     monkeypatch.setattr(
-        "backend.core.llm.dispatch.get_preferred_codex_agent",
-        lambda _session: SimpleNamespace(provider="chatgpt_codex"),
+        "backend.core.llm.dispatch.get_active_agent",
+        lambda _session: SimpleNamespace(provider="azure_openai"),
     )
     monkeypatch.setattr(
         "backend.workers.runtime.get_pipeline",
@@ -167,8 +167,8 @@ async def test_recovery_worker_pauses_goal_when_access_is_revoked(
         raise HTTPException(status_code=403, detail="Project access denied")
 
     monkeypatch.setattr(
-        "backend.core.llm.dispatch.get_preferred_codex_agent",
-        lambda _session: SimpleNamespace(provider="chatgpt_codex"),
+        "backend.core.llm.dispatch.get_active_agent",
+        lambda _session: SimpleNamespace(provider="azure_openai"),
     )
     monkeypatch.setattr(
         "backend.api.research.stream._stream_research",

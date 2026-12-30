@@ -8,6 +8,7 @@ package's public surface and these are the builders behind it.
 
 from __future__ import annotations
 
+import json
 import uuid
 from typing import Any, Optional
 
@@ -19,6 +20,7 @@ from backend.core.ontology.branch_scope import (
 )
 from backend.models.knowledge.entity_type_definitions import (
     STRATUM_WORLD,
+    SUMMARY_CARD_MAX_CHARS,
     EntityTypeDefinition,
 )
 from backend.models.knowledge.ontology_operations import OntologyOperationTypeDefinition
@@ -65,6 +67,13 @@ def _dict_field(tool_input: dict[str, Any], field: str, default: dict[str, Any])
     if not isinstance(value, dict):
         raise ValueError(f"{field} must be an object")
     return value
+
+
+def _summary_card(tool_input: dict[str, Any], default: dict[str, Any]) -> dict[str, Any]:
+    card = _dict_field(tool_input, "summary_card", default)
+    if len(json.dumps(card)) > SUMMARY_CARD_MAX_CHARS:
+        raise ValueError("summary_card exceeds the 16 KB limit")
+    return card
 
 
 def _list_field(tool_input: dict[str, Any], field: str, default: list[Any]) -> list[Any]:
@@ -115,6 +124,8 @@ def _entity_type_payload(row: EntityTypeDefinition) -> dict[str, Any]:
         "type_aliases": row.type_aliases or [],
         "icon": row.icon,
         "color": row.color,
+        "summary_card": row.summary_card or {},
+        "avatar_property": row.avatar_property,
         "deprecated_at": row.deprecated_at.isoformat() if row.deprecated_at else None,
     }
 
@@ -205,15 +216,17 @@ ENTITY_TYPE_WRITABLE_FIELDS = (
     "parent_type",
     "icon",
     "color",
+    "summary_card",
+    "avatar_property",
 )
 
 #: Fields ``update_type_definition`` can blank via ``clear_fields``, and that a
 #: caller therefore clears by sending an explicit null or empty string. The
 #: dict-valued bindings are absent deliberately: ``{}`` already IS their unbound
-#: value, so they need no second channel. These three are scalars coerced
+#: value, so they need no second channel. These are scalars coerced
 #: through ``_optional_text``, which maps "" and null alike to None -- the
 #: service's "don't touch" -- so without this they cannot be blanked at all.
-ENTITY_TYPE_CLEARABLE_FIELDS = ("parent_type", "icon", "color")
+ENTITY_TYPE_CLEARABLE_FIELDS = ("parent_type", "icon", "color", "avatar_property")
 
 
 def _explicit_clear_fields(tool_input: dict[str, Any]) -> set[str]:
@@ -256,6 +269,8 @@ def _entity_type_create_kwargs(tool_input: dict[str, Any]) -> dict[str, Any]:
         "parent_type": _optional_text(tool_input, "parent_type", max_length=64),
         "icon": _optional_text(tool_input, "icon", max_length=64),
         "color": _optional_text(tool_input, "color", max_length=7),
+        "summary_card": _summary_card(tool_input, {}),
+        "avatar_property": _optional_text(tool_input, "avatar_property", max_length=128),
     }
 
 
@@ -324,6 +339,16 @@ def _entity_type_update_kwargs(
         ),
         "color": (
             _optional_text(tool_input, "color", max_length=7) if "color" in tool_input else None
+        ),
+        "summary_card": (
+            _summary_card(tool_input, row.summary_card or {})
+            if "summary_card" in tool_input
+            else None
+        ),
+        "avatar_property": (
+            _optional_text(tool_input, "avatar_property", max_length=128)
+            if "avatar_property" in tool_input
+            else None
         ),
         "clear_fields": _explicit_clear_fields(tool_input),
     }

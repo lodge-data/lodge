@@ -18,15 +18,10 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[2]
 
-# Entity-resolution adjudication is categorical and quality-gated, and agent
-# goals are judged against that same bar, so both pin the model rather than
-# letting an ordinary chat preference move resolution outcomes.
 ALLOWED_CODEX_PIN_CALLERS = {
     # Adjudication is categorical and quality-gated; a chat preference must not
     # move resolution outcomes.
     "modules/ontology/identity_resolution/candidates/llm_judge_dispatch.py",
-    # Goal completion is judged against that same bar.
-    "workers/agent_goals.py",
 }
 
 
@@ -67,6 +62,12 @@ def test_research_follows_the_configured_model():
     # The reported bug: research ignored the setting and burned Codex quota.
     assert "api/research/stream.py" in _callers_of("get_active_agent")
     assert "api/research/stream.py" not in _callers_of("get_preferred_codex_agent")
+
+
+def test_a_resumed_goal_follows_the_configured_model():
+    # The turn itself runs on the chat model; only this check pinned Codex, so
+    # on any other model the agent said it would continue and never did.
+    assert "workers/agent_goals.py" in _callers_of("get_active_agent")
 
 
 def test_pipeline_agent_tasks_follow_the_configured_model():
