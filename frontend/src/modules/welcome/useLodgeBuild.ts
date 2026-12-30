@@ -187,7 +187,12 @@ export function useLodgeBuild(
   const error = !isStreaming && block?.type === "error" ? block : null;
 
   // The run goes on without this page, so a lost connection only needs rejoining.
-  const dropped = error?.kind === "network";
+  // Once Lodge says no run is going, the build has stopped and the person decides.
+  const [ended, setEnded] = useState(false);
+  useEffect(() => {
+    if (isStreaming) setEnded(false);
+  }, [isStreaming]);
+  const dropped = error?.kind === "network" && !ended;
   const chat = conversationId ?? opened.current;
   useEffect(() => {
     if (!live || !dropped || !chat) return;
@@ -196,6 +201,9 @@ export function useLodgeBuild(
       if (trying) return;
       trying = true;
       reopen(chat)
+        .then((joined) => {
+          if (!joined) setEnded(true);
+        })
         .catch(() => undefined)
         .finally(() => {
           trying = false;

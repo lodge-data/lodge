@@ -61,6 +61,7 @@ from backend.core.agent.loop.helpers import (
     _tool_error_message,
     _tool_result_has_evidence,
 )
+from backend.core.agent.loop.interrupted import STEP_RETRY_WAITS_S, step_was_interrupted
 from backend.core.agent.loop.messages import (
     build_assistant_tool_calls,
     build_tool_history_content,
@@ -515,6 +516,7 @@ class AgentLoop:
         # the later event-boundary assignments below have run.
         self.full_messages = full_messages
         iteration = 0
+        interrupted_tries = 0
         any_tools_this_run = False
         # A tool_search result changes the next model call's callable schema
         # set. Never checkpoint between discovery and that call: the loaded
@@ -859,7 +861,13 @@ class AgentLoop:
                 iteration -= 1
                 continue
             except Exception as exc:
-                logger.error("LLM API error: %s", exc, exc_info=True)
+                retry_step = step_was_interrupted(exc) and interrupted_tries < len(
+                    STEP_RETRY_WAITS_S
+                )
+                if retry_step:
+                    logger.warning("Model step interrupted; asking again: %s", exc)
+                else:
+                    logger.error("LLM API error: %s", exc, exc_info=True)
                 if pending_delta:
                     # Flush the unsent tail so the partial text the
                     # operator already watched stream stays complete
@@ -867,6 +875,17 @@ class AgentLoop:
                     yield AgentEvent(type="text_delta", data={"text": pending_delta})
                     segment_streamed_text += pending_delta
                     pending_delta = ""
+                if retry_step:
+                    if segment_streamed_text:
+                        # The next try starts its own paragraph; the final
+                        # text replaces everything streamed before it.
+                        yield AgentEvent(type="text_delta", data={"text": "\n\n"})
+                        segment_streamed_text += "\n\n"
+                    await asyncio.sleep(STEP_RETRY_WAITS_S[interrupted_tries])
+                    interrupted_tries += 1
+                    # The step never happened, so it takes no iteration slot.
+                    iteration -= 1
+                    continue
                 yield AgentEvent(
                     type="error",
                     data={
@@ -879,6 +898,7 @@ class AgentLoop:
                 self.full_messages = full_messages
                 return
 
+            interrupted_tries = 0
             if output_collapsed:
                 # Nothing from this step enters history: the echoes are not
                 # an answer, and a tool call drafted alongside them was cut

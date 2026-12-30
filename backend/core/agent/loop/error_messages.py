@@ -5,6 +5,7 @@ from typing import Any
 
 import openai
 
+from backend.core.agent.loop.interrupted import step_was_interrupted
 from backend.core.agent.loop.responses_socket import ResponsesStreamStalled
 from backend.core.llm.chatgpt_codex import ChatGPTCodexAuthError
 from backend.core.ops._text_redact import redact_text
@@ -46,6 +47,10 @@ STREAM_STALLED_MESSAGE = (
     "was ended instead of waiting. Completed tool work remains in the conversation; "
     "send the request again to continue."
 )
+PROVIDER_INTERRUPTED_MESSAGE = (
+    "The AI provider kept failing partway through its answer, so the turn stopped. "
+    "Everything done so far is saved; send the request again to continue."
+)
 
 
 def _agent_error_message(exc: Exception) -> str:
@@ -53,6 +58,8 @@ def _agent_error_message(exc: Exception) -> str:
         return CODEX_AUTH_REJECTED_MESSAGE
     if isinstance(exc, ResponsesStreamStalled):
         return STREAM_STALLED_MESSAGE
+    if step_was_interrupted(exc):
+        return PROVIDER_INTERRUPTED_MESSAGE
     if isinstance(exc, openai.AuthenticationError):
         return PROVIDER_KEY_REJECTED_MESSAGE
     from backend.core.ops.spend_gate import SpendLimitExceededError
@@ -114,6 +121,9 @@ def agent_error_code(exc: Exception) -> dict[str, str]:
     from backend.core.jobs.failure_codes import failure_code
     from backend.modules.metering.customer_ai import AI_SETTINGS_PATH
 
+    if step_was_interrupted(exc):
+        # The run is over, so the client must not wait to rejoin it.
+        return {"code": "run_interrupted"}
     code = failure_code(exc)
     return {"code": code, "settings_path": AI_SETTINGS_PATH} if code is not None else {}
 

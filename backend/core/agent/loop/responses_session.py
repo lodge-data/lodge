@@ -13,6 +13,7 @@ from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed, InvalidStatus, WebSocketException
 
 from backend.core.agent.compact import estimate_tokens
+from backend.core.agent.loop.interrupted import ResponsesInterrupted, is_provider_fault
 from backend.core.agent.loop.responses_checkpoint import (
     build_checkpoint_state,
     has_prefix,
@@ -135,6 +136,8 @@ class ResponsesWebSocketSession:
         self._previous_response_id: str | None = None
         self._last_flat_input: list[dict[str, Any]] | None = None
         self._last_visible_output: list[dict[str, Any]] = []
+        # The input of a response that broke off is asked again as it was.
+        self._unanswered = False
         self._canonical_items: list[dict[str, Any]] = []
         self._canonical_is_standalone_compaction = False
         self._last_standalone_compactions: list[dict[str, Any]] = []
@@ -238,6 +241,12 @@ class ResponsesWebSocketSession:
             self._previous_response_id = None
             self._canonical_items = []
             self._canonical_is_standalone_compaction = False
+        if (
+            self._unanswered
+            and self._last_flat_input == current
+            and self._request_signature == signature
+        ):
+            return self._replayable_context(), None
         expected = (self._last_flat_input or []) + self._last_visible_output
         extends_prior_turn = self._last_flat_input is not None and has_prefix(current, expected)
         if extends_prior_turn:
@@ -324,6 +333,7 @@ class ResponsesWebSocketSession:
             tools=tools,
             max_output_tokens=max_output_tokens,
         )
+        self._unanswered = True
         return self._stream(payload)
 
     async def _stream(self, payload: dict[str, Any]) -> AsyncIterator[Any]:
@@ -377,6 +387,10 @@ class ResponsesWebSocketSession:
                             {detail.get("code"), detail.get("type")} & _RATE_LIMIT_CODES
                         ):
                             raise ResponsesRateLimited(message)
+                        if is_provider_fault(detail):
+                            await self.close()
+                            self._previous_response_id = None
+                            raise ResponsesInterrupted(message)
                         raise RuntimeError(message)
                     chunk = stream_event_to_chunk(event, self._model)
                     if chunk is not None:
@@ -395,6 +409,7 @@ class ResponsesWebSocketSession:
                         typed_output = merge_streamed_items(
                             [item for item in output if isinstance(item, dict)], event_trace
                         )
+                        self._unanswered = False
                         self._previous_response_id = response_id
                         self._active_context_tokens = response_input_tokens(response)
                         self._last_visible_output = visible_response_items(typed_output)
@@ -429,7 +444,9 @@ class ResponsesWebSocketSession:
                 await self.close()
                 self._previous_response_id = None
                 if yielded_output:
-                    raise RuntimeError("Responses WebSocket disconnected mid-response") from exc
+                    raise ResponsesInterrupted(
+                        "Responses WebSocket disconnected mid-response"
+                    ) from exc
                 if attempt:
                     raise ResponsesWebSocketUnavailable(
                         "Responses WebSocket could not be established"
