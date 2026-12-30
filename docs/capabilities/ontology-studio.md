@@ -146,6 +146,19 @@ the kind in **Design → Blueprint**; the Studio remains available as a workspac
 The kind list includes work items and follows the current access scope.
 **Refresh items** and Data Map refresh reload both items and kind counts.
 
+### Add an item by hand
+
+You can add an item without uploading a file or connecting a source.
+
+1. In the Data Map, open **Explore**, then **Items**.
+2. Choose **New item**, pick its kind and give it a name.
+3. Fill in the details you know. A detail that changes over time also asks for the date it started being true.
+4. Choose **Save**, or **Save and add another** to keep going with the same kind.
+
+If an item of that kind already has the name, Lodge links to it instead of creating a second one. To connect
+items, open one and choose **Link to record**. You need permission to change data in the project. A project
+with no kinds yet offers **Create a kind** first.
+
 ## Operate
 
 **Actions** contains the governed operations defined for each type.

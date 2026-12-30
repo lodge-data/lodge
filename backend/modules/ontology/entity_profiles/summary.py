@@ -51,9 +51,10 @@ def deterministic_generated_summary(
     bits = [f"{entity.entity_type.replace('_', ' ')} entity"]
     if contribution_count:
         bits.append(f"{contribution_count} source contributions")
-    if properties:
-        keys = ", ".join(sorted(properties)[:6])
-        bits.append(f"properties: {keys}")
+    # A leading underscore marks Lodge's own keys, such as ``_native_shadows``.
+    names = sorted(name for name in properties if not name.startswith("_"))
+    if names:
+        bits.append(f"properties: {', '.join(names[:6])}")
     return ". ".join(bits).strip()[:MAX_SUMMARY_LENGTH]
 
 

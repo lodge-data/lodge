@@ -76,6 +76,7 @@ export function ExploreSection({
           onDefinition={(entityType) =>
             onNavigate("schema", { tab: "entity-types", entityType })
           }
+          onKinds={() => onNavigate("schema", { tab: "entity-types" })}
         />
       )}
     </div>

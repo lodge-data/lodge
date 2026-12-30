@@ -14,7 +14,7 @@
 
 - **Library** (/projects/{project_id}/workspace). Library: everything durable in the project (tables, files, documents, apps, transforms, networks and other workspaces) with folders and filters. The plus button creates or uploads assets.
 - **App store** (/projects/{project_id}/store). App store: ready-made apps published as templates. Search them or filter by category, open a listing to see what it connects and what it adds, then Install matches it to the project's own types and opens the app for the agent to fit. Shown to people who can create apps. Needs app.write.
-- **Data Map** (opens Ontology Studio). Data Map: opens Ontology Studio for the project, showing its object types, relationships and how sources map into them. Needs agent.use.
+- **Data Map** (opens Ontology Studio). Data Map: opens Ontology Studio for the project, showing its object types, relationships and how sources map into them. People can enter data here by hand, with no file or connection: New item in Explore, Items adds one record through a form. To connect it to another record, they open the record and choose Link to record. Needs agent.use.
 - **Connections** (/projects/{project_id}/connections). Connections: connect sources and accounts. People sign in to providers here and Lodge stores the credentials. Needs connector.read.
 - **Branches** (/projects/{project_id}/branches). Branches: project versions. Create a branch, inspect its changes, merge it, or restore a deleted one. Needs branch.read.
 - **Members** (/projects/{project_id}/members). Members: who is in the project and their role. Add member gives one person a role; the Group access section grants a whole group. Needs project.member.manage.
@@ -72,7 +72,7 @@
 - /projects/:projectId/publications/:publicationId/standalone (Published dataset (standalone)): A published dataset without the project shell.
 - /projects/:projectId/spreadsheet/:workspaceId (Spreadsheet): A spreadsheet workspace.
 - /projects/:projectId/operations-workspaces/:workspaceId (Operations (redirect)): Older Operations links; opens the same workspace in Ontology Studio.
-- /projects/:projectId/ontology-studio/:workspaceId (Ontology Studio): Ontology Studio: object types, relationships, operations and source mappings.
+- /projects/:projectId/ontology-studio/:workspaceId (Ontology Studio): Ontology Studio: object types, relationships, operations and source mappings. Explore, Items lists the records; New item there adds one by hand, and Link to record on a record's own page connects it to another.
 - /projects/:projectId/apps/:workspaceId (App): An app inside Lodge, opened as a workspace beside the project chat.
 - /projects/:projectId/apps/:workspaceId/data (App data): For project admins: every record and link type an app reads, in its project and approved source projects, with the tables, connections and sheets they come from, last refresh and open alerts.
 - /projects/:projectId/apps/:workspaceId/run (Run app): Opens only the app for a member with app.read, below a thin Apps bar that leads back to the Apps page, with no chat or navigation. ?branch={id} opens a test version.

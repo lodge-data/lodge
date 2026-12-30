@@ -8,6 +8,19 @@ import { DataBrowser } from "./DataBrowser";
 import { WorkspacePageNavigation } from "@/modules/library-tabs/WorkspacePageNavigation";
 
 vi.mock("@/api/client", () => ({ apiFetch: vi.fn() }));
+const access = vi.hoisted(() => ({ canAdd: true }));
+vi.mock("@/hooks/useProjectEntitlements", () => ({
+  useProjectEntitlements: () => ({ has: () => access.canAdd }),
+}));
+vi.mock("./NewItemDialog", () => ({
+  NewItemDialog: ({
+    initialKind,
+    onCreated,
+  }: {
+    initialKind: string;
+    onCreated: () => void;
+  }) => <button onClick={onCreated}>Adding {initialKind}</button>,
+}));
 vi.mock("./DataRecordInspector", () => ({ DataRecordInspector: () => null }));
 vi.mock("./DataRecordList", () => ({
   DataRecordList: ({
@@ -45,6 +58,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   generation = 1;
+  access.canAdd = true;
   container = document.createElement("div");
   root = createRoot(container);
   vi.mocked(apiFetch).mockImplementation(async (path) => {
@@ -156,4 +170,24 @@ it("opens records through the surrounding tabset and omits the Studio launcher i
       .click(),
   );
   expect(openPage).toHaveBeenCalledWith("/projects/project/entities/1");
+});
+
+const buttonNamed = (text: string) =>
+  [...container.querySelectorAll("button")].find(
+    (button) => button.textContent === text,
+  );
+
+it("adds an item of the open kind and shows it in the list", async () => {
+  await render(0, "type_1");
+  await act(async () => buttonNamed("New item")!.click());
+  generation = 2;
+  await act(async () => buttonNamed("Adding type_1")!.click());
+  await act(async () => vi.runOnlyPendingTimersAsync());
+  expect(container.textContent).toContain("Record 2");
+});
+
+it("does not offer New item to people who cannot change data", async () => {
+  access.canAdd = false;
+  await render();
+  expect(buttonNamed("New item")).toBeUndefined();
 });

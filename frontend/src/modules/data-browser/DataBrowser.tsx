@@ -12,7 +12,10 @@ import {
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconArrowUpRight,
+  IconPlus,
 } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { useProjectEntitlements } from "@/hooks/useProjectEntitlements";
 import { useWorkspacePageNavigation } from "@/modules/library-tabs/WorkspacePageNavigation";
 import { SearchField } from "@/components/ui/search-field";
 import { IconAction } from "@/components/ui/icon-action";
@@ -27,6 +30,7 @@ import { defineText, useI18n } from "@/lib/i18n";
 import { apiContextScope } from "@/api/readScope";
 import { DataRecordList } from "./DataRecordList";
 import { DataRecordInspector } from "./DataRecordInspector";
+import { NewItemDialog } from "./NewItemDialog";
 import { RecordTypeMark } from "./RecordTypeMark";
 import { useDataRecords } from "./useDataRecords";
 
@@ -36,12 +40,15 @@ export function DataBrowser({
   initialType = "",
   refreshToken = 0,
   onDefinition,
+  onKinds,
 }: {
   projectId: string;
   viewControl?: ReactNode;
   initialType?: string;
   refreshToken?: number;
   onDefinition?: (type: string) => void;
+  /** Opens the kinds, where a project without any gets its first. */
+  onKinds?: () => void;
 }) {
   const { t } = useI18n();
   const openPage = useWorkspacePageNavigation();
@@ -53,6 +60,8 @@ export function DataBrowser({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<string | null>(null);
   const [refreshRevision, setRefreshRevision] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const canAdd = useProjectEntitlements(projectId).has("ontology.data.write");
   const refreshKey = `${refreshToken}:${refreshRevision}`;
   const anchor = useRef<string | null>(null);
   const contextScope = apiContextScope();
@@ -235,6 +244,12 @@ export function DataBrowser({
         >
           <IconRefresh size={18} />
         </IconAction>
+        {canAdd && (
+          <Button size="sm" onClick={() => setAdding(true)}>
+            <IconPlus aria-hidden />
+            {t(defineText("New item"))}
+          </Button>
+        )}
       </Toolbar>
       <div className="flex min-h-0 flex-1">
         {tree && (
@@ -317,6 +332,18 @@ export function DataBrowser({
             onMore={data.loadMore}
           />
         </main>
+        {adding && (
+          <NewItemDialog
+            projectId={projectId}
+            initialKind={type}
+            onKinds={onKinds}
+            onClose={() => setAdding(false)}
+            onCreated={() => {
+              setQuery("");
+              setRefreshRevision((value) => value + 1);
+            }}
+          />
+        )}
         {detail && (
           <DataRecordInspector
             key={projectId}

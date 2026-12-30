@@ -82,7 +82,7 @@
   "navigation_purposes": {
     "workspace": "Library: everything durable in the project (tables, files, documents, apps, transforms, networks and other workspaces) with folders and filters. The plus button creates or uploads assets.",
     "store": "App store: ready-made apps published as templates. Search them or filter by category, open a listing to see what it connects and what it adds, then Install matches it to the project's own types and opens the app for the agent to fit. Shown to people who can create apps.",
-    "studio": "Data Map: opens Ontology Studio for the project, showing its object types, relationships and how sources map into them.",
+    "studio": "Data Map: opens Ontology Studio for the project, showing its object types, relationships and how sources map into them. People can enter data here by hand, with no file or connection: New item in Explore, Items adds one record through a form. To connect it to another record, they open the record and choose Link to record.",
     "connections": "Connections: connect sources and accounts. People sign in to providers here and Lodge stores the credentials.",
     "branches": "Branches: project versions. Create a branch, inspect its changes, merge it, or restore a deleted one.",
     "members": "Members: who is in the project and their role. Add member gives one person a role; the Group access section grants a whole group.",
@@ -161,7 +161,7 @@
     {"path": "/projects/:projectId/publications/:publicationId/standalone", "name": "Published dataset (standalone)", "audience": "member", "purpose": "A published dataset without the project shell."},
     {"path": "/projects/:projectId/spreadsheet/:workspaceId", "name": "Spreadsheet", "audience": "member", "purpose": "A spreadsheet workspace."},
     {"path": "/projects/:projectId/operations-workspaces/:workspaceId", "name": "Operations (redirect)", "audience": "member", "purpose": "Older Operations links; opens the same workspace in Ontology Studio."},
-    {"path": "/projects/:projectId/ontology-studio/:workspaceId", "name": "Ontology Studio", "audience": "member", "purpose": "Ontology Studio: object types, relationships, operations and source mappings."},
+    {"path": "/projects/:projectId/ontology-studio/:workspaceId", "name": "Ontology Studio", "audience": "member", "purpose": "Ontology Studio: object types, relationships, operations and source mappings. Explore, Items lists the records; New item there adds one by hand, and Link to record on a record's own page connects it to another."},
     {"path": "/projects/:projectId/apps/:workspaceId", "name": "App", "audience": "member", "purpose": "An app inside Lodge, opened as a workspace beside the project chat."},
     {"path": "/projects/:projectId/apps/:workspaceId/data", "name": "App data", "audience": "member", "purpose": "For project admins: every record and link type an app reads, in its project and approved source projects, with the tables, connections and sheets they come from, last refresh and open alerts."},
     {"path": "/projects/:projectId/apps/:workspaceId/run", "name": "Run app", "audience": "member", "purpose": "Opens only the app for a member with app.read, below a thin Apps bar that leads back to the Apps page, with no chat or navigation. ?branch={id} opens a test version."},
