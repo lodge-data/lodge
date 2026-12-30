@@ -68,6 +68,19 @@ def test_extract_html_removes_boilerplate_but_keeps_discovery_links() -> None:
     assert {link.href for link in page.links} == {"/football", "/baseball", "/team/roster"}
 
 
+def test_extract_html_reads_the_page_when_a_small_card_is_an_article() -> None:
+    people = "".join(f"<li>Rower {n} Hometown Town {n}</li>" for n in range(40))
+    ticker = "<article><ul><li>Story</li></ul></article>"
+
+    in_main = extract_html(
+        f"<html><body>{ticker}<main>{ticker}<ul>{people}</ul></main></body></html>".encode()
+    )
+    no_main = extract_html(f"<html><body>{ticker}<ul>{people}</ul></body></html>".encode())
+
+    for page in (in_main, no_main):
+        assert "Rower 39 Hometown Town 39" in page.markdown
+
+
 def test_extract_html_preserves_full_title_when_storage_title_is_bounded() -> None:
     long_title = "A" * 1100
     page = extract_html(

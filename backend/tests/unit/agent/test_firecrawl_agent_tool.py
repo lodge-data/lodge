@@ -31,6 +31,11 @@ from backend.core.agent.loop.messages import (
 pytestmark = pytest.mark.asyncio
 
 
+@pytest.fixture(autouse=True)
+def _crawler_configured(monkeypatch) -> None:
+    monkeypatch.setenv("LODGE_FIRECRAWL_ENABLED", "true")
+
+
 async def test_map_shapes_urls_and_passes_search(monkeypatch) -> None:
     captured: dict = {}
 
@@ -99,6 +104,46 @@ async def test_scrape_reads_plain_pages_directly_without_the_crawler(monkeypatch
     assert "second weld line" in result["markdown"]
     assert calls[0][0] == "https://p.org/x"
     assert "LodgeResearch" in calls[0][1]["headers"]["User-Agent"]
+    assert crawled == []
+
+
+async def test_scrape_returns_the_whole_page_with_links_and_pictures_in_place(monkeypatch) -> None:
+    page = (
+        b"<html><body><nav><a href='/tickets'>Tickets</a></nav>"
+        b"<article>Final score</article><div><h2>Roster</h2><!-- hidden -->"
+        b"<img src='/ada.jpg' alt='Ada'><a href='roster/ada/1'>Ada</a>"
+        b"<span>Hometown</span> <span>Portland</span></div></body></html>"
+    )
+    _direct_fetch(monkeypatch, (page, "text/html"))
+
+    result = await FirecrawlScrapeTool().execute({"url": "https://p.org/crew/2024"})
+
+    assert result["markdown"].splitlines() == [
+        "[Tickets](https://p.org/tickets)",
+        "Final score",
+        "## Roster",
+        "![Ada](https://p.org/ada.jpg) [Ada](https://p.org/crew/roster/ada/1) Hometown Portland",
+    ]
+
+
+async def test_scrape_works_without_a_crawler_and_says_when_a_page_needs_one(monkeypatch) -> None:
+    monkeypatch.setenv("LODGE_FIRECRAWL_ENABLED", "false")
+    crawled = _crawler(monkeypatch, AssertionError("crawler must not run"))
+    _direct_fetch(monkeypatch, (_PAGE, "text/html"))
+    assert (await FirecrawlScrapeTool().execute({"url": "https://p.org/x"}))["status"] == "ok"
+
+    _direct_fetch(monkeypatch, fc.EgressError("Host returned 403."))
+    blocked = await FirecrawlScrapeTool().execute({"url": "https://p.org/x"})
+
+    assert blocked["status"] == "error"
+    assert "403" in blocked["error"]
+    assert "no crawler is set up" in blocked["error"]
+
+    shell = b'<html><body><div id="root">Loading</div><script src="a.js"></script></body></html>'
+    _direct_fetch(monkeypatch, (shell, "text/html"))
+    unrendered = await FirecrawlScrapeTool().execute({"url": "https://p.org/x"})
+    assert unrendered["markdown"] == "Loading"
+    assert "JavaScript" in unrendered["note"]
     assert crawled == []
 
 

@@ -111,8 +111,8 @@ class WebSearchTool(Tool):
                 "affiliation, role, location, and site-specific variants together; "
                 "then refine with clues from the results. A weak or zero-result query "
                 "is not proof that no public footprint exists. Treat snippets as leads, "
-                "then use firecrawl_map, firecrawl_scrape, or firecrawl_extract "
-                "on promising URLs before accepting material claims. Read-only; "
+                "then open promising URLs with firecrawl_scrape before accepting material "
+                "claims. Read-only; "
                 "it does not crawl pages, resolve identities, or modify project data."
             ),
             "parameters": {

@@ -247,6 +247,14 @@ reformulate, not evidence that the subject has no public footprint. Treat result
 leads rather than proof, resolve identity conflicts from source pages, and attach sources to
 material claims before writing researched facts into the project.
 
+Open the pages you find with `firecrawl_scrape`; it reads public pages with no key or crawler.
+When the request needs data that is published on public pages, collect it yourself. Read one or
+two pages to learn their structure and how other years, pages or profiles are addressed. Then
+land every page with the `web_pages` connector, which also needs no key and keeps the raw HTML,
+parse those rows with a transform, and map the result into the ontology. If the source the user
+named does not carry the data, use one that does and say which you used. Ask the user to upload
+public data only after a real fetch of the pages failed, and quote that failure.
+
 """
 
 _PROMPT_TAIL = """# App workspace visual default

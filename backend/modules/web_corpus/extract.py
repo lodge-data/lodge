@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
-from bs4.element import Tag
+from bs4.element import PreformattedString, Tag
 
 from backend.modules.web_corpus.html_tables import ExtractedTable, extract_tables
 from backend.modules.web_corpus.text_cleaning import strip_nul_text
@@ -19,6 +20,10 @@ MAX_STORED_TITLE_CHARS = 1024
 MAX_STORED_META_CHARS = 1024
 MAX_STORED_URL_CHARS = 4096
 BLOCK_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre", "table"}
+HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+INLINE_TAGS = frozenset(
+    "abbr b code em font i label mark s small span strong sub sup time u".split()
+)
 NON_CONTENT_TAGS = {"script", "style", "noscript", "svg", "canvas", "template", "iframe"}
 BOILERPLATE_TAGS = {"nav", "footer", "aside"}
 BOILERPLATE_ROLES = {"banner", "navigation", "contentinfo", "search", "complementary"}
@@ -114,6 +119,52 @@ def extract_html(content: bytes) -> ExtractedPage:
         full_description=full_description,
         full_canonical_url=full_canonical_url,
     )
+
+
+def whole_page_markdown(content: bytes, *, base_url: str) -> str:
+    """Everything a page shows, in order, with its links and pictures in place.
+
+    For a reader that can judge the page itself. Nothing is dropped as a menu,
+    card or sidebar, because which part matters depends on the question.
+    """
+    soup = BeautifulSoup(content, "lxml")
+    for tag in soup(NON_CONTENT_TAGS):
+        tag.decompose()
+    text = _inline_markdown(soup.body or soup, base_url)
+    lines = (" ".join(line.split()) for line in text.splitlines())
+    return strip_nul_text("\n".join(line for line in lines if line))
+
+
+def _inline_markdown(node: Tag | BeautifulSoup, base_url: str) -> str:
+    parts: list[str] = []
+    for child in node.children:
+        if isinstance(child, PreformattedString):
+            continue
+        if not isinstance(child, Tag):
+            parts.append(str(child).replace("\n", " "))
+            continue
+        if child.name == "br":
+            parts.append("\n")
+            continue
+        if child.name == "img":
+            source = _attribute_text(child.get("src") or child.get("data-src")).strip()
+            if source and not source.startswith("data:"):
+                alt = " ".join(_attribute_text(child.get("alt")).split())
+                parts.append(f" ![{alt}]({urljoin(base_url, source)}) ")
+            continue
+        inner = _inline_markdown(child, base_url)
+        if child.name == "a" and child.get("href"):
+            label = " ".join(inner.split()) or _attribute_text(child.get("aria-label"))
+            parts.append(f" [{label}]({urljoin(base_url, str(child['href']).strip())}) ")
+        elif child.name in {"td", "th"}:
+            parts.append(f" {' '.join(inner.split())} |")
+        elif child.name in INLINE_TAGS:
+            parts.append(inner)
+        else:
+            prefix = f"{'#' * int(child.name[1])} " if child.name in HEADING_TAGS else ""
+            prefix = "- " if child.name == "li" else prefix
+            parts.append(f"\n{prefix}{inner.lstrip()}\n")
+    return "".join(parts)
 
 
 def structured_page_payload(
@@ -231,7 +282,7 @@ def _is_inside_readable_container(tag: Tag) -> bool:
 
 
 def _readable_root(soup: BeautifulSoup) -> Tag | BeautifulSoup:
-    for selector in ("article", "main", "[role='main']", "#main", ".main", "#content", ".content"):
+    for selector in ("main", "[role='main']", "#main", ".main", "#content", ".content"):
         tag = soup.select_one(selector)
         if isinstance(tag, Tag) and tag.get_text(" ", strip=True):
             return tag
@@ -406,4 +457,5 @@ __all__ = [
     "looks_extractable_text",
     "looks_html",
     "structured_page_payload",
+    "whole_page_markdown",
 ]

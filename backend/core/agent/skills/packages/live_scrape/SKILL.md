@@ -65,8 +65,11 @@ Reuse canonical assets and semantic concepts.
 
 ## 4. Prove each source family before automation
 
-Use `web_search` or `firecrawl_search`, then `firecrawl_map`,
-`firecrawl_scrape`, and `firecrawl_extract` as appropriate. Inspect:
+Use `web_search`, then open pages with `firecrawl_scrape`, which is always
+available and needs no key. `firecrawl_search`, `firecrawl_map`, and
+`firecrawl_extract` exist only where a crawler is set up; their absence is
+never a reason to stop or to ask for an upload. Follow the links in each
+page to find indexes, other years, and detail pages. Inspect:
 
 - one current page;
 - one historical page when available;
@@ -114,7 +117,9 @@ Inspect the exact generated schemas for `control_workflow_automation`,
 `control_transform_workspace`, and any connector capability used. Then build a
 bounded, registry-driven pipeline:
 
-1. connector sync lands complete raw source rows;
+1. connector sync lands complete raw source rows (for web pages, the
+   `web_pages` connector with a `seed_urls` list or a DataTable URL column; it
+   needs no key and stores each page's raw `html`, `markdown` and `links`);
 2. deterministic operation parses typed semantic rows;
 3. validation refuses empty or implausibly small output;
 4. incremental upsert preserves idempotency and cursor state;

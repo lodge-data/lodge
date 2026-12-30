@@ -44,6 +44,7 @@ from backend.core.connectors.sources.web_pages.fetch import (
     native_row,
 )
 from backend.core.web_search import RESEARCH_USER_AGENT
+from backend.modules.web_corpus.extract import whole_page_markdown
 
 # Bound how many rows a single map returns to the agent, independent of the
 # provider's own limit, so one call stays a readable, decision-sized batch.
@@ -140,7 +141,7 @@ class FirecrawlScrapeTool(Tool):
         return True
 
     def search_hint(self) -> str | None:
-        return "scrape page content firecrawl"
+        return "read open fetch public web page website url scrape content firecrawl"
 
     def name(self) -> str:
         return "firecrawl_scrape"
@@ -149,7 +150,9 @@ class FirecrawlScrapeTool(Tool):
         return {
             "name": "firecrawl_scrape",
             "description": (
-                "Scrape one page and return its main content as markdown. Use "
+                "Read one public web page: the whole page as markdown, with its links and "
+                "pictures in place. It includes menus and cards; you decide what "
+                "matters. Always available; it needs no key or crawler. Use "
                 "only for a promising page found via web_search/map or an already "
                 "known official URL. Preserve the URL as evidence for accepted "
                 "claims. Returns the complete page content without silent "
@@ -183,6 +186,12 @@ class FirecrawlScrapeTool(Tool):
         direct = await _direct_page(url)
         if isinstance(direct, dict):
             return direct
+        if not firecrawl_agent_tools_enabled():
+            return {
+                "status": "error",
+                "url": url,
+                "error": f"direct fetch: {direct}; no crawler is set up to render it",
+            }
         source = AgentFirecrawlSource.build()
         try:
             async with source.client() as client:
@@ -237,12 +246,25 @@ async def _direct_page(url: str) -> dict[str, Any] | str:
             input_metadata=None,
         )
     except (EgressError, NativeFetchError, httpx.HTTPError) as exc:
-        return str(exc) or type(exc).__name__
+        reason = str(exc) or type(exc).__name__
+        if getattr(exc, "fallback_reason", None) != "javascript_shell":
+            return reason
+        if firecrawl_agent_tools_enabled():
+            return reason
+        # Nothing here can render it, so the reader sees what arrived and judges.
+        return {
+            "status": "ok",
+            "url": url,
+            "markdown": whole_page_markdown(body, base_url=url),
+            "note": "This page may fill in its content with JavaScript, which was not run.",
+            "retrieval_method": "direct_fetch",
+            "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        }
     return {
         "status": "ok",
         "url": url,
         "title": row["title"],
-        "markdown": row["markdown"],
+        "markdown": whole_page_markdown(body, base_url=url) if row["html"] else row["markdown"],
         "retrieval_method": "direct_fetch",
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
     }

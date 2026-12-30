@@ -349,6 +349,11 @@ def build_tool_registry(
         }
     )
 
+    # Reading a page is not gated on a crawler: most public pages are plain HTML
+    # Lodge fetches itself. Without this an install with no Firecrawl could find
+    # pages but never open one.
+    registry.register_query(FirecrawlScrapeTool())
+
     # Web crawling via Firecrawl. Not gated on existing data: the point is to
     # retrieve NEW records from discovered or already-known URLs, so it must be
     # available even when the ontology is empty. Gated only on Firecrawl being
@@ -356,7 +361,6 @@ def build_tool_registry(
     if firecrawl_agent_tools_enabled():
         registry.register_query(FirecrawlSearchTool())
         registry.register_query(FirecrawlMapTool())
-        registry.register_query(FirecrawlScrapeTool())
         registry.register_query(FirecrawlExtractTool())
         data_sources.append(
             {
