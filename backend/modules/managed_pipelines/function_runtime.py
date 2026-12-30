@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import subprocess as subprocess
 import sys
+import tempfile
 import threading
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Optional
 
 from sqlmodel import Session
@@ -45,6 +47,7 @@ from backend.modules.managed_pipelines.function_policy import (
     _validate_function_boundary_policy_for_source,
 )
 from backend.modules.managed_pipelines.function_settings import validate_function_settings
+from backend.modules.managed_pipelines.function_staged_tables import StagedTables
 from backend.modules.managed_pipelines.function_subprocess import (
     _MAX_STREAMED_OUTPUTS_BYTES as _MAX_STREAMED_OUTPUTS_BYTES,
 )
@@ -87,6 +90,31 @@ def dispatch_function_node(
     run_nodes: dict[str, ManagedPipelineRunNode],
     actor_id: Optional[uuid.UUID],
     now: datetime,
+) -> None:
+    # Input tables too large for memory wait here between being read and run.
+    with tempfile.TemporaryDirectory(prefix="function-tables-") as staging:
+        _dispatch_function_node(
+            session,
+            project=project,
+            definition_node=definition_node,
+            run_node=run_node,
+            run_nodes=run_nodes,
+            actor_id=actor_id,
+            now=now,
+            staged_tables=StagedTables(Path(staging)),
+        )
+
+
+def _dispatch_function_node(
+    session: Session,
+    *,
+    project: Project,
+    definition_node: _execution_graph.ExecutionNode,
+    run_node: ManagedPipelineRunNode,
+    run_nodes: dict[str, ManagedPipelineRunNode],
+    actor_id: Optional[uuid.UUID],
+    now: datetime,
+    staged_tables: StagedTables,
 ) -> None:
     function_id = coerce_uuid(definition_node.config.get("function_id"), "function_id")
     function = session.get(Function, function_id)
@@ -133,6 +161,7 @@ def dispatch_function_node(
             definition_node,
             run_nodes,
             all_connector_documents=_reprocesses_all_documents(reader, run_node),
+            staged_tables=staged_tables,
         )
         from backend.modules.managed_pipelines.runtime.snapshot_capture import seal_function_inputs
 
@@ -216,6 +245,7 @@ def dispatch_function_node(
         allowed_import_roots,
         cancel_run_id=run_node.run_id if preparing_packages else None,
         packages_ready=packages_ready,
+        staged_tables=staged_tables,
     )
     manifest = _materialize_inline_outputs(
         session,
@@ -339,6 +369,7 @@ def _execute_with_environment(
     external_cancel_event: threading.Event | None = None,
     packages_ready=None,
     runtime_seconds: int | None = None,
+    staged_tables: StagedTables | None = None,
 ) -> dict[str, Any]:
     with (
         watch_package_cancellation(cancel_run_id) as run_cancel_event,
@@ -381,6 +412,8 @@ def _execute_with_environment(
             kwargs["cancel_event"] = cancel_event
         if runtime_seconds is not None:
             kwargs["runtime_seconds"] = runtime_seconds
+        if staged_tables:
+            kwargs["staged_tables"] = staged_tables
         manifest = _execute_function_subprocess(function, context, roots, **kwargs)
         if metadata:
             manifest["package_environment"] = {

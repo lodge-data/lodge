@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import builtins
 import errno
+import importlib
 import inspect
 import json
 import linecache
@@ -266,6 +267,19 @@ def _valid_run_signature(run_fn: object) -> bool:
     )
 
 
+def _attach_staged_rows(context: dict[str, Any], staged_rows_path: str) -> None:
+    """Give each input whose table was staged on disk its ``rows``."""
+    # The runtime copies this module beside the runner only for such a run.
+    staged_rows = importlib.import_module("_function_rows").StagedRows
+    with open(staged_rows_path, encoding="utf-8") as handle:
+        files = json.load(handle)
+    root = os.path.dirname(staged_rows_path)
+    for index, paths in files.items():
+        context["inputs"][int(index)]["rows"] = staged_rows(
+            os.path.join(root, paths["rows"]), os.path.join(root, paths["offsets"])
+        )
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True)
@@ -274,6 +288,7 @@ def _main() -> int:
     parser.add_argument("--allowed-imports", required=True)
     parser.add_argument("--error", required=False, default=None)
     parser.add_argument("--streamed-outputs", required=False, default=None)
+    parser.add_argument("--staged-rows", required=False, default=None)
     parser.add_argument("--package-dir", required=False, default=None)
     parser.add_argument("--memory-mb", type=int, default=512)
     parser.add_argument("--cpu-seconds", type=int, default=30)
@@ -292,6 +307,8 @@ def _main() -> int:
         )
         with open(args.context, encoding="utf-8") as handle:
             context = json.load(handle)
+        if args.staged_rows:
+            _attach_staged_rows(context, args.staged_rows)
         with open(args.allowed_imports, encoding="utf-8") as handle:
             allowed_imports_raw = json.load(handle)
     except OSError as exc:

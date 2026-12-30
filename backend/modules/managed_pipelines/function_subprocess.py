@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypedDict
 
+import backend.core.functions._function_rows as _function_rows
 import backend.core.functions._function_runner as _function_runner
 import backend.core.sandbox.os_launch as os_launch
 from backend.core.transforms.runners.errors import (
@@ -26,6 +27,12 @@ from backend.models.automation import Function
 from backend.modules.managed_pipelines.function_inputs import (
     STAGE_BLOB_KEY as _STAGE_BLOB_KEY,
 )
+from backend.modules.managed_pipelines.function_staged_tables import (
+    STAGE_TABLE_KEY as _STAGE_TABLE_KEY,
+)
+from backend.modules.managed_pipelines.function_staged_tables import (
+    StagedTables,
+)
 from backend.modules.managed_pipelines.service import ManagedPipelineValidationError
 from backend.modules.object_storage import project_storage_scope
 from backend.modules.object_storage.factory import get_object_storage
@@ -33,6 +40,7 @@ from backend.modules.object_storage.factory import get_object_storage
 logger = logging.getLogger(__name__)
 
 _RUNNER_SOURCE = Path(_function_runner.__file__).resolve()
+_ROWS_SOURCE = Path(_function_rows.__file__).resolve()
 _EXIT_CODE_MESSAGES = {
     2: "source must define `def run(context): ...`",
     3: "run() must return a dict manifest",
@@ -199,6 +207,31 @@ def _stage_input_blobs(context: dict[str, Any], tmpdir: Path) -> int:
     return staged_bytes
 
 
+def _stage_input_tables(
+    context: dict[str, Any], tmpdir: Path, staged_tables: StagedTables
+) -> tuple[dict[str, dict[str, str]], int]:
+    """Move the run's staged tables into the sandbox directory.
+
+    Returns, by input position, the files the runner opens as that input's
+    ``rows``, and the total bytes so the caller can size the limits. A marker
+    naming no table of this run is dropped.
+    """
+    files: dict[str, dict[str, str]] = {}
+    staged_bytes = 0
+    for index, entry in enumerate(context.get("inputs") or []):
+        if not isinstance(entry, dict):
+            continue
+        marker = entry.pop(_STAGE_TABLE_KEY, None)
+        table = staged_tables.get(marker.get("name")) if isinstance(marker, dict) else None
+        if table is None:
+            continue
+        for path in (table.rows_path, table.offsets_path):
+            shutil.move(path, tmpdir / path.name)
+        files[str(index)] = {"rows": table.rows_path.name, "offsets": table.offsets_path.name}
+        staged_bytes += table.size_bytes
+    return files, staged_bytes
+
+
 def _safe_staged_filename(raw: Any, used: set[str]) -> str:
     base = (
         "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in str(raw or "").strip()).strip(
@@ -223,6 +256,7 @@ def _execute_function_subprocess(
     package_path: Path | None = None,
     cancel_event: threading.Event | None = None,
     runtime_seconds: int | None = None,
+    staged_tables: StagedTables | None = None,
 ) -> dict[str, Any]:
     """Run the function in the sandbox; ``source_code`` overrides the stored source."""
     if runtime_seconds is not None and (
@@ -247,6 +281,10 @@ def _execute_function_subprocess(
         # storage scope, and tenant-prefixed storage fails closed without one.
         with project_storage_scope(function.tenant_id, function.project_id):
             staged_bytes = _stage_input_blobs(context, tmpdir)
+        table_files: dict[str, dict[str, str]] = {}
+        if staged_tables:
+            table_files, table_bytes = _stage_input_tables(context, tmpdir, staged_tables)
+            staged_bytes += table_bytes
         context_json = json.dumps(context)
         context_path.write_text(context_json, encoding="utf-8")
         # json.dumps escapes non-ASCII, so its length is its encoded size. The
@@ -279,6 +317,11 @@ def _execute_function_subprocess(
             str(streamed_outputs_path),
             *limits.args(),
         ]
+        if table_files:
+            shutil.copyfile(_ROWS_SOURCE, tmpdir / _ROWS_SOURCE.name)
+            staged_rows_path = tmpdir / "staged_rows.json"
+            staged_rows_path.write_text(json.dumps(table_files), encoding="utf-8")
+            runner_args.extend(["--staged-rows", str(staged_rows_path)])
         if package_path is not None:
             staged_packages = tmpdir / "site-packages"
             shutil.copytree(package_path, staged_packages)

@@ -10,7 +10,7 @@ from sqlmodel import Session, col, select
 
 import backend.modules.managed_pipelines.graph.execution as _execution_graph
 from backend.core.ontology.branch_scope import branch_scope_clause, visible_scoped_row_or_none
-from backend.core.tables.storage.tiered_read import TieredReadError, read_rows
+from backend.core.tables.storage.tiered_read import TieredReadError, open_row_stream, read_rows
 from backend.models.connectors.configs import ConnectorConfig
 from backend.models.documents.documents import Document
 from backend.models.file_asset import FileAsset
@@ -18,6 +18,10 @@ from backend.models.pipelines.runs import ManagedPipelineRunNode
 from backend.models.projects.projects import Project
 from backend.models.tables.data_tables import DataTable
 from backend.modules.assets import AssetKind
+from backend.modules.managed_pipelines.function_staged_tables import (
+    STAGE_TABLE_KEY,
+    StagedTables,
+)
 from backend.modules.managed_pipelines.service import ManagedPipelineValidationError
 from backend.modules.object_storage import project_storage_scope
 from backend.modules.object_storage.factory import get_object_storage
@@ -34,6 +38,7 @@ _MAX_STAGED_BLOB_BYTES = 512 * 1024 * 1024
 
 # Marker key the runtime resolves: payload[STAGE_BLOB_KEY] = {"blob_key", "filename"}.
 STAGE_BLOB_KEY = "_stage_blob"
+_STAGE_KEYS = frozenset({STAGE_BLOB_KEY, STAGE_TABLE_KEY})
 
 
 def function_inputs(
@@ -43,12 +48,16 @@ def function_inputs(
     run_nodes: dict[str, ManagedPipelineRunNode],
     *,
     all_connector_documents: bool = False,
+    staged_tables: StagedTables | None = None,
 ) -> list[dict[str, Any]]:
     """Hydrate a function node's inputs.
 
     ``all_connector_documents`` (a run started with ``reprocess_all_documents``)
     replaces a connector upstream's changed documents with every document of
     that connector, so an edited function can backfill over its history.
+
+    With ``staged_tables``, a table too large to hold in memory is written
+    there and its entry carries a marker instead of ``rows``.
     """
     # Blobs live under the project's tenant prefix, and storage fails closed
     # without a scope. A run with a user actor inherits one; a scheduled run
@@ -60,6 +69,7 @@ def function_inputs(
             definition_node,
             run_nodes,
             all_connector_documents=all_connector_documents,
+            staged_tables=staged_tables,
         )
 
 
@@ -70,11 +80,13 @@ def _function_inputs(
     run_nodes: dict[str, ManagedPipelineRunNode],
     *,
     all_connector_documents: bool = False,
+    staged_tables: StagedTables | None = None,
 ) -> list[dict[str, Any]]:
     inputs: list[dict[str, Any]] = _static_input_assets(
         session,
         project,
         definition_node.config,
+        staged_tables=staged_tables,
     )
     for dep in definition_node.dependencies or []:
         dep_key = str(dep.get("node_key") or "")
@@ -98,6 +110,7 @@ def _function_inputs(
                         session,
                         project,
                         asset_id=asset.get("asset_id"),
+                        staged_tables=staged_tables,
                     )
                 )
             elif asset.get("asset_kind") == AssetKind.DOCUMENT.value:
@@ -180,20 +193,23 @@ def _connector_document_inputs(
 
 
 def _without_stage_marker(raw: dict[str, Any]) -> dict[str, Any]:
-    """Copy a stored input entry without any ``STAGE_BLOB_KEY`` it carries.
+    """Copy a stored input entry without any staging marker it carries.
 
-    The marker names an object-storage key the subprocess fetches with no
-    project check, so only the payload builders below may set it. Node config
-    and upstream outputs are authored by agents and API callers; a marker
-    arriving through them would read any blob in storage.
+    ``STAGE_BLOB_KEY`` names an object-storage key the subprocess fetches with
+    no project check, and ``STAGE_TABLE_KEY`` a table this run staged, so only
+    the payload builders below may set them. Node config and upstream outputs
+    are authored by agents and API callers; a blob marker arriving through them
+    would read any blob in storage.
     """
-    return {key: value for key, value in raw.items() if key != STAGE_BLOB_KEY}
+    return {key: value for key, value in raw.items() if key not in _STAGE_KEYS}
 
 
 def _static_input_assets(
     session: Session,
     project: Project,
     config: dict[str, Any],
+    *,
+    staged_tables: StagedTables | None = None,
 ) -> list[dict[str, Any]]:
     raw_assets = config.get("static_input_assets")
     if not isinstance(raw_assets, list):
@@ -212,6 +228,7 @@ def _static_input_assets(
                     session,
                     project,
                     asset_id=asset_id,
+                    staged_tables=staged_tables,
                 )
             )
             inputs.append(entry)
@@ -253,6 +270,7 @@ def _datatable_input_payload(
     project: Project,
     *,
     asset_id: Any,
+    staged_tables: StagedTables | None = None,
 ) -> dict[str, Any]:
     try:
         datatable_id = uuid.UUID(str(asset_id))
@@ -266,18 +284,26 @@ def _datatable_input_payload(
     ):
         raise ManagedPipelineValidationError("datatable input is outside project scope")
     try:
-        result = read_rows(session, datatable, limit=None)
+        if staged_tables is None:
+            result = read_rows(session, datatable, limit=None)
+            columns = result.columns
+            source: str = result.source
+            rows: dict[str, Any] = {"rows": result.rows}
+        else:
+            with open_row_stream(session, datatable) as stream:
+                columns, source = stream.columns, stream.source
+                rows = staged_tables.payload(stream.iter_batches())
     except TieredReadError as exc:
         raise ManagedPipelineValidationError("datatable input rows are unavailable") from exc
     row_count = datatable.row_count if isinstance(datatable.row_count, int) else None
     return {
         "display_name": datatable.display_name or datatable.source_filename,
-        "columns": result.columns,
-        "rows": result.rows,
+        "columns": columns,
+        **rows,
         "row_count": row_count,
         "rows_truncated": False,
         "row_limit": None,
-        "read_source": result.source,
+        "read_source": source,
     }
 
 
