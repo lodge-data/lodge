@@ -121,7 +121,7 @@ def control_workflow_automation_schema(name: str) -> dict:
                         "workflow, with start_node_keys to rerun only a repaired "
                         "step and its downstream, or with trigger_inputs to start "
                         "a webhook-triggered workflow on given inputs; "
-                        "use wait_for_run with run_id for bounded waiting; "
+                        "wait for a run with the await_background_work tool; "
                         "use get_run to inspect and cancel_run to stop the exact run; "
                         "use set_triggers_enabled with enabled to turn the "
                         "pipeline's automatic triggers on or off."

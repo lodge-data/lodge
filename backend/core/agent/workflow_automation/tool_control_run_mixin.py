@@ -80,16 +80,16 @@ def _annotate_wait_timeout(result: dict[str, Any], timeout_seconds: int) -> dict
             f"Wait expired after {timeout_seconds}s while a connector is in "
             f"transient-retry backoff (attempt {retry.get('attempt')} of "
             f"{retry.get('max_attempts')}, last error: {retry.get('last_error')}). "
-            "The run is retrying, not hung. Call wait_for_run again. Cancel only "
-            "if the retry attempts reach the maximum and the node fails, or if "
+            "The run is retrying, not hung. Call await_background_work with this "
+            "run id. Cancel only if the retry attempts reach the maximum and the node fails, or if "
             "the reported error is one no retry can fix (bad credentials, "
             "unreachable host)."
         )
     else:
         result["next_step"] = (
             f"Wait expired after {timeout_seconds}s with the run still in "
-            "progress. This is not a failure. Call wait_for_run again with this "
-            "same run id."
+            "progress. This is not a failure. Call await_background_work with this "
+            "run id."
         )
     return result
 
@@ -338,7 +338,7 @@ class _WorkflowAutomationRunMixin(_WorkflowAutomationControlState):
         return {
             "render_hint": "workflow_automation_run_status",
             "run": {"id": str(run.id), "status": run.status, "cancel_requested": True},
-            "next_step": "Wait for this exact run with action=wait_for_run.",
+            "next_step": f'Stopping. Call await_background_work with work_ids=["{run.id}"].',
         }
 
     def _load_owned_run(self, tool_input: dict):
@@ -393,11 +393,11 @@ class _WorkflowAutomationRunMixin(_WorkflowAutomationControlState):
             elif run.status == ManagedPipelineRunStatus.AWAITING_APPROVAL.value:
                 next_step = (
                     "Run is parked at an approval gate: the pending operation "
-                    "approvals must be decided (they resume the run); do not "
-                    "keep polling."
+                    "approvals must be decided (they resume the run). Tell the "
+                    "person what to approve."
                 )
             else:
-                next_step = "Run is still in progress: poll action=get_run again in a few seconds."
+                next_step = f'Still running. Call await_background_work with work_ids=["{run.id}"].'
             return {
                 "render_hint": "workflow_automation_run_status",
                 "workflow": {

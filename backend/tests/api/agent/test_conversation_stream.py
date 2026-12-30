@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import time
 from datetime import datetime, timezone
 
 import pytest
@@ -61,60 +60,6 @@ def test_interrupted_turn_keeps_new_live_work_when_replay_is_present() -> None:
 
 
 class TestConversationStream:
-    def test_checkpoint_immediately_queues_next_goal_turn_after_release(
-        self,
-        admin_client: TestClient,
-        db_session: Session,
-        project: Project,
-        admin_user: User,
-        monkeypatch,
-        session_factory,
-    ):
-        install_stream_fakes(monkeypatch, session_factory)
-        conversation = seed_conversation(db_session, project, admin_user)
-        conversation_id = conversation.id
-        queued: list[str] = []
-
-        class CheckpointAgentLoop:
-            def __init__(self, *args, **kwargs) -> None:
-                self.full_messages: list[dict] = []
-                self.total_input_tokens = 1
-                self.total_output_tokens = 1
-                self.total_cached_input_tokens = 0
-
-            async def run(self, messages: list[dict]):
-                self.full_messages = messages + [{"role": "assistant", "content": "checkpoint"}]
-                yield AgentEvent(type="text_final", data={"text": "checkpoint"})
-                yield AgentEvent(type="done", data={"checkpointed": True})
-
-        monkeypatch.setattr("backend.core.agent.loop.AgentLoop", CheckpointAgentLoop)
-        monkeypatch.setattr(
-            "backend.workers.agent_goals.enqueue_agent_goal_continuation",
-            lambda goal_id: queued.append(str(goal_id)),
-        )
-
-        response = admin_client.post(
-            "/api/research/stream",
-            json={
-                "question": "Finish every record",
-                "project_id": str(project.id),
-                "conversation_id": str(conversation.id),
-                "run_to_completion": True,
-                "goal_objective": "Finish every record",
-            },
-        )
-
-        assert response.status_code == 200, response.text
-        deadline = time.monotonic() + 2
-        while not queued and time.monotonic() < deadline:
-            time.sleep(0.01)
-        wait_for_stream_task()
-        db_session.expire_all()
-        goal = load_goal(db_session, conversation_id)
-        assert goal is not None
-        assert queued == [str(goal.id)]
-        assert goal.continuation_count == 1
-
     def test_next_model_turn_receives_runtime_tool_call_lineage(
         self,
         admin_client: TestClient,
@@ -171,7 +116,8 @@ class TestConversationStream:
         assert response.status_code == 200, response.text
         assert loops
         assert loops[0]._permission_mode.value == "auto"
-        assert "allow_goal_creation" not in context_kwargs[0]
+        assert context_kwargs[0]["allow_goal_creation"] is False
+        assert context_kwargs[0]["goal_tools_visible"] is False
         requests = loops[0]._client.completions.messages_seen
         assert len(requests) == 2
         tool_message = next(message for message in requests[1] if message["role"] == "tool")
@@ -240,7 +186,7 @@ class TestConversationStream:
             "detail": ("The run ended without a final answer or an error. Retry the message."),
         }
 
-    def test_terminal_agent_error_blocks_goal_before_outer_handoff(
+    def test_a_failed_turn_is_not_started_again(
         self,
         admin_client: TestClient,
         db_session: Session,
@@ -284,18 +230,13 @@ class TestConversationStream:
                 "question": "Finish the ontology",
                 "project_id": str(project.id),
                 "conversation_id": str(conversation.id),
-                "run_to_completion": True,
-                "goal_objective": "Finish the ontology",
             },
         )
 
         assert response.status_code == 200, response.text
         wait_for_stream_task()
         db_session.expire_all()
-        goal = load_goal(db_session, conversation_id)
-        assert goal is not None
-        assert goal.status == "blocked"
-        assert goal.terminal_reason == "RuntimeError: sandbox runner is unavailable"
+        assert load_goal(db_session, conversation_id) is None
         assert queued == []
 
     def test_stream_keeps_selected_environment_in_detached_agent_task(

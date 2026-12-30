@@ -25,7 +25,7 @@ export type MidRunSubmitOutcome = "steered" | "queued";
 export async function submitPromptDuringRun(args: {
   conversationId: string;
   text: string;
-  /** False for what steering cannot carry: attachments, or a new goal. */
+  /** False for what steering cannot carry: attachments. */
   textOnly: boolean;
   onSteered: (text: string) => void;
   enqueueLocally: () => void;

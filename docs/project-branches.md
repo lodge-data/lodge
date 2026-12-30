@@ -10,9 +10,9 @@ The project header is the only branch selector. Lodge installs the selected
 branch on the API client before remounting the complete project workbench, so
 every asset list, workspace, query, agent tool, approval, and runtime view
 reloads in one context. Checkout first stops the current operator's visible or
-hidden agent work in the source branch and waits for the durable run and goal
-to become terminal. When an agent creates a branch from Main, the conversation,
-durable goal, subsequent tool calls, header selector, API scope, and remounted
+hidden agent work in the source branch and waits for the run to
+end. When an agent creates a branch from Main, the conversation,
+work it waits for, subsequent tool calls, header selector, API scope, and remounted
 workbench move together—the equivalent of `git switch -c`.
 
 In **Branches → Changes**, select a row to inspect it inline. Select it again

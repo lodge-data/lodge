@@ -3,32 +3,11 @@ import { defineText } from "@/lib/i18n";
 
 export const CHAT_SLASH_COMMANDS = [
   {
-    command: "/goal",
-    label: defineText("Run to completion"),
-    description: defineText(
-      "Keep working and recover after restarts until the task is verified.",
-    ),
-  },
-  {
     command: "/clear",
     label: defineText("Clear chat context"),
-    description: defineText("Reset this chat transcript, goal, and checklist."),
+    description: defineText("Reset this chat transcript and checklist."),
   },
 ] as const;
-
-export function parseGoalCommand(input: string): {
-  objective: string;
-  runToCompletion: boolean;
-} {
-  const normalized = input.trim();
-  const runToCompletion = /^\/goal(?:\s+|$)/i.test(normalized);
-  return {
-    objective: runToCompletion
-      ? normalized.replace(/^\/goal(?:\s+|$)/i, "").trim()
-      : normalized,
-    runToCompletion,
-  };
-}
 
 export function goalStatusBlock(
   goal: Record<string, unknown>,

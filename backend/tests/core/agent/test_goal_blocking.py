@@ -6,9 +6,6 @@ from datetime import timedelta
 
 from sqlmodel import Session
 
-import backend.workers.agent_goals as agent_goal_workers
-from backend.api.research.goal_continuation_handoff import enqueue_goal_continuation
-from backend.core.agent.goal_blocking import pause_active_goal
 from backend.core.agent.goal_state import (
     claim_due_goal_continuations,
     create_goal,
@@ -101,31 +98,11 @@ def test_nonblocking_goal_turn_resets_the_blocker_streak(
     assert restarted["goal"]["blocker_turn_count"] == 1
 
 
-def test_operator_interrupt_pauses_instead_of_terminally_stopping_goal(
-    db_session: Session,
-    project: Project,
-    admin_user: User,
-) -> None:
-    conversation = _conversation_with_goal(db_session, project, admin_user)
-
-    paused = pause_active_goal(
-        db_session,
-        conversation_id=conversation.id,
-        reason="operator pressed Stop",
-    )
-
-    assert paused is not None
-    assert paused.status == "paused"
-    assert paused.terminal_reason == "operator pressed Stop"
-    assert claim_due_goal_continuations(db_session) == []
-
-
 def test_terminal_turn_error_stops_outer_goal_continuation(
     db_session: Session,
     session_factory,
     project: Project,
     admin_user: User,
-    monkeypatch,
 ) -> None:
     conversation = _conversation_with_goal(db_session, project, admin_user)
 
@@ -142,19 +119,6 @@ def test_terminal_turn_error_stops_outer_goal_continuation(
     assert goal.status == "blocked"
     assert goal.terminal_reason == "RuntimeError: sandbox runner unavailable"
     assert claim_due_goal_continuations(db_session) == []
-    enqueued: list[uuid.UUID] = []
-    monkeypatch.setattr(
-        agent_goal_workers,
-        "enqueue_agent_goal_continuation",
-        enqueued.append,
-    )
-    _run(
-        enqueue_goal_continuation(
-            conversation_id=conversation.id,
-            session_factory=session_factory,
-        )
-    )
-    assert enqueued == []
 
 
 def test_automatic_continuation_advances_durable_goal_turn(

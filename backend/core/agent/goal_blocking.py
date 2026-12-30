@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import uuid
 from datetime import timedelta
 
 from sqlmodel import Session
 
-from backend.core.agent.goal_snapshot import load_goal
-from backend.core.agent.goal_wait import OPERATOR_ENDED_WAIT_NOTICE, release_goal_wait
 from backend.models.base import utcnow
 from backend.models.communications.agent_goals import ConversationAgentGoal
 
@@ -67,30 +64,8 @@ def reset_blocker_streak_after_nonblocking_turn(
     goal.blocker_signature = None
 
 
-def pause_active_goal(
-    session: Session,
-    *,
-    conversation_id: uuid.UUID,
-    reason: str,
-) -> ConversationAgentGoal | None:
-    """Pause an active goal when the operator interrupts its current turn."""
-    goal = load_goal(session, conversation_id, for_update=True)
-    if goal is None or goal.status not in {"active", "completion_pending", "waiting"}:
-        return goal
-    release_goal_wait(goal, notice=OPERATOR_ENDED_WAIT_NOTICE)
-    goal.status = "paused"
-    goal.terminal_reason = reason
-    goal.progress_message = "Goal paused by the operator."
-    goal.continuation_not_before = None
-    session.add(goal)
-    session.commit()
-    session.refresh(goal)
-    return goal
-
-
 __all__ = [
     "BLOCKED_TURN_THRESHOLD",
     "audit_blocked_transition",
-    "pause_active_goal",
     "reset_blocker_streak_after_nonblocking_turn",
 ]

@@ -18,7 +18,6 @@ import { submitPromptDuringRun } from "./composerSteering";
 import {
   CHAT_SLASH_COMMANDS,
   fileToAttachment,
-  parseGoalCommand,
   revokeAttachmentPreview,
   type ComposerAttachment,
   type QueuedPrompt,
@@ -42,8 +41,6 @@ interface ComposerControllerArgs {
       displayText: string;
       attachments: ChatAttachmentView[];
       attachmentAssetIds: string[];
-      runToCompletion?: boolean;
-      goalObjective?: string;
       queueForLater: () => void;
     },
   ) => void;
@@ -124,15 +121,11 @@ export function useResearchComposerController({
       text: string,
       conversationIdForPrompt: string,
       attachments: ChatAttachmentView[] = [],
-      runToCompletion = false,
-      goalObjective?: string,
     ): QueuedPrompt =>
       queuedPromptFromText(
         text,
         conversationIdForPrompt,
         attachments,
-        runToCompletion,
-        goalObjective,
       ),
     [],
   );
@@ -151,8 +144,6 @@ export function useResearchComposerController({
         attachmentAssetIds: prompt.attachments
           .map((attachment) => attachment.asset?.id)
           .filter((id): id is string => Boolean(id)),
-        runToCompletion: prompt.runToCompletion,
-        goalObjective: prompt.goalObjective,
         queueForLater: () => queuePrompt(prompt),
       });
     },
@@ -255,15 +246,7 @@ export function useResearchComposerController({
   const handleSubmit = useCallback(
     async (event: FormEvent) => {
       event.preventDefault();
-      const { objective: commandObjective, runToCompletion: goalCommand } =
-        parseGoalCommand(trimmedInput);
-      if (goalCommand && !commandObjective) {
-        toast.error(
-          i18nT("Describe what the agent should finish after /goal."),
-        );
-        return;
-      }
-      const question = commandObjective || "Use the attached file.";
+      const question = trimmedInput || "Use the attached file.";
       if (
         !question ||
         !projectId ||
@@ -316,18 +299,9 @@ export function useResearchComposerController({
         question,
         targetConversationId,
         sentAttachments,
-        goalCommand,
-        goalCommand ? question : undefined,
       );
       setInput("");
       if (isStreaming) {
-        if (goalCommand) {
-          // A durable goal must be armed by the next canonical stream request;
-          // steering only injects text into the already-running loop and
-          // cannot safely change its host-owned lifecycle.
-          queuePrompt(prompt);
-          return;
-        }
         // Mid-run: steer the live agent instead of queueing until the
         // run ends. Falls back to the local queue when steering is not
         // possible (attachments present, run just ended, endpoint

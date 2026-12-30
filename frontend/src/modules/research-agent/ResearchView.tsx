@@ -29,6 +29,7 @@ import {
 } from "@/hooks/useWorkspaceTabs";
 import { ResearchChatControls, ShowChatButton } from "./ResearchChatControls";
 import { ResearchChatPanel } from "./ResearchChatPanel";
+import { useWaitingChat } from "./useWaitingChat";
 import { ResearchWorkspacePane } from "./ResearchWorkspacePane";
 import { useResearchConversationLoader } from "./useResearchConversationLoader";
 import { useResearchComposerController } from "./useResearchComposerController";
@@ -248,6 +249,12 @@ function ResearchWorkbench() {
     clearQueuedPrompts: () => composer.setQueuedPrompts([]),
     reattachToRun,
     startResearch,
+  });
+  const waitingFor = useWaitingChat({
+    conversationId,
+    isStreaming,
+    reattachToRun,
+    setMessages,
   });
 
   /** The chat's conversation, created when there is none yet. ``dropParams``
@@ -589,6 +596,7 @@ function ResearchWorkbench() {
         pendingUrlConversationLoad={pendingUrlConversationLoad}
         isStreaming={isStreaming}
         isStopping={isStopping}
+        waitingFor={waitingFor}
         conversationId={conversationId}
         onExpand={(type, data) => {
           handleExpand(type, data);

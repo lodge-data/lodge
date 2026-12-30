@@ -50,8 +50,9 @@ def test_prompt_keeps_codex_autonomy_and_lodge_runtime_contracts() -> None:
     assert "invoke the tool before reporting a search blocker" in normalized
     assert "Search iteratively" in normalized
     assert "A weak or empty query is a reason to reformulate" in normalized
-    assert "call `create_goal` before substantial work" in normalized
-    assert "Never claim that a durable goal exists" in normalized
+    assert "durable goal" not in normalized and "create_goal" not in normalized
+    assert "call `await_background_work` with the run ids" in normalized
+    assert "Before saying that you cannot do something" in normalized
     assert "implementation error" not in normalized
 
 
@@ -66,7 +67,7 @@ def test_prompt_keeps_the_sdk_shell_contract_whenever_the_shell_is_present() -> 
 
 
 def test_prompt_without_a_delegated_shell_points_at_direct_tools() -> None:
-    prompt = build_system_prompt("Demo", [_FakeTool("get_goal"), _FakeTool("tool_search")])
+    prompt = build_system_prompt("Demo", [_FakeTool("update_plan"), _FakeTool("tool_search")])
     normalized = " ".join(prompt.split())
 
     assert "This chat has no shell" in normalized

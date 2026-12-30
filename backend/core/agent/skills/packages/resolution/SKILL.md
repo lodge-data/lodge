@@ -268,10 +268,9 @@ Use `apply_auto_merge=False` when validating new matching/application policy;
 reuse existing approved automatic policy within its delegated scope. Persist
 the run ID and keep progress, cancellation and checkpoint/resume available.
 
-Check once that the run left `queued` without an immediate failure. For
-resolution work that outlasts the turn, park with `await_background_work` using
-the run ID rather than polling to completion. A failure or cancellation wakes
-you too. `run_to_convergence` executes repeat passes and activates merging
+Wait for the run ID with `await_background_work`. It returns when the run
+succeeds, fails or is cancelled, and brings you back by itself if the run
+outlasts the turn. `run_to_convergence` executes repeat passes and activates merging
 revisions; it is not evidence that every source or candidate was covered.
 
 Read `query_ontology_workspace` `action="get_resolution_run_detail"` and inspect

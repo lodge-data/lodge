@@ -26,6 +26,7 @@ from backend.core.agent._source_refs import (
     collect_source_refs,
     ref_key,
 )
+from backend.core.agent.background_work import note_changed_ids
 from backend.core.agent.compact import compact_threshold, estimate_tokens
 from backend.core.agent.contracts import AgentInvocationContext, MutationRecorder, Tool
 from backend.core.agent.events import AgentEvent
@@ -1264,6 +1265,8 @@ class AgentLoop:
                             else str(result)
                         )
                         is_error = _tool_error_message(result) is not None
+                        if mutation_kind not in permissions.UNGATED:
+                            note_changed_ids(result_str)
                         # Provenance is owed for changes to project data.
                         # ``session`` writes -- goals, the plan checklist,
                         # which tab is open -- have no lineage to record,

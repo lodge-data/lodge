@@ -84,7 +84,7 @@ WAIT_EVENT_LOOKBEHIND = timedelta(hours=1)
 WAIT_SWEEP_LIMIT = 500
 
 
-def _project_scope(session: Session, project_id: uuid.UUID) -> WaitScope | None:
+def project_wait_scope(session: Session, project_id: uuid.UUID) -> WaitScope | None:
     project = session.get(Project, project_id)
     if project is None:
         return None
@@ -125,6 +125,37 @@ def release_goal_wait(
     goal.wait_deadline = None
 
 
+def subject_condition(subjects: list[tuple[str, uuid.UUID]], *, note: str) -> dict[str, Any]:
+    """The stored condition: the subject awaited now, then the ones after it."""
+    kind, subject_id = subjects[0]
+    spec = WAIT_KINDS[kind]
+    condition: dict[str, Any] = {
+        "kind": spec.kind,
+        "label": spec.label,
+        "subject_id": str(subject_id),
+        "event_verbs": list(spec.verbs),
+        "note": note.strip(),
+    }
+    if len(subjects) > 1:
+        condition["then"] = [
+            {"kind": next_kind, "subject_id": str(next_id)} for next_kind, next_id in subjects[1:]
+        ]
+    return condition
+
+
+def waited_subjects(condition: dict[str, Any] | None) -> list[tuple[str, uuid.UUID]]:
+    """Every subject a condition still waits for, the current one first."""
+    if not condition:
+        return []
+    subjects: list[tuple[str, uuid.UUID]] = []
+    for item in [condition, *(condition.get("then") or [])]:
+        subject_id = _subject_id(item)
+        kind = str(item.get("kind") or "")
+        if subject_id is not None and kind in WAIT_KINDS:
+            subjects.append((kind, subject_id))
+    return subjects
+
+
 @dataclass(frozen=True)
 class ParkResult:
     """Outcome of a park attempt, for the tool to render to the model."""
@@ -144,7 +175,7 @@ class WaitSweepStats:
     woken_by_state: int = 0
 
 
-def _clamp_timeout(timeout: timedelta | None) -> timedelta:
+def clamp_wait_timeout(timeout: timedelta | None) -> timedelta:
     if timeout is None:
         return DEFAULT_WAIT_TIMEOUT
     if timeout < MIN_WAIT_TIMEOUT:
@@ -193,7 +224,7 @@ def park_goal_on_background_work(
     if goal is None or goal.status != "active":
         raise ValueError("cannot wait because this conversation has no active goal")
 
-    scope = _project_scope(session, conversation.project_id)
+    scope = project_wait_scope(session, conversation.project_id)
     if scope is None:
         raise LookupError("Project not found")
     state = spec.probe(session, subject_id, scope)
@@ -215,15 +246,9 @@ def park_goal_on_background_work(
         )
 
     now = utcnow()
-    deadline = now + _clamp_timeout(timeout)
+    deadline = now + clamp_wait_timeout(timeout)
     goal.status = AGENT_GOAL_WAITING
-    goal.wait_condition = {
-        "kind": spec.kind,
-        "label": spec.label,
-        "subject_id": str(subject_id),
-        "event_verbs": list(spec.verbs),
-        "note": note.strip(),
-    }
+    goal.wait_condition = subject_condition([(spec.kind, subject_id)], note=note)
     goal.wait_started_at = now
     goal.wait_deadline = deadline
     goal.wake_notice = None
@@ -246,12 +271,17 @@ def park_goal_on_background_work(
     )
 
 
-def _waiting_goals(session: Session) -> list[ConversationAgentGoal]:
+def _waiting_goals(
+    session: Session, conversation_id: uuid.UUID | None = None
+) -> list[ConversationAgentGoal]:
+    statement = select(ConversationAgentGoal).where(
+        col(ConversationAgentGoal.status) == AGENT_GOAL_WAITING
+    )
+    if conversation_id is not None:
+        statement = statement.where(col(ConversationAgentGoal.conversation_id) == conversation_id)
     return list(
         session.scalars(
-            select(ConversationAgentGoal)
-            .where(col(ConversationAgentGoal.status) == AGENT_GOAL_WAITING)
-            .order_by(col(ConversationAgentGoal.wait_deadline).asc())
+            statement.order_by(col(ConversationAgentGoal.wait_deadline).asc())
             .limit(WAIT_SWEEP_LIMIT)
             # Two scheduler processes must not wake the same goal twice; the
             # loser skips the locked rows and finds nothing left to do.
@@ -393,16 +423,53 @@ def _wake_notice_for_deadline(
     )
 
 
+def _wait_for_next(
+    session: Session, goal: ConversationAgentGoal, scope: WaitScope | None, notice: str
+) -> list[str]:
+    """Move on to the next awaited subject that still runs.
+
+    Returns what finished so far. The goal keeps waiting when its condition
+    still names a running subject afterwards, and is ready to wake otherwise.
+    """
+    condition = goal.wait_condition or {}
+    finished = [*(condition.get("finished") or []), notice]
+    remaining = waited_subjects(condition)[1:]
+    while remaining and scope is not None:
+        kind, subject_id = remaining[0]
+        state = WAIT_KINDS[kind].probe(session, subject_id, scope)
+        if state.exists and not state.terminal:
+            goal.wait_condition = {
+                **subject_condition(remaining, note=str(condition.get("note") or "")),
+                "finished": finished,
+            }
+            session.add(goal)
+            session.flush()
+            return finished
+        finished.append(f"The {state.description}; {state.next_step}.")
+        remaining = remaining[1:]
+    goal.wait_condition = None
+    return finished
+
+
 def _wake(
     session: Session,
     goal: ConversationAgentGoal,
     *,
     notice: str,
     progress_message: str,
-) -> None:
+    scope: WaitScope | None = None,
+    timed_out: bool = False,
+) -> bool:
+    """Resume the goal, unless it still waits for other work. True when resumed."""
     with selected_branch_scope(goal.project_branch_id):
+        if timed_out:
+            finished = [*((goal.wait_condition or {}).get("finished") or []), notice]
+        else:
+            finished = _wait_for_next(session, goal, scope, notice)
+            if goal.wait_condition is not None:
+                return False
         goal.status = "active"
-        goal.wake_notice = notice
+        goal.wake_notice = "\n".join(finished)
         goal.progress_message = progress_message
         goal.wait_condition = None
         goal.wait_started_at = None
@@ -411,12 +478,15 @@ def _wake(
         goal.continuation_not_before = utcnow()
         session.add(goal)
         session.flush()
+        return True
 
 
-def sweep_goal_waits(session: Session) -> WaitSweepStats:
+def sweep_goal_waits(
+    session: Session, *, conversation_id: uuid.UUID | None = None
+) -> WaitSweepStats:
     from backend.core.agent.goal_wait_sweep import sweep_goal_waits as sweep
 
-    return sweep(session)
+    return sweep(session, conversation_id=conversation_id)
 
 
 __all__ = [
@@ -439,6 +509,10 @@ __all__ = [
     "WaitKind",
     "WaitScope",
     "WaitSweepStats",
+    "clamp_wait_timeout",
     "park_goal_on_background_work",
+    "project_wait_scope",
+    "subject_condition",
     "sweep_goal_waits",
+    "waited_subjects",
 ]

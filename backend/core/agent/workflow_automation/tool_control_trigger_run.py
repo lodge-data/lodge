@@ -100,14 +100,14 @@ def run_started_result(
     """The ``run`` action's response, shared by every way a run starts."""
     if scenario:
         next_step = (
-            "Wait for this exact run with action=wait_for_run, then read "
+            f'Call await_background_work with work_ids=["{run.id}"], then read '
             "run.test_report for the per-assertion verdict: a scenario "
             "whose assertions fail reports the run as failed."
         )
     else:
         next_step = (
-            "Wait for this exact run with action=wait_for_run. If it "
-            "parks for approval, report the approval instead of polling."
+            f'Call await_background_work with work_ids=["{run.id}"]. If it '
+            "stops for an approval, tell the person what to approve."
         )
     return {
         "render_hint": "workflow_automation_run_status",

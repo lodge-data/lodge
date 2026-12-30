@@ -192,8 +192,8 @@ export function useResearchStream() {
     setMessages((prev) => placeSteeringMessage(prev, steeringMsg));
   }, []);
 
-  /** A new message met a run already going in its conversation, such as a goal
-   *  that resumed by itself. Show that run and hand it the message. */
+  /** A new message met a run already going in its conversation, such as one
+   *  that started by itself when background work finished. Show that run and hand it the message. */
   const joinLiveRun = useCallback(
     async (
       convId: string,
@@ -206,11 +206,7 @@ export function useResearchStream() {
         void submitPromptDuringRun({
           conversationId: convId,
           text: question,
-          // A goal is armed by its own request, so it waits like an attachment.
-          textOnly:
-            !options?.attachmentAssetIds?.length &&
-            !options?.goalObjective &&
-            !options?.runToCompletion,
+          textOnly: !options?.attachmentAssetIds?.length,
           onSteered: appendSteeringMessage,
           enqueueLocally: () => options?.queueForLater?.(),
         });

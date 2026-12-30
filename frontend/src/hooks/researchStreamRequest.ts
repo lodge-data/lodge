@@ -11,8 +11,6 @@ export interface StartResearchOptions {
   // submits before the standalone PATCH round-trip settles.
   attachments?: ChatAttachmentView[];
   attachmentAssetIds?: string[];
-  runToCompletion?: boolean;
-  goalObjective?: string;
   /** Keep the message to send once the conversation's live run ends. Called
    *  when a run was already going and could not take the message itself. */
   queueForLater?: () => void;
@@ -36,8 +34,6 @@ export function requestResearchStream(
       hidden_user_message: options?.suppressUserMessage === true,
       resume_checkpoint: options?.resumeCheckpoint === true,
       attachment_asset_ids: options?.attachmentAssetIds ?? [],
-      run_to_completion: options?.runToCompletion === true,
-      goal_objective: options?.goalObjective,
       permission_mode: runSettings.permissionMode,
       model_id: runSettings.modelId,
       project_branch_id: getApiEnvironmentContext()?.environmentId,

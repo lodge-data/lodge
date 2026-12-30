@@ -26301,7 +26301,7 @@
   },
   "backend/api/research/stream.py:active_run_status:get:/stream/{conversation_id}/active": {
     "function": "active_run_status",
-    "line": 908,
+    "line": 886,
     "method": "get",
     "module": "backend/api/research/stream.py",
     "path": "/stream/{conversation_id}/active",
@@ -26325,7 +26325,7 @@
   },
   "backend/api/research/stream.py:attach_run:get:/stream/{conversation_id}/attach": {
     "function": "attach_run",
-    "line": 869,
+    "line": 847,
     "method": "get",
     "module": "backend/api/research/stream.py",
     "path": "/stream/{conversation_id}/attach",
@@ -26349,7 +26349,7 @@
   },
   "backend/api/research/stream.py:cancel_run:post:/stream/{conversation_id}/cancel": {
     "function": "cancel_run",
-    "line": 930,
+    "line": 911,
     "method": "post",
     "module": "backend/api/research/stream.py",
     "path": "/stream/{conversation_id}/cancel",
@@ -26373,7 +26373,7 @@
   },
   "backend/api/research/stream.py:list_agent_models:get:/models": {
     "function": "list_agent_models",
-    "line": 174,
+    "line": 179,
     "method": "get",
     "module": "backend/api/research/stream.py",
     "path": "/models",
@@ -26389,7 +26389,7 @@
   },
   "backend/api/research/stream.py:research_capabilities:get:/capabilities": {
     "function": "research_capabilities",
-    "line": 128,
+    "line": 133,
     "method": "get",
     "module": "backend/api/research/stream.py",
     "path": "/capabilities",
@@ -26405,7 +26405,7 @@
   },
   "backend/api/research/stream.py:stream_research:post:/stream": {
     "function": "stream_research",
-    "line": 222,
+    "line": 227,
     "method": "post",
     "module": "backend/api/research/stream.py",
     "path": "/stream",

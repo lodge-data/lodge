@@ -31,8 +31,6 @@ class StreamRequest(BaseModel):
     resume_checkpoint: bool = False
     attachment_asset_ids: list[uuid.UUID] = Field(default_factory=list)
     project_branch_id: Optional[uuid.UUID] = None
-    run_to_completion: bool = False
-    goal_objective: Optional[str] = Field(default=None, max_length=4_000)
     # Chat defaults to AUTO. The operator can still choose PLAN or APPROVE
     # in the composer, and explicit request values remain authoritative.
     permission_mode: Literal["plan", "approve", "auto"] = "auto"
@@ -46,8 +44,8 @@ class StreamRequest(BaseModel):
         if self.resume_checkpoint:
             if self.conversation_id is None:
                 raise ValueError("Resuming requires an existing conversation")
-            if self.attachment_asset_ids or self.run_to_completion or self.goal_objective:
-                raise ValueError("A resumed run cannot replace its input or goal")
+            if self.attachment_asset_ids:
+                raise ValueError("A resumed run cannot replace its input")
         return self
 
 

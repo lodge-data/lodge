@@ -36,7 +36,7 @@
       "id": "chat-and-workspaces",
       "name": "Chat beside workspace tabs",
       "where": "/projects/{project_id}/research, the main working view of a project.",
-      "purpose": "The chat with the project agent sits beside a row of workspace tabs. Opening an app, table, document, map or other workspace opens it as a tab next to the chat, and the agent can see which tab is active. A phone shows one at a time: the chat button at the start of the tab row opens the chat over the workspace, and closing the chat or opening a page returns to it. With the agent capability, project navigation items open as page tabs here too. The new-tab picker can open separate Library and Data Map tabs, each keeping its own location while switching. Link parameters: conversation={id} reopens a chat, new=1 starts one, page={url-encoded project path} opens that page as a tab, and agent=closed opens the workspace with the chat collapsed. Reloading or reopening the project restores the chat's tabs and the tab that was last selected, with the chat closed until the person opens it; only new=1 opens on the chat. A conversation link that no longer exists for the person resumes their latest chat instead. Library name and source-picker creates close their dialog on submission and continue in the bottom-right activity tray, including folder creates. The tray shows pending, created and failed items, can be minimized, and offers Open for saved workspaces. A late completion opens automatically only before further interaction or a page or request-identity change.",
+      "purpose": "The chat with the project agent sits beside a row of workspace tabs. Opening an app, table, document, map or other workspace opens it as a tab next to the chat, and the agent can see which tab is active. A phone shows one at a time: the chat button at the start of the tab row opens the chat over the workspace, and closing the chat or opening a page returns to it. With the agent capability, project navigation items open as page tabs here too. The new-tab picker can open separate Library and Data Map tabs, each keeping its own location while switching. Link parameters: conversation={id} reopens a chat, new=1 starts one, page={url-encoded project path} opens that page as a tab, and agent=closed opens the workspace with the chat collapsed. Reloading or reopening the project restores the chat's tabs and the tab that was last selected, with the chat closed until the person opens it; only new=1 opens on the chat. When a chat turn ends while an import, pipeline, record load or decision card it started is unfinished, the chat says what it is waiting for and carries on by itself when that finishes. A conversation link that no longer exists for the person resumes their latest chat instead. Library name and source-picker creates close their dialog on submission and continue in the bottom-right activity tray, including folder creates. The tray shows pending, created and failed items, can be minimized, and offers Open for saved workspaces. A late completion opens automatically only before further interaction or a page or request-identity change.",
       "sources": [
         "frontend/src/modules/research-agent/ResearchView.tsx",
         "frontend/src/modules/library-tabs/WorkspaceTabSet.tsx",
@@ -47,8 +47,8 @@
         "frontend/src/modules/library/LibraryCreateTray.tsx"
       ],
       "review": {
-        "sha256": "1c0999d222d6c5cce82a3d10e1dd69ecb530d47e311e7f4ef81a0b8d2ab182e6",
-        "reason": "On phones the chat and workspace now take turns filling the screen; the text says so. Tabs, link parameters and restore behavior are unchanged"
+        "sha256": "9935446e3f910a6b96cf26a1c24f74327956ff43d32e2b601ed33a04e449838a",
+        "reason": "Added that a chat waiting on background work says so and carries on by itself; tabs, link parameters and restore behavior are unchanged"
       }
     },
     {
@@ -209,8 +209,8 @@
         }
       },
       "review": {
-        "sha256": "8cd5d97f96b2ad773e2451c7e68add36c371a334897f8b9ff433c77e5bb19292",
-        "reason": "ResearchView only changed how phones size the chat and workspace; the chat is still built in beside every app and publishContext is unchanged"
+        "sha256": "74b28fac88715e5b1d7f94f2ea3e5d9173c31317bd07be423f7f2eb9b5e78155",
+        "reason": "ResearchView only added the line that says what a chat is waiting for; the chat is still built in beside every app and publishContext is unchanged"
       }
     },
     {

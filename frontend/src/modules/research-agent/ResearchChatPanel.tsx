@@ -12,6 +12,7 @@ import { decideApproval } from "./approvalsApi";
 import { streamingAssistantIndex } from "./steeringPlacement";
 import { EmptyStatePanel } from "./EmptyStatePanel";
 import { ResearchComposer } from "./ResearchComposer";
+import { WaitingChatLine } from "./WaitingChatLine";
 import type { useResearchComposerController } from "./useResearchComposerController";
 import { CHAT_OPEN_SIZE } from "./researchViewConstants";
 import { defineSourceText, useI18n, type LocalizedText } from "@/lib/i18n";
@@ -43,6 +44,7 @@ interface ResearchChatPanelProps {
   pendingUrlConversationLoad: boolean;
   isStreaming: boolean;
   isStopping: boolean;
+  waitingFor: string | null;
   conversationId: string | null;
   onExpand: (type: WorkspaceType, data: Record<string, unknown>) => void;
   onWorkspaceCommand: (command: Record<string, unknown>) => Promise<void>;
@@ -70,6 +72,7 @@ export function ResearchChatPanel({
   pendingUrlConversationLoad,
   isStreaming,
   isStopping,
+  waitingFor,
   conversationId,
   onExpand,
   onWorkspaceCommand,
@@ -212,6 +215,7 @@ export function ResearchChatPanel({
                   </div>
                 ))}
               </Suspense>
+              <WaitingChatLine waitingFor={waitingFor} />
               <div ref={messagesEndRef} />
             </div>
           )}

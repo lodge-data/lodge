@@ -6,8 +6,6 @@ export function queuedPromptFromText(
   text: string,
   conversationId: string,
   attachments: ChatAttachmentView[] = [],
-  runToCompletion = false,
-  goalObjective?: string,
 ): QueuedPrompt {
   return {
     id: createClientId(),
@@ -15,7 +13,5 @@ export function queuedPromptFromText(
     question: text,
     displayText: text,
     attachments,
-    runToCompletion,
-    goalObjective,
   };
 }

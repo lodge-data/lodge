@@ -33,6 +33,12 @@ from backend.tests.integration.tabular.tabular_ontology_materialization_helpers 
 
 
 @pytest.fixture(autouse=True)
+def no_in_place_wait(monkeypatch):
+    """Skip straight to handing the wait over to the host."""
+    monkeypatch.setattr("backend.core.agent.wait_tools.IN_PLACE_WAIT_SECONDS", 0)
+
+
+@pytest.fixture(autouse=True)
 def project_principal(project, admin_user):
     with (
         tenant_scope(project.tenant_id),
@@ -108,8 +114,8 @@ def test_goal_resumes_when_work_state_changes_without_an_event(
     db_session.add(work)
     db_session.commit()
     tool = AwaitBackgroundWorkTool(session_factory, conversation.id)
-    result = asyncio.run(tool.execute({"work_kind": kind, "work_id": str(work.id)}))
-    assert result["parked"] is True, result
+    result = asyncio.run(tool.execute({"work_ids": [str(work.id)]}))
+    assert result["resumes_automatically"] is True, result
     assert sweep_goal_waits(db_session).woken_by_state == 0
     work.status = finished
     db_session.add(work)
@@ -136,10 +142,10 @@ def test_another_projects_import_cannot_be_awaited(
     db_session.add(work)
     db_session.commit()
     tool = AwaitBackgroundWorkTool(session_factory, conversation.id)
-    result = asyncio.run(
-        tool.execute({"work_kind": WAIT_KIND_CONNECTOR_IMPORT, "work_id": str(work.id)})
+    result = asyncio.run(tool.execute({"work_ids": [str(work.id)]}))
+    assert (
+        "error" in result and "no background work with these ids is visible here" in result["error"]
     )
-    assert "error" in result and "no import with that id is visible here" in result["error"]
 
 
 def test_deleted_import_wakes_goal_with_no_claim_of_success(
@@ -150,10 +156,8 @@ def test_deleted_import_wakes_goal_with_no_claim_of_success(
     db_session.add(work)
     db_session.commit()
     tool = AwaitBackgroundWorkTool(session_factory, conversation.id)
-    result = asyncio.run(
-        tool.execute({"work_kind": WAIT_KIND_CONNECTOR_IMPORT, "work_id": str(work.id)})
-    )
-    assert result["parked"] is True
+    result = asyncio.run(tool.execute({"work_ids": [str(work.id)]}))
+    assert result["resumes_automatically"] is True
     db_session.delete(work)
     db_session.commit()
     assert sweep_goal_waits(db_session).woken_by_state == 1
@@ -170,7 +174,7 @@ def test_a_job_that_times_out_is_not_described_as_waiting_for_a_person(
     db_session.add(work)
     db_session.commit()
     tool = AwaitBackgroundWorkTool(session_factory, conversation.id)
-    asyncio.run(tool.execute({"work_kind": WAIT_KIND_CONNECTOR_IMPORT, "work_id": str(work.id)}))
+    asyncio.run(tool.execute({"work_ids": [str(work.id)]}))
     goal = load_goal(db_session, conversation.id)
     db_session.refresh(goal)
     goal.wait_deadline = utcnow() - timedelta(seconds=1)

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from backend.core.agent import approvals, permissions
+from backend.core.agent.background_work import note_changed_ids
 from backend.core.agent.capability_catalog import CapabilityCatalog
 from backend.core.agent.contracts import AgentInvocationContext, Tool
 from backend.core.agent.loop.vision import (
@@ -188,6 +189,8 @@ class CapabilityBroker:
                 )
             )
             result, branch_id = self._run_capability(tool, arguments)
+            if tool.mutation_kind(arguments) not in permissions.UNGATED:
+                note_changed_ids(result)
         if (
             name == "control_app_workspace"
             and arguments.get("action") == "run_preview"

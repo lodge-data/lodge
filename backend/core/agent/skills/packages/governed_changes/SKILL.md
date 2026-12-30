@@ -83,9 +83,9 @@ content, the sources cited, the run id, and its status. When the status is
 waiting for approval, say who or which role reviews it and that nothing has
 changed yet. Never describe a pending proposal as applied.
 
-When an active goal cannot go on until the person decides, call
-`await_background_work` with `work_kind="operation_run"` and the run id instead
-of checking the status again. You are resumed when the proposal is decided.
+When the rest of the request cannot go on until the person decides, call
+`await_background_work` with the operation run id instead of checking the status
+again. You start again by yourself when the proposal is decided.
 
 ## Approving or cancelling
 

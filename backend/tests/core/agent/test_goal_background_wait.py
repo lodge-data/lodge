@@ -6,6 +6,7 @@ import asyncio
 import uuid
 from datetime import timedelta
 
+import pytest
 from sqlmodel import Session, select
 
 from backend.core.agent.goal_snapshot import load_goal
@@ -13,8 +14,6 @@ from backend.core.agent.goal_state import (
     account_goal_usage,
     claim_due_goal_continuations,
     create_goal,
-    resume_goal_for_user_turn,
-    stop_active_goal,
 )
 from backend.core.agent.goal_wait import (
     AGENT_GOAL_WAITING,
@@ -24,11 +23,7 @@ from backend.core.agent.goal_wait import (
     WAIT_KINDS,
     sweep_goal_waits,
 )
-from backend.core.agent.loop.goal_continuation import (
-    GoalContinuationController,
-    goal_continuation_context,
-)
-from backend.core.agent.loop.runner_support import _goal_event_from_tool_result
+from backend.core.agent.loop.goal_continuation import goal_continuation_context
 from backend.core.agent.registry import ConversationContext, ToolRegistry
 from backend.core.agent.wait_tools import AwaitBackgroundWorkTool
 from backend.core.ops.tasks.system.agent_goal_waits import run_scheduled_agent_goal_waits
@@ -43,6 +38,12 @@ from backend.models.knowledge.identity_resolution import (
     EntityResolutionRun,
 )
 from backend.models.projects.projects import Project
+
+
+@pytest.fixture(autouse=True)
+def no_in_place_wait(monkeypatch):
+    """Skip straight to handing the wait over to the host."""
+    monkeypatch.setattr("backend.core.agent.wait_tools.IN_PLACE_WAIT_SECONDS", 0)
 
 
 def _run(coro):
@@ -109,11 +110,7 @@ def _park(
     **overrides,
 ) -> dict:
     tool = AwaitBackgroundWorkTool(session_factory, conversation.id)
-    payload = {
-        "work_kind": WAIT_KIND_ENTITY_RESOLUTION_RUN,
-        "work_id": str(run.id),
-        "reason": "Report the merges once resolution finishes",
-    }
+    payload = {"work_ids": [str(run.id)]}
     payload.update(overrides)
     return _run(tool.execute(payload))
 
@@ -158,9 +155,9 @@ def test_parking_moves_the_goal_into_waiting(
 
     result = _park(session_factory, conversation, run)
 
-    assert result["parked"] is True
+    assert result["finished"] is False
     assert result["resumes_automatically"] is True
-    assert "Do NOT" in result["next_step"]
+    assert "End this turn now" in result["message"]
     goal = load_goal(db_session, conversation.id)
     assert goal is not None
     db_session.refresh(goal)
@@ -317,8 +314,8 @@ def test_parking_is_refused_when_the_work_already_finished(
 
     result = _park(session_factory, conversation, run)
 
-    assert result["parked"] is False
-    assert result["work_status"] == RESOLUTION_RUN_COMPLETED
+    assert result["finished"] is True
+    assert result["work"][0]["status"] == RESOLUTION_RUN_COMPLETED
     goal = load_goal(db_session, conversation.id)
     assert goal is not None
     db_session.refresh(goal)
@@ -334,17 +331,14 @@ def test_parking_is_refused_for_unknown_work_and_automation_conversations(
     conversation = _conversation_with_goal(db_session, project, admin_user)
     missing = _run(
         AwaitBackgroundWorkTool(session_factory, conversation.id).execute(
-            {
-                "work_kind": WAIT_KIND_ENTITY_RESOLUTION_RUN,
-                "work_id": str(uuid.uuid4()),
-            }
+            {"work_ids": [str(uuid.uuid4())]}
         )
     )
     assert "error" in missing
 
     malformed = _run(
         AwaitBackgroundWorkTool(session_factory, conversation.id).execute(
-            {"work_kind": WAIT_KIND_ENTITY_RESOLUTION_RUN, "work_id": "not-an-id"}
+            {"work_ids": ["not-an-id"]}
         )
     )
     assert "error" in malformed
@@ -357,8 +351,8 @@ def test_parking_is_refused_for_unknown_work_and_automation_conversations(
     )
     run = _resolution_run(db_session, project)
     refused = _park(session_factory, automation, run)
-    assert "error" in refused
-    assert "automation" in refused["error"]
+    assert "resumes_automatically" not in refused
+    assert "again to keep waiting" in refused["message"]
     automation_goal = load_goal(db_session, automation.id)
     assert automation_goal is not None
     db_session.refresh(automation_goal)
@@ -398,10 +392,7 @@ def test_parking_refuses_a_run_owned_by_another_project(
     unknown_id = uuid.uuid4()
     missing = _run(
         AwaitBackgroundWorkTool(session_factory, conversation.id).execute(
-            {
-                "work_kind": WAIT_KIND_ENTITY_RESOLUTION_RUN,
-                "work_id": str(unknown_id),
-            }
+            {"work_ids": [str(unknown_id)]}
         )
     )
     # Identical text once the id is removed: a caller cannot tell "no such
@@ -462,61 +453,6 @@ def test_an_unrepresentable_timeout_is_a_tool_error_not_a_crash(
     assert goal is not None
     db_session.refresh(goal)
     assert goal.status == "active"
-
-
-def test_operator_turn_and_stop_both_release_a_parked_goal(
-    db_session: Session,
-    session_factory,
-    project: Project,
-    admin_user: User,
-) -> None:
-    conversation = _conversation_with_goal(db_session, project, admin_user)
-    run = _resolution_run(db_session, project)
-    _park(session_factory, conversation, run)
-
-    resumed = resume_goal_for_user_turn(db_session, conversation_id=conversation.id)
-    assert resumed is not None
-    assert resumed.status == "active"
-    assert resumed.wait_condition is None
-    assert resumed.wake_notice is not None
-
-    _park(session_factory, conversation, run)
-    stopped = stop_active_goal(
-        db_session,
-        conversation_id=conversation.id,
-        reason="operator ended the run",
-    )
-    assert stopped is not None
-    assert stopped.status == "stopped"
-    assert stopped.wait_condition is None
-
-
-def test_parking_releases_the_loop_from_demanding_continuation(
-    db_session: Session,
-    session_factory,
-    project: Project,
-    admin_user: User,
-) -> None:
-    conversation = _conversation_with_goal(db_session, project, admin_user)
-    run = _resolution_run(db_session, project)
-    controller = GoalContinuationController(
-        {
-            "id": "goal-1",
-            "objective": "Resolve every Person entity",
-            "status": "active",
-        },
-        None,
-        None,
-    )
-    assert controller.idle_context() is not None
-
-    result = _park(session_factory, conversation, run)
-    goal_event = _goal_event_from_tool_result("await_background_work", result)
-    assert goal_event is not None
-    controller.observe_tool_goal(goal_event["goal"], cumulative_tokens=10)
-
-    assert controller.active_goal is None
-    assert controller.idle_context() is None
 
 
 def test_awaited_verbs_and_asset_kind_match_the_publisher_exactly(

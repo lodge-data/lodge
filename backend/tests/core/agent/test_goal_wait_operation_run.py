@@ -14,7 +14,6 @@ from backend.core.agent import wait_tools
 from backend.core.agent.goal_snapshot import load_goal
 from backend.core.agent.goal_state import create_goal
 from backend.core.agent.goal_wait import sweep_goal_waits
-from backend.core.agent.goal_wait_kinds import WAIT_KIND_OPERATION_RUN
 from backend.core.agent.ontology_operation_tools import ProposeOntologyOperationTool
 from backend.core.agent.wait_tools import AwaitBackgroundWorkTool
 from backend.core.middleware.principal_context import AccessPrincipal, principal_scope
@@ -35,6 +34,12 @@ from backend.tests.unit.agent.test_ontology_operation_agent_tools import (
 )
 
 HELD = {"pending_approval", "executing", "pending_output_review"}
+
+
+@pytest.fixture(autouse=True)
+def no_in_place_wait(monkeypatch):
+    """Skip straight to handing the wait over to the host."""
+    monkeypatch.setattr("backend.core.agent.wait_tools.IN_PLACE_WAIT_SECONDS", 0)
 
 
 @pytest.fixture(autouse=True)
@@ -94,7 +99,7 @@ def _park(session_factory, conversation, run_id, *, user_id=None):
         project_id=conversation.project_id,
         user_id=user_id or conversation.user_id,
     )
-    return asyncio.run(tool.execute({"work_kind": WAIT_KIND_OPERATION_RUN, "work_id": str(run_id)}))
+    return asyncio.run(tool.execute({"work_ids": [str(run_id)]}))
 
 
 def _set_status(session, run_id, status):
@@ -113,7 +118,6 @@ def test_a_pending_proposal_tells_the_agent_to_wait_for_the_decision(
     run_id = result["operation_run"]["id"]
     assert result["operation_run"]["status"] == "pending_approval"
     assert "await_background_work" in result["next_step"]
-    assert f"work_kind={WAIT_KIND_OPERATION_RUN}" in result["next_step"]
     assert run_id in result["next_step"]
 
 
@@ -140,7 +144,7 @@ def test_goal_sleeps_until_the_proposal_is_decided(
     run_id = result["operation_run"]["id"]
 
     parked = _park(session_factory, conversation, run_id)
-    assert parked["parked"] is True, parked
+    assert parked["resumes_automatically"] is True, parked
     for held in ("pending_approval", "executing", "pending_output_review"):
         _set_status(db_session, run_id, held)
         assert sweep_goal_waits(db_session).woken_by_state == 0
@@ -168,8 +172,8 @@ def test_goal_parks_only_while_someone_else_holds_the_action(
 
     parked = _park(session_factory, conversation, run_id)
 
-    assert parked["parked"] is (status in HELD)
-    assert parked["work_status"] == status
+    assert parked["finished"] is (status not in HELD)
+    assert parked["work"][0]["status"] == status
 
 
 def test_another_projects_action_cannot_be_awaited(
@@ -184,7 +188,7 @@ def test_another_projects_action_cannot_be_awaited(
     conversation = _goal_conversation(db_session, project, admin_user)
     refused = _park(session_factory, conversation, result["operation_run"]["id"])
 
-    assert "no governed action with that id is visible here" in refused["error"]
+    assert "no background work with these ids is visible here" in refused["error"]
 
 
 def test_a_goal_on_main_can_wait_for_a_proposal_filed_in_a_branch(
@@ -206,7 +210,7 @@ def test_a_goal_on_main_can_wait_for_a_proposal_filed_in_a_branch(
 
     parked = _park(session_factory, conversation, run_id)
 
-    assert parked.get("parked") is True, parked
+    assert parked.get("resumes_automatically") is True, parked
     assert sweep_goal_waits(db_session).woken_by_state == 0
 
 
@@ -226,8 +230,8 @@ def test_only_a_reader_or_the_proposer_can_wait_on_an_action(
     monkeypatch.setattr(wait_tools, "resolve_project_authz", without_run_read)
 
     refused = _park(session_factory, conversation, run_id, user_id=uuid.uuid4())
-    assert "is visible here" in refused["error"] and "pending" not in refused["error"]
-    assert _park(session_factory, conversation, run_id)["parked"] is True
+    assert "visible here" in refused["error"] and "pending" not in refused["error"]
+    assert _park(session_factory, conversation, run_id)["resumes_automatically"] is True
 
 
 def test_an_unanswered_proposal_wakes_the_goal_saying_it_still_needs_a_person(

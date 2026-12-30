@@ -19,9 +19,8 @@ _DIRECTIVE = (
     " This is a DATA AVAILABILITY failure, not a query syntax problem: the "
     "underlying rows are missing. Do NOT fabricate, invent, or substitute "
     "placeholder/test values to fill the deliverable. Get the real data "
-    "another way if a source exists; otherwise call update_goal with "
-    "status=blocked naming this exact data gap, and do not deliver a document "
-    "populated with invented data."
+    "another way if a source exists; otherwise say exactly which data is "
+    "missing, and do not deliver a document populated with invented data."
 )
 
 

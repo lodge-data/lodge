@@ -22,12 +22,11 @@ Lodge runs a separate `scheduler` container that handles four jobs on every 60-s
 1. **Connector retry recovery** — re-dispatches transient connector attempts whose delayed broker message missed its pickup window, while invalidating late duplicate messages.
 2. **Periodic task registry** — iterates cron-scheduled tasks and runs any that are due. The managed-pipeline dispatch task claims due pipeline triggers and offers stored webhook events to the pipelines that listen for them; connections have no schedule of their own.
 3. **Managed-pipeline recovery** — requeues active pipeline runs whose worker heartbeat is stale.
-4. **Conversation-goal recovery** — claims active goals and non-terminal completion proposals after their live-run heartbeat expires, then dispatches a tenant-scoped hidden continuation through the canonical research stream path.
+4. **Waiting chats** — starts the next turn of each chat whose background work has finished, through the same research stream path as a typed message.
 
-Goal recovery preserves the original conversation, project, tenant, project
-branch, owner, quota checks, cancellation controls, and Codex-only model
-policy. A missing Codex provider is retried with backoff; an inactive owner
-pauses the goal until the account returns.
+A resumed chat keeps its conversation, project, tenant, project branch, owner,
+model choice, quota checks and Stop control. A missing model is retried with
+backoff; an inactive owner stops it.
 
 The periodic task registry currently contains:
 
@@ -46,7 +45,7 @@ The periodic task registry currently contains:
 | `transform_dispatch_5m` | every 5 min | Dispatches transforms whose `schedule_cron` is due or whose declared inputs materialized after their last run. A transform whose last editor can no longer edit it has its schedule turned off instead, recorded in the audit log as `transform.schedule.stopped`; anyone who can edit it can turn the schedule on again. |
 | `managed_pipeline_dispatch_1m` | every 1 min | Queues pending and running managed-pipeline advances and creates due interval/cron runs; offers reach workers after the scheduling transaction commits. |
 | `managed_pipeline_writebacks_1m` | every 1 min | Dispatches approved managed-pipeline outbound writebacks with durable retry posture. |
-| `agent_goal_waits_1m` | every 1 min | Wakes agent goals when their decision, import, pipeline, mapping, or resolution work reaches a finished or action-required state, when a matching terminal event arrives, or when its wait deadline passes. |
+| `agent_goal_waits_1m` | every 1 min | Wakes waiting chats and pipeline agent tasks when their decision, import, pipeline, mapping, or resolution work reaches a finished or action-required state, when a matching terminal event arrives, or when its wait deadline passes. |
 | `operational_rules_2m` | every 2 min | Wakes operational rules: events since the durable watermark, objects dwelling past a threshold, schedules whose bucket is due. |
 | `engineering_verification_refresh_5m` | every 5 min | Rechecks bounded due engineering-verification packages in Main and every active branch, persists their current invalidation basis, and emits one review event per changed stale fingerprint. |
 | `reply_correlation_5m` | every 5 min | Joins inbound Gmail threads back to the operational objects whose send started them, so `awaiting_reply` can advance. |

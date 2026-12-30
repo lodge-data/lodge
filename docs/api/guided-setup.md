@@ -110,9 +110,8 @@ results and finish the requested workflow.
 
 ## The built-in agent
 
-Lodge's own agent uses the `ask_user` tool, which posts the same card. With an
-active goal the agent parks until the person answers and resumes with the
-answer. In a short conversation it waits up to a few minutes, then says the card
-is still open and picks it back up later by its id.
+Lodge's own agent uses the `ask_user` tool, which posts the same card. It waits up
+to a few minutes for the answer. If the person answers later, the chat carries on
+by itself with the answer.
 
 An assistant can call `get_app_preview_link` with the project, app, and optional test branch to give the person a direct authenticated link. The connection needs app-read access and, for a test version, project-read access. The viewer needs app-read and branch-read access. The test version is labeled and remains separate from publication.

@@ -9,7 +9,6 @@ import pytest
 from sqlmodel import select
 
 from backend.core.agent.events import AgentEvent
-from backend.core.agent.goal_state import load_goal
 from backend.models.communications.conversations import Message
 from backend.tests.api.agent.conversation_test_helpers import (
     install_stream_fakes,
@@ -92,7 +91,6 @@ def test_retry_resumes_failed_model_step_without_replaying_completed_work(
         json={
             **body,
             "question": "Research and save all records",
-            "run_to_completion": True,
         },
     )
     assert first.status_code == 200, first.text
@@ -102,8 +100,6 @@ def test_retry_resumes_failed_model_step_without_replaying_completed_work(
         select(Message).where(Message.conversation_id == conversation.id)
     ).all()
     before_ids = {row.id for row in before}
-    goal = load_goal(db_session, conversation.id)
-    assert goal.status == "usage_limited"
 
     resumed = admin_client.post(
         "/api/research/stream",
@@ -128,7 +124,6 @@ def test_retry_resumes_failed_model_step_without_replaying_completed_work(
         "Research and save all records"
     ]
     assert states == [None, checkpoint]
-    assert load_goal(db_session, conversation.id).status == "active"
 
 
 def test_retry_without_saved_history_is_rejected(
@@ -157,8 +152,6 @@ def test_retry_without_saved_history_is_rejected(
     [
         {},
         {"conversation_id": str(uuid.uuid4()), "attachment_asset_ids": [str(uuid.uuid4())]},
-        {"conversation_id": str(uuid.uuid4()), "run_to_completion": True},
-        {"conversation_id": str(uuid.uuid4()), "goal_objective": "Replace the task"},
     ],
 )
 def test_retry_cannot_create_a_conversation_or_replace_its_input(admin_client, project, extra):

@@ -1,4 +1,4 @@
-"""Crash-recovery worker for durable conversation goals."""
+"""Starts a chat's next turn once the background work it waited for finishes."""
 
 from __future__ import annotations
 
@@ -11,7 +11,12 @@ from fastapi import HTTPException
 
 logger = logging.getLogger(__name__)
 
-_CONTINUATION_MESSAGE = "Continue the active durable goal from its persisted working history."
+# Never shown or sent to the model: the turn opens with the outcome of the work
+# (``background_work.wake_message``). The request model needs some question.
+_CONTINUATION_MESSAGE = "Continue"
+
+# About two days of retries, ten minutes apart, through a usage limit.
+_MAX_ATTEMPTS = 300
 
 
 def enqueue_agent_goal_continuation(goal_id: uuid.UUID) -> None:
@@ -64,7 +69,6 @@ async def _continue_scoped_agent_goal(goal_id: uuid.UUID, *, session_factory) ->
     )
     from backend.core.agent.goal_state import (
         defer_goal_recovery,
-        mark_goal_usage_limited,
         pause_goal,
     )
     from backend.core.auth.base import AuthUser
@@ -136,7 +140,7 @@ async def _continue_scoped_agent_goal(goal_id: uuid.UUID, *, session_factory) ->
             permission_mode="auto",
         )
         tenant_id = goal.tenant_id
-        conversation_id = goal.conversation_id
+        attempts = goal.continuation_count
 
     # The API route is the canonical run path: it retains ownership,
     # cancellation, SSE progress, transcript persistence, quota checks, and
@@ -156,6 +160,7 @@ async def _continue_scoped_agent_goal(goal_id: uuid.UUID, *, session_factory) ->
                 request,
                 auth_user,
                 resume_checkpoint=True,
+                host_started=True,
                 provider_override=ResearchProviderOverride(
                     embedder=pipeline.embedder,
                     vectors=pipeline.vectors,
@@ -168,10 +173,15 @@ async def _continue_scoped_agent_goal(goal_id: uuid.UUID, *, session_factory) ->
             # Another API/worker process already owns this conversation.
             return
         if exc.status_code == 429:
-            mark_goal_usage_limited(
+            # A usage limit or too many chats at once passes by itself.
+            if attempts > _MAX_ATTEMPTS:
+                pause_goal(session_factory, goal_id=goal_id, reason=str(exc.detail))
+                return
+            defer_goal_recovery(
                 session_factory,
-                conversation_id=conversation_id,
-                reason=str(exc.detail),
+                goal_id=goal_id,
+                message=f"Continuation waits for capacity: {exc.detail}",
+                delay=timedelta(minutes=10),
             )
             return
         if exc.status_code in {401, 403, 404}:

@@ -10,7 +10,7 @@ import { stripWorkspaceContext } from "./workspaceContext";
 export { formatWorkspaceContextBlock, stripWorkspaceContext } from "./workspaceContext";
 export { extractWorkspaceId, typeToKind, workspaceKindFromUrl } from "./workspaceIdentity";
 
-export { CHAT_SLASH_COMMANDS, parseGoalCommand } from "./goalViewModel";
+export { CHAT_SLASH_COMMANDS } from "./goalViewModel";
 
 import type { APIMessage } from "./researchMessageTypes";
 export type { APIMessage } from "./researchMessageTypes";
@@ -21,8 +21,6 @@ export type QueuedPrompt = {
   question: string;
   displayText: string;
   attachments: ChatAttachmentView[];
-  runToCompletion?: boolean;
-  goalObjective?: string;
 };
 
 export type ComposerAttachment = ChatAttachmentView & {

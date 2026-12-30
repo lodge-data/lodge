@@ -192,7 +192,7 @@ def test_without_a_goal_it_waits_in_place_and_times_out_clearly(
     assert result["timed_out"] is True
     assert result["answered"] is False
     request_id = result["request"]["id"]
-    assert f"request_id={request_id}" in result["message"]
+    assert "you start again by yourself with the answer" in result["message"]
     assert _goal_event_from_tool_result("ask_user", result) is None
 
     # Picking the same card back up returns the answer, no second card.

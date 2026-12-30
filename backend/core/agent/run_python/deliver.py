@@ -371,10 +371,6 @@ def deliver_session_file(
             f"{coverage['documents_read']} of {coverage['documents_total']} "
             "project documents this session."
         )
-    message += (
-        " If this completes the conversation goal, finish any remaining "
-        "summary and then call update_goal(status='complete')."
-    )
     result = {
         "render_hint": "artifact_materialized",
         "asset": {

@@ -21,11 +21,16 @@ Two keys per conversation:
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from datetime import datetime, timezone
 
+from redis.exceptions import RedisError
+
 import backend.core.clients.redis as redis_client
 from backend.core.conversation_runtime import conversation_runtime_key
+
+logger = logging.getLogger(__name__)
 
 # A drain happens once per loop iteration (one LLM call plus its tool
 # batch), which comfortably fits inside this window even for slow
@@ -88,6 +93,19 @@ def enqueue_steering_message(conversation_id: uuid.UUID, text: str) -> dict[str,
     pipe.expire(_queue_key(conversation_id), STEERING_QUEUE_TTL_SECONDS)
     pipe.execute()
     return entry
+
+
+def has_steering(conversation_id: uuid.UUID) -> bool:
+    """True when a message waits to be drained. Leaves it in the queue.
+
+    An unreachable Redis reads as no message, so a long wait survives a restart
+    of it. The loop's own drain picks the message up on the next step.
+    """
+    try:
+        return bool(redis_client.get_redis().llen(_queue_key(conversation_id)))
+    except RedisError:
+        logger.warning("Could not check for a new message (conversation=%s)", conversation_id)
+        return False
 
 
 def drain_steering_texts(conversation_id: uuid.UUID) -> list[str]:

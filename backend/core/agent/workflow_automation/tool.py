@@ -101,7 +101,7 @@ class WorkflowAutomationControlTool(
                     "action=generate_workflow to create a workflow or add/replace "
                     "nodes; use action=create_connector to instantiate a registered "
                     "connector; use action=run to execute a workflow; use "
-                    "action=wait_for_run with run_id to wait for progress; use "
+                    "the await_background_work tool with the run id to wait for it; use "
                     "action=get_run with run_id to inspect node statuses and "
                     "outputs; use action=set_triggers_enabled with enabled to turn "
                     "this pipeline's automatic triggers on or off; or "

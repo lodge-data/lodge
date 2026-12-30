@@ -211,8 +211,8 @@ Create semantic observation DataTables and map them with
 ```
 
 Materialize the returned mapping ID with
-`action="materialize_table_mapping"`, then poll
-`action="list_table_mappings"` to a terminal run.
+`action="materialize_table_mapping"`, then wait for the returned run ID with
+`await_background_work`.
 
 Append observations; never overwrite history. Deduplicate by canonical ID,
 semantic property, effective time, normalized value, and source identity.

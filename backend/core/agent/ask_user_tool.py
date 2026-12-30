@@ -3,13 +3,14 @@
 The agent stops guessing at choices only a person can make. The card shows
 up in the person's Lodge inbox; the answer comes back to the agent:
 
-* With an active goal in a chat conversation, the goal parks on the card and
-  the run ends. ``agent.input_answered`` (or ``agent.input_dismissed``)
-  wakes the goal with the answer in its resume notice.
-* Otherwise (a short interactive turn, an automation run) the tool waits in
-  place for a bounded time. If nobody answers by then it says so plainly:
-  the card stays open, and calling ``ask_user`` again with ``request_id``
-  picks the same card back up instead of asking twice.
+* The tool waits in place for a bounded time, so a quick answer continues the
+  same turn. If nobody answers by then it says so plainly: the card stays
+  open, the agent finishes what does not depend on it and ends its turn, and
+  the answer starts the chat again (see ``background_work.settle_chat_turn``).
+  Calling ``ask_user`` again with ``request_id`` picks the same card back up
+  instead of asking twice.
+* A pipeline's agent task that runs toward a goal parks the goal on the card
+  instead and is resumed with the answer in its notice.
 """
 
 from __future__ import annotations
@@ -85,10 +86,9 @@ class AskUserTool(Tool):
                 "(kind=confirm), get a sentence of context (kind=free_text), add a "
                 "teammate (kind=invite, prefill payload.email and payload.role). Never ask for "
                 "passwords, API keys or other credentials in chat. You get the answer back: "
-                "with an active "
-                "goal you are parked and resumed with it; otherwise the tool waits up to "
-                "wait_seconds. To keep waiting on a card you already posted, pass its "
-                "request_id instead of a new question."
+                "the tool waits up to wait_seconds, and if the person answers later you start "
+                "again by yourself with the answer. To keep waiting on a card you already "
+                "posted, pass its request_id instead of a new question."
             ),
             "parameters": {
                 "type": "object",
@@ -147,7 +147,7 @@ class AskUserTool(Tool):
                     "wait_seconds": {
                         "type": "integer",
                         "description": (
-                            "Without an active goal: how long to wait in place for the answer "
+                            "How long to wait in place for the answer "
                             f"(0 to {MAX_INLINE_WAIT_SECONDS}, "
                             f"default {DEFAULT_INLINE_WAIT_SECONDS})."
                         ),
@@ -293,9 +293,10 @@ class AskUserTool(Tool):
                     "timed_out": True,
                     "message": (
                         f"No answer within {wait_seconds} seconds. The card stays open in the "
-                        "person's Lodge inbox. Tell them what you asked and continue work that "
-                        "does not depend on it. Call ask_user with request_id="
-                        f"{card['id']} later to pick up the answer; do not ask the question again."
+                        "person's Lodge inbox. Continue any work that does not depend on it, "
+                        "then end the turn with one sentence saying what you asked. When they "
+                        "answer you start again by yourself with the answer. Do not ask the "
+                        "question again."
                     ),
                 }
             await asyncio.sleep(POLL_INTERVAL_SECONDS)

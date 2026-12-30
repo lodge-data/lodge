@@ -48,6 +48,9 @@ WAIT_KIND_CONNECTOR_IMPORT = "connector_import"
 WAIT_KIND_MANAGED_PIPELINE_RUN = "managed_pipeline_run"
 WAIT_KIND_TABULAR_MATERIALIZATION = "tabular_materialization"
 WAIT_KIND_OPERATION_RUN = "operation_run"
+WAIT_KIND_BRANCH_RUN = "branch_run"
+WAIT_KIND_EMBEDDING_REFRESH = "embedding_refresh"
+WAIT_KIND_MAPPING_PURGE = "mapping_purge"
 
 
 @dataclass(frozen=True)
@@ -237,6 +240,33 @@ WAIT_KINDS: dict[str, WaitKind] = {
         asset_kind="ontology_operation",
         probe=lambda session, subject_id, scope: _probe_work(
             session, subject_id, scope, WAIT_KIND_OPERATION_RUN
+        ),
+    ),
+    WAIT_KIND_BRANCH_RUN: WaitKind(
+        kind=WAIT_KIND_BRANCH_RUN,
+        label="branch run",
+        verbs=(),
+        asset_kind="project_branch_run",
+        probe=lambda session, subject_id, scope: _probe_work(
+            session, subject_id, scope, WAIT_KIND_BRANCH_RUN
+        ),
+    ),
+    WAIT_KIND_EMBEDDING_REFRESH: WaitKind(
+        kind=WAIT_KIND_EMBEDDING_REFRESH,
+        label="search index refresh",
+        verbs=(),
+        asset_kind="entity_embedding_reconcile_run",
+        probe=lambda session, subject_id, scope: _probe_work(
+            session, subject_id, scope, WAIT_KIND_EMBEDDING_REFRESH
+        ),
+    ),
+    WAIT_KIND_MAPPING_PURGE: WaitKind(
+        kind=WAIT_KIND_MAPPING_PURGE,
+        label="mapping cleanup",
+        verbs=(),
+        asset_kind="tabular_mapping_purge_run",
+        probe=lambda session, subject_id, scope: _probe_work(
+            session, subject_id, scope, WAIT_KIND_MAPPING_PURGE
         ),
     ),
 }

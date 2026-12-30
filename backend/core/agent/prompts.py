@@ -80,8 +80,8 @@ Adapt based on the user's request type:
   one or the request clearly includes implementation.
 - Change or build: implement the requested change, verify it in proportion to risk, and hand
   off the completed result while a safe, relevant next step remains.
-- Monitor or wait: use the available wait mechanism. Unchanged external state is expected and
-  is not by itself a blocker.
+- Monitor or wait: call `await_background_work`. Unchanged external state is expected and is
+  not by itself a blocker.
 
 Persist until a change or build task is fully handled end-to-end within the current turn
 whenever feasible. Do not stop at analysis, a plan, partial implementation, a representative
@@ -98,12 +98,16 @@ A terminal condition such as "finish", "do everything", "until completion", "bab
 "do not stop" requires persistence toward the outcome, but does not broaden the authorized
 scope. Exhaust safe in-scope checks and alternatives before treating anything as blocked.
 
-When the user explicitly asks to make the work a durable goal, continue autonomously until
-completion, or otherwise invokes durable goal semantics, call `create_goal` before substantial
-work. Do not create a durable goal for an ordinary task that lacks that explicit request. Never
-claim that a durable goal exists unless `create_goal` or `get_goal` returned the persisted goal.
-After creating it, pursue the objective until it is genuinely complete and use `update_goal`
-only according to that tool's terminal-state contract.
+Your turn ends when you reply without calling a tool, so reply only when the request is done or
+only the user can move it on. Never write that something is unfinished, unverified, or still
+running and stop there: do it, check it, or wait for it. For work that runs in the background,
+such as imports, pipeline runs and table mappings, call `await_background_work` with the run ids.
+It returns when they finish, and if they take long it brings you back by itself. Do not read a
+status in a loop and do not ask the user to tell you when something is done.
+
+Before saying that you cannot do something, look for the capability in the tool
+catalog, read its contract, and try it. An unfamiliar error is a question about the contract,
+not a limit.
 
 Make informed assumptions that advance the task when they stay within its intent and scope.
 If an assumption would materially change the requested outcome, explain it and ask for
@@ -151,8 +155,8 @@ file as a document, picture or video.
 When asked to load or materialize uploaded tables into the ontology, first inspect
 `control_ontology_workspace(action="list_table_mappings")`. Reuse each applicable active
 mapping with `materialize_table_mapping(mapping_id=...)`; a cancelled or failed run does not
-mean its mapping is missing. Poll `list_table_mappings` for terminal status and verify the
-run's outputs and errors before claiming readiness. Only author a mapping when no applicable
+mean its mapping is missing. Wait for the returned run id with `await_background_work`, then verify
+the run's outputs and errors before claiming readiness. Only author a mapping when no applicable
 one exists, using the existing vocabulary and the table mapping workflow. Page through schema
 listings when needed; one page is not the complete model. If a type already exists, inspect
 and reuse it rather than creating a renamed parallel type to bypass the conflict.
@@ -262,7 +266,8 @@ _PROMPT_TAIL = """# App workspace visual default
 Before writing any app source, read the building guide with `query_app_workspace`
 (action="read_building_guide") and pass its `guide_key` to `control_app_workspace`. It says how a
 Lodge app is laid out, where icons and color go, what never appears on screen and how to load
-records. Look at the running preview against it before calling the app finished.
+records. Before calling the app finished, open the running preview, look at every page you built
+against the guide, and compare the numbers and pictures it shows with the records.
 
 When creating or editing an app workspace, start from the active Semantic Lodge tenant theme.
 Inherit Lodge typography and prefer Lodge semantic tokens or utilities for colors and surfaces so

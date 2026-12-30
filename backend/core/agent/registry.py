@@ -7,7 +7,7 @@ Tools are split into three tiers:
 - **control**: workspace-specific capabilities
 
 For live research turns, the registry exposes a compact working set selected
-from the request, durable goal, and active workspace. Every other registered
+from the request and active workspace. Every other registered
 tool remains dispatchable through deferred discovery. Legacy non-conversation
 callers can still request the complete manifest.
 """
@@ -52,6 +52,9 @@ _SHELL_VISIBLE_CORE_TOOLS = frozenset(
         "update_goal",
         "update_plan",
         "await_background_work",
+        # Asking the person has to be as cheap to find as guessing, or the
+        # agent guesses.
+        "ask_user",
         "load_skill",
     }
 )

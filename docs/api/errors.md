@@ -293,8 +293,7 @@ attempt. Edit and Retry on a user message still explicitly rewind that message.
 The internal `POST /api/research/stream` request accepts `resume_checkpoint: true`
 with an existing `conversation_id`. Normal ownership, project access, model
 availability, spend limits, and active-run checks still apply. Resume rejects
-new attachments or a replacement goal (`422`), and a conversation with no saved
-history (`409`). Explicit retry also resumes an interrupted durable goal.
+new attachments (`422`), and a conversation with no saved history (`409`).
 
 ## Audit trail
 

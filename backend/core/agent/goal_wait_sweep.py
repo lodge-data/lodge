@@ -24,9 +24,11 @@ from backend.models.base import utcnow
 from backend.models.events.domain_events import DomainEvent
 
 
-def sweep_goal_waits(session: Session) -> WaitSweepStats:
+def sweep_goal_waits(
+    session: Session, *, conversation_id: uuid.UUID | None = None
+) -> WaitSweepStats:
     """Wake parked goals from an event, an authoritative state, or their deadline."""
-    goals = _waiting_goals(session)
+    goals = _waiting_goals(session, conversation_id)
     if not goals:
         return WaitSweepStats(waiting_scanned=0, woken_by_event=0, woken_by_deadline=0)
 
@@ -42,6 +44,7 @@ def sweep_goal_waits(session: Session) -> WaitSweepStats:
     states = load_subject_states(session, requested, scopes)
     now = utcnow()
     woken_by_event = woken_by_deadline = woken_by_state = 0
+    moved_on = False
     try:
         for goal in goals:
             condition = goal.wait_condition or {}
@@ -62,13 +65,14 @@ def sweep_goal_waits(session: Session) -> WaitSweepStats:
                     None,
                 )
             if match is not None:
-                _wake(
+                woken_by_event += _wake(
                     session,
                     goal,
                     notice=_wake_notice_for_event(condition, match),
                     progress_message=f"Resumed after {match.verb}.",
+                    scope=scopes.get(goal.project_id),
                 )
-                woken_by_event += 1
+                moved_on = True
                 continue
             state: SubjectState | None = None
             if spec is not None and subject_id is not None and tracks_subject_kind(kind):
@@ -83,7 +87,7 @@ def sweep_goal_waits(session: Session) -> WaitSweepStats:
                             "it was removed, so it has no result to read. Check whether the "
                             "objective still needs it"
                         )
-                    _wake(
+                    woken_by_state += _wake(
                         session,
                         goal,
                         notice=(
@@ -91,20 +95,21 @@ def sweep_goal_waits(session: Session) -> WaitSweepStats:
                             f"{next_step}. Do not assume success."
                         ),
                         progress_message=f"Resumed after {description}.",
+                        scope=scopes.get(goal.project_id),
                     )
-                    woken_by_state += 1
+                    moved_on = True
                     continue
             deadline = goal.wait_deadline
             if deadline is not None and deadline <= now:
                 started = goal.wait_started_at or deadline
-                _wake(
+                woken_by_deadline += _wake(
                     session,
                     goal,
                     notice=_wake_notice_for_deadline(condition, now - started, state),
                     progress_message="Resumed because the background wait timed out.",
+                    timed_out=True,
                 )
-                woken_by_deadline += 1
-        if woken_by_event or woken_by_deadline or woken_by_state:
+        if moved_on or woken_by_deadline:
             session.commit()
         else:
             session.rollback()

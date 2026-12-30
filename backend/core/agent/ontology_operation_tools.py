@@ -22,7 +22,6 @@ from typing import Any
 from backend.core.agent._citation_refs import ASSET_REFS_SCHEMA, parse_asset_refs
 from backend.core.agent.agent_disclosure import agent_hidden_ids
 from backend.core.agent.contracts import Tool
-from backend.core.agent.goal_wait_kinds import WAIT_KIND_OPERATION_RUN
 from backend.core.agent.ontology_operation_catalog import (
     OperationCatalog,
     load_operation_catalog,
@@ -468,10 +467,10 @@ def _review_wait_hint(run: Any) -> dict[str, str]:
     return {
         "next_step": (
             "A person has to decide this in Needs your OK. Tell them what to approve and "
-            "do any other work that does not depend on it. With an active goal and nothing "
-            "else to do, call await_background_work with "
-            f"work_kind={WAIT_KIND_OPERATION_RUN}, work_id={run.id} and timeout_minutes=1440: "
-            "you are resumed when it is decided. Do not check its status again while it waits."
+            "do any other work that does not depend on it. When the rest of the request needs "
+            f'the decision, call await_background_work with work_ids=["{run.id}"] and '
+            "timeout_minutes=1440: you start again when it is decided. "
+            "Do not check its status again while it waits."
         )
     }
 

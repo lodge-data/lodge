@@ -603,7 +603,8 @@ class ProjectBranchTool(Tool):
                 "run_id": run_id,
                 "status": run_status,
                 "next": (
-                    "Poll get_run with run_id. Its report names the recovered branch "
+                    "Wait with await_background_work and this run_id, then read get_run. "
+                    "Its report names the recovered branch "
                     "(recovered_branch_id) and counts changes that could not be "
                     "recovered (unrecoverable_changes)."
                 ),

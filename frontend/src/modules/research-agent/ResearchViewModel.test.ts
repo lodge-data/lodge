@@ -4,7 +4,6 @@ import type { ContentBlock } from "@/hooks/useResearchStream";
 
 import {
   chatMessagesFromApiMessages,
-  parseGoalCommand,
   type APIMessage,
 } from "./ResearchViewModel";
 import { shouldNormalizeChatOpenPercent } from "./researchViewConstants";
@@ -146,19 +145,6 @@ describe("chatMessagesFromApiMessages", () => {
     const [message] = chatMessagesFromApiMessages(messages);
 
     expect(textBlocks(message.blocks)).toEqual(["Done."]);
-  });
-});
-
-describe("parseGoalCommand", () => {
-  it("arms durable execution without putting the command in the objective", () => {
-    expect(parseGoalCommand("/goal build every roster season")).toEqual({
-      objective: "build every roster season",
-      runToCompletion: true,
-    });
-    expect(parseGoalCommand("build one season")).toEqual({
-      objective: "build one season",
-      runToCompletion: false,
-    });
   });
 });
 

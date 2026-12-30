@@ -122,7 +122,7 @@ def test_branch_merge_check_blocks_a_materialization_that_is_merely_stalled(
     assert runtime_check["examples"] == [f"materialization: {run_id}"]
 
 
-def test_stop_pauses_goal_on_conversation_branch_after_ui_switch(
+def test_stop_ends_the_chats_work_on_its_own_branch_after_ui_switch(
     admin_client: TestClient,
     db_session: Session,
     project: Project,
@@ -182,10 +182,10 @@ def test_stop_pauses_goal_on_conversation_branch_after_ui_switch(
     assert run_manager.cancelled == [conversation_id]
     with branch_scope(environment.id):
         db_session.expire_all()
-        paused_goal = db_session.get(ConversationAgentGoal, goal_id)
-        assert paused_goal is not None
-        assert paused_goal.status == "paused"
-        assert paused_goal.terminal_reason == "operator pressed Stop"
+        stopped = db_session.get(ConversationAgentGoal, goal_id)
+        assert stopped is not None
+        assert stopped.status == "stopped"
+        assert stopped.terminal_reason == "The person stopped the chat."
 
 
 def test_branch_switch_lock_tracks_durable_agent_scope(

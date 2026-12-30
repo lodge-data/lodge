@@ -231,7 +231,7 @@ Allowed time-series `value_type` values are `string`, `number`, `boolean`, and
 }
 ```
 
-Poll `action="list_table_mappings"` until the run is terminal. Never replace
+Wait for the returned run ID with `await_background_work`. Never replace
 history with scalar `current_*` fields, `is_current`, generic fact/value
 columns, or invented timestamps. A retrieval date may timestamp an observation
 of a source claim, but it is not the claim's effective date.

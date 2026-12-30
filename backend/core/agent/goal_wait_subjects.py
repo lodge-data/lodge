@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import datetime
 from typing import Any
 
 from sqlmodel import Session, col, select
 
 from backend.core.agent.goal_wait_kinds import (
+    WAIT_KIND_BRANCH_RUN,
     WAIT_KIND_CONNECTOR_IMPORT,
+    WAIT_KIND_EMBEDDING_REFRESH,
     WAIT_KIND_ENTITY_RESOLUTION_RUN,
     WAIT_KIND_INPUT_REQUEST,
     WAIT_KIND_MANAGED_PIPELINE_RUN,
+    WAIT_KIND_MAPPING_PURGE,
     WAIT_KIND_OPERATION_RUN,
     WAIT_KIND_TABULAR_MATERIALIZATION,
     SubjectState,
@@ -20,6 +24,10 @@ from backend.core.agent.goal_wait_kinds import (
 )
 from backend.models.agent_input_requests import AgentInputRequest
 from backend.models.connectors.ingestion_jobs import IngestionJob
+from backend.models.knowledge.entity_embedding_reconcile import (
+    EMBEDDING_RECONCILE_TERMINAL_STATUSES,
+    EntityEmbeddingReconcileRun,
+)
 from backend.models.knowledge.identity_resolution import EntityResolutionRun
 from backend.models.knowledge.ontology_operations import (
     OPERATION_RUN_STATUSES,
@@ -27,9 +35,14 @@ from backend.models.knowledge.ontology_operations import (
     OntologyOperationRun,
 )
 from backend.models.pipelines.runs import ManagedPipelineRun
+from backend.models.project_branches import BRANCH_RUN_STATUSES, ProjectBranchMergeRun
 from backend.models.tables.tabular_ontology import (
     MATERIALIZATION_RUN_STATUSES,
     TabularOntologyMaterializationRun,
+)
+from backend.models.tables.tabular_ontology_purge import (
+    MAPPING_PURGE_STATUSES,
+    TabularOntologyMappingPurgeRun,
 )
 from backend.modules.app_workspaces.compiler import JOB_TYPE as APP_BUILD_JOB_TYPE
 from backend.modules.ontology.operations.run_scope import load_operation_run
@@ -61,6 +74,21 @@ _SOURCES: dict[str, tuple[Any, set[str], str]] = {
         OntologyOperationRun,
         set(OPERATION_RUN_STATUSES) - _OPERATION_RUN_HELD,
         "governed action",
+    ),
+    WAIT_KIND_BRANCH_RUN: (
+        ProjectBranchMergeRun,
+        set(BRANCH_RUN_STATUSES.terminal),
+        "branch run",
+    ),
+    WAIT_KIND_EMBEDDING_REFRESH: (
+        EntityEmbeddingReconcileRun,
+        set(EMBEDDING_RECONCILE_TERMINAL_STATUSES),
+        "search index refresh",
+    ),
+    WAIT_KIND_MAPPING_PURGE: (
+        TabularOntologyMappingPurgeRun,
+        set(MAPPING_PURGE_STATUSES.terminal),
+        "mapping cleanup",
     ),
 }
 
@@ -145,3 +173,41 @@ def load_subject_states(
             if (row.project_id, row.id) in pairs and scope and row.tenant_id == scope.tenant_id:
                 states[(kind, row.project_id, row.id)] = _state(kind, row)
     return states
+
+
+def work_started_since(
+    session: Session,
+    *,
+    scope: WaitScope,
+    ids: set[uuid.UUID],
+    since: datetime,
+    conversation_id: uuid.UUID,
+) -> list[tuple[str, uuid.UUID, SubjectState]]:
+    """Work created since ``since`` that is still running.
+
+    ``ids`` are the ids a turn's own changes returned, so another person's run
+    in the same project is never mistaken for the chat's. A decision card names
+    its conversation and needs no id.
+    """
+    running: list[tuple[str, uuid.UUID, SubjectState]] = []
+    for kind, (model, finished, _label) in _SOURCES.items():
+        if kind == WAIT_KIND_INPUT_REQUEST:
+            mine = col(model.conversation_id) == conversation_id
+        elif ids:
+            mine = col(model.id).in_(ids)
+        else:
+            continue
+        query = (
+            select(model)
+            .where(mine)
+            .where(
+                col(model.project_id) == scope.project_id, col(model.tenant_id) == scope.tenant_id
+            )
+            .where(col(model.status).not_in(sorted(finished)), col(model.created_at) >= since)
+            .order_by(col(model.created_at), col(model.id))
+        )
+        if kind == WAIT_KIND_CONNECTOR_IMPORT:
+            query = query.where(col(IngestionJob.job_type) != APP_BUILD_JOB_TYPE)
+        rows = session.scalars(query.execution_options(include_all_project_branches=True))
+        running.extend((kind, row.id, _state(kind, row)) for row in rows)
+    return running

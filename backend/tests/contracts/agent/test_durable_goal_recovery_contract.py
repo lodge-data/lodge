@@ -5,12 +5,10 @@ import inspect
 from backend.api.research.conversation_runtime import (
     load_owned_conversation_across_branches,
 )
-from backend.api.research.goal_continuation_handoff import enqueue_goal_continuation
 from backend.api.research.stream import _stream_research, cancel_run
 from backend.core.agent.goal_blocking import audit_blocked_transition
 from backend.core.agent.goal_state import (
     claim_due_goal_continuations,
-    stop_goal_after_turn_error,
 )
 from backend.modules.managed_pipelines.agent_task_goal_continuation import (
     continue_active_goal,
@@ -74,29 +72,11 @@ def test_explicit_blocked_goal_is_host_gated_for_three_turns() -> None:
     assert "continuation_not_before = None" in source
 
 
-def test_goal_continuation_happens_after_turn_release_not_inside_agent_loop() -> None:
-    handoff_source = inspect.getsource(enqueue_goal_continuation)
+def test_a_chat_resumes_only_after_its_turn_released_the_conversation() -> None:
     stream_source = inspect.getsource(_stream_research)
 
-    assert "record_goal_continuation_turn" in handoff_source
-    assert 'goal.get("status") != "active"' in handoff_source
-    assert "continue_active_goal_after_release" in stream_source
-    assert "on_released=continue_active_goal_after_release" in stream_source
-    assert "if cancel_event.is_set():" in stream_source
-    assert "if not checkpointed.is_set() or cancel_event.is_set():" not in stream_source
-
-
-def test_terminal_turn_errors_stop_goals_before_outer_continuation() -> None:
-    stream_source = inspect.getsource(_stream_research)
-    stop_source = inspect.getsource(stop_goal_after_turn_error)
-
-    assert 'if event.type == "error":' in stream_source
-    assert "stop_goal_after_turn_error" in stream_source
-    assert stream_source.index("stop_goal_after_turn_error") < stream_source.index(
-        "continue_active_goal_after_release"
-    )
-    assert '{"blocked", "usage_limited"}' in stop_source
-    assert 'ConversationAgentGoal.status).in_(("active", "completion_pending"))' in stop_source
+    assert "on_released=resume_when_work_finishes" in stream_source
+    assert "if chat_waits and not cancel_event.is_set():" in stream_source
 
 
 def test_managed_pipeline_continuations_advance_durable_goal_turns() -> None:
@@ -116,7 +96,7 @@ def test_operator_stop_follows_the_conversation_across_project_branches() -> Non
     assert "project_branch_id = conversation.project_branch_id" in source
     assert "selected_branch_scope(project_branch_id)" in source
     assert "await run_manager.cancel(conversation_id)" in source
-    assert source.index("pause_active_goal(") < source.index(
+    assert source.index("settle_chat_turn(") < source.index(
         "await run_manager.cancel(conversation_id)"
     )
     assert "Conversation.user_id == actor_id" in lookup_source

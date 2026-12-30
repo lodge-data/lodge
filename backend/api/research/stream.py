@@ -23,6 +23,7 @@ from backend.api.deps import (
     verify_project_capability,
 )
 from backend.api.research.approval_stream import with_heartbeat
+from backend.api.research.background_resume import continue_after_release
 from backend.api.research.contracts import (
     AgentModelOption,
     ResearchCapabilities,
@@ -32,7 +33,6 @@ from backend.api.research.conversation_runtime import (
     bind_conversation_runtime_to_branch,
     load_owned_conversation_across_branches,
 )
-from backend.api.research.goal_lifecycle import prepare_stream_goal
 from backend.api.research.message_helpers import (
     _checkpoint_assistant_turn,
     _finalize_assistant_turn,
@@ -51,9 +51,14 @@ from backend.api.research.turn_input import prepare_turn_input
 from backend.core.agent import approvals
 from backend.core.agent._claim_citations import record_claim_citations
 from backend.core.agent.agent_project_assets import record_artifact_source_edges
-from backend.core.agent.goal_state import record_goal_artifact
+from backend.core.agent.background_work import (
+    settle_chat_turn,
+    take_wake_notice,
+    track_changed_ids,
+    waiting_for,
+    wake_message,
+)
 from backend.core.agent.key_origin import adopt_conversation_api_key_origin
-from backend.core.agent.loop.error_messages import parse_terminal_goal_error
 from backend.core.auth.base import AuthUser
 from backend.core.embeddings.tenant_routing import search_model_config
 from backend.core.io.sse import format_sse
@@ -232,8 +237,13 @@ async def _stream_research(
     *,
     provider_override: ResearchProviderOverride | None = None,
     resume_checkpoint: bool = False,
+    host_started: bool = False,
 ):
-    """Stream a research session via SSE."""
+    """Stream a research session via SSE.
+
+    ``host_started`` marks a turn nobody typed: work the chat was waiting for
+    finished, and the host is carrying the request on.
+    """
     import backend.api.research.router as research_api
     from backend.core.llm.dispatch import get_active_agent
     from backend.core.ops.spend_gate import assert_within_spend_limits, make_spend_gate
@@ -349,14 +359,6 @@ async def _stream_research(
 
     with get_session() as session:
         adopt_conversation_api_key_origin(session, conversation_id=conversation_id, auth_user=user)
-        prepare_stream_goal(
-            session,
-            conversation_id=conversation_id,
-            hidden_user_message=body.hidden_user_message and not body.resume_checkpoint,
-            run_to_completion=body.run_to_completion,
-            requested_objective=body.goal_objective,
-            question=body.question,
-        )
 
     # Reject a duplicate or over-limit run before persisting anything, so
     # a rejected submit leaves no stray user message. These mirror the
@@ -385,6 +387,14 @@ async def _stream_research(
     messages, model_session_state, user_message_id = prepare_turn_input(
         body, conversation_id, resume_checkpoint=resume_checkpoint
     )
+    with get_session() as session:
+        wake_notice = take_wake_notice(session, conversation_id)
+    if host_started:
+        messages.append(wake_message(wake_notice))
+    elif wake_notice is not None:
+        # Work finished just as the person wrote. Their message stays last.
+        position = len(messages) if resume_checkpoint else len(messages) - 1
+        messages.insert(position, wake_message(wake_notice))
     from backend.core.agent.model_admission import save_native_model_admission
 
     model_admission = save_native_model_admission(
@@ -401,24 +411,15 @@ async def _stream_research(
     cancel_event = asyncio.Event()
     checkpointed = asyncio.Event()
 
+    chat_waits = False
+
     async def run_session(publish):
         from backend.core.agent.context import build_agent_context
-        from backend.core.agent.goal_completion import resolve_pending_goal_completion
-        from backend.core.agent.goal_state import (
-            account_goal_usage,
-            load_agent_goal_state,
-        )
         from backend.core.agent.loop import AgentLoop
         from backend.core.agent.prompts import build_system_prompt
         from backend.core.agent.tool_discovery import initially_visible_tools
 
-        agent_goal_state = load_agent_goal_state(
-            research_api._session_factory,
-            conversation_id,
-        )
-        # Keep the default goal controls enabled. CreateGoalTool itself limits
-        # creation to explicit operator requests, and all three controls must be
-        # present so a new goal can be inspected or completed in the same turn.
+        changed_ids = track_changed_ids()
         tools, data_sources = build_agent_context(
             project_id=body.project_id,
             user_id=actor_id,
@@ -428,6 +429,10 @@ async def _stream_research(
             conversation_id=conversation_id,
             auth_user=user,
             model_admission=model_admission,
+            # A chat has no goal to manage: it runs until the request is done
+            # and the host brings it back when work it started finishes.
+            allow_goal_creation=False,
+            goal_tools_visible=False,
         )
         # Read through the model's own authorized overview tool, so the block
         # carries exactly this caller's access on this run's branch.
@@ -467,26 +472,6 @@ async def _stream_research(
             # Defaults to APPROVE inside the loop when unset, so an
             # unmigrated conversation prompts rather than auto-applying.
             permission_mode=body.permission_mode,
-            agent_goal_state=agent_goal_state,
-            goal_usage_recorder=lambda tokens, elapsed: account_goal_usage(
-                research_api._session_factory,
-                conversation_id=conversation_id,
-                tokens=tokens,
-                elapsed_seconds=elapsed,
-            ),
-            goal_completion_recorder=lambda goal_id, accept, final_text: (
-                resolve_pending_goal_completion(
-                    research_api._session_factory,
-                    goal_id=uuid.UUID(goal_id),
-                    accept=accept,
-                    final_text=final_text,
-                )
-            ),
-            goal_artifact_recorder=lambda artifact: record_goal_artifact(
-                research_api._session_factory,
-                conversation_id=conversation_id,
-                artifact=artifact,
-            ),
             steering_drain=lambda: steering.drain_steering_texts(conversation_id),
             supports_vision=getattr(agent_config, "images_to_model", False),
             model_session_state=model_session_state,
@@ -511,7 +496,9 @@ async def _stream_research(
         # never individual deltas, so history rendering is unchanged.
         pending_stream_text = ""
         assistant_message_id: Optional[uuid.UUID] = None
-        terminal_goal_error: tuple[str, str] | None = None
+        turn_failed = False
+        turn_settled = False
+        nonlocal chat_waits
         last_checkpoint_at = time.monotonic()
         # The assistant row is stamped with the turn's start, not with whenever
         # it first got written. Steering messages persist the instant they are
@@ -535,19 +522,21 @@ async def _stream_research(
                         # persists what streamed so far, then end the turn.
                         break
                     if event.type == "done" and event.data.get("checkpointed") is not True:
-                        current_goal = await asyncio.to_thread(
-                            load_agent_goal_state,
+                        turn_settled = True
+                        awaited = await asyncio.to_thread(
+                            settle_chat_turn,
                             research_api._session_factory,
-                            conversation_id,
+                            conversation_id=conversation_id,
+                            outcome="failed" if turn_failed else "finished",
+                            started_at=turn_started_at,
+                            changed_ids=changed_ids,
                         )
-                        if (
-                            isinstance(current_goal, dict)
-                            and current_goal.get("status") == "active"
-                        ):
-                            event.data = {**event.data, "goal_continues": True}
+                        chat_waits = awaited is not None
+                        if awaited is not None:
+                            event.data = {**event.data, "waiting_for": awaited}
                     publish(event.to_sse())
                     if event.type == "error":
-                        terminal_goal_error = parse_terminal_goal_error(event.data)
+                        turn_failed = True
                     if event.type == "done" and event.data.get("checkpointed") is True:
                         checkpointed.set()
                     # Durability checkpoint. The assistant message used to be
@@ -628,15 +617,13 @@ async def _stream_research(
             # listening for -- clicking it would appear to do nothing.
             approvals.clear_conversation(conversation_id)
             approvals.clear_listener(conversation_id)
-            if terminal_goal_error is not None:
-                from backend.core.agent.goal_state import stop_goal_after_turn_error
-
-                goal_status, error_reason = terminal_goal_error
-                stop_goal_after_turn_error(
+            if not turn_settled:
+                settle_chat_turn(
                     get_session,
                     conversation_id=conversation_id,
-                    status=goal_status,
-                    reason=error_reason,
+                    outcome="stopped" if cancel_event.is_set() else "failed",
+                    started_at=turn_started_at,
+                    changed_ids=changed_ids,
                 )
             # Host approvals are scoped to the chat, not to one turn, so
             # they intentionally survive here; only the run-scoped state
@@ -794,18 +781,9 @@ async def _stream_research(
                         conversation_id=conversation_id,
                     )
 
-    async def continue_active_goal_after_release() -> None:
-        """Mirror Codex goal continuation after the current turn becomes idle."""
-        if cancel_event.is_set():
-            return
-        from backend.api.research.goal_continuation_handoff import (
-            enqueue_goal_continuation,
-        )
-
-        await enqueue_goal_continuation(
-            conversation_id=conversation_id,
-            session_factory=get_session,
-        )
+    async def resume_when_work_finishes() -> None:
+        if chat_waits and not cancel_event.is_set():
+            continue_after_release(conversation_id, get_session)
 
     # Run the loop as a detached task that buffers its events and runs
     # its own persistence; the HTTP response only tails it. A reload
@@ -827,7 +805,7 @@ async def _stream_research(
                     run_session,
                     user_id=actor_id,
                     cancel_event=cancel_event,
-                    on_released=continue_active_goal_after_release,
+                    on_released=resume_when_work_finishes,
                 )
             else:
                 with project_branch_scope(body.project_branch_id):
@@ -836,7 +814,7 @@ async def _stream_research(
                         run_session,
                         user_id=actor_id,
                         cancel_event=cancel_event,
-                        on_released=continue_active_goal_after_release,
+                        on_released=resume_when_work_finishes,
                     )
     except RunAlreadyActiveError:
         raise HTTPException(
@@ -909,10 +887,10 @@ async def active_run_status(
     conversation_id: uuid.UUID,
     user: AuthUser = Depends(get_current_user),
 ):
-    """Whether a run is currently in progress for this conversation.
+    """Whether a run is in progress, and what an idle chat waits for.
 
-    The client polls this on mount to decide between reattaching to a
-    live run and rendering the persisted transcript.
+    ``waiting_for`` names the background work whose end starts the chat's next
+    turn by itself. The client keeps asking while it is set, then attaches.
     """
     actor_id = parse_actor(user)
     with get_session() as session:
@@ -923,7 +901,10 @@ async def active_run_status(
             user=user,
         )
 
-    return {"active": await run_manager.is_active(conversation_id)}
+        awaited = waiting_for(session, conversation_id)
+
+    active = await run_manager.is_active(conversation_id)
+    return {"active": active, "waiting_for": None if active else awaited}
 
 
 @router.post("/stream/{conversation_id}/cancel", status_code=202)
@@ -934,9 +915,8 @@ async def cancel_run(
     """Stop an in-progress agent turn (the composer's Stop button).
 
     Unlike closing the SSE (a reload), which only stops *viewing*, this halts
-    the current run. Matching Codex, an active durable goal is paused rather
-    than discarded, so a later operator turn can resume it. Returns 202 whether
-    or not a run was active (idempotent).
+    the current run and forgets the work the chat was waiting for. The work itself
+    keeps running. Returns 202 whether or not a run was active (idempotent).
     """
     actor_id = parse_actor(user)
     with get_session() as session:
@@ -948,18 +928,19 @@ async def cancel_run(
         )
         project_branch_id = conversation.project_branch_id
 
-    # Pause under the goal row lock before signalling the live task so idle
-    # continuation cannot race the operator's interrupt.
-    from backend.core.agent.goal_blocking import pause_active_goal
+    # Stop means stop: a chat waiting for background work must not start again
+    # by itself. Settled before the live task is signalled, so the sweep cannot
+    # win the race.
     from backend.core.ontology.branch_scope import selected_branch_scope
 
     with selected_branch_scope(project_branch_id):
-        with get_session() as session:
-            pause_active_goal(
-                session,
-                conversation_id=conversation_id,
-                reason="operator pressed Stop",
-            )
+        settle_chat_turn(
+            get_session,
+            conversation_id=conversation_id,
+            outcome="stopped",
+            started_at=utcnow(),
+            changed_ids=set(),
+        )
     cancelled = await run_manager.cancel(conversation_id)
     return {"cancelled": cancelled}
 

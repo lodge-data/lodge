@@ -68,8 +68,8 @@ def reconcile_entity_embeddings(tool: Any, tool_input: dict[str, Any]) -> dict[s
             "action": "reconcile_entity_embeddings",
             "run": payload,
             "note": (
-                "Queued. Poll list_embedding_reconcile_runs until status is "
-                "'succeeded' before starting a probabilistic resolution run; "
+                "Queued. Wait for it with await_background_work and this run id, and check "
+                "that it succeeded, before starting a probabilistic resolution run; "
                 "the results map reports embedded/skipped/removed per object "
                 "type."
             ),
