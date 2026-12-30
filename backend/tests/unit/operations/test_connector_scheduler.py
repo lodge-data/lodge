@@ -60,6 +60,24 @@ def test_scheduler_tick_refreshes_persisted_settings(
     assert calls == [db_session]
 
 
+def test_one_failing_lane_does_not_stop_the_others(
+    monkeypatch: pytest.MonkeyPatch, db_session: Session
+) -> None:
+    def broken(_session: Session) -> int:
+        raise AssertionError("one bad row")
+
+    monkeypatch.setattr(scheduler, "load_overrides", lambda _session: None)
+    monkeypatch.setattr(scheduler, "_tick_connector_retries", broken)
+    monkeypatch.setattr(scheduler, "_tick_pipeline_triggers", lambda _session: 2)
+    monkeypatch.setattr(scheduler, "_tick_managed_pipeline_runs", lambda _session: 4)
+    monkeypatch.setattr(scheduler, "_tick_agent_goals", lambda _session: 5)
+    monkeypatch.setattr(scheduler, "recover_model_runs", broken)
+    monkeypatch.setattr(scheduler, "recover_model_serving", lambda _session: 8)
+    monkeypatch.setattr(scheduler, "_tick_scheduled_tasks", lambda _session: 3)
+
+    assert scheduler._tick(db_session) == (2, 0, 3, 4, 5, 0, 8)
+
+
 def test_scheduler_redrives_missed_connector_retry(
     monkeypatch: pytest.MonkeyPatch,
     db_session: Session,

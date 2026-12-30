@@ -1,6 +1,7 @@
 """Dispatch due pipeline triggers, maintenance and recoverable durable runs."""
 
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 
 from sqlmodel import Session, col, select
@@ -84,16 +85,40 @@ def _tick_connector_retries(session: Session) -> int:
     return recovered
 
 
+def _fail_syncs_without_a_connector(session: Session, now: datetime) -> None:
+    """End syncs whose connector was removed while they ran.
+
+    Removing a connector clears it from its jobs, so nothing can run the sync
+    again and the row would read ``running`` forever.
+    """
+    orphaned = session.exec(
+        select(IngestionJob)
+        .where(IngestionJob.job_type == "connector_sync")
+        .where(IngestionJob.status == "running")
+        .where(col(IngestionJob.connector_id).is_(None))
+        .where(IngestionJob.updated_at <= now - timedelta(seconds=CONNECTOR_SYNC_STALL_SECONDS))
+        .limit(CONNECTOR_RETRY_RECOVERY_LIMIT)
+        .with_for_update(skip_locked=True)
+    ).all()
+    for job in orphaned:
+        job.status = "failed"
+        job.error_message = "The connection was removed before this import finished."
+        job.completed_at = now
+        session.add(job)
+
+
 def _tick_connector_retries_in_scope(session: Session) -> int:
     """Claim and enqueue missed retries in exactly the selected branch."""
 
     from backend.workers.ingest import process_connector_sync
 
     now = datetime.now(timezone.utc)
+    _fail_syncs_without_a_connector(session, now)
     waiting_candidates = session.exec(
         select(IngestionJob)
         .where(IngestionJob.job_type == "connector_sync")
         .where(IngestionJob.status == "running")
+        .where(col(IngestionJob.connector_id).is_not(None))
         .where(retry_phase_clause())
         .order_by(IngestionJob.updated_at.asc())
         .limit(CONNECTOR_RETRY_RECOVERY_LIMIT)
@@ -103,6 +128,7 @@ def _tick_connector_retries_in_scope(session: Session) -> int:
         select(IngestionJob)
         .where(IngestionJob.job_type == "connector_sync")
         .where(IngestionJob.status == "running")
+        .where(col(IngestionJob.connector_id).is_not(None))
         .where(claimed_retry_phase_clause())
         .order_by(IngestionJob.updated_at.asc())
         .limit(CONNECTOR_RETRY_RECOVERY_LIMIT)
@@ -116,6 +142,7 @@ def _tick_connector_retries_in_scope(session: Session) -> int:
         select(IngestionJob)
         .where(IngestionJob.job_type == "connector_sync")
         .where(IngestionJob.status == "running")
+        .where(col(IngestionJob.connector_id).is_not(None))
         .where(unclaimed_first_dispatch_clause())
         .where(IngestionJob.updated_at <= stall_before)
         .order_by(IngestionJob.updated_at.asc())
@@ -397,28 +424,42 @@ def _tick_pipeline_triggers(session: Session) -> int:
     return result.dispatched_runs
 
 
+def _run_lane(session: Session, lane: Callable[[Session], int]) -> int:
+    """Run one dispatch lane. A lane that fails must not stop the ones after it.
+
+    One bad row in one project would otherwise hold up pipelines, schedules and
+    chats for everyone until somebody removed it by hand.
+    """
+    try:
+        return lane(session)
+    except Exception:
+        session.rollback()
+        logger.exception("Scheduler lane %s failed", getattr(lane, "__name__", lane))
+        return 0
+
+
 def _tick(session: Session) -> tuple[int, int, int, int, int, int, int]:
     """Run one full scheduler tick across every durable dispatch lane.
 
     Returns connector syncs, retry recoveries, periodic tasks, pipeline nudges,
     and goal continuations.
     """
-    load_overrides(session)
-    retry_recoveries = _tick_connector_retries(session)
+    from backend.core.connectors.webhooks.dispatch import recover_pending_events
+    from backend.workers.app_build import recover_app_builds
     from backend.workers.library_transfers import recover_library_transfers
 
-    retry_recoveries += recover_library_transfers(session)
-    from backend.workers.app_build import recover_app_builds
-
-    retry_recoveries += recover_app_builds(session)
-    from backend.core.connectors.webhooks.dispatch import recover_pending_events
-
-    syncs = _tick_pipeline_triggers(session) + recover_pending_events(session)
-    pipeline_runs = _tick_managed_pipeline_runs(session)
-    goal_continuations = _tick_agent_goals(session)
-    model_runs = recover_model_runs(session)
-    model_serving = recover_model_serving(session)
-    tasks_run = _tick_scheduled_tasks(session)
+    load_overrides(session)
+    retry_recoveries = (
+        _run_lane(session, _tick_connector_retries)
+        + _run_lane(session, recover_library_transfers)
+        + _run_lane(session, recover_app_builds)
+    )
+    syncs = _run_lane(session, _tick_pipeline_triggers) + _run_lane(session, recover_pending_events)
+    pipeline_runs = _run_lane(session, _tick_managed_pipeline_runs)
+    goal_continuations = _run_lane(session, _tick_agent_goals)
+    model_runs = _run_lane(session, recover_model_runs)
+    model_serving = _run_lane(session, recover_model_serving)
+    tasks_run = _run_lane(session, _tick_scheduled_tasks)
     return (
         syncs,
         retry_recoveries,

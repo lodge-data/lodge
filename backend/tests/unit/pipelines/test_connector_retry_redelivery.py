@@ -144,3 +144,37 @@ def test_scheduler_recovers_only_stale_claims_with_no_competing_lock_owner(
     should_acquire = stale and lock_owner == "missing"
     assert acquired == ([connector.id] if should_acquire else [])
     assert len(dispatched) == int(should_recover)
+
+
+def test_a_sync_whose_connector_was_removed_ends_instead_of_stopping_the_scheduler(
+    db_session: Session, project: Project, admin_user: User
+) -> None:
+    old = datetime.now(timezone.utc) - timedelta(days=1)
+    details: list[dict[str, Any] | None] = [
+        None,
+        {"phase": "retrying_transient_failure", "transient_retry_token": str(uuid.uuid4())},
+        {"phase": "running", "transient_retry_token": str(uuid.uuid4())},
+    ]
+    jobs = [
+        IngestionJob(
+            tenant_id=project.tenant_id,
+            project_id=project.id,
+            started_by=admin_user.id,
+            job_type="connector_sync",
+            connector_id=None,
+            status="running",
+            result_details=detail,
+            updated_at=old,
+        )
+        for detail in details
+    ]
+    db_session.add_all(jobs)
+    db_session.commit()
+
+    assert scheduler._tick_connector_retries_in_scope(db_session) == 0
+
+    for job in jobs:
+        db_session.refresh(job)
+        assert job.status == "failed"
+        assert "connection was removed" in (job.error_message or "")
+        assert job.completed_at is not None
