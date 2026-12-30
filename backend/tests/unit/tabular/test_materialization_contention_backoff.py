@@ -167,3 +167,40 @@ def test_a_backing_off_run_keeps_its_queue_position(db_session: Session, admin_u
     db_session.commit()
 
     assert queue_positions(db_session, [run.id]) == {run.id: 0}
+
+
+def test_a_run_waits_for_memory_other_jobs_hold_then_reports_it(
+    db_session: Session,
+    project: Project,
+    dispatches: list[dict[str, object]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from contextlib import nullcontext
+
+    import backend.workers.runtime as runtime
+    from backend.modules.ontology.tabular_mapping.materialization import resource_budget
+    from backend.workers import materialization_input_retry as retry
+
+    monkeypatch.setattr(runtime, "get_session", lambda: nullcontext(db_session))
+    monkeypatch.setattr(resource_budget, "is_worker_memory_busy", lambda _exc: True)
+    run = _queued_run(db_session, project)
+    db_session.commit()
+    claim = claim_materialization_run(db_session, run_id=run.id)
+    assert isinstance(claim, Claimed)
+    db_session.commit()
+
+    assert retry.wait_for_worker_memory(
+        RuntimeError("busy"), run_id=run.id, lease_token=claim.lease_token
+    )
+    db_session.expire_all()
+    waiting = db_session.get(TabularOntologyMaterializationRun, run.id)
+    assert waiting is not None
+    assert (waiting.status, waiting.attempt_count) == ("queued", 0)
+    assert waiting.blocked_reason == retry.MEMORY_REASON
+
+    waiting.contention_deferrals = retry.MAX_MEMORY_DEFERRALS
+    db_session.add(waiting)
+    db_session.commit()
+    assert not retry.wait_for_worker_memory(
+        RuntimeError("busy"), run_id=run.id, lease_token=claim.lease_token
+    )

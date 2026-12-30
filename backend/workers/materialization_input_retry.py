@@ -8,6 +8,10 @@ again for as long as the contention lasts. So each hand-back of the run doubles 
 before recovery offers it again, from ``FIRST_RETRY`` up to ``MAX_RETRY``.
 The bound keeps the run prompt: once the fence frees, it is offered within
 ``MAX_RETRY`` plus one dispatch-loop interval.
+
+A run refused because other jobs hold the worker's memory takes the same path:
+the table fits once they finish. That wait is limited, so memory that never
+comes back is reported instead of waited on forever.
 """
 
 from __future__ import annotations
@@ -24,6 +28,9 @@ from backend.models.tables.tabular_ontology import TabularOntologyMaterializatio
 FIRST_RETRY = timedelta(seconds=10)
 MAX_RETRY = timedelta(minutes=2)
 CONTENTION_REASON = "Waiting for access input changes"
+MEMORY_REASON = "Waiting for other jobs to free memory"
+#: About an hour of waiting at the backoff below.
+MAX_MEMORY_DEFERRALS = 30
 
 
 def contention_backoff(deferrals: int) -> timedelta:
@@ -50,8 +57,36 @@ def record_materialization_input_contention(*, run_id: uuid.UUID, lease_token: u
     )
 
 
+def wait_for_worker_memory(
+    error: BaseException, *, run_id: uuid.UUID, lease_token: uuid.UUID
+) -> bool:
+    """Queue the run again if only other jobs' memory stopped it; else False."""
+
+    import backend.workers.runtime as runtime
+    from backend.modules.ontology.tabular_mapping.materialization.resource_budget import (
+        is_worker_memory_busy,
+    )
+
+    if not is_worker_memory_busy(error):
+        return False
+    with runtime.get_session() as session:
+        waited = session.scalar(select(col(Run.contention_deferrals)).where(col(Run.id) == run_id))
+        if (waited or 0) >= MAX_MEMORY_DEFERRALS:
+            return False
+        deferred = defer_materialization_input_contention(
+            session, run_id=run_id, lease_token=lease_token, reason=MEMORY_REASON
+        )
+        session.commit()
+    logging.getLogger(__name__).info("materialization %s waits for memory=%s", run_id, deferred)
+    return deferred
+
+
 def defer_materialization_input_contention(
-    session: Session, *, run_id: uuid.UUID, lease_token: uuid.UUID
+    session: Session,
+    *,
+    run_id: uuid.UUID,
+    lease_token: uuid.UUID,
+    reason: str = CONTENTION_REASON,
 ) -> bool:
     """Refund exactly this live attempt and schedule its next offer.
 
@@ -86,7 +121,7 @@ def defer_materialization_input_contention(
             dispatch_expires_at=None,
             contention_deferrals=deferrals,
             dispatch_not_before=func.statement_timestamp() + contention_backoff(deferrals),
-            blocked_reason=CONTENTION_REASON,
+            blocked_reason=reason,
             failure_kind=None,
         )
         .returning(col(Run.id)),

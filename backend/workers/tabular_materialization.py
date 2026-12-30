@@ -63,6 +63,9 @@ def execute_materialization_run(
     from backend.modules.ontology.tabular_mapping.materialization.input_writes import (
         MaterializationInputContended,
     )
+    from backend.modules.ontology.tabular_mapping.materialization.resource_budget import (
+        MaterializationMemoryCapacityError,
+    )
 
     try:
         with deferred_dispatch():
@@ -79,6 +82,11 @@ def execute_materialization_run(
         )
 
         record_materialization_input_contention(run_id=run_id, lease_token=lease_token)
+    except MaterializationMemoryCapacityError as exc:
+        from backend.workers.materialization_input_retry import wait_for_worker_memory
+
+        if not wait_for_worker_memory(exc, run_id=run_id, lease_token=lease_token):
+            raise
 
 
 def _execute_materialization_run(

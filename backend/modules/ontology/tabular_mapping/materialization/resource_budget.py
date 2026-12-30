@@ -80,6 +80,26 @@ class MaterializationResourceBudget:
         return granted
 
 
+def is_worker_memory_busy(error: BaseException) -> bool:
+    """Whether a run was refused only because other work holds the worker's memory.
+
+    The run's own allowance is big enough, so it fits once that work finishes.
+    A worker too small for any run is a real capacity failure, not a wait, and so
+    is one that runs a single job: nothing else there will give memory back.
+    """
+
+    current: BaseException | None = error
+    while current is not None:
+        diagnostics = getattr(current, "diagnostics", None) or {}
+        headroom = diagnostics.get("headroom_bytes")
+        per_job = diagnostics.get("per_job_limit_bytes")
+        if headroom is not None and per_job is not None:
+            whole_worker = diagnostics["worker_limit_bytes"] - diagnostics["reserve_bytes"]
+            return headroom < _MIN_NATIVE_MEMORY_BYTES <= per_job < whole_worker
+        current = current.__cause__
+    return False
+
+
 class MaterializationMemoryCapacityError(RuntimeError):
     """The configured worker ceiling cannot safely admit another reduction."""
 
@@ -199,5 +219,6 @@ __all__ = [
     "current_cgroup_memory_limit_bytes",
     "current_cgroup_memory_usage_bytes",
     "current_process_rss_bytes",
+    "is_worker_memory_busy",
     "materialization_resource_budget",
 ]

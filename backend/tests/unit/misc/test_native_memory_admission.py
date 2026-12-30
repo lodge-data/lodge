@@ -151,3 +151,29 @@ def test_glibc_trim_returns_fragmented_heap_pages_to_the_kernel():
     native_memory.release_native_memory()
     assert before - rb.current_process_rss_bytes() > 128 << 20
     assert len(kept) == 256
+
+
+@pytest.mark.parametrize(
+    "usage,threads,limit,busy",
+    [
+        (1500, 4, 2048, True),  # other jobs hold it; this run's share would do
+        (1500, 1, 2048, False),  # the only job there: nothing will be given back
+        (1500, 16, 2048, False),  # a share too small for any run
+    ],
+)
+def test_only_memory_held_by_other_jobs_is_worth_waiting_for(usage, threads, limit, busy):
+    shared = config(limit)
+    shared.worker_threads = threads
+    budget = rb.materialization_resource_budget(
+        config=shared,
+        current_rss_bytes=usage << 20,
+        cgroup_usage_bytes=usage << 20,
+        cgroup_limit_bytes=limit << 20,
+        detect_cgroup_limit=False,
+    )
+    refused = native_store.NativeReductionCapacityError("small", **budget.diagnostics())
+    wrapped = native_store.NativeReductionCapacityError("latest-row reduction")
+    wrapped.__cause__ = refused
+
+    assert rb.is_worker_memory_busy(wrapped) is busy
+    assert not rb.is_worker_memory_busy(native_store.NativeReductionCapacityError("disk full"))

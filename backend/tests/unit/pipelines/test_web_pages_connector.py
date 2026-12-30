@@ -653,3 +653,22 @@ async def test_native_fetch_refuses_a_gzip_bomb_without_decoding_it() -> None:
     assert f"page exceeds max_page_bytes ({cap})" in str(outcome)
     assert peak < PEAK_BUDGET_BYTES
     assert accept_encodings == ["gzip, deflate"]
+
+
+@pytest.mark.asyncio
+async def test_heavy_pages_are_saved_in_smaller_batches(monkeypatch: pytest.MonkeyPatch) -> None:
+    urls = [f"https://example.com/{n}" for n in range(6)]
+    source = _source(seed_urls=urls, max_concurrency=2)
+    runtime = _Runtime(urls)
+    source._durable = runtime  # type: ignore[assignment]
+    stream = source.streams()[0]
+
+    async def fetch(_native, _firecrawl, item):
+        return {"requested_url": item.url, "url": item.url, "status": "ok", "html": "x" * 100}
+
+    monkeypatch.setattr(stream, "_fetch_one", fetch)
+    monkeypatch.setattr("backend.core.connectors.sources.web_pages.stream.BATCH_CHARS", 300)
+    rows = [r.data async for r in stream.read_records(sync_mode=None, stream_state=None)]
+
+    assert len(rows) == 6
+    assert [len(batch) for batch in runtime.commits] == [4, 2]

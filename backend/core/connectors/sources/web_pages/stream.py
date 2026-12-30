@@ -32,6 +32,9 @@ CHECKPOINT_KEY = "web_pages_fetch"
 logger = logging.getLogger(__name__)
 
 BATCH_ROWS = 32
+# Pages range from a few KB to several MB, so a batch is also bounded by size:
+# 32 heavy pages held several hundred MB while they were written.
+BATCH_CHARS = 32_000_000
 
 
 class WebPagesStream(Stream):
@@ -206,7 +209,9 @@ class WebPagesStream(Stream):
                 errors += sum(row["status"] != "ok" for row in rows)
                 end = start + len(batch)
                 cancelled = self._source._cancel_requested()
-                if len(pending) >= BATCH_ROWS or end == len(items) or cancelled:
+                pending_chars = sum(len(row.get("html") or "") for row in pending)
+                full = len(pending) >= BATCH_ROWS or pending_chars >= BATCH_CHARS
+                if full or end == len(items) or cancelled:
                     table = durable.commit_rows(pending, final_batch=end == len(items))
                     candidate = durable.candidate_checkpoint(
                         next_item_index=end,
