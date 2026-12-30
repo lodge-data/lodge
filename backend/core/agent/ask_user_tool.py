@@ -29,7 +29,7 @@ from backend.core.agent.goal_wait import WAIT_KIND_INPUT_REQUEST, park_goal_on_b
 from backend.core.auth.base import AuthUser
 from backend.models.agent_input_requests import AgentInputRequest
 from backend.models.projects.projects import Project
-from backend.modules.agent_input_requests.schemas import InputRequestCreate
+from backend.modules.agent_input_requests.schemas import ConnectRequestCreate, InputRequestCreate
 from backend.modules.agent_input_requests.service import (
     InputRequestError,
     create_input_request,
@@ -50,6 +50,7 @@ _CREATE_FIELDS = (
     "default_value",
     "payload",
     "engagement_id",
+    "connector_type",
 )
 
 
@@ -73,7 +74,7 @@ class AskUserTool(Tool):
         return "ask_user"
 
     def search_hint(self) -> str | None:
-        return "ask the person a question, decision card, choose confirm invite"
+        return "ask the person a question, decision card, choose confirm invite connect sign in"
 
     def schema(self) -> dict:
         return {
@@ -84,7 +85,11 @@ class AskUserTool(Tool):
                 "person's: pick between options (kind=choose), confirm something you "
                 "inferred, such as a column mapping, with examples in payload.examples "
                 "(kind=confirm), get a sentence of context (kind=free_text), add a "
-                "teammate (kind=invite, prefill payload.email and payload.role). Never ask for "
+                "teammate (kind=invite, prefill payload.email and payload.role), or connect a "
+                "system their data lives in, such as Google Drive for a Google Sheet "
+                "(kind=connect with connector_type). A connect card has a Connect button "
+                "where the person signs in and picks what Lodge reads, so say in body which "
+                "file or folder to pick instead of describing where to click. Never ask for "
                 "passwords, API keys or other credentials in chat. You get the answer back: "
                 "the tool waits up to wait_seconds, and if the person answers later you start "
                 "again by yourself with the answer. To keep waiting on a card you already "
@@ -101,7 +106,15 @@ class AskUserTool(Tool):
                     },
                     "kind": {
                         "type": "string",
-                        "enum": ["choose", "confirm", "free_text", "invite"],
+                        "enum": ["choose", "confirm", "free_text", "invite", "connect"],
+                    },
+                    "connector_type": {
+                        "type": "string",
+                        "description": (
+                            "For kind=connect: the connector to connect, such as google_drive. "
+                            "Use postgres_readonly for a Postgres database: the person signs "
+                            "in and ticks the tables, so never ask them for table names."
+                        ),
                     },
                     "title": {
                         "type": "string",
@@ -168,7 +181,11 @@ class AskUserTool(Tool):
         return None
 
     async def execute(self, tool_input: dict) -> Any:
-        wait_seconds = tool_input.get("wait_seconds", DEFAULT_INLINE_WAIT_SECONDS)
+        # Signing in and picking files takes longer than answering a question.
+        connecting = tool_input.get("kind") == "connect"
+        wait_seconds = tool_input.get(
+            "wait_seconds", MAX_INLINE_WAIT_SECONDS if connecting else DEFAULT_INLINE_WAIT_SECONDS
+        )
         if (
             not isinstance(wait_seconds, int)
             or isinstance(wait_seconds, bool)
@@ -207,12 +224,16 @@ class AskUserTool(Tool):
 
     def _create(self, tool_input: dict) -> dict[str, Any]:
         try:
-            draft = InputRequestCreate.model_validate(
+            model = (
+                ConnectRequestCreate if tool_input.get("kind") == "connect" else InputRequestCreate
+            )
+            draft = model.model_validate(
                 {key: tool_input[key] for key in _CREATE_FIELDS if key in tool_input}
             )
         except ValidationError as exc:
+            problems = exc.errors(include_url=False, include_context=False)
             return {
-                "error": f"invalid question: {exc.errors(include_url=False)}",
+                "error": f"invalid question: {problems}",
                 "retryable": False,
             }
         with self._session_factory() as session:

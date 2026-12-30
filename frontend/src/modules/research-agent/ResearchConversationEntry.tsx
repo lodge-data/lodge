@@ -8,6 +8,7 @@ import {
 import { apiFetch } from "@/api/client";
 import { getViewAs } from "@/api/viewAs";
 import { useActiveProject } from "@/hooks/useActiveProject";
+import { useHasLeft } from "@/hooks/useHasLeft";
 import { useConversations } from "@/providers/ConversationsProvider";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export function ResearchConversationEntry({
   const projectId = routeProjectId ?? activeProjectId;
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const hasLeft = useHasLeft();
   const { refresh } = useConversations();
   const { hash } = useLocation();
   const { t } = useI18n();
@@ -58,6 +60,7 @@ export function ResearchConversationEntry({
           if (!latest) void refresh();
           next.set("conversation", conversation.id);
         }
+        if (hasLeft()) return;
         // A resumed conversation reopens its own tabs; only a chat with
         // nothing to restore starts on the Library.
         if (!latest && !next.has("page") && !next.has("workspace_kind"))
@@ -71,7 +74,7 @@ export function ResearchConversationEntry({
           );
       });
     return () => controller.abort();
-  }, [explicit, projectId, params, hash, navigate, refresh, retry, t]);
+  }, [explicit, projectId, params, hash, hasLeft, navigate, refresh, retry, t]);
   if (explicit || !projectId) return children;
   return error ? (
     <div className="flex h-full items-center justify-center gap-3 p-4">

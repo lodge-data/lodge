@@ -158,7 +158,7 @@ export function AppWorkspaceWorkbench(props: AppWorkspaceWorkbenchProps) {
           : defineSourceText("Not run");
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-background">
+    <div data-tour="app" className="flex h-full min-h-0 min-w-0 flex-col bg-background">
       {builder ? (
         <div
           data-workspace-toolbar

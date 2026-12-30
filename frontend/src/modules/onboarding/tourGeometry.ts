@@ -54,6 +54,17 @@ export function placeCard(
   return centred;
 }
 
+/** Bottom right, for a target that takes up the page itself. */
+export function cornerCard(
+  card: { width: number; height: number },
+  view: Viewport,
+): { top: number; left: number } {
+  return {
+    top: Math.max(view.height - card.height - EDGE * 2, EDGE),
+    left: Math.max(view.width - card.width - EDGE * 2, EDGE),
+  };
+}
+
 export function sameBox(a: Box | null, b: Box | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;

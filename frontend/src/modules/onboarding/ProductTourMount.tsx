@@ -1,31 +1,40 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/providers/AuthProvider";
-import {
-  requestTourStart,
-  shouldAutoStartTour,
-  useTourRunning,
-} from "./tourStore";
+import { claimWelcome, shouldAutoStartTour, useTourRunning, welcomeOpened } from "./tourStore";
 
 const LazyProductTour = lazy(() =>
   import("./ProductTour").then((module) => ({ default: module.ProductTour })),
 );
 
-/** Starts the walkthrough the first time a person ever opens a project, once
- * no guiding surface such as "Start from an app" is on screen, and shows it
- * whenever it is running there. The overlay code loads only when it runs. */
+/** Opens the welcome page the first time a person ever opens a project, once per
+ * account, and shows the product tour when they start it from the profile menu.
+ * The overlay code loads only when it runs. */
 export function ProductTourMount({ projectId }: { projectId: string | null }) {
   const { user } = useAuth();
   const running = useTourRunning();
   const userId = user?.user_id ?? null;
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  // Where they were headed, so "Finish later" takes them there.
+  const headed = useRef("");
+  headed.current = pathname + search;
 
   useEffect(() => {
-    // Starts even if the person left this project before the answer came back.
+    // Opens even if the person moved on before the answer came back.
     if (!projectId || !userId) return;
-    void shouldAutoStartTour(userId).then((start) => {
-      if (start) requestTourStart();
+    void shouldAutoStartTour(userId).then((first) => {
+      if (!first || welcomeOpened(userId)) return;
+      // Claimed before the page's code arrives, so a second answer cannot
+      // reopen it with itself as the way back.
+      claimWelcome(userId);
+      navigate(`/projects/${projectId}/welcome`, {
+        replace: true,
+        state: { from: headed.current },
+      });
     });
-  }, [projectId, userId]);
+  }, [navigate, projectId, userId]);
 
   if (!running || !projectId || !userId) return null;
   return (

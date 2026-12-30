@@ -1,4 +1,5 @@
 import { defineSourceText } from "@/lib/i18n";
+import { downloadForBuild } from "./appCompilerDownloads";
 import * as esbuild from "esbuild-wasm";
 import wasmUrl from "esbuild-wasm/esbuild.wasm?url";
 import {
@@ -82,9 +83,17 @@ const remoteSourceCache = new Map<
 let remoteSourceCacheBytes = 0;
 
 function ensureInitialized(): Promise<void> {
-  initializePromise ??= typeof window === "undefined"
-    ? esbuild.initialize({})
-    : esbuild.initialize({ wasmURL: wasmUrl, worker: true });
+  initializePromise ??= (
+    typeof window === "undefined"
+      ? esbuild.initialize({})
+      : downloadForBuild("the app compiler", () =>
+          esbuild.initialize({ wasmURL: wasmUrl, worker: true }),
+        )
+  ).catch((error: unknown) => {
+    // Kept, one failed download would fail every later build in this tab.
+    initializePromise = null;
+    throw error;
+  });
   return initializePromise;
 }
 
@@ -144,12 +153,14 @@ export async function compileAppSource(
           REMOTE_TIMEOUT_MS,
         );
         try {
-          const response = await fetch(url, {
-            mode: "cors",
-            credentials: "omit",
-            redirect: "follow",
-            signal: controller.signal,
-          });
+          const response = await downloadForBuild(url, () =>
+            fetch(url, {
+              mode: "cors",
+              credentials: "omit",
+              redirect: "follow",
+              signal: controller.signal,
+            }),
+          );
           const finalUrl = checkedRemoteUrl(response.url);
           if (finalUrl !== response.url) {
             throw new Error(

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ shouldAutoStartTour: vi.fn() }));
@@ -37,56 +38,51 @@ afterEach(async () => {
   stopTour();
 });
 
-it("waits to start the tour until the guiding page is no longer showing", async () => {
-  await act(async () =>
+function App({ guiding = false }: { guiding?: boolean }) {
+  const { pathname, state } = useLocation();
+  return (
+    <>
+      {guiding ? <GuidingPage /> : null}
+      <ProductTourMount projectId="p1" />
+      <p>
+        At {pathname}, back to {String((state as { from?: string } | null)?.from)}
+      </p>
+    </>
+  );
+}
+const open = (guiding = false) =>
+  act(async () =>
     root.render(
-      <>
-        <GuidingPage />
-        <ProductTourMount projectId="p1" />
-      </>,
+      <MemoryRouter initialEntries={["/projects/p1/workspace?tab=apps"]}>
+        <App guiding={guiding} />
+      </MemoryRouter>,
     ),
   );
+
+it("opens guided setup on a person's first visit, and remembers where they were headed", async () => {
+  await open();
   expect(mocks.shouldAutoStartTour).toHaveBeenCalledWith("u1");
-  expect(host.textContent).not.toContain("Tour running");
-
-  await act(async () => setHeld(false));
-  expect(host.textContent).toContain("Tour running");
-});
-
-it("pauses a running tour when the guiding page shows after it started", async () => {
-  await act(async () => root.render(<ProductTourMount projectId="p1" />));
-  expect(host.textContent).toContain("Tour running");
-  await act(async () =>
-    root.render(
-      <>
-        <GuidingPage />
-        <ProductTourMount projectId="p1" />
-      </>,
-    ),
+  expect(host.textContent).toContain(
+    "At /projects/p1/welcome, back to /projects/p1/workspace?tab=apps",
   );
   expect(host.textContent).not.toContain("Tour running");
-  await act(async () => setHeld(false));
-  expect(host.textContent).toContain("Tour running");
 });
 
-it("does not start a tour on release that nothing asked for", async () => {
+it("leaves a returning person where they are, and starts the tour when they ask", async () => {
   mocks.shouldAutoStartTour.mockResolvedValue(false);
-  await act(async () =>
-    root.render(
-      <>
-        <GuidingPage />
-        <ProductTourMount projectId="p1" />
-      </>,
-    ),
-  );
-  await act(async () => setHeld(false));
+  await open();
+  expect(host.textContent).toContain("At /projects/p1/workspace,");
   expect(host.textContent).not.toContain("Tour running");
-  // A manual start still works.
   await act(async () => startTour());
   expect(host.textContent).toContain("Tour running");
 });
 
-it("starts the tour on first visit when no guiding page is showing", async () => {
-  await act(async () => root.render(<ProductTourMount projectId="p1" />));
+it("pauses a running tour while a guiding page is showing", async () => {
+  mocks.shouldAutoStartTour.mockResolvedValue(false);
+  await open();
+  await act(async () => startTour());
+  await open(true);
+  expect(host.textContent).not.toContain("Tour running");
+  await act(async () => setHeld(false));
   expect(host.textContent).toContain("Tour running");
 });

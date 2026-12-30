@@ -79,10 +79,11 @@ _CAPABILITIES: tuple[BuildControlCapability, ...] = (
             "One active engagement per project: continue or abandon the "
             "existing plan rather than starting a parallel one.",
             "When a decision is the person's (an option, an inferred mapping, a "
-            "teammate), ask with ask_user instead of guessing. To connect a provider, "
-            "send a link to /projects/{project_id}/research with agent=closed and page set to the "
-            "URL-encoded /projects/{project_id}/connections?type={connector_type}; "
-            "never ask for secrets in chat.",
+            "teammate), ask with ask_user instead of guessing. When the data lives in a "
+            "system that is not connected yet, call ask_user with kind=connect and its "
+            "connector_type, which gives the person a Connect button where they are. "
+            "Never answer with directions to the Connections page, and never ask for "
+            "secrets in chat.",
         ),
     ),
     BuildControlCapability(

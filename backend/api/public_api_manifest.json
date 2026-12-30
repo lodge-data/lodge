@@ -594,8 +594,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "87893577e8e6d48f8d2984b8d145127a3f7a5327ef4690d5f56d9a75b215e191",
-        "reason": "Publishing guidance re-read against the preview, record-picture and map-default changes: access modes, badge, subdomain, favicon and guest rules are unchanged"
+        "sha256": "bc1367009b6709e6e182617f8f47771fa2e02235264d4bb8f3d9be229b68dbe6",
+        "reason": "A turn now holds its chat through run_ownership; the app publishing tools, their inputs and results are unchanged, so the guidance still matches."
       }
     },
     "branches": {

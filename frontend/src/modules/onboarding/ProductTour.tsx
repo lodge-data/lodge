@@ -9,17 +9,18 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/useMediaQuery";
-import { padded, placeCard, TOUR_LAYER, type Box } from "./tourGeometry";
-import { stopTour } from "./tourStore";
-import { SETUP_NAV, TOUR_STEPS } from "./tourSteps";
+import { cornerCard, padded, placeCard, TOUR_LAYER, type Box } from "./tourGeometry";
+import { currentBuiltTour, stopTour } from "./tourStore";
+import { BUILT_TOUR_STEPS, SETUP_NAV, TOUR_STEPS } from "./tourSteps";
 import { useTourTarget } from "./useTourTarget";
+import "./tour.css";
 
-const DIM = "fixed z-[200] bg-black/50";
-const CARD_FALLBACK = { width: 320, height: 180 };
+const DIM = "lt-dim fixed z-[200]";
+const CARD_FALLBACK = { width: 340, height: 220 };
 
 function viewport() {
   return { width: window.innerWidth, height: window.innerHeight };
@@ -46,7 +47,7 @@ function Spotlight({ hole, clickable }: { hole: Box | null; clickable: boolean }
       <div
         aria-hidden
         {...layer}
-        className={`fixed z-[200] rounded-md ring-2 ring-primary ${clickable ? "pointer-events-none" : ""}`}
+        className={`lt-ring fixed z-[200] ${clickable ? "pointer-events-none" : ""}`}
         style={{ top: hole.top, left: hole.left, width: hole.width, height: hole.height }}
       />
     </>
@@ -56,13 +57,25 @@ function Spotlight({ hole, clickable }: { hole: Box | null; clickable: boolean }
 export function ProductTour() {
   const { t } = useI18n();
   const phone = useIsMobile();
-  const steps = useMemo(
-    () => (phone ? TOUR_STEPS.filter((item) => !item.wideOnly) : TOUR_STEPS),
-    [phone],
-  );
+  const [built] = useState(currentBuiltTour);
+  const steps = useMemo(() => {
+    const all = built
+      ? BUILT_TOUR_STEPS.filter(
+          (item) =>
+            (!item.app || built.appPath) &&
+            (item.chatHere === undefined || item.chatHere === built.chatHere),
+        )
+      : TOUR_STEPS;
+    return phone ? all.filter((item) => !item.wideOnly) : all;
+  }, [built, phone]);
+  const names = { value0: built?.aiName ?? "" };
   const [index, setIndex] = useState(0);
   const forward = useRef(true);
   const cardRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const openApp = useCallback(() => {
+    if (built?.appPath) navigate(built.appPath);
+  }, [built, navigate]);
   const [cardSize, setCardSize] = useState(CARD_FALLBACK);
   const [view, setView] = useState(viewport);
   const titleId = useId();
@@ -70,7 +83,7 @@ export function ProductTour() {
   const last = index >= steps.length - 1;
   const [setupPending, setSetupPending] = useState(false);
 
-  const { box, state } = useTourTarget(step);
+  const { box, state } = useTourTarget(step, openApp);
 
   const end = stopTour;
   const move = useCallback(
@@ -89,7 +102,7 @@ export function ProductTour() {
   const next = useCallback(() => {
     if (last) {
       end();
-      document.querySelector<HTMLElement>(SETUP_NAV)?.click();
+      if (!built) document.querySelector<HTMLElement>(SETUP_NAV)?.click();
       return;
     }
     const target = step.advanceOnClick && step.target
@@ -97,7 +110,7 @@ export function ProductTour() {
       : null;
     if (target) target.click();
     else move(1);
-  }, [last, step, move, end]);
+  }, [built, last, step, move, end]);
 
   useEffect(() => {
     if (last) setSetupPending(document.querySelector(SETUP_NAV) !== null);
@@ -152,7 +165,8 @@ export function ProductTour() {
   }, [step, move]);
 
   const hole = box ? padded(box) : null;
-  const position = placeCard(hole, cardSize, view);
+  const position =
+    step.corner && hole ? cornerCard(cardSize, view) : placeCard(hole, cardSize, view);
   const waiting = state === "waiting";
 
   return createPortal(
@@ -167,44 +181,52 @@ export function ProductTour() {
         data-testid="product-tour"
         {...{ [TOUR_LAYER]: "" }}
         data-step={step.id}
-        className="fixed z-[201] flex w-[min(320px,calc(100vw-32px))] flex-col gap-2 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-xl outline-none transition-[top,left] duration-200"
+        className="lt-card fixed z-[201]"
         style={position}
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id={titleId} className="min-w-0 break-words text-sm font-semibold">
-            {t(step.title)}
-          </h2>
-          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-            {t("{value0} of {value1}", {
-              value0: index + 1,
-              value1: steps.length,
-            })}
-          </span>
-        </div>
-        <p className="break-words text-sm text-muted-foreground" aria-live="polite">
-          {waiting ? t("Opening…") : t(step.body)}
-        </p>
-        <div className="mt-1 flex items-center gap-2">
-          {last ? null : (
-            <Button size="sm" variant="ghost" onClick={end}>
-              {t("Skip tour")}
-            </Button>
-          )}
-          <span className="flex-1" />
-          {index > 0 ? (
-            <Button size="sm" variant="outline" onClick={() => move(-1)}>
-              {t("Back")}
-            </Button>
+        <div className="lt-inner">
+          {step.picture ? (
+            <div className="lt-picture" aria-hidden>
+              <img key={step.id} src={`/welcome/clay/portrait-${step.picture}.webp`} alt="" />
+            </div>
           ) : null}
-          <Button size="sm" onClick={next}>
-            {last
-              ? setupPending
-                ? t("Go to setup")
-                : t("Done")
-              : index === 0
-                ? t("Show me around")
-                : t("Next")}
-          </Button>
+          <div className="lt-text" key={step.id}>
+            <span>
+              {t("{value0} of {value1}", {
+                value0: index + 1,
+                value1: steps.length,
+              })}
+            </span>
+            <h2 id={titleId}>{t(step.title, names)}</h2>
+            <p aria-live="polite">{waiting ? t("Opening…") : t(step.body, names)}</p>
+          </div>
+          <div className="lt-actions">
+            {last ? null : (
+              <button type="button" onClick={end}>
+                {t("Skip tour")}
+              </button>
+            )}
+            <span />
+            {index > 0 ? (
+              <button type="button" onClick={() => move(-1)}>
+                {t("Back")}
+              </button>
+            ) : null}
+            {last && built?.aiLink ? (
+              <a href={built.aiLink} target="_blank" rel="noreferrer" onClick={end}>
+                {t("Open {value0}", names)}
+              </a>
+            ) : null}
+            <button type="button" data-main onClick={next}>
+              {last
+                ? setupPending && !built
+                  ? t("Go to setup")
+                  : t("Done")
+                : index === 0
+                  ? t("Show me around")
+                  : t("Next")}
+            </button>
+          </div>
         </div>
       </div>
     </>,

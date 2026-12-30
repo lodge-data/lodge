@@ -58,6 +58,7 @@ export interface InputRequest {
   id: string;
   project_id: string;
   engagement_id: string | null;
+  conversation_id?: string | null;
   kind: InputRequestKind;
   title: string;
   body: string;

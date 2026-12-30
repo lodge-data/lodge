@@ -97,6 +97,14 @@ TRANSIENT_EVENT_TYPES = frozenset(
     {"agent_phase", "tool_pending", "tool_drafting", "heartbeat", "goal_progress"}
 )
 
+# A code beside the sentence, so the chat does not blame the model provider.
+TOO_MANY_RUNS_DETAIL = {
+    "code": "too_many_runs",
+    "message": (
+        "Several of your chats are still working. Wait for one to finish before starting another."
+    ),
+}
+
 # Emit a liveness heartbeat when the agent produces no event for this long.
 HEARTBEAT_INTERVAL_S = 5.0
 
@@ -373,10 +381,7 @@ async def _stream_research(
     if await run_manager.user_at_run_limit(actor_id):
         raise HTTPException(
             status_code=429,
-            detail=(
-                "You already have several agent runs in progress. "
-                "Wait for one to finish before starting another."
-            ),
+            detail=TOO_MANY_RUNS_DETAIL,
         )
 
     if embedder is not None and await embedder.available_dimension() is None:
@@ -821,13 +826,10 @@ async def _stream_research(
             status_code=409,
             detail="A run is already in progress for this conversation.",
         ) from None
-    except RunLimitExceededError as exc:
+    except RunLimitExceededError:
         raise HTTPException(
             status_code=429,
-            detail=(
-                f"You already have {exc.limit} agent runs in progress. "
-                "Wait for one to finish before starting another."
-            ),
+            detail=TOO_MANY_RUNS_DETAIL,
         ) from None
 
     return StreamingResponse(

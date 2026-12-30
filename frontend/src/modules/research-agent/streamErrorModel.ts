@@ -18,6 +18,7 @@ export type StreamErrorKind =
   | "session_expired"
   | "ai_not_configured"
   | "free_ai_limit_reached"
+  | "too_many_runs"
   | "interrupted"
   | "internal";
 
@@ -117,6 +118,7 @@ export const STREAM_ERROR_TITLES: Record<StreamErrorKind, LocalizedText> = {
   session_expired: defineText("Your session expired"),
   ai_not_configured: defineText("Connect your AI to continue"),
   free_ai_limit_reached: defineText("This month's included AI is used up"),
+  too_many_runs: defineText("Several chats are still working"),
   interrupted: defineText("The run stopped before it finished"),
   internal: defineText("The run hit an error"),
 };
@@ -124,6 +126,10 @@ export const STREAM_ERROR_TITLES: Record<StreamErrorKind, LocalizedText> = {
 /** Error code the server puts on the event it sends when a run stopped
  *  reporting progress without finishing. */
 export const RUN_INTERRUPTED = "run_interrupted";
+
+/** Error code of a start refused because the person's other chats fill the
+ *  number that may work at once. */
+export const TOO_MANY_RUNS = "too_many_runs";
 
 /** Shown on a saved turn whose run is gone without finishing (its server
  *  went away mid-run). Its progress up to the last checkpoint is kept, and
@@ -147,7 +153,9 @@ export function describeCaughtStreamError(error: Error): {
       ? "ai_not_configured"
       : error.name === FREE_AI_LIMIT_REACHED
         ? "free_ai_limit_reached"
-        : classifyStreamError(error.message, null);
+        : error.name === TOO_MANY_RUNS
+          ? "too_many_runs"
+          : classifyStreamError(error.message, null);
   const messages: Record<StreamErrorKind, string> = {
     rate_limit: defineSourceText(
       "The model provider rejected the request because of a rate limit.",
@@ -169,9 +177,15 @@ export function describeCaughtStreamError(error: Error): {
     free_ai_limit_reached: defineSourceText(
       "This workspace used this month's included AI. Connect your own AI key or upgrade to keep going.",
     ),
+    too_many_runs: defineSourceText(
+      "Several of your chats are still working. Wait for one to finish before starting another.",
+    ),
     interrupted: interruptedTurnMessage(),
     internal: defineSourceText("The run failed unexpectedly."),
   };
+  if (kind === "too_many_runs") {
+    return { message: messages[kind], detail: null, kind };
+  }
   if (kind === "ai_not_configured" || kind === "free_ai_limit_reached") {
     // The server's sentence names what to do, and there are no further
     // details to show.
@@ -181,7 +195,8 @@ export function describeCaughtStreamError(error: Error): {
 }
 
 /** Which refusal a stream-start answer is, by status and code: a workspace
- *  with no AI of its own connected (409), or a free workspace that used this
+ *  with no AI of its own connected (409), a person whose chats fill the
+ *  number that may work at once (429), or a free workspace that used this
  *  month's AI (402, as the chat's own code or as the shared free-limit code
  *  for the AI allowance). */
 function startRefusalName(
@@ -190,6 +205,7 @@ function startRefusalName(
 ): string | null {
   if (status === 409 && detail.code === AI_NOT_CONFIGURED)
     return AI_NOT_CONFIGURED;
+  if (status === 429 && detail.code === TOO_MANY_RUNS) return TOO_MANY_RUNS;
   if (status !== 402) return null;
   if (detail.code === FREE_AI_LIMIT_REACHED) return FREE_AI_LIMIT_REACHED;
   if (detail.code === FREE_LIMIT_REACHED && detail.resource === "ai") {
@@ -202,7 +218,7 @@ function startRefusalName(
  *  settings keeps the server's sentence and is named after its kind, so it
  *  classifies as ``ai_not_configured`` or ``free_ai_limit_reached``. */
 export async function streamStartError(response: Response): Promise<Error> {
-  if (response.status === 409 || response.status === 402) {
+  if ([402, 409, 429].includes(response.status)) {
     try {
       const body = (await response.json()) as {
         detail?: { code?: unknown; message?: unknown; resource?: unknown };

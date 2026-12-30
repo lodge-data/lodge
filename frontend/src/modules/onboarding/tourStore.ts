@@ -8,17 +8,45 @@ const CLAIMED_KEY_PREFIX = "lodge.tour.claimed.";
  * finished it here must not have their first account claim start it again. */
 const LEGACY_SEEN_KEY_PREFIX = "lodge.tour.v1.seen.";
 
+/** The person's own AI just built something: the tour shows what it made and
+ * sends them back to that AI. Null for the full tour. */
+export interface BuiltTour {
+  aiName: string;
+  aiLink: string | null;
+  /** They work with Lodge's own chat, so the tour ends on it. */
+  chatHere: boolean;
+  /** Where the app opens, so going back to its step opens it again. Null
+   * when the AI made no app. */
+  appPath: string | null;
+}
+
 let running = false;
+let built: BuiltTour | null = null;
 const listeners = new Set<() => void>();
 
 function emit() {
   for (const listener of listeners) listener();
 }
 
-export function startTour() {
+function run() {
   if (running) return;
   running = true;
   emit();
+}
+
+export function startTour() {
+  if (!running) built = null;
+  run();
+}
+
+/** Starts the short tour over what the person's AI just made. */
+export function startBuiltTour(tour: BuiltTour) {
+  if (!running) built = tour;
+  run();
+}
+
+export function currentBuiltTour(): BuiltTour | null {
+  return built;
 }
 
 export function stopTour() {
@@ -64,7 +92,7 @@ export function useHoldTour(held: boolean) {
       holds -= 1;
       if (holds === 0 && deferred) {
         deferred = false;
-        startTour();
+        run();
       }
     };
   }, [held]);
@@ -95,6 +123,20 @@ export function shouldAutoStartTour(userId: string): Promise<boolean> {
     claims.set(userId, claim);
   }
   return claim;
+}
+
+/** People who opened the welcome page on this page load. */
+const welcomed = new Set<string>();
+
+/** The welcome page is open, however they got there: it counts as the first
+ * visit, so nothing later sends them back to it. */
+export function claimWelcome(userId: string) {
+  welcomed.add(userId);
+  void shouldAutoStartTour(userId);
+}
+
+export function welcomeOpened(userId: string): boolean {
+  return welcomed.has(userId);
 }
 
 /** Storage can throw in private windows; the account still decides. */

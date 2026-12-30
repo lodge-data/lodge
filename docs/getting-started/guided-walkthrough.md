@@ -30,7 +30,7 @@ or draw a straight line between cities.
 
 ## Upload all four tables
 
-1. Sign in and open your project.
+1. Sign in and open your project. If the guided setup page opens first, select **Finish later**.
 2. Click **Library** in the project navigation.
 3. Click **New** in the Library sidebar, then select **Upload files**.
 
@@ -106,8 +106,10 @@ change the project until I approve. The plan must include:
 - A compact React app named Logistics Control with Lodge-native styling: inherit Lodge
   typography, spacing, borders, semantic theme tokens, active light/dark mode, and tenant
   branding. Do not create a custom palette, gradients, decorative cards, or oversized copy.
-- The native Lodge geographic map, a dense alert table, a bounded inspector, and action
-  controls directly below the selected route title so no scrolling is required.
+- The native Lodge geographic map, fitted to the selected route, a dense alert table with
+  the total exposed units above it, a bounded inspector, and action controls directly
+  below the selected route title so no scrolling is required. Label them Reroute via
+  El Paso, Restore disrupted route, Resolve alert, Reopen, and Replay scenario.
 
 Use the uploaded tables as the source of truth. Preserve complete source values and
 lineage. Never invent route geometry or put scenario records in shared application code.
@@ -121,7 +123,7 @@ The agent should respond with a concrete proposal. Before approving it, confirm:
 - Both active and alternative routes remain persisted and visible.
 - Application styling uses Lodge semantic tokens rather than fixed colors.
 
-If the proposal is correct, reply:
+If the proposal is correct, approve it on the card the agent shows, or reply:
 
 ```text
 Build this plan now. Verify every mapping and operation, run the application preview,

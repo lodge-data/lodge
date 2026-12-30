@@ -87,10 +87,10 @@ def _receipt(action: str, result: dict[str, Any], workspace_id: str) -> dict[str
         details.extend(_details(("Scope", batch.get("scope_kind")), ("Batch", batch.get("id"))))
     elif "table_mapping" in action or action == "profile_table":
         title = {
-            "create_table_mapping": "Ontology mapping configured",
-            "materialize_table_mapping": "Ontology mapping run started",
-            "profile_table": "Table profile created",
-        }.get(action, "Ontology mapping updated")
+            "create_table_mapping": "Matched a table to records",
+            "materialize_table_mapping": "Started loading records",
+            "profile_table": "Checked a table",
+        }.get(action, "Updated how a table loads")
         status = str(result.get("status") or "Configured").capitalize()
         if action == "create_table_mapping":
             target.update(

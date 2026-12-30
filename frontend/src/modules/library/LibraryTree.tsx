@@ -200,6 +200,7 @@ export function LibraryTree({
         </button>
         <button
           className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full pr-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          data-tour={id === personal ? "my-files" : undefined}
           onClick={() => navigate(id)}
         >
           {depth === 0 ? (

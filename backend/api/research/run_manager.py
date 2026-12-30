@@ -172,8 +172,23 @@ class RunManager:
     async def user_at_run_limit(self, user_id: Optional[uuid.UUID]) -> bool:
         if user_id is None:
             return False
-        client = await get_redis()
-        return int(await client.scard(_user_key(user_id))) >= _MAX_RUNS_PER_USER  # type: ignore[misc]
+        return await self._live_runs(await get_redis(), user_id) >= _MAX_RUNS_PER_USER
+
+    @staticmethod
+    async def _live_runs(client: aioredis.Redis, user_id: uuid.UUID) -> int:
+        """How many of this person's chats are working now.
+
+        A turn whose process was killed never leaves the set, and the person's
+        other turns keep the set alive. Counting it would refuse them new chats
+        for as long as they keep working, so it is dropped here.
+        """
+        chats = await client.smembers(_user_key(user_id))  # type: ignore[misc]
+        ended = [
+            chat for chat in chats if not await client.exists(_active_key(uuid.UUID(str(chat))))
+        ]
+        if ended:
+            await client.srem(_user_key(user_id), *ended)  # type: ignore[misc]
+        return len(chats) - len(ended)
 
     async def start(
         self,
@@ -217,7 +232,7 @@ class RunManager:
             # Soft cap: a tiny race could admit one extra; acceptable for a
             # DoS guard. The atomic guard above already prevents the real
             # double-start hazard.
-            if int(await client.scard(_user_key(user_id))) >= _MAX_RUNS_PER_USER:  # type: ignore[misc]
+            if await self._live_runs(client, user_id) >= _MAX_RUNS_PER_USER:
                 await client.delete(_active_key(conversation_id))
                 raise RunLimitExceededError(_MAX_RUNS_PER_USER)
             await client.sadd(_user_key(user_id), str(conversation_id))  # type: ignore[misc]

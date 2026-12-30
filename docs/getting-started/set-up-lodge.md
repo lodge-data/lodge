@@ -25,8 +25,10 @@ If you already use Claude or ChatGPT, connect it to Lodge with MCP in **Pick you
 your project. You can use Lodge's built-in agent instead. Follow [Use your own AI](./use-your-own-ai.md) for the
 connection steps.
 
-The first time you open a project, a short walkthrough shows you around: the Library, your AI helper, the Data Map,
-Connections, and Main and branches. You can take it again any time from your profile menu with **Take the tour**.
+The first time you open a project, Lodge walks you through it: connect your AI, say what you want, and watch it get
+built. You can use the AI inside Lodge with your own files or with sample orders. When the app is ready, a short tour
+shows you what was made. Select **Finish later** to leave, and **Walk me through it** on the Setup page to come back.
+**Take the tour** in your profile menu shows you around Lodge at any time.
 
 ## The five steps
 

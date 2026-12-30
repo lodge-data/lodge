@@ -12,12 +12,15 @@ import {
 import { DecisionCard } from "./DecisionCard";
 
 const POLL_MS = 15_000;
+const CHAT_POLL_MS = 2_000;
 
 interface DecisionInboxProps {
   projectId: string;
   /** The card a notification pointed at (`?request=<id>`). */
   focusId: string | null;
   seatsLeft: number | null;
+  /** Only the cards this chat's AI asked, checked often because it is waiting. */
+  conversationId?: string;
   /** Fires after any card is answered or dismissed. */
   onChanged: () => void;
 }
@@ -27,6 +30,7 @@ export function DecisionInbox({
   projectId,
   focusId,
   seatsLeft,
+  conversationId,
   onChanged,
 }: DecisionInboxProps) {
   const { t: i18nT } = useI18n();
@@ -45,7 +49,11 @@ export function DecisionInbox({
         .then((rows) => {
           if (signal?.aborted) return;
           setError(null);
-          setRequests(rows);
+          setRequests(
+            conversationId
+              ? rows.filter((row) => row.conversation_id === conversationId)
+              : rows,
+          );
         })
         .catch((cause: unknown) => {
           if (signal?.aborted) return;
@@ -56,7 +64,7 @@ export function DecisionInbox({
           );
           setRequests((current) => current ?? []);
         }),
-    [projectId],
+    [conversationId, projectId],
   );
 
   useEffect(() => {
@@ -65,12 +73,12 @@ export function DecisionInbox({
     void load(controller.signal);
     const timer = window.setInterval(() => {
       if (!document.hidden) void load(controller.signal);
-    }, POLL_MS);
+    }, conversationId ? CHAT_POLL_MS : POLL_MS);
     return () => {
       controller.abort();
       window.clearInterval(timer);
     };
-  }, [load]);
+  }, [conversationId, load]);
 
   // A notification can point at a card that was answered elsewhere. Say so
   // instead of leaving the link looking broken.

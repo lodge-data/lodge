@@ -1,0 +1,4 @@
+/* The landing page's type and travelling light, for the first-run page and tour. */
+@font-face { font-family: "Archivo"; font-weight: 400 700; font-display: swap; src: url("/welcome/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family: "Azeret Mono"; font-weight: 400 600; font-display: swap; src: url("/welcome/azeret-mono-latin.woff2") format("woff2"); }
+@property --lw-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }

@@ -68,6 +68,7 @@ import {
   TransformHubPage,
   WorkflowAutomationHubPage,
   BranchesPage,
+  WelcomePage,
   WorkspaceLayout,
   VideoWorkspaceHubPage,
 } from "@/appRouteComponents";
@@ -248,6 +249,14 @@ function SignedInApp() {
                             }
                           />
 
+                          <Route
+                            path="/projects/:projectId/welcome"
+                            element={
+                              <RequireAuth>
+                                <WelcomePage />
+                              </RequireAuth>
+                            }
+                          />
                           <Route
                             path="/projects/:projectId/apps/:workspaceId/run"
                             element={

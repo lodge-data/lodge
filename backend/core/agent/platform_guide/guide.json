@@ -28,8 +28,8 @@
         "frontend/src/modules/branches/ProjectBranchControl.tsx"
       ],
       "review": {
-        "sha256": "6a47f3b95b2401da031083e79e555b1a7f81c73e4c929c805c9bbe70703579c3",
-        "reason": "Verified organization choices appear in the account menu for multiple memberships. Switching returns to /research, with existing app workspace chat and standalone run routes unchanged."
+        "sha256": "4b8d411fc2c64cc584572c2b41bd7abab33f4c55bf34d781a8360f1729cabade",
+        "reason": "The profile menu gains Connect your AI, which opens guided setup; the guide text about the bar, branch control and menu still matches"
       }
     },
     {
@@ -47,8 +47,8 @@
         "frontend/src/modules/library/LibraryCreateTray.tsx"
       ],
       "review": {
-        "sha256": "9935446e3f910a6b96cf26a1c24f74327956ff43d32e2b601ed33a04e449838a",
-        "reason": "Added that a chat waiting on background work says so and carries on by itself; tabs, link parameters and restore behavior are unchanged"
+        "sha256": "497a88fa9488c997c23f90757da46a5ec9f729b0ea562aa6e81207fcd1964272",
+        "reason": "A new chat keeps its place beside the workspace and cards the AI asks show in the chat; how tabs, launcher and Library open is unchanged"
       }
     },
     {
@@ -97,8 +97,8 @@
       "frontend/src/appRouteComponents.ts"
     ],
     "review": {
-      "sha256": "585c72e42b362e64123def34509f49ad6bd24d5913f95ad804cfcd40d77f106a",
-      "reason": "Added the view-as page under an app, checked against App.tsx: signed-in only, outside the workspace layout, reads as and branch from the query."
+      "sha256": "2f623db8ccd97277489d24c7c1d4094efa2e0a145e867c4dd1099190dff2a6eb",
+      "reason": "Adds the guided setup route"
     }
   },
   "routes": [
@@ -126,6 +126,7 @@
     {"path": "/projects/:projectId/home", "name": "Project home (redirect)", "audience": "member", "purpose": "Redirects to the project Library."},
     {"path": "/projects/:projectId/research", "name": "Project chat and workspaces", "audience": "member", "purpose": "The chat with the project agent beside workspace tabs. See the Chat beside workspace tabs region for link parameters."},
     {"path": "/projects/:projectId/workspace", "name": "Library", "audience": "member", "purpose": "The project Library: every durable asset, with folders, filters and the plus button to create or upload."},
+    {"path": "/projects/:projectId/welcome", "name": "Guided setup", "audience": "member", "purpose": "Full-screen first run: connect an AI, say what to get done, watch it get built. Opens on a person's first visit; reopen it with Connect your AI in the profile menu, or Walk me through it in Setup."},
     {"path": "/projects/:projectId/setup", "name": "Setup", "audience": "member", "purpose": "The project's goal, setup checklist and open decision cards."},
     {"path": "/projects/:projectId/store", "name": "App store", "audience": "member", "purpose": "App templates the project can install, with search, a category filter, each template's listing and Install. Needs app.write."},
     {"path": "/projects/:projectId/start", "name": "Start from an app", "audience": "member", "purpose": "Where a new self-serve organization's first login lands: the featured app templates to install, with links to the App store, the Library and the setup checklist."},
@@ -316,7 +317,7 @@
       "id": "connections.connect-through-connections",
       "area": "connections",
       "when": "A source needs an account, password, API key, OAuth sign-in or other credential.",
-      "do": "Send the person to Connections (left sidebar, /projects/{project_id}/connections?type={connector_type}) or the provider link from get_connection_link, where they sign in themselves and Lodge stores the credential. After they connect, check the required grants. On a saved connection, its owner can open Manage permissions to edit sharing and unattended use. For Gmail, enabling Send email asks Google to grant sending on the existing login. When a login stops working or cannot see what its connections read, its owner presses Sign in again on that login or its connection: Lodge updates the same login in place and syncs every connection on it. Never send them to connect a new login to fix an existing one. If a reconnect or a new key names a different account than the login had, Lodge keeps the old sign-in and asks the person to try again as that account or confirm the switch; tell them which account the login uses rather than retrying.",
+      "do": "In Lodge's own chat, call ask_user with kind=connect and the connector_type: the person gets a Connect button right there. From an outside assistant, send the person to Connections (left sidebar, /projects/{project_id}/connections?type={connector_type}) or the provider link from get_connection_link, where they sign in themselves and Lodge stores the credential. After they connect, check the required grants. On a saved connection, its owner can open Manage permissions to edit sharing and unattended use. For Gmail, enabling Send email asks Google to grant sending on the existing login. When a login stops working or cannot see what its connections read, its owner presses Sign in again on that login or its connection: Lodge updates the same login in place and syncs every connection on it. Never send them to connect a new login to fix an existing one. If a reconnect or a new key names a different account than the login had, Lodge keeps the old sign-in and asks the person to try again as that account or confirm the switch; tell them which account the login uses rather than retrying.",
       "never": "Ask for a password, API key or token in chat, or put one in app source, transforms, record properties, pipeline settings or messages, even when the person pastes it to you.",
       "why": "Credentials entered in Connections are stored and rotated by Lodge; anywhere else they leak into history, code and audit logs.",
       "ui": [

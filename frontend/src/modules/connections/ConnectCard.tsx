@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import { defineSourceText } from "@/lib/i18n";
 import { AddConnectorDialog } from "@/modules/admin/connectors/AddConnectorDialog";
+import {
+  fetchOAuthApps,
+  findOAuthApp,
+  isOAuthAppReady,
+} from "@/modules/admin/connectors/connectorSetup/oauthAppsApi";
 import { ConnectorLogo } from "@/modules/admin/connectors/ConnectorLogo";
 
 export interface ConnectCardProps {
@@ -30,6 +35,8 @@ export function ConnectCard({
   const [open, setOpen] = useState(false);
   const [connected, setConnected] = useState(false);
   const [retry, setRetry] = useState(0);
+  /** Whether signing in can work: some systems need setting up on this Lodge first. */
+  const [signIn, setSignIn] = useState<"ready" | "set_up" | "unavailable">("ready");
   useEffect(() => {
     const controller = new AbortController();
     setError(null);
@@ -38,7 +45,16 @@ export function ConnectCard({
       `/connectors/types/${encodeURIComponent(connectorType)}`,
       { signal: controller.signal },
     )
-      .then((item) => {
+      .then(async (item) => {
+        if (item.supports_oauth && !item.api_key_alternative) {
+          // The dialog says what is wrong if this cannot be read.
+          const oauth = await fetchOAuthApps(projectId, controller.signal).catch(() => null);
+          if (controller.signal.aborted) return;
+          const app = oauth && findOAuthApp(oauth.apps, connectorType);
+          if (oauth && !(app && isOAuthAppReady(app)))
+            setSignIn(oauth.can_configure && app ? "set_up" : "unavailable");
+          else setSignIn("ready");
+        }
         if (!controller.signal.aborted) setSpec(item);
       })
       .catch((err) => {
@@ -50,7 +66,7 @@ export function ConnectCard({
           );
       });
     return () => controller.abort();
-  }, [connectorType, retry]);
+  }, [connectorType, projectId, retry]);
   const project = projects.find((item) => item.id === projectId);
   const dialogProjects = [
     { id: projectId, name: project?.name ?? defineSourceText("This project") },
@@ -70,6 +86,13 @@ export function ConnectCard({
             {error}
           </div>
         )}
+        {spec && signIn !== "ready" && !connected && (
+          <div className="text-xs text-muted-foreground">
+            {signIn === "set_up"
+              ? defineSourceText("Sign-in has to be set up on this Lodge first.")
+              : defineSourceText("Sign-in is not set up on this Lodge. An administrator can turn it on.")}
+          </div>
+        )}
         {connected && (
           <div role="status" className="text-xs text-muted-foreground">
             {defineSourceText("Connected.")}
@@ -84,7 +107,7 @@ export function ConnectCard({
         >
           {defineSourceText("Try again")}
         </Button>
-      ) : (
+      ) : signIn === "unavailable" && !connected ? null : (
         <Button
           size="sm"
           variant={connected ? "outline" : "default"}
@@ -93,7 +116,9 @@ export function ConnectCard({
         >
           {connected
             ? defineSourceText("Connect another")
-            : defineSourceText("Connect")}
+            : signIn === "set_up"
+              ? defineSourceText("Set up")
+              : defineSourceText("Connect")}
         </Button>
       )}
       {open && spec && (

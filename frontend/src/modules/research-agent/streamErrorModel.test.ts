@@ -170,6 +170,18 @@ describe("describeCaughtStreamError", () => {
     expect(described.detail).toBe("Stream failed: 429");
   });
 
+  it("does not blame the model provider when the person's own chats are the limit", async () => {
+    const refusal = await streamStartError(
+      new Response(
+        JSON.stringify({ detail: { code: "too_many_runs", message: "Wait for one." } }),
+        { status: 429 },
+      ),
+    );
+    const described = describeCaughtStreamError(refusal);
+    expect(described.kind).toBe("too_many_runs");
+    expect(described.message).toContain("Several of your chats are still working");
+  });
+
   it("maps unknown failures to internal", () => {
     expect(describeCaughtStreamError(new Error("boom")).kind).toBe("internal");
   });

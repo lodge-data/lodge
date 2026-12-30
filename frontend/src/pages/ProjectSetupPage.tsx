@@ -268,6 +268,11 @@ export function ProjectSetupPage() {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-4">
+            <Button size="sm" className="rounded-md text-xs" asChild>
+              <Link to={`${base}/welcome`} state={{ from: `${base}/setup` }}>
+                {i18nT("Walk me through it")}
+              </Link>
+            </Button>
             {setup?.data_map_ready ? (
               <Button
                 type="button"

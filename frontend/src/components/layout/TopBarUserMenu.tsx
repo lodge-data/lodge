@@ -4,13 +4,14 @@ import {
   IconLogout,
   IconMailForward,
   IconPalette,
+  IconPlugConnected,
   IconRoute,
   IconShieldCheck,
   IconUser,
   IconUserCircle,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,15 +32,30 @@ import { useActiveProject } from "@/hooks/useActiveProject";
 
 /** Rendered only while the menu is open, so the project lookup stays off the
  * always-mounted top bar. The tour lives in the project shell. */
-function TakeTourItem() {
+function GettingStartedItems() {
   const { t: i18nT } = useI18n();
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const { activeProjectId } = useActiveProject();
   if (!activeProjectId) return null;
   return (
-    <DropdownMenuItem onClick={startTour} className="gap-2 text-sm">
-      <IconRoute className="h-3.5 w-3.5" />
-      {i18nT("Take the tour")}
-    </DropdownMenuItem>
+    <>
+      <DropdownMenuItem
+        onClick={() =>
+          navigate(`/projects/${activeProjectId}/welcome`, {
+            state: { from: pathname + search },
+          })
+        }
+        className="gap-2 text-sm"
+      >
+        <IconPlugConnected className="h-3.5 w-3.5" />
+        {i18nT("Connect your AI")}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={startTour} className="gap-2 text-sm">
+        <IconRoute className="h-3.5 w-3.5" />
+        {i18nT("Take the tour")}
+      </DropdownMenuItem>
+    </>
   );
 }
 
@@ -142,7 +158,7 @@ export function TopBarUserMenu({
           </>
         )}
         <DropdownMenuSeparator />
-        {admin ? null : <TakeTourItem />}
+        {admin ? null : <GettingStartedItems />}
         <DropdownMenuItem asChild className="gap-2 text-sm">
           <a href={`mailto:${encodeURIComponent(supportEmail)}`}>
             <IconHelp className="h-3.5 w-3.5" />

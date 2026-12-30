@@ -240,6 +240,10 @@ export const ProjectStartFromAppPage = lazyNamed(
   () => import("@/pages/ProjectAppStorePage"),
   "ProjectStartFromAppPage",
 );
+export const WelcomePage = lazyNamed(
+  () => import("@/pages/WelcomePage"),
+  "WelcomePage",
+);
 export const ProjectSetupPage = lazyNamed(
   () => import("@/pages/ProjectSetupPage"),
   "ProjectSetupPage",

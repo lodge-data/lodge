@@ -224,6 +224,17 @@ async def test_per_user_run_limit_is_enforced(fake_run_redis) -> None:
     await asyncio.gather(*manager._tasks)
 
 
+async def test_chats_whose_process_died_do_not_count_toward_the_limit(fake_run_redis) -> None:
+    manager = RunManager()
+    user_id = uuid.uuid4()
+    client = await rm.get_redis()
+    for _ in range(rm._MAX_RUNS_PER_USER):
+        await client.sadd(rm._user_key(user_id), str(uuid.uuid4()))
+
+    assert await manager.user_at_run_limit(user_id) is False
+    assert await client.scard(rm._user_key(user_id)) == 0
+
+
 async def test_finished_run_replays_then_attach_sees_inactive(fake_run_redis) -> None:
     manager = RunManager()
     conversation_id = uuid.uuid4()

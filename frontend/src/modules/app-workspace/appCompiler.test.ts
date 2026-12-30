@@ -95,6 +95,16 @@ describe("app compiler plugin guards", () => {
     compiler.outputs = null;
   });
 
+  it("starts the compiler again after a failed start", async () => {
+    vi.resetModules();
+    const esbuild = await import("esbuild-wasm");
+    vi.mocked(esbuild.initialize).mockRejectedValueOnce(new Error("no compiler"));
+    const { compileAppSource: compile } = await import("./appCompiler");
+    const files = { "src/main.tsx": "export {};" };
+    await expect(compile(files, {})).rejects.toThrow("no compiler");
+    await expect(compile(files, {})).resolves.toBeTruthy();
+  });
+
   it("configures an output directory so project CSS can be emitted", async () => {
     await compileAppSource(
       {

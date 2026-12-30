@@ -26,7 +26,7 @@ from backend.models.communications.notifications import (
 from backend.models.projects.projects import Project
 from backend.modules.agent_engagements.service import get_engagement
 from backend.modules.agent_input_requests.answers import InputAnswerError, validate_answer
-from backend.modules.agent_input_requests.schemas import InputRequestCreate
+from backend.modules.agent_input_requests.schemas import ConnectRequestCreate, InputRequestCreate
 from backend.modules.events.bus import build_domain_event, publish_and_persist
 from backend.modules.notifications.dispatch import persist_person_owned_notifications
 from backend.modules.permissions.recipients import project_principals_with_capability
@@ -96,7 +96,7 @@ def create_input_request(
         body=draft.body,
         options=[option.model_dump(exclude_none=True) for option in draft.options],
         default_value=draft.default_value,
-        connector_type=None,
+        connector_type=(draft.connector_type if isinstance(draft, ConnectRequestCreate) else None),
         payload=dict(draft.payload),
         status="pending",
         requested_by_user_id=requested_by_user_id,

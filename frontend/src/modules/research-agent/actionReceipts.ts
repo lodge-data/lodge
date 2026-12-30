@@ -26,6 +26,13 @@ export function actionReceiptsFromBlocks(
   });
 }
 
+const BARE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** The details a person can read: an id only means something to its link. */
+export function readableDetails(receipt: ActionReceipt): ReceiptDetail[] {
+  return receipt.details.filter((detail) => !BARE_ID.test(detail.value.trim()));
+}
+
 export function receiptHref(
   target: Record<string, unknown>,
   projectId: string,

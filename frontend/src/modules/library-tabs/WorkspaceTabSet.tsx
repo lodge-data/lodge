@@ -1,5 +1,6 @@
 import { OntologyStudioLoadingSkeleton } from "@/modules/ontology-studio/OntologyStudioLoadingSkeleton";
 import { defineSourceText } from "@/lib/i18n";
+import { useHasLeft } from "@/hooks/useHasLeft";
 import { useLatest } from "@/hooks/useLatest";
 import {
   Suspense,
@@ -80,6 +81,7 @@ function ScopedTabSet({
 }: TabSetProps & { projectId: string; storageKey: string }) {
   const navigate = useNavigate();
   const locationRef = useLatest(useLocation());
+  const hasLeft = useHasLeft();
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -232,7 +234,7 @@ function ScopedTabSet({
           .then(() => {
             if (!live.current) return;
             setActivePageId(null);
-            if (url.hash || url.search) {
+            if ((url.hash || url.search) && !hasLeft()) {
               const params = new URLSearchParams(locationRef.current.search);
               for (const [name, value] of url.searchParams) {
                 if (
@@ -314,6 +316,7 @@ function ScopedTabSet({
     },
     [
       activePageId,
+      hasLeft,
       locationRef,
       conversationId,
       navigate,
@@ -323,7 +326,7 @@ function ScopedTabSet({
     ],
   );
   useEffect(() => {
-    if (!requestOwned) return;
+    if (!requestOwned || hasLeft()) return;
     const url = pageRequestUrl(requestedPage);
     if (
       !url ||
@@ -342,6 +345,7 @@ function ScopedTabSet({
       { replace: true },
     );
   }, [
+    hasLeft,
     requestedPage,
     requestOwned,
     projectId,

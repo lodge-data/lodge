@@ -13,6 +13,9 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from backend.core.connectors.sources import SourceRegistry
+from backend.core.connectors.sources.registry import SourceRegistryError
+
 InputRequestKind = Literal["choose", "confirm", "connect", "free_text", "invite"]
 NewInputRequestKind = Literal["choose", "confirm", "free_text", "invite"]
 InputRequestStatus = Literal["pending", "answered", "dismissed"]
@@ -84,6 +87,27 @@ class InputRequestCreate(BaseModel):
         return self
 
 
+class ConnectRequestCreate(InputRequestCreate):
+    """A card with a Connect button. Only the agent inside Lodge posts one: it
+    is beside the person when they press it. Outside agents share a link."""
+
+    kind: Literal["connect"]  # type: ignore[assignment]
+    connector_type: str = Field(min_length=1, max_length=64)
+
+    @model_validator(mode="after")
+    def _check_connector(self) -> "ConnectRequestCreate":
+        if self.default_value is not None:
+            raise ValueError("a connect card takes no default_value")
+        try:
+            SourceRegistry.get(self.connector_type)
+        except SourceRegistryError:
+            raise ValueError(
+                f"{self.connector_type!r} is not a connector Lodge has; "
+                "list the connector types to find the right one"
+            ) from None
+        return self
+
+
 class InputRequestAnswer(BaseModel):
     """The person's answer. Its shape depends on the card's kind:
     choose -> an option value, confirm -> true/false, free_text -> text,
@@ -116,6 +140,7 @@ class InputRequestRead(BaseModel):
 
 
 __all__ = [
+    "ConnectRequestCreate",
     "MAX_BODY_CHARS",
     "MAX_FREE_TEXT_ANSWER_CHARS",
     "MAX_OPTIONS",

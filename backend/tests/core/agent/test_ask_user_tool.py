@@ -236,3 +236,21 @@ def test_invalid_input_is_refused_without_a_card(
     assert "error" in asyncio.run(tool.execute({**QUESTION, "wait_seconds": 999}))
     assert "error" in asyncio.run(tool.execute({"request_id": str(uuid.uuid4())}))
     assert service.list_input_requests(db_session, project=project) == []
+
+
+def test_connect_card_names_the_system_and_waits_for_the_sign_in(
+    session_factory, db_session: Session, project: Project, admin_user: User
+) -> None:
+    conversation = _conversation(db_session, project, admin_user, goal=False)
+    tool = _tool(session_factory, project, admin_user, conversation)
+    ask = {"kind": "connect", "title": "Connect Google Drive", "wait_seconds": 0}
+    result = asyncio.run(tool.execute({**ask, "connector_type": "google_drive"}))
+    assert result["timed_out"] is True, result
+    card = db_session.get(AgentInputRequest, uuid.UUID(result["request"]["id"]))
+    assert (card.kind, card.connector_type) == ("connect", "google_drive")
+
+    for connector_type in ({}, {"connector_type": "not_a_connector"}):
+        refused = asyncio.run(tool.execute({**ask, **connector_type}))
+        assert "connector" in refused["error"], refused
+    plain = asyncio.run(tool.execute({**QUESTION, "connector_type": "google_drive"}))
+    assert "connector_type" in plain["error"]

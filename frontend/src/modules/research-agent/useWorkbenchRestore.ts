@@ -45,6 +45,9 @@ export function useWorkbenchRestore({
   // mount with it known instead of adding those controls after first paint.
   // A failed check does not hold the split; each page reports it.
   const entitlements = useProjectEntitlements(projectId);
+  // A chat that began here gets its URL while the split still waits below. It
+  // is the chat the person just started, not one being reopened.
+  const [beganAsNewChat] = useState(urlConversationId === null);
   useEffect(() => {
     // Download the tab set and the page it is likely to select while the
     // conversation loads, so the restored split paints with its content
@@ -89,6 +92,7 @@ export function useWorkbenchRestore({
     const fallbackToLibrary =
       !!projectId &&
       settledOnUrlConversation &&
+      !beganAsNewChat &&
       !hasWorkspaceTabs &&
       !restoredPages &&
       !explicitRequest;

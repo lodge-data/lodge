@@ -171,6 +171,24 @@ describe("ConnectCard", () => {
   });
 });
 
+describe("ConnectCard sign-in that is not set up", () => {
+  const card = () =>
+    ConnectCard({ projectId: "p1", connectorType: "google_drive", onConnected: vi.fn() });
+  const spec = { connector_type: "google_drive", display_name: "Google Drive" };
+  it("says so instead of offering a Connect button that cannot work", () => {
+    harness.states = [spec, null, false, false, 0, "unavailable"];
+    reset();
+    const markup = renderToStaticMarkup(card() as never);
+    expect(markup).toContain("Sign-in is not set up on this Lodge");
+    expect(markup).not.toContain("<button");
+  });
+  it("offers an administrator the setup", () => {
+    harness.states = [spec, null, false, false, 0, "set_up"];
+    reset();
+    expect(renderToStaticMarkup(card() as never)).toContain("Set up");
+  });
+});
+
 const POLICY = {
   allow_personal: true,
   allow_sharing: true,

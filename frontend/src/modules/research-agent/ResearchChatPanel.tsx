@@ -9,6 +9,7 @@ import type { ChatMessage } from "@/hooks/useResearchStream";
 import type { WorkspaceType } from "@/hooks/useWorkspaceTabs";
 import { ChatTranscriptSkeleton } from "./ChatTranscriptSkeleton";
 import { decideApproval } from "./approvalsApi";
+import { DecisionInbox } from "@/modules/setup/DecisionInbox";
 import { streamingAssistantIndex } from "./steeringPlacement";
 import { EmptyStatePanel } from "./EmptyStatePanel";
 import { ResearchComposer } from "./ResearchComposer";
@@ -82,6 +83,10 @@ export function ResearchChatPanel({
 }: ResearchChatPanelProps) {
   const { t: i18nT } = useI18n();
   const emptyChat = !loadingConversation && messages.length === 0;
+  // A question the AI put on a card is answered here, where the person is.
+  const asking = messages
+    .findLast((message) => message.role === "assistant")
+    ?.blocks.some((block) => block.type === "tool_start" && block.tool === "ask_user");
   const streamingIndex = streamingAssistantIndex(messages);
   const renderComposer = (placement: "dock" | "empty") => (
     <ResearchComposer
@@ -215,6 +220,16 @@ export function ResearchChatPanel({
                   </div>
                 ))}
               </Suspense>
+              {asking && conversationId && projectId ? (
+                <DecisionInbox
+                  key={conversationId}
+                  projectId={projectId}
+                  focusId={null}
+                  seatsLeft={null}
+                  conversationId={conversationId}
+                  onChanged={() => undefined}
+                />
+              ) : null}
               <WaitingChatLine waitingFor={waitingFor} />
               <div ref={messagesEndRef} />
             </div>
