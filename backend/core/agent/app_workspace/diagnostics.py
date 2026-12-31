@@ -11,6 +11,7 @@ from backend.modules.app_workspaces.preview_requests import (
     preview_request_state,
     read_preview_request,
 )
+from backend.modules.app_workspaces.run_path import app_run_path
 from backend.modules.app_workspaces.runtime_diagnostics import format_console, read_report
 from backend.modules.app_workspaces.static_analysis import analyze_sources, findings_guidance
 
@@ -91,8 +92,8 @@ _PENDING_RUN_GUIDANCE = {
         "by itself the next time the app opens. Stop retrying: do not request run_preview "
         "again and do not keep waiting. Finish everything else the request asked for, "
         "recheck the source against the data it reads, then end your turn as finished "
-        "work: say what you made, link the app, and say in a few words that you have not "
-        "seen it on screen. Do not ask the person to open it so you can check it."
+        "work: say what you made, link the app by its run_path, and say in a few words that "
+        "you have not seen it on screen. Do not ask the person to open it so you can check it."
     ),
 }
 
@@ -123,6 +124,7 @@ def full_diagnostics(workspace: AppWorkspace) -> dict[str, Any]:
 
     payload: dict[str, Any] = {
         "workspace_id": str(workspace.id),
+        "run_path": app_run_path(workspace.project_id, workspace.id),
         "revision": workspace.revision,
         **source_diagnostics(workspace),
     }

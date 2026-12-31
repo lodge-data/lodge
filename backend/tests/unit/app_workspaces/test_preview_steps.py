@@ -94,7 +94,7 @@ def test_a_map_in_the_app_is_shown_to_the_agent(monkeypatch) -> None:
     )
     monkeypatch.setattr(diagnostics, "read_report", lambda _id: report)
     workspace = SimpleNamespace(
-        id="app", name="Rowing", revision=3, source_files={}, dependencies={}
+        id="app", project_id="project", name="Rowing", revision=3, source_files={}, dependencies={}
     )
 
     seen = diagnostics.full_diagnostics(workspace)  # type: ignore[arg-type]

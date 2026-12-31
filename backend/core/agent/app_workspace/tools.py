@@ -28,6 +28,7 @@ from backend.core.policies.compliance_gates import (
     verify_project_export_controls,
 )
 from backend.models.workspaces.app import AppWorkspace
+from backend.modules.app_workspaces.run_path import app_run_path
 from backend.modules.app_workspaces.runtime_diagnostics import wait_for_report
 from backend.modules.assets import AssetKind
 from backend.modules.versions.core.service import count_versions, list_versions
@@ -178,6 +179,7 @@ class QueryAppWorkspaceTool(Tool):
                             "id": str(row.id),
                             "project_id": str(row.project_id),
                             "name": row.name,
+                            "run_path": app_run_path(row.project_id, row.id),
                             "description": row.description,
                             "revision": row.revision,
                             "updated_at": row.updated_at.isoformat(),

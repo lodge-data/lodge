@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend.modules.app_workspaces.run_path import app_run_path
 from backend.modules.app_workspaces.source_diff import summarize_diff
 
 
@@ -32,6 +33,9 @@ def summarize_workspace_write(
         ]
         if changes is not None:
             lines.append(summarize_diff(changes))
+    lines.append(
+        f"The app opens at {app_run_path(updated.project_id, updated.id)}; link that path."
+    )
     if diagnostics and diagnostics.get("finding_count"):
         findings = diagnostics.get("findings") or []
         summary = "; ".join(

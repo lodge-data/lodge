@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.models.workspaces.app import AppWorkspace
+from backend.modules.app_workspaces.run_path import app_run_path
 
 
 def workspace_manifest(
@@ -25,6 +26,7 @@ def workspace_manifest(
         "id": str(workspace.id),
         "project_id": str(workspace.project_id),
         "name": workspace.name,
+        "run_path": app_run_path(workspace.project_id, workspace.id),
         "description": workspace.description,
         "revision": workspace.revision,
         "dependencies": dict(workspace.dependencies),

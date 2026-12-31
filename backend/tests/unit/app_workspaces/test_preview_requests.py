@@ -143,6 +143,7 @@ def test_request_state_separates_waiting_from_no_browser() -> None:
 def _workspace(revision: int) -> SimpleNamespace:
     return SimpleNamespace(
         id=uuid.uuid4(),
+        project_id=uuid.uuid4(),
         name="Ops review",
         tenant_id=uuid.uuid4(),
         revision=revision,

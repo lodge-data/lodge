@@ -167,6 +167,7 @@ def test_stale_runtime_details_are_withheld_from_agent_diagnostics(monkeypatch) 
         (),
         {
             "id": uuid.uuid4(),
+            "project_id": uuid.uuid4(),
             "revision": 34,
             "source_files": {"src/main.tsx": "export {};"},
             "dependencies": {"react": "19.2.5", "react-dom": "19.2.5"},
@@ -212,6 +213,7 @@ def _current_report_workspace(monkeypatch, rendered: dict) -> object:
         (),
         {
             "id": uuid.uuid4(),
+            "project_id": uuid.uuid4(),
             "revision": 7,
             "source_files": {"src/main.tsx": "export {};"},
             "dependencies": {"react": "19.2.5", "react-dom": "19.2.5"},
