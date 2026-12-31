@@ -160,4 +160,29 @@ describe("agent project-branch checkout", () => {
       conversationId: "conversation-789",
     });
   });
+
+  it("follows a switch once, however often the run is replayed", async () => {
+    const listener = vi.fn();
+    window.addEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);
+    const checkout = (id: string | null, toolCallId: string) => ({
+      tool: "control_project_branch",
+      tool_call_id: toolCallId,
+      is_error: false,
+      result: {
+        checked_out: true,
+        project_id: "project-456",
+        conversation_id: "replayed",
+        branch: { id, is_main: id === null },
+      },
+    });
+    for (let replay = 0; replay < 3; replay += 1) {
+      await pumpResearchStream(stream(checkout("branch-1", "to-branch")), context());
+      await pumpResearchStream(stream(checkout(null, "to-main")), context());
+    }
+    window.removeEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);
+
+    expect(
+      listener.mock.calls.map(([event]) => (event as CustomEvent).detail.environmentId),
+    ).toEqual(["branch-1", null]);
+  });
 });

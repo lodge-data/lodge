@@ -249,6 +249,7 @@ function ResearchWorkbench() {
     setConversationLoadErrorId,
     resetComposer: composer.resetComposer,
     clearQueuedPrompts: () => composer.setQueuedPrompts([]),
+    restoreQueuedPrompts: composer.restoreQueuedPrompts,
     reattachToRun,
     startResearch,
   });

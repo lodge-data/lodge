@@ -99,3 +99,25 @@ describe("a message sent while the agent is already running", () => {
     expect(JSON.stringify(thread.at(-1))).toContain('"type":"error"');
   });
 });
+
+it("stops watching a run when its chat leaves the page", async () => {
+  let signal: AbortSignal | undefined;
+  apiFetch.mockResolvedValue([]);
+  apiFetchStream.mockImplementation(async (_path: string, init: RequestInit) => {
+    signal = init.signal ?? undefined;
+    return new Response(new ReadableStream());
+  });
+  let latest!: ReturnType<typeof useResearchStream>;
+  function Harness() {
+    latest = useResearchStream();
+    return null;
+  }
+  const root = createRoot(document.createElement("div"));
+  await act(async () => root.render(<Harness />));
+  const onAttached = vi.fn();
+  await act(async () => void latest.reattachToRun("c1", onAttached));
+  expect(onAttached).toHaveBeenCalledOnce();
+  expect(signal?.aborted).toBe(false);
+  await act(async () => root.unmount());
+  expect(signal?.aborted).toBe(true);
+});

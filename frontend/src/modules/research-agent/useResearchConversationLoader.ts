@@ -45,9 +45,14 @@ interface ConversationLoaderArgs {
   setConversationLoadErrorId: Dispatch<SetStateAction<string | null>>;
   resetComposer: () => void;
   clearQueuedPrompts: () => void;
+  /** Puts back messages that were waiting when this chat was last on screen. */
+  restoreQueuedPrompts: (conversationId: string) => void;
   startResearch: ReturnType<typeof useResearchStream>["startResearch"];
   /** Tail a run that survived a reload; no-op when none is active. */
-  reattachToRun: (conversationId: string) => Promise<boolean>;
+  reattachToRun: (
+    conversationId: string,
+    onAttached?: () => void,
+  ) => Promise<boolean>;
 }
 
 export function useResearchConversationLoader({
@@ -68,6 +73,7 @@ export function useResearchConversationLoader({
   setConversationLoadErrorId,
   resetComposer,
   clearQueuedPrompts,
+  restoreQueuedPrompts,
   reattachToRun,
   startResearch,
 }: ConversationLoaderArgs) {
@@ -138,7 +144,11 @@ export function useResearchConversationLoader({
               }
             });
           } else {
-            void reattachToRun(convId);
+            // With a run going they wait for it; without one they are sent.
+            const restore = () => restoreQueuedPrompts(convId);
+            void reattachToRun(convId, restore).then((attached) => {
+              if (!attached && activeRoute.current === convId) restore();
+            });
           }
         }
       } catch (err) {
@@ -179,6 +189,7 @@ export function useResearchConversationLoader({
       hydrateFromServer,
       lastAppliedToolCallIdRef,
       reattachToRun,
+      restoreQueuedPrompts,
       projectId,
       startResearch,
       resetComposer,

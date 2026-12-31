@@ -8,6 +8,7 @@ import {
   getApiEnvironmentContext,
   setApiEnvironmentContext,
 } from "@/api/client";
+import { AGENT_BRANCH_CHECKOUT_EVENT } from "@/hooks/researchStreamPump";
 import { ProjectBranchProvider } from "./ProjectBranchProvider";
 
 const projects = vi.hoisted(() => [
@@ -169,4 +170,48 @@ it("mounts the workspace once after delayed capabilities and branch selection re
   expect(mounts).toBe(1);
   expect(host.querySelector("input")).toBe(input);
   expect(input.value).toBe("unsaved filter");
+});
+
+it("ends on the agent's last switch when a replay reports several at once", async () => {
+  entitlements.canManage = true;
+  const { branchApi } = await import("./api");
+  const branch = {
+    id: "00000000-0000-4000-8000-0000000000b1",
+    project_id: projects[0].id,
+    status: "active",
+  } as Awaited<ReturnType<typeof branchApi.list>>[number];
+  vi.spyOn(branchApi, "list").mockResolvedValue([branch]);
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  const settle = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+  await act(async () =>
+    root!.render(
+      <MemoryRouter initialEntries={[`/projects/${projects[0].id}/research`]}>
+        <ProjectBranchProvider>
+          <span>Chat</span>
+        </ProjectBranchProvider>
+      </MemoryRouter>,
+    ),
+  );
+  await settle();
+  const follow = (environmentId: string | null) =>
+    window.dispatchEvent(
+      new CustomEvent(AGENT_BRANCH_CHECKOUT_EVENT, {
+        detail: { projectId: projects[0].id, environmentId, conversationId: "c" },
+      }),
+    );
+  await act(async () => {
+    follow(branch.id);
+    follow(null);
+  });
+  await settle();
+  expect(host.textContent).toBe("Chat");
+  expect(getApiEnvironmentContext()?.environmentId).toBeNull();
+  await act(async () => void follow(branch.id));
+  await settle();
+  expect(getApiEnvironmentContext()?.environmentId).toBe(branch.id);
 });

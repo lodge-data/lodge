@@ -31,6 +31,7 @@ function Creation({ launching }: { launching: boolean }) {
     setConversationLoadErrorId: noop,
     resetComposer: noop,
     clearQueuedPrompts: noop,
+    restoreQueuedPrompts: noop,
     startResearch: vi.fn(),
     reattachToRun: reattach,
   });

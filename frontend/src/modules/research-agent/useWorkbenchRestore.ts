@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isFollowedChat } from "./begunChat";
 import { useProjectEntitlements } from "@/hooks/useProjectEntitlements";
 import { readActiveAssetPage, readAssetPages } from "@/modules/library-tabs/assetPagePaths";
 import { libraryHref } from "@/modules/library-tabs/assetPageRoutes";
@@ -49,9 +50,12 @@ export function useWorkbenchRestore({
   // A failed check does not hold the split; each page reports it.
   const entitlements = useProjectEntitlements(projectId);
   // A chat that began here gets its URL while the split still waits below. It
-  // is the chat the person just started, not one being reopened.
+  // is the chat the person just started, not one being reopened. Neither is a
+  // chat whose agent switched branch, which remounts this view.
   const [beganAsNewChat] = useState(
-    urlConversationId === null || urlConversationId === begunChat,
+    urlConversationId === null ||
+      urlConversationId === begunChat ||
+      isFollowedChat(urlConversationId),
   );
   useEffect(() => {
     // Download the tab set and the page it is likely to select while the

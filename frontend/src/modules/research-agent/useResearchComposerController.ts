@@ -22,7 +22,11 @@ import {
   type ComposerAttachment,
   type QueuedPrompt,
 } from "./ResearchViewModel";
-import { queuedPromptFromText } from "./queuedPrompt";
+import {
+  keepQueuedPrompts,
+  queuedPromptFromText,
+  takeQueuedPrompts,
+} from "./queuedPrompt";
 import { defineSourceText, useI18n } from "@/lib/i18n";
 
 interface ComposerControllerArgs {
@@ -63,6 +67,15 @@ export function useResearchComposerController({
   const [input, setInput] = useState("");
   const [selectedSlashCommandIndex, setSelectedSlashCommandIndex] = useState(0);
   const [queuedPrompts, setQueuedPrompts] = useState<QueuedPrompt[]>([]);
+  const queuedPromptsRef = useRef<QueuedPrompt[]>([]);
+  useEffect(() => {
+    queuedPromptsRef.current = queuedPrompts;
+  }, [queuedPrompts]);
+  useEffect(() => () => keepQueuedPrompts(queuedPromptsRef.current), []);
+  const restoreQueuedPrompts = useCallback((conversationId: string) => {
+    const kept = takeQueuedPrompts(conversationId);
+    if (kept.length > 0) setQueuedPrompts((prev) => [...kept, ...prev]);
+  }, []);
   const [composerAttachments, setComposerAttachments] = useState<
     ComposerAttachment[]
   >([]);
@@ -397,6 +410,7 @@ export function useResearchComposerController({
     setSelectedSlashCommandIndex,
     queuedPrompts,
     setQueuedPrompts,
+    restoreQueuedPrompts,
     queuePrompt,
     composerAttachments,
     uploadingBuildAsset,

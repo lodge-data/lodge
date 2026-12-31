@@ -65,6 +65,10 @@ export function useResearchStream() {
   useEffect(() => {
     activeConvIdRef.current = conversationId;
   }, [conversationId]);
+  // A followed run is only watched here, so leaving the page stops watching.
+  // Left open, each stream keeps one of the organization's request slots.
+  const tailRef = useRef<AbortController | null>(null);
+  useEffect(() => () => tailRef.current?.abort(), []);
 
   const tailAttachedRun = useCallback(
     async (
@@ -344,12 +348,18 @@ export function useResearchStream() {
   /** After a reload, tail a run that survived the disconnect. Returns
    *  true when a live run was reattached, false when none was active
    *  (the caller then just keeps the persisted transcript). The run
-   *  itself ran to completion server-side regardless. */
+   *  itself ran to completion server-side regardless. ``onAttached`` runs
+   *  as the chat starts streaming, before the run is followed to its end. */
   const reattachToRun = useCallback(
-    async (convId: string): Promise<boolean> => {
+    async (convId: string, onAttached?: () => void): Promise<boolean> => {
+      const controller = new AbortController();
+      tailRef.current?.abort();
+      tailRef.current = controller;
       let response: Response;
       try {
-        response = await apiFetchStream(`/research/stream/${convId}/attach`);
+        response = await apiFetchStream(`/research/stream/${convId}/attach`, {
+          signal: controller.signal,
+        });
       } catch {
         return false;
       }
@@ -358,12 +368,13 @@ export function useResearchStream() {
       }
 
       setIsStreaming(true);
+      onAttached?.();
       setStreamEndReason(null);
       // Mirror the reattached conversation id into the ref so stopResearch can
       // target the right cancel endpoint after a reload (otherwise the ref is
       // stale/null and Stop silently only aborts the SSE viewer).
       activeConvIdRef.current = convId;
-      abortRef.current = new AbortController();
+      abortRef.current = controller;
       const assistantId = createClientId();
       try {
         await tailRunToEnd(convId, response, assistantId);

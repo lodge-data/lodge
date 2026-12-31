@@ -47,8 +47,8 @@
         "frontend/src/modules/library/LibraryCreateTray.tsx"
       ],
       "review": {
-        "sha256": "6e6f7dac4a729dab865b3ae92373fcec2addaa3c76e70bf35f0eb032e030d08b",
-        "reason": "A chat guided setup just started opens with the chat showing; how chats, tabs and the Library open otherwise is unchanged"
+        "sha256": "1d650e71c2ed319a18e05cd71d64547e9f69a92f21d06bbb8cbefbcc1eae29eb",
+        "reason": "A chat being followed stays open and keeps its queued messages when the agent switches branch; how chats, tabs and the Library open otherwise is unchanged"
       }
     },
     {
@@ -210,8 +210,8 @@
         }
       },
       "review": {
-        "sha256": "d6fe03e098562d1a650171ef4949a3a51c50adc32eaf2bff53c55b5dd1b56e13",
-        "reason": "ResearchView only opens on a chat another page just started; the chat beside an app is unchanged"
+        "sha256": "ec8b26416275b2ba15e51aaf5f4011687c16642fbb8d19cc9350fa76c2f42dd5",
+        "reason": "ResearchView only passes queued messages through a reload of the chat; the chat beside an app is unchanged"
       }
     },
     {

@@ -57,6 +57,7 @@ function Harness({ direct = true }: { direct?: boolean }) {
     setConversationLoadErrorId: setError,
     resetComposer: noop,
     clearQueuedPrompts: noop,
+    restoreQueuedPrompts: noop,
     startResearch: vi.fn(),
     reattachToRun: reattach,
   });

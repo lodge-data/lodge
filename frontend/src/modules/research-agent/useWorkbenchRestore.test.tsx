@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { followChat } from "./begunChat";
 import { useWorkbenchRestore } from "./useWorkbenchRestore";
 
 let finishDownload: () => void;
@@ -66,6 +67,13 @@ it("opens the Library over an older chat with nothing to restore", async () => {
 
 it("opens on a chat another page just started", async () => {
   await act(async () => root.render(<Probe {...at("begun")} begunChat="begun" />));
+  await act(async () => finishDownload());
+  expect(latest?.fallbackToLibrary).toBe(false);
+});
+
+it("stays on a chat whose agent switched branch", async () => {
+  followChat("switched");
+  await show("switched");
   await act(async () => finishDownload());
   expect(latest?.fallbackToLibrary).toBe(false);
 });

@@ -243,6 +243,9 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(sync);
   }, [activeEnvironment, applyScope]);
 
+  // A replayed run can report several switches at once. The last one is where
+  // the agent is, whichever branch list answers first.
+  const latestCheckout = useRef(0);
   useEffect(() => {
     if (!projectId || !canManage) return;
     const handleAgentCheckout = (rawEvent: Event) => {
@@ -255,6 +258,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       const environmentId = event.detail?.environmentId;
       const conversationId = event.detail?.conversationId;
       if (typeof conversationId !== "string" || !conversationId) return;
+      const checkout = ++latestCheckout.current;
       if (environmentId === null) {
         rebindProjectAgentRunToBranch(projectId, conversationId, null);
         applyScope(null);
@@ -266,6 +270,7 @@ export function ProjectBranchProvider({ children }: { children: ReactNode }) {
       if (typeof environmentId !== "string" || !environmentId) return;
       void refreshEnvironments()
         .then((available) => {
+          if (checkout !== latestCheckout.current) return;
           const target = available.find(
             (environment) => environment.id === environmentId,
           );

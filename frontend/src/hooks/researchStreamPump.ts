@@ -1,3 +1,4 @@
+import { followChat } from "@/modules/research-agent/begunChat";
 import { defineSourceText } from "@/lib/i18n";
 import type { Dispatch, SetStateAction } from "react";
 
@@ -121,8 +122,14 @@ function notifyWorkspaceMutation(tool: string): void {
   );
 }
 
+/** Branch switches this page already followed. Attaching to a run replays it
+ *  from its start, and following a switch remounts the chat, which attaches
+ *  again. Following a replayed switch a second time would never end. */
+const followedCheckouts = new Set<string>();
+
 function notifyBranchCheckout(
   tool: string,
+  toolCallId: unknown,
   result: Record<string, unknown>,
 ): void {
   if (
@@ -146,6 +153,12 @@ function notifyBranchCheckout(
   }
   const isMain = branch.id === null && branch.is_main === true;
   if (!isMain && (typeof branch.id !== "string" || !branch.id)) return;
+  if (typeof toolCallId === "string" && toolCallId) {
+    const followed = `${result.conversation_id}:${toolCallId}`;
+    if (followedCheckouts.has(followed)) return;
+    followedCheckouts.add(followed);
+  }
+  followChat(result.conversation_id);
   window.dispatchEvent(
     new CustomEvent(AGENT_BRANCH_CHECKOUT_EVENT, {
       detail: {
@@ -344,7 +357,7 @@ function applyStreamEvent(
       autoApply: true,
     });
     if (!resultIsError) {
-      notifyBranchCheckout(resultTool, result);
+      notifyBranchCheckout(resultTool, data.tool_call_id, result);
       notifyWorkspaceMutation(resultTool);
     }
     flush();
