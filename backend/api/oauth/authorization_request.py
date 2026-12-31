@@ -5,8 +5,8 @@ Lodge validates it, sends the person to the consent page, and the page asks
 for the same request again (signed in) to show what is being approved.
 
 The consent page receives a consent token: the validated request, the
-signed-in person's id and an expiry, signed with Lodge's authentication key
-and typed ``oauth_consent`` so no session token can stand in for it. The
+signed-in person's id and organization, and an expiry, signed with Lodge's
+authentication key and typed ``oauth_consent`` so no session token can stand in for it. The
 approval must present that token. A cross-site page cannot read it (the
 context response is not readable cross-origin), so it cannot forge an
 approval, and the approval cannot change the request it was issued for:
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import uuid
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 
@@ -138,18 +139,23 @@ def s256_challenge(verifier: str) -> str:
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 
 
-def sign_consent(request: AuthorizationRequest, *, user_id: str) -> str:
+def sign_consent(
+    request: AuthorizationRequest, *, user_id: str, tenant_id: uuid.UUID | None
+) -> str:
     """A signed, expiring consent token, typed so no other Lodge token can stand in for it."""
 
     payload = {
         "type": _CONSENT_TOKEN_TYPE,
         "sub": user_id,
+        "tenant": str(tenant_id) if tenant_id else None,
         "req": {**asdict(request), "scopes": list(request.scopes)},
     }
     return create_auth_token(payload, CONSENT_TOKEN_LIFETIME)
 
 
-def verify_consent(token: str, *, user_id: str) -> AuthorizationRequest:
+def verify_consent(
+    token: str, *, user_id: str, tenant_id: uuid.UUID | None
+) -> AuthorizationRequest:
     """The request a consent token was issued for, or ``ValueError``."""
 
     payload = decode_auth_token(token) if isinstance(token, str) and len(token) <= 16_384 else None
@@ -157,6 +163,10 @@ def verify_consent(token: str, *, user_id: str) -> AuthorizationRequest:
         raise ValueError("The approval is not valid or has expired. Start again from the app.")
     if payload.get("sub") != user_id:
         raise ValueError("The approval was started by a different Lodge account.")
+    # The page named the organization being approved; another tab may have
+    # switched the browser to a different one since.
+    if payload.get("tenant") != (str(tenant_id) if tenant_id else None):
+        raise ValueError("You switched organizations. Reload this page to approve the app.")
     req = payload["req"]
     return AuthorizationRequest(**{**req, "scopes": tuple(req["scopes"])})
 

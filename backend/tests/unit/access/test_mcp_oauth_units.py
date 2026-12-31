@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 
 import pytest
 
@@ -71,25 +72,31 @@ def _request() -> AuthorizationRequest:
     )
 
 
+ORG = uuid.uuid4()
+
+
 def test_consent_token_round_trip_and_binding(monkeypatch: pytest.MonkeyPatch) -> None:
     from datetime import timedelta
 
     from backend.api.oauth import authorization_request
     from backend.core.auth.tokens import create_auth_token
 
-    token = sign_consent(_request(), user_id="u1")
-    assert verify_consent(token, user_id="u1") == _request()
+    token = sign_consent(_request(), user_id="u1", tenant_id=ORG)
+    assert verify_consent(token, user_id="u1", tenant_id=ORG) == _request()
     with pytest.raises(ValueError, match="different Lodge account"):
-        verify_consent(token, user_id="u2")
+        verify_consent(token, user_id="u2", tenant_id=ORG)
+    for switched in (uuid.uuid4(), None):
+        with pytest.raises(ValueError, match="switched organizations"):
+            verify_consent(token, user_id="u1", tenant_id=switched)
     with pytest.raises(ValueError, match="not valid"):
-        verify_consent(token[:-3] + "abc", user_id="u1")
+        verify_consent(token[:-3] + "abc", user_id="u1", tenant_id=ORG)
     session_jwt = create_auth_token({"sub": "u1", "type": "access"}, timedelta(minutes=5))
     with pytest.raises(ValueError, match="not valid"):
-        verify_consent(session_jwt, user_id="u1")
+        verify_consent(session_jwt, user_id="u1", tenant_id=ORG)
     monkeypatch.setattr(authorization_request, "CONSENT_TOKEN_LIFETIME", timedelta(seconds=-5))
-    expired = sign_consent(_request(), user_id="u1")
+    expired = sign_consent(_request(), user_id="u1", tenant_id=ORG)
     with pytest.raises(ValueError, match="expired"):
-        verify_consent(expired, user_id="u1")
+        verify_consent(expired, user_id="u1", tenant_id=ORG)
 
 
 def test_grantable_scopes_are_the_public_operation_scopes_including_merge() -> None:

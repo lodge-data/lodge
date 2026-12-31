@@ -132,22 +132,25 @@ class OAuthRefreshToken(UUIDMixin, TenantMixin, SQLModel, table=True):
 
 
 def _stamp_grant_tenant(mapper: Any, connection: Any, target: OAuthGrant) -> None:
-    """A grant belongs to its project's tenant, or to its person's for a tenant-wide one.
+    """A grant belongs to its project's tenant, or to the organization it was approved for.
 
     Whatever scope is ambient: a project-limited approver may be a system
-    administrator with no tenant, and a tenant-wide grant must never be stamped
-    with another tenant than the person's own.
+    administrator with no tenant, and a tenant-wide grant must name an
+    organization the person is an active member of.
     """
 
     if target.project_id is not None:
         stamp_tenant_from_project(mapper, connection, target)
         return
-    target.tenant_id = connection.execute(
-        text("SELECT tenant_id FROM users WHERE id = :user_id"),
-        {"user_id": target.user_id},
+    member = connection.execute(
+        text(
+            "SELECT 1 FROM tenant_memberships "
+            "WHERE user_id = :user_id AND tenant_id = :tenant_id AND is_active"
+        ),
+        {"user_id": target.user_id, "tenant_id": target.tenant_id},
     ).scalar_one_or_none()
-    if target.tenant_id is None:
-        raise ValueError("A tenant-wide OAuth grant needs a person who belongs to a tenant")
+    if member is None:
+        raise ValueError("A tenant-wide OAuth grant needs an organization the person belongs to")
 
 
 event.listen(OAuthGrant, "before_insert", _stamp_grant_tenant)

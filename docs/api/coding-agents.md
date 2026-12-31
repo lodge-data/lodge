@@ -238,7 +238,9 @@ project you intend to build in, review the permissions (uncheck any you do not
 want to grant), and choose **Approve**. Confirm the selected project rather than
 accepting the default project in the consent screen.
 The screen says that Lodge will act as you, with your permissions, across
-your projects in your organization. To confine the app to one project
+your projects in the organization it names. If you belong to several, that is the
+one selected in Lodge: switch organizations there first to approve another. Each
+connection covers one organization. To confine the app to one project
 instead, open **Advanced**, select **Limit this connection to one project**,
 and choose the project.
 

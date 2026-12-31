@@ -45,7 +45,7 @@ from backend.core.middleware.tenant_context import get_tenant_id, tenant_scope
 from backend.core.security.tokens import generate_plaintext, hash_token
 from backend.models.access.api_keys import ApiKey
 from backend.models.access.oauth import OAuthClient, OAuthGrant, OAuthRefreshToken
-from backend.models.access.users import User
+from backend.models.access.users import User, belongs_to
 from backend.models.tenants.tenants import Tenant
 from backend.modules.analytics import events as analytics_events
 from backend.modules.api_keys import ApiKeyNotFoundError, issue_api_key, revoke_api_key
@@ -86,17 +86,21 @@ def create_grant(
     request: AuthorizationRequest,
     client: OAuthClient,
     user_id: uuid.UUID,
+    tenant_id: uuid.UUID | None,
     project_id: uuid.UUID | None,
     scopes: tuple[str, ...],
 ) -> str:
     """Record an approved request and return its one-time authorization code.
 
-    ``project_id`` None approves the person's whole tenant; the grant is
-    stamped with the person's tenant (``OAuthGrant`` before-insert hook).
+    ``project_id`` None approves the whole of ``tenant_id``, the organization
+    the person was working in when they approved. The ``OAuthGrant``
+    before-insert hook refuses one they do not belong to, and stamps a
+    project-limited grant with its project's tenant instead.
     """
 
     code = generate_plaintext(prefix="lac_", random_bytes=32)
     grant = OAuthGrant(
+        tenant_id=tenant_id,
         client_pk=client.id,
         user_id=user_id,
         project_id=project_id,
@@ -156,8 +160,22 @@ def _link_successor(session: Session, key_id: uuid.UUID, successor_id: uuid.UUID
         session.add(previous)
 
 
-def _live_principal(session: Session, grant: OAuthGrant) -> User:
-    """The approving person, still active and still within the grant's reach.
+def _acting_tenant(session: Session, grant: OAuthGrant, user: User) -> uuid.UUID | None:
+    """The organization the connection acts in: the grant's, while the person belongs to it.
+
+    Otherwise the account's home organization. A system administrator has none and
+    keeps that authority, whichever organization's project they approved.
+    """
+
+    if user.is_admin and user.tenant_id is None:
+        return None
+    if grant.tenant_id is not None and belongs_to(session, user, grant.tenant_id):
+        return grant.tenant_id
+    return user.tenant_id
+
+
+def _live_principal(session: Session, grant: OAuthGrant) -> tuple[User, uuid.UUID | None]:
+    """The approving person, still active and within the grant's reach, and their organization.
 
     A tenant-wide grant needs the person to still belong to the grant's tenant,
     and that tenant to be active. A project-limited grant needs the person to
@@ -169,23 +187,24 @@ def _live_principal(session: Session, grant: OAuthGrant) -> User:
         raise _invalid_grant("The Lodge account behind this connection is no longer active")
     if grant.project_id is None:
         _require_tenant_member(session, grant, user)
-        return user
+        return user, grant.tenant_id
+    acting_tenant = _acting_tenant(session, grant, user)
     principal = AuthUser(
         user_id=str(user.id),
         email=user.email,
         display_name=user.display_name or user.email,
-        is_admin=bool(user.is_admin),
-        tenant_id=user.tenant_id,
+        is_admin=bool(user.is_admin) and acting_tenant == user.tenant_id,
+        tenant_id=acting_tenant,
     )
     try:
         verify_project_access(session, grant.project_id, principal, capability="project.read")
     except HTTPException as exc:
         raise _invalid_grant("The Lodge account can no longer open this project") from exc
-    return user
+    return user, acting_tenant
 
 
 def _require_tenant_member(session: Session, grant: OAuthGrant, user: User) -> None:
-    if grant.tenant_id is None or user.tenant_id != grant.tenant_id:
+    if grant.tenant_id is None or not belongs_to(session, user, grant.tenant_id):
         raise _invalid_grant("The Lodge account no longer belongs to this organization")
     tenant = session.get(Tenant, grant.tenant_id)
     if tenant is None or tenant.status != "active":
@@ -202,7 +221,7 @@ def _issue_tokens(
     # local so flushing legacy rows retains the token request's original scope.
     # New rows still carry the tenant established by the admitted authority.
     with tenant_scope(get_tenant_id()):
-        user = _live_principal(session, grant)
+        user, acting_tenant = _live_principal(session, grant)
         authorized_tenant = get_tenant_id()
         refresh_tenant = grant.tenant_id if grant.tenant_id is not None else authorized_tenant
     previous_key_id = grant.access_key_id
@@ -211,7 +230,7 @@ def _issue_tokens(
         name=f"MCP: {client.client_name}"[:128],
         created_by=user.id,
         user_id=user.id,
-        tenant_id=user.tenant_id,
+        tenant_id=acting_tenant,
         expires_at=_now() + ACCESS_TOKEN_LIFETIME,
         scopes=sorted(scopes),
         project_ids=None if grant.project_id is None else [grant.project_id],

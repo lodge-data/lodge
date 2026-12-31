@@ -230,12 +230,12 @@ def authorize_context(
         tenant_name=tenant_name,
         scopes=[ConsentScope(name=s, description=descriptions[s]) for s in auth_request.scopes],
         projects=[ConsentProject(id=row[0], name=row[1]) for row in rows],
-        consent_token=sign_consent(auth_request, user_id=user.user_id),
+        consent_token=sign_consent(auth_request, user_id=user.user_id, tenant_id=user.tenant_id),
     )
 
 
 def _tenant_name(session: Any, user: AuthUser) -> str | None:
-    """The name of the person's own active tenant, which a tenant-wide approval covers."""
+    """The organization the person is working in, which a tenant-wide approval covers."""
 
     if user.tenant_id is None:
         return None
@@ -265,7 +265,9 @@ def authorize_decision(
     _interactive(user)
     actor = parse_actor(user)
     try:
-        auth_request = verify_consent(body.consent_token, user_id=user.user_id)
+        auth_request = verify_consent(
+            body.consent_token, user_id=user.user_id, tenant_id=user.tenant_id
+        )
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc) or "Invalid approval") from exc
     if not body.approve:
@@ -305,6 +307,7 @@ def authorize_decision(
             request=auth_request,
             client=client,
             user_id=actor,
+            tenant_id=user.tenant_id,
             project_id=body.project_id,
             scopes=scopes,
         )
