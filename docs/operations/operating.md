@@ -1910,9 +1910,9 @@ minutes. A read that cannot use it loads the application itself, as before. Set
 
 The API uses about 0.9 GB when it starts and 1.8 GB after a few agent builds,
 before this process. Above 80% of its limit it refuses requests with 503 when
-more than two are in flight, so `docker-compose.core.yml` allows it 4 GB. Set
-`LODGE_API_MEM_LIMIT` to change that. `docker-compose.yml` runs several replicas
-at 2 GB each, so it leaves the loaded process off for the API.
+more than two are in flight, so each API container is allowed 4 GB. Set
+`LODGE_API_MEM_LIMIT` to change that. `docker-compose.yml` runs several
+replicas, so it leaves the loaded process off for the API.
 
 ### Disk filling up
 

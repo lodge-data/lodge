@@ -70,7 +70,7 @@ services:
     environment:
       - LODGE_REALTIME_SERVICE_TOKEN=${LODGE_REALTIME_SERVICE_TOKEN:-}
       # The loaded reader holds about 600 MB, which does not fit beside a busy
-      # replica under this file's 2 GB cap (docs/operations/operating.md).
+      # replica under its memory cap (docs/operations/operating.md).
       - LODGE_AGENT_READER_HOST=${LODGE_AGENT_READER_HOST:-false}
       - LODGE_DATABASE_URL=${LODGE_DATABASE_URL:-postgresql://${POSTGRES_USER:-lodge}:${POSTGRES_PASSWORD:-lodge}@db:5432/${POSTGRES_DB:-lodge}}
       - LODGE_DATABASE_POOL_SIZE=${LODGE_DATABASE_POOL_SIZE:-5}
@@ -125,8 +125,8 @@ services:
       - metrics
     # A runaway request is contained to this replica. Nginx does not replay
     # an interrupted request to the rest of the serving generation.
-    mem_limit: 2g
-    memswap_limit: 2g
+    mem_limit: ${LODGE_API_MEM_LIMIT:-4g}
+    memswap_limit: ${LODGE_API_MEM_LIMIT:-4g}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/healthz/ready"]

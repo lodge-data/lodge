@@ -21663,7 +21663,7 @@
         "additionalProperties": false,
         "properties": {
           "goal": {
-            "maxLength": 4000,
+            "maxLength": 20000,
             "minLength": 1,
             "title": "Goal",
             "type": "string"

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/providers/AuthProvider";
@@ -20,6 +20,8 @@ export function ProductTourMount({ projectId }: { projectId: string | null }) {
   // Where they were headed, so "Finish later" takes them there.
   const headed = useRef("");
   headed.current = pathname + search;
+  // Set until the welcome page is on screen, which takes this component away.
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     // Opens even if the person moved on before the answer came back.
@@ -29,12 +31,21 @@ export function ProductTourMount({ projectId }: { projectId: string | null }) {
       // Claimed before the page's code arrives, so a second answer cannot
       // reopen it with itself as the way back.
       claimWelcome(userId);
-      navigate(`/projects/${projectId}/welcome`, {
-        replace: true,
-        state: { from: headed.current },
-      });
+      setOpening(true);
     });
-  }, [navigate, projectId, userId]);
+  }, [projectId, userId]);
+
+  // While the welcome page's code loads, a redirect by the page underneath
+  // (a project page moves into the workbench) replaces this one. Each such
+  // move opens the welcome page again.
+  useEffect(() => {
+    const welcome = `/projects/${projectId}/welcome`;
+    if (!opening || !projectId || pathname === welcome) return;
+    navigate(welcome, {
+      replace: true,
+      state: { from: headed.current },
+    });
+  }, [navigate, opening, pathname, projectId, search]);
 
   if (!running || !projectId || !userId) return null;
   return (

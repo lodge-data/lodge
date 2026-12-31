@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ProjectSetupState } from "./api";
@@ -46,7 +47,13 @@ afterEach(() => {
 });
 
 function render(setup: ProjectSetupState, onSaved = vi.fn()) {
-  act(() => root.render(<GoalStep projectId="p1" setup={setup} onSaved={onSaved} />));
+  act(() => 
+    root.render(
+      <MemoryRouter>
+        <GoalStep projectId="p1" setup={setup} onSaved={onSaved} />
+      </MemoryRouter>,
+    ),
+  );
   return onSaved;
 }
 
@@ -90,7 +97,9 @@ describe("GoalStep", () => {
   it("shows a saved goal as saved rather than a dead button", () => {
     render(state("Weekly order report"));
     expect(button("Save goal")).toBeUndefined();
-    expect(container.querySelector('[role="status"]')?.textContent).toBe("Saved");
+    expect(container.querySelector('[role="status"]')?.textContent).toContain("Saved");
+    const start = [...container.querySelectorAll("a")].find((link) => link.textContent === "Start building");
+    expect(start?.getAttribute("href")).toBe("/projects/p1/welcome");
   });
 
   it("offers to confirm the goal given at signup", () => {

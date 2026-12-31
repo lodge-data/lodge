@@ -103,7 +103,7 @@ def test_goal_starts_the_engagement_and_records_intake(
 def test_goal_validation(admin_client: TestClient, project: Project) -> None:
     path = f"/api/projects/{project.id}/setup/goal"
     assert admin_client.put(path, json={"goal": "   "}).status_code == 422
-    assert admin_client.put(path, json={"goal": "x" * 4001}).status_code == 422
+    assert admin_client.put(path, json={"goal": "x" * 20_001}).status_code == 422
     assert admin_client.put(path, json={}).status_code == 422
 
 

@@ -251,18 +251,17 @@ def first_login_path(
     """Where a new organization's admin lands.
 
     With the idea they gave at signup: that first chat, where the agent
-    starts on it. Without one and without a starting use case: the
-    project's setup checklist, with the product tour over it. Its app step
-    links to "Start from an app". With a starting use case: the project's
-    workspace, where the copied app appears. Offering other apps there would
-    invite an install into the project the use case is being copied into,
-    and a copy never merges into existing work.
+    starts on it. Without one and without a starting use case:
+    guided setup, which takes them from a goal to a built app. With a
+    starting use case: the project's workspace, where the copied app appears.
+    Offering other apps there would invite an install into the project the
+    use case is being copied into, and a copy never merges into existing work.
     """
     if conversation_id is not None:
         return f"/projects/{project_id}/research?conversation={conversation_id}"
     if starting_use_case:
         return f"/projects/{project_id}/workspace"
-    return f"/projects/{project_id}/setup"
+    return f"/projects/{project_id}/welcome"
 
 
 __all__ = [

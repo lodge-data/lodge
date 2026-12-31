@@ -7,7 +7,7 @@ import { claimSetupAutoOpen } from "./setupModel";
 import { useProjectSetup } from "./useProjectSetup";
 
 /** Project home's setup hook-up. A project with no apps and unfinished setup
- * opens on the setup page, once per session. Otherwise it renders the compact
+ * opens on guided setup, once per session. Otherwise it renders the compact
  * "Finish setup" line until setup is complete. */
 export function HomeSetupGate({
   projectId,
@@ -25,7 +25,7 @@ export function HomeSetupGate({
   useEffect(() => {
     if (!setup || !appsLoaded || setup.complete || hasApps) return;
     if (claimSetupAutoOpen(projectId)) {
-      navigate(`/projects/${projectId}/setup`, { replace: true });
+      navigate(`/projects/${projectId}/welcome`, { replace: true });
     }
   }, [projectId, setup, appsLoaded, hasApps, navigate]);
 

@@ -87,7 +87,7 @@ class ProjectSetupState(BaseModel):
 class SetupGoalBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    goal: str = Field(min_length=1, max_length=4000)
+    goal: str = Field(min_length=1, max_length=20_000)
 
     @field_validator("goal")
     @classmethod

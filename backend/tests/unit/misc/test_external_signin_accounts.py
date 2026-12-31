@@ -219,10 +219,10 @@ def test_google_starts_a_growth_trial_organization_for_a_new_person(lodge: Sessi
     assert {"auth.google.signup", "login.success"} <= _verbs(lodge, user.id)
 
 
-def test_google_new_person_without_an_idea_lands_on_setup(lodge: Session) -> None:
+def test_google_new_person_without_an_idea_lands_on_guided_setup(lodge: Session) -> None:
     signed_in = google_routes._sign_in(_google(_email()), SignInContext(intent="signup"), REQUEST)
     assert "/research?conversation=" not in signed_in.landing_path
-    assert signed_in.landing_path.endswith("/setup")
+    assert signed_in.landing_path.endswith("/welcome")
 
 
 def test_google_finishes_an_unfinished_email_signup(lodge: Session) -> None:

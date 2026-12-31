@@ -94,7 +94,7 @@ function StepRow({
           >
             {i18nT(STEP_TITLES[step.key])}
           </span>
-          <span className="min-w-0 break-words text-label text-muted-foreground">
+          <span className="line-clamp-2 min-w-0 break-words text-label text-muted-foreground">
             {detailText ?? i18nT(STEP_HINTS[step.key])}
           </span>
         </span>

@@ -20,6 +20,7 @@ import { useWorkspaceAI } from "@/modules/admin/ai/useWorkspaceAI";
 import type { ResearchCapabilities } from "@/modules/research-agent/ResearchViewModel";
 import { mcpServerUrl } from "@/modules/setup/codingAgent";
 import { fetchSetupState, saveSetupAgent, saveSetupGoal } from "@/modules/setup/api";
+import { claimSetupAutoOpen } from "@/modules/setup/setupModel";
 import { useProjectSetup } from "@/modules/setup/useProjectSetup";
 import { AILogo } from "@/modules/welcome/AILogo";
 import { AskYourAI } from "@/modules/welcome/AskYourAI";
@@ -113,6 +114,8 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
   const [focus, setFocus] = useState<string | null>(null);
 
   useEffect(() => claimWelcome(userId), [userId]);
+  // Leaving here must not bounce back from the project's home page.
+  useEffect(() => void claimSetupAutoOpen(projectId), [projectId]);
 
   const change = useCallback(
     (part: Partial<WelcomeProgress>) => {
@@ -458,7 +461,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                       aria-label={i18nT("What do you want to get done?")}
                       placeholder={i18nT(ideas[0])}
                       value={want || (suggested ?? "")}
-                      maxLength={4000}
+                      maxLength={20_000}
                       onChange={(event) => go({ want: event.target.value })}
                     />
                     <button

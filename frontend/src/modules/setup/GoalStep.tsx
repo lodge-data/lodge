@@ -1,5 +1,6 @@
 import { IconCornerDownRight } from "@tabler/icons-react";
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
@@ -9,7 +10,7 @@ import { saveSetupGoal, type ProjectSetupState } from "./api";
 import { FIELD_CLASS } from "./fieldStyles";
 import { GOAL_EXAMPLES } from "./setupModel";
 
-const GOAL_MAX = 4000;
+const GOAL_MAX = 20_000;
 
 export function GoalStep({
   projectId,
@@ -106,8 +107,11 @@ export function GoalStep({
             : i18nT("Your AI starts from this goal. You can change it any time.")}
         </p>
         {saved ? (
-          <span role="status">
+          <span role="status" className="flex items-center gap-2">
             <Pill tone="good">{i18nT("Saved")}</Pill>
+            <Button size="sm" className="rounded-md" asChild>
+              <Link to={`/projects/${projectId}/welcome`}>{i18nT("Start building")}</Link>
+            </Button>
           </span>
         ) : (
           <Button

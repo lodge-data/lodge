@@ -482,8 +482,8 @@
         "scripts/check-guidance-build-context.sh"
       ],
       "review": {
-        "sha256": "1dabbb71e0d47e481bf88b78d5ee33f25a3c13c271598ec293ad3dcdade497cb",
-        "reason": "Rule text only rewrapped since the last review; wording checked against the operating prompt."
+        "sha256": "c9e030306929aba6ed5276e7ea75736a1ca3f219df7f15392e54ff25b980b9cb",
+        "reason": "Read the operating prompt: only the API container memory limit changed, which it does not describe."
       }
     },
     "access": {

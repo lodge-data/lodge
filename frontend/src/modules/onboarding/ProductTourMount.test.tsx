@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ shouldAutoStartTour: vi.fn() }));
+const mocks = vi.hoisted(() => ({ shouldAutoStartTour: vi.fn(), userId: "u1" }));
 vi.mock("@/providers/AuthProvider", () => ({
-  useAuth: () => ({ user: { user_id: "u1" } }),
+  useAuth: () => ({ user: { user_id: mocks.userId } }),
 }));
 vi.mock("./tourStore", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./tourStore")>()),
@@ -30,6 +30,7 @@ let root: Root;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   mocks.shouldAutoStartTour.mockReset().mockResolvedValue(true);
+  mocks.userId = "u1";
   host = document.createElement("div");
   root = createRoot(host);
 });
@@ -66,6 +67,29 @@ it("opens guided setup on a person's first visit, and remembers where they were 
     "At /projects/p1/welcome, back to /projects/p1/workspace?tab=apps",
   );
   expect(host.textContent).not.toContain("Tour running");
+});
+
+it("opens guided setup again when the page underneath redirects first", async () => {
+  // The page load remembers who it already welcomed.
+  mocks.userId = "u2";
+  let redirect: (to: string) => void = () => undefined;
+  function PageUnderneath() {
+    const navigate = useNavigate();
+    redirect = (to) => navigate(to, { replace: true });
+    return null;
+  }
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={["/projects/p1/setup"]}>
+        <PageUnderneath />
+        <App />
+      </MemoryRouter>,
+    ),
+  );
+  await act(async () => redirect("/projects/p1/research?page=setup"));
+  expect(host.textContent).toContain(
+    "At /projects/p1/welcome, back to /projects/p1/research?page=setup",
+  );
 });
 
 it("leaves a returning person where they are, and starts the tour when they ask", async () => {

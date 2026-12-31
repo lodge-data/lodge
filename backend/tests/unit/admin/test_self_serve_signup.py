@@ -240,7 +240,7 @@ def test_only_accepted_verified_signup_provisions_a_standard_empty_organization(
     )
     query = parse_qs(urlparse(setup_path).query)
     # First login opens the setup checklist, where the product tour starts.
-    assert query["next"] == [f"/projects/{project.id}/setup"]
+    assert query["next"] == [f"/projects/{project.id}/welcome"]
 
     # The downloadable tutorial's expected result remains executable through
     # normal Lodge services, but signup no longer creates it for the user.
