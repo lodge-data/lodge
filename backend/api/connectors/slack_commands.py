@@ -103,8 +103,8 @@ def _call(pointer: Pointer, project_id: uuid.UUID, slack_user: Any, response_url
 
 def receive_command(
     fields: dict[str, str], signed: Callable[[str | None], bool]
-) -> tuple[dict[str, Any], Callable[[], None] | None]:
-    """Answer ``/lodge`` at once, and list the person's forms after."""
+) -> tuple[dict[str, Any] | None, Callable[[], None] | None]:
+    """Accept ``/lodge`` at once, and list the person's forms after."""
     team = fields.get("team_id", "")
     with get_session() as session:
         found = session.execute(
@@ -129,7 +129,8 @@ def receive_command(
         if found or not signed(signing_secret(None)):
             raise HTTPException(403, REFUSED)
         return _note(_NOT_CONNECTED), None
-    return _note("Finding your forms…"), lambda: send_menu(calls, team)
+    # Slack cannot take back a note sent here, so the list is the first thing shown.
+    return None, lambda: send_menu(calls, team)
 
 
 def _note(said: str) -> dict[str, Any]:
@@ -155,7 +156,7 @@ def send_menu(calls: list[CommandCall], team: str) -> None:
     message = _note("Lodge" if sections else problems[0] if problems else _NO_FORMS)
     if sections:
         message["blocks"] = menu_blocks(sections)
-    calls[0].tell({**message, "replace_original": True})
+    calls[0].tell(message)
 
 
 def _forms(session: Session, call: CommandCall) -> list[tuple[str, Pointer]]:

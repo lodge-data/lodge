@@ -199,8 +199,10 @@ def world(admin_client, db_session, project, normal_user, monkeypatch):
 def test_the_command_lists_only_the_forms_offered_in_slack(world):
     response = world.command()
 
-    assert response.json()["response_type"] == "ephemeral"
+    assert response.status_code == 200
+    assert response.content == b"", "Slack keeps this reply on screen after the form is done"
     [answer] = world.answers
+    assert answer["response_type"] == "ephemeral"
     labels = [e["text"]["text"] for b in answer["blocks"] if "elements" in b for e in b["elements"]]
     assert labels == ["Log a visit"]
 
