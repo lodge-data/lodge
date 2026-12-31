@@ -294,6 +294,11 @@
     "reason": "Remove outputs belonging to the persisted mapping purge request.",
     "source": "backend/workers/tabular_mapping_purge.py"
   },
+  "run_quick_materialization_actor": {
+    "mode": "system",
+    "reason": "Materialize mapped source records and preserve inherited access requirements.",
+    "source": "backend/workers/tabular_materialization_actor.py"
+  },
   "run_tabular_materialization_actor": {
     "mode": "system",
     "reason": "Materialize mapped source records and preserve inherited access requirements.",

@@ -353,6 +353,9 @@ class RunKind:
     #: previous offer is still undelivered (``pending_offers``). ``None`` keeps
     #: the send on every expiry.
     offer_actor: Optional[Callable[[], Any]] = None
+    #: Further actors ``dispatch`` may send to, for a kind with more than one
+    #: queue. Recovery counts an offer pending on any of them.
+    other_offer_actors: tuple[Callable[[], Any], ...] = ()
     #: Widen the server's idle-in-transaction kill (60s on Azure PG) for this
     #: kind's transactions. Kinds whose phases legitimately idle
     #: mid-transaction through long compute (a materialization's spill folds,

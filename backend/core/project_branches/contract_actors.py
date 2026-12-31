@@ -310,6 +310,10 @@ ASYNC_ACTOR_BRANCH_POLICIES: dict[str, tuple[str, str]] = {
         "agent-task node execution carries its pipeline branch and enters that scope before "
         "reading or writing managed-pipeline state",
     ),
+    "backend/workers/tabular_materialization_actor.py:run_quick_materialization_actor": (
+        "routed",
+        "ontology projection state and effects are branch-owned",
+    ),
     "backend/workers/tabular_materialization_actor.py:run_tabular_materialization_actor": (
         "routed",
         "ontology projection state and effects are branch-owned",

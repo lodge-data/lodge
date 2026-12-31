@@ -56,7 +56,9 @@ def test_dispatch_stamps_branch_scope_into_broker_envelope(monkeypatch) -> None:
         assert options["tenant_id"] == str(tenant_id)
         observed.append((options["args"], options["kwargs"], current_project_branch_id()))
 
-    row = SimpleNamespace(tenant_id=tenant_id, project_branch_id=branch_id, status="queued")
+    row = SimpleNamespace(
+        tenant_id=tenant_id, project_branch_id=branch_id, status="queued", rows_total=0
+    )
     monkeypatch.setattr(
         materialization_run_kind, "materialization_dispatch_blocker", lambda *_args: None
     )

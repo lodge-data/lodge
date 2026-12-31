@@ -41,7 +41,7 @@ may share its queues with the one Job it fronts (`burst_lane` in the topology).
 | `lodge-resolution-jobs` | `entity_resolution` | One delivery per execution, run to completion; starts only for a run the warm worker is not already taking (at most one execution) |
 | VM compose `worker` | `default`, `agent_goals`, `managed_pipelines`, `maintenance` | Need host resources the Jobs do not have (below) |
 | VM compose `agent-worker` | `agent_tasks` | Hours-long agent loops on the host sandbox |
-| VM compose `branch-worker` | `branch_runs`, `app_builds` | Branch runs, readiness and app publication builds a person waits on, started within the second |
+| VM compose `branch-worker` | `branch_runs`, `app_builds`, `quick_materialization` | Branch runs, readiness, app publication builds and short record loads a person waits on, started within the second |
 
 The summary queue uses the shared tenant-fair admission policy. A summary
 requested by a waiting user takes priority over eligible background refreshes;
@@ -91,6 +91,14 @@ App publication builds run on `app_builds`, on the same `branch-worker`. A
 standing worker process runs one message per queue at a time
 (`WORKER_QUEUE_PREFETCH` in `backend/worker_supervisor.py`), so on `connectors`
 a build waited for whichever sync or upload was running, which can take hours.
+
+Record loads expected to be short run on `quick_materialization`, on the same
+`branch-worker`. A load qualifies when its table has at most
+`LODGE_MATERIALIZATION_SMALL_RUN_ROWS` rows and the mapping's last completed
+run took at most 30 seconds (`backend/modules/ontology/projection/quick_lane.py`).
+The rest go to `lodge-materialization-jobs`, where a delivery can wait for a
+container to start. In the two weeks to December 31, 2026, 86% of loads
+qualified; the median load took about one second and had waited three minutes.
 
 Small actors that fire every few minutes and finish in seconds stay on the VM:
 read-cache refresh and access-governance drains on `maintenance`, audit event

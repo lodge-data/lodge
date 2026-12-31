@@ -34,6 +34,19 @@ def run_tabular_materialization_actor(
 ) -> None:
     """Claim and execute one queued materialization in the worker process."""
 
+    _run_materialization(
+        run_id, include_inferred_relationships, project_branch_id, lease_token, quick=False
+    )
+
+
+def _run_materialization(
+    run_id: str,
+    include_inferred_relationships: bool | None,
+    project_branch_id: str | None,
+    lease_token: str | None,
+    *,
+    quick: bool,
+) -> None:
     try:
         parsed_run_id = uuid.UUID(run_id)
     except ValueError:
@@ -143,6 +156,7 @@ def run_tabular_materialization_actor(
                 session,
                 run_id=parsed_run_id,
                 lease_token=parsed_lease_token,
+                take_turns=not quick,
             )
             if isinstance(claim, Refused):
                 session.commit()
@@ -267,4 +281,23 @@ def run_tabular_materialization_actor(
         )
 
 
-__all__ = ["run_tabular_materialization_actor"]
+@dramatiq.actor(
+    queue_name="quick_materialization",
+    max_retries=0,
+    time_limit=MATERIALIZATION_RUN_KIND.actor_time_limit_ms(),
+    notify_shutdown=True,
+)
+def run_quick_materialization_actor(
+    run_id: str,
+    include_inferred_relationships: bool | None = None,
+    project_branch_id: str | None = None,
+    lease_token: str | None = None,
+) -> None:
+    """The same work on the queue an always-on worker serves (``quick_lane``)."""
+
+    _run_materialization(
+        run_id, include_inferred_relationships, project_branch_id, lease_token, quick=True
+    )
+
+
+__all__ = ["run_quick_materialization_actor", "run_tabular_materialization_actor"]

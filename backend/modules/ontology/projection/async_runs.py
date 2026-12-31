@@ -288,6 +288,7 @@ def claim_materialization_run(
     *,
     run_id: uuid.UUID,
     lease_token: uuid.UUID | None = None,
+    take_turns: bool = True,
 ) -> ClaimResult:
     """Take the lease, or say why this worker may not have it.
 
@@ -299,7 +300,9 @@ def claim_materialization_run(
     Admission shares a fence with mapping purges. Materializations retain
     per-project concurrency and dependency checks in writer_admission. Before
     either, the run must hold the next fair turn across tenants (fair_queue);
-    a legacy lease adoption is a run already executing and skips that check.
+    a legacy lease adoption is a run already executing and skips that check, and
+    so does ``take_turns=False``, the quick lane: a turn held by a load waiting
+    for the Job must not hold it, and tenant admission bounds each tenant there.
     """
 
     run = session.get(TabularOntologyMaterializationRun, run_id)
@@ -311,7 +314,7 @@ def claim_materialization_run(
         inactive = cancel_delivered_run_of_inactive_mapping(session, run)
         if inactive is not None:
             return inactive
-        holder = fair_turn_holder(session, run)
+        holder = fair_turn_holder(session, run) if take_turns else None
         if holder is not None:
             # Another tenant or project holds the next turn on the shared
             # worker. The actor re-offers this run once the refusal commits.

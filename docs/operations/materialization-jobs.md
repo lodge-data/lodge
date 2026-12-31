@@ -1,5 +1,8 @@
 # Run-to-completion materialization workers
 
+Short loads of small tables do not use this Job: an always-on worker runs them
+from `quick_materialization` ([general-worker-jobs.md](general-worker-jobs.md)).
+
 The materialization Job consumes up to ten `tabular_materialization` work
 deliveries sequentially using the normal Dramatiq actor and middleware. It
 starts another delivery only within a five-minute reuse window, avoiding a new

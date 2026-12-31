@@ -509,13 +509,19 @@ def _pending_offers(kind: RunKind, offers: PendingOfferScan) -> set[uuid.UUID] |
     if kind.offer_actor is None:
         return None
     try:
-        actor = kind.offer_actor()
+        actors = [load() for load in (kind.offer_actor, *kind.other_offer_actors)]
     except Exception:  # noqa: BLE001 - unknown means dispatch as before
         logger.warning(
             "could not load the %s actor; recovery dispatches normally", kind.name, exc_info=True
         )
         return None
-    return offers.run_ids(actor, max_age=kind.max_duration)
+    pending: set[uuid.UUID] = set()
+    for actor in actors:
+        found = offers.run_ids(actor, max_age=kind.max_duration)
+        if found is None:
+            return None
+        pending |= found
+    return pending
 
 
 def sweep_runs(session: Session, *, kinds: tuple[RunKind, ...]) -> list[RunRecoveryOutcome]:

@@ -20,7 +20,10 @@ import uuid
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from backend.workers.tabular_materialization_actor import run_tabular_materialization_actor
+from backend.workers.tabular_materialization_actor import (
+    run_quick_materialization_actor,
+    run_tabular_materialization_actor,
+)
 
 if TYPE_CHECKING:  # imported lazily at runtime to keep actor import cheap
     from sqlmodel import Session
@@ -507,5 +510,6 @@ def enqueue_tabular_materialization_run(run_id: str) -> None:
 __all__ = [
     "enqueue_tabular_materialization_run",
     "execute_materialization_run",
+    "run_quick_materialization_actor",
     "run_tabular_materialization_actor",
 ]

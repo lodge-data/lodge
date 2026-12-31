@@ -29,12 +29,12 @@ from backend.tests.support.entity_encoder_access import system_actor
 from backend.workers import TenantContextMiddleware
 from backend.workers.tabular_materialization import (
     enqueue_tabular_materialization_run,
-    run_tabular_materialization_actor,
+    run_quick_materialization_actor,
 )
 
 pytestmark = pytest.mark.integration
 
-_ACTOR = run_tabular_materialization_actor.actor_name
+_ACTOR = run_quick_materialization_actor.actor_name
 
 
 @pytest.fixture
@@ -138,11 +138,11 @@ def test_worker_projects_native_source_under_persisted_owner(
     middleware = TenantContextMiddleware()
 
     def enqueue(**options):
-        message = run_tabular_materialization_actor.message_with_options(**options)
+        message = run_quick_materialization_actor.message_with_options(**options)
         middleware.before_enqueue(None, message, None)
         messages.append(message)
 
-    monkeypatch.setattr(run_tabular_materialization_actor, "send_with_options", enqueue)
+    monkeypatch.setattr(run_quick_materialization_actor, "send_with_options", enqueue)
     caller_tenant = (
         project.tenant_id if ambient_tenant == "owner" else uuid.uuid4() if ambient_tenant else None
     )
@@ -162,7 +162,7 @@ def test_worker_projects_native_source_under_persisted_owner(
     middleware.before_process_message(None, message)
     try:
         with system_actor(monkeypatch, connections, _ACTOR):
-            run_tabular_materialization_actor.fn(*message.args, **message.kwargs)
+            run_quick_materialization_actor.fn(*message.args, **message.kwargs)
     finally:
         middleware.after_process_message(None, message)
     assert get_tenant_id() is None

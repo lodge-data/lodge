@@ -48,6 +48,14 @@ def _actor() -> Any:
     return run_tabular_materialization_actor
 
 
+def _quick_actor() -> Any:
+    """The actor for runs ``quick_lane`` sends to the always-on worker."""
+
+    from backend.workers.tabular_materialization import run_quick_materialization_actor
+
+    return run_quick_materialization_actor
+
+
 def materialization_dispatch_blocker(
     session: Any,
     run: TabularOntologyMaterializationRun,
@@ -142,6 +150,7 @@ def dispatch_materialization_run(
     from backend.modules.ontology.projection.materialization_dispatch import (
         defer_for_worker_rollout,
     )
+    from backend.modules.ontology.projection.quick_lane import is_quick_run
     from backend.workers.runtime import get_session
 
     # The broker middleware stamps branch context from the ambient scope.  The
@@ -173,10 +182,11 @@ def dispatch_materialization_run(
                     session.commit()
                     return
             tenant_id = run.tenant_id
+            actor = _quick_actor() if is_quick_run(session, run) else _actor()
         with tenant_scope(tenant_id):
             if defer_for_worker_rollout(run_id=run_id, project_branch_id=project_branch_id):
                 return
-            _actor().send_with_options(
+            actor.send_with_options(
                 args=(str(run_id),),
                 kwargs={
                     "project_branch_id": (
@@ -258,6 +268,7 @@ MATERIALIZATION_RUN_KIND = RunKind(
     cancel_requested_field=None,
     dispatch=dispatch_materialization_run,
     offer_actor=_actor,
+    other_offer_actors=(_quick_actor,),
     # A run handed back while its project's access inputs were changing waits
     # out a bounded backoff (backend.workers.materialization_input_retry).
     dispatch_not_before_field="dispatch_not_before",
