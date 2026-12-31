@@ -52,7 +52,10 @@ describe("plan refusals", () => {
     ).rejects.toBeInstanceOf(ApiRequestError);
     await expect(
       handleResponse(
-        refusal(403, "user limit exceeded: current=5, requested=1, limit=5"),
+        refusal(
+          403,
+          "This organization is limited to 5 users, and 5 are already in use. A Lodge administrator can raise the limit.",
+        ),
       ),
     ).rejects.toBeInstanceOf(ApiRequestError);
     expect(sonner.toast.error).not.toHaveBeenCalled();

@@ -40,9 +40,17 @@ class TenantLimitExceededError(Exception):
     requested: int = 1
 
     def __str__(self) -> str:
+        """What the person who was refused reads, so never the raw field names."""
+        if self.quota_key.startswith("deployment_"):
+            owner, fix = "This Lodge installation", "Whoever runs it can raise the limit."
+        else:
+            owner, fix = "This organization", "A Lodge administrator can raise the limit."
+        noun = "organization" if self.resource == "tenant" else self.resource
+        if self.limit != 1:
+            noun += "s"
         return (
-            f"{self.resource} limit exceeded: current={self.current}, "
-            f"requested={self.requested}, limit={self.limit}"
+            f"{owner} is limited to {self.limit} {noun}, and {self.current} "
+            f"{'is' if self.current == 1 else 'are'} already in use. {fix}"
         )
 
 
@@ -53,7 +61,10 @@ class TenantContextRequiredError(Exception):
     quota_key: str
 
     def __str__(self) -> str:
-        return f"tenant context required to enforce {self.quota_key}"
+        return (
+            "A new project has to belong to an organization, and this account is not "
+            "signed in to one. Sign in with an account that belongs to the organization."
+        )
 
 
 def _count(session: Session, stmt) -> int:

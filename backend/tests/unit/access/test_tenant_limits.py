@@ -370,3 +370,33 @@ def test_seat_usage_without_caps_has_no_limit(db_session, monkeypatch) -> None:
     db_session.commit()
     _users(db_session, tenant.id, 1, prefix="open")
     assert tenant_seat_usage(db_session, tenant.id) == (1, None)
+
+
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (
+            TenantLimitExceededError("user", "max_users", limit=1, current=1),
+            "This organization is limited to 1 user, and 1 is already in use. "
+            "A Lodge administrator can raise the limit.",
+        ),
+        (
+            TenantLimitExceededError("project", "max_projects", limit=5, current=5),
+            "This organization is limited to 5 projects, and 5 are already in use. "
+            "A Lodge administrator can raise the limit.",
+        ),
+        (
+            TenantLimitExceededError("tenant", "deployment_max_tenants", limit=3, current=3),
+            "This Lodge installation is limited to 3 organizations, and 3 are already in use. "
+            "Whoever runs it can raise the limit.",
+        ),
+    ],
+)
+def test_a_refused_addition_reads_as_a_sentence(error, message) -> None:
+    assert str(error) == message
+
+
+def test_a_missing_organization_never_names_the_setting() -> None:
+    message = str(TenantContextRequiredError("max_projects"))
+    assert "max_projects" not in message
+    assert "belong to an organization" in message
