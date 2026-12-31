@@ -45,6 +45,7 @@ async function mountController(
   startResearch: Parameters<
     typeof useResearchComposerController
   >[0]["startResearch"] = vi.fn(),
+  { conversationId = "conv-1", isStreaming = false } = {},
 ) {
   const container = document.createElement("div");
   const root = createRoot(container);
@@ -53,9 +54,10 @@ async function mountController(
   function Harness() {
     latest = useResearchComposerController({
       projectId: "project-1",
+      conversationId,
       pendingUrlConversationLoad: false,
       activeWorkflowAutomation: false,
-      isStreaming: false,
+      isStreaming,
       activeTabContext: null,
       ensureConversation: vi.fn(async () => "conv-1"),
       refreshActiveWorkspace: undefined,
@@ -165,5 +167,85 @@ describe("useResearchComposerController attachments", () => {
     } finally {
       await harness.unmount();
     }
+  });
+});
+
+it("keeps a picked file when the page is busy as the picker is cleared", async () => {
+  const harness = await mountController(undefined, { isStreaming: true });
+  const picked = [new File(["a"], "lots.csv")];
+  await act(async () => {
+    // An update already waiting makes React run the next one later.
+    harness.current.attachBuildContextFiles(fileListOf(new File(["b"], "first.csv")));
+    harness.current.attachBuildContextFiles(picked as unknown as FileList);
+    picked.length = 0;
+  });
+  expect(harness.current.composerAttachments.map((file) => file.displayName)).toEqual([
+    "first.csv",
+    "lots.csv",
+  ]);
+  await harness.unmount();
+});
+
+describe("a chat that remounts while the agent switches branch", () => {
+  const lots = () => new File(["lot,head"], "lots.csv", { type: "text/csv" });
+
+  it("gives back the unsent text and files, once", async () => {
+    const before = await mountController(undefined, { conversationId: "draft-1" });
+    await act(async () => {
+      before.current.setInput("Add these ");
+      before.current.attachBuildContextFiles(fileListOf(lots()));
+    });
+    await before.unmount();
+
+    const after = await mountController(undefined, { conversationId: "draft-1" });
+    await act(async () => after.current.setInput("lots too"));
+    await act(async () => after.current.restoreComposer("draft-1"));
+    expect(after.current.input).toBe("Add these lots too");
+    expect(after.current.composerAttachments.map((file) => file.displayName)).toEqual(["lots.csv"]);
+    await act(async () => after.current.restoreComposer("draft-1"));
+    expect(after.current.composerAttachments).toHaveLength(1);
+    await act(async () => after.current.resetComposer());
+    await after.unmount();
+  });
+
+  it("does not show one chat's unsent text in another", async () => {
+    const one = await mountController(undefined, { conversationId: "draft-2" });
+    await act(async () => one.current.setInput("private to this chat"));
+    await one.unmount();
+    const other = await mountController(undefined, { conversationId: "draft-3" });
+    await act(async () => other.current.restoreComposer("draft-3"));
+    expect(other.current.input).toBe("");
+    await other.unmount();
+  });
+
+  it("still queues a message whose file was uploading at that moment", async () => {
+    let finishUpload!: (file: unknown) => void;
+    mocks.uploadProjectFile.mockReturnValue(new Promise((resolve) => (finishUpload = resolve)));
+    mocks.promoteConversationAsset.mockResolvedValue({
+      id: "asset-1", project_id: "project-1", conversation_id: "conv-1",
+      asset_kind: "file", asset_id: "file-1", display_name: "lots.csv",
+      summary: "", metadata_json: {},
+    });
+    const before = await mountController(undefined, { isStreaming: true });
+    await act(async () => {
+      before.current.setInput("Add these lots");
+      before.current.attachBuildContextFiles(fileListOf(lots()));
+    });
+    let sending!: Promise<void>;
+    await act(async () => {
+      sending = before.current.handleSubmit(submitEvent());
+      await Promise.resolve();
+    });
+    await before.unmount();
+    const after = await mountController(undefined, { isStreaming: true });
+    await act(async () => after.current.restoreComposer("conv-1"));
+    expect(after.current.input).toBe("");
+    await act(async () => {
+      finishUpload({ id: "file-1", name: "lots.csv", filename: "lots.csv" });
+      await sending;
+    });
+    expect(after.current.queuedPrompts).toHaveLength(1);
+    expect(after.current.queuedPrompts[0].attachments).toHaveLength(1);
+    await after.unmount();
   });
 });

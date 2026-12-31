@@ -31,7 +31,7 @@ function Loader() {
     setConversationLoadErrorId: noop,
     resetComposer: noop,
     clearQueuedPrompts: noop,
-    restoreQueuedPrompts: noop,
+    restoreComposer: noop,
     startResearch,
     reattachToRun: reattach,
   });

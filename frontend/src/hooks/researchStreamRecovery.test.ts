@@ -9,6 +9,7 @@ vi.mock("@/api/client", () => ({ apiFetch, apiFetchStream }));
 
 import { StreamClosedEarlyError } from "./researchStreamPump";
 import {
+  findLiveRun,
   isDroppedStream,
   RECONNECT_DELAYS_MS,
   recoverDroppedRun,
@@ -118,6 +119,25 @@ describe("recovering a dropped run stream", () => {
 
     await expect(recovering).rejects.toMatchObject({ name: "AbortError" });
     expect(apiFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("finding the run a new message was refused over", () => {
+  it("looks again after a network blip", async () => {
+    vi.useFakeTimers();
+    const stream = liveStream();
+    apiFetch.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue(savedTurn);
+    apiFetchStream.mockResolvedValue(stream);
+    const finding = findLiveRun("c1", new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(finding).resolves.toEqual({ transcript: savedTurn, stream });
+  });
+
+  it("does not wait when there is no run", async () => {
+    apiFetch.mockResolvedValue(savedTurn);
+    apiFetchStream.mockResolvedValue(new Response(null, { status: 404 }));
+    await expect(findLiveRun("c1", new AbortController().signal)).resolves.toBeNull();
+    expect(apiFetchStream).toHaveBeenCalledOnce();
   });
 });
 

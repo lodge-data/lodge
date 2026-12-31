@@ -5,8 +5,14 @@ import type { APIMessage } from "@/modules/research-agent/researchMessageTypes";
 import { StreamClosedEarlyError } from "./researchStreamPump";
 
 /** Waits before each reconnect attempt after a stream drops mid-run. A
- *  replica restart or a brief network loss usually clears within seconds. */
-export const RECONNECT_DELAYS_MS = [1_000, 2_000, 4_000, 8_000] as const;
+ *  replica restart usually clears within seconds; changing wifi or waking a
+ *  laptop can take most of a minute. */
+export const RECONNECT_DELAYS_MS = [
+  1_000, 2_000, 4_000, 8_000, 15_000, 15_000, 15_000,
+] as const;
+
+/** Waits between looks for the run a new message was refused over. */
+const FIND_LIVE_RUN_DELAYS_MS = [0, 1_000, 2_000, 4_000] as const;
 
 export type DroppedRunRecovery =
   /** The run is still going: show the saved transcript, then tail the run. */
@@ -43,21 +49,27 @@ export interface LiveRun {
 }
 
 /** The run going in a conversation right now, or null when there is none to
- *  join. Aborts propagate. */
+ *  join. The server just said there is one, so a network blip or a restarting
+ *  replica is worth another look. Aborts propagate. */
 export async function findLiveRun(
   conversationId: string,
   signal: AbortSignal,
 ): Promise<LiveRun | null> {
-  try {
-    // Before the attach, so the two agree (see ``recoverDroppedRun``).
-    const transcript = await readTranscript(conversationId, signal);
-    const attach = await attachToRun(conversationId, signal);
-    return attach.kind === "live" ? { transcript, stream: attach.stream } : null;
-  } catch (error) {
-    if (isAbortError(error)) throw error;
-    // The caller reports the refusal it already has.
-    return null;
+  for (const delayMs of FIND_LIVE_RUN_DELAYS_MS) {
+    if (delayMs > 0) await abortableWait(delayMs, signal);
+    try {
+      // Before the attach, so the two agree (see ``recoverDroppedRun``).
+      const transcript = await readTranscript(conversationId, signal);
+      const attach = await attachToRun(conversationId, signal);
+      if (attach.kind === "live") return { transcript, stream: attach.stream };
+      if (attach.kind !== "retry") return null;
+    } catch (error) {
+      if (isAbortError(error)) throw error;
+      if (!isDroppedStream(error)) return null;
+    }
   }
+  // The caller reports the refusal it already has.
+  return null;
 }
 
 function readTranscript(

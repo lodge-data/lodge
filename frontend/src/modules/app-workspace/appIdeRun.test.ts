@@ -94,16 +94,27 @@ describe("loadAndCompileAppWorkspace", () => {
     );
   });
 
-  it("refuses to compile a different loaded revision", async () => {
+  it("compiles a newer save than the one asked for", async () => {
+    const compile = vi.fn();
+    const compiled = await loadAndCompileAppWorkspace({
+      expectedRevision: 6,
+      load: async () => savedWorkspace,
+      compile,
+    });
+    expect(compiled?.workspace.revision).toBe(7);
+    expect(compile).toHaveBeenCalledOnce();
+  });
+
+  it("refuses to compile an older revision than the one asked for", async () => {
     const compile = vi.fn();
 
     await expect(
       loadAndCompileAppWorkspace({
-        expectedRevision: 6,
+        expectedRevision: 8,
         load: async () => savedWorkspace,
         compile,
       }),
-    ).rejects.toThrow("revision conflict: expected 6, current 7");
+    ).rejects.toThrow("revision conflict: expected 8, current 7");
     expect(compile).not.toHaveBeenCalled();
   });
 });

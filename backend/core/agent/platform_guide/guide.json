@@ -47,8 +47,8 @@
         "frontend/src/modules/library/LibraryCreateTray.tsx"
       ],
       "review": {
-        "sha256": "1d650e71c2ed319a18e05cd71d64547e9f69a92f21d06bbb8cbefbcc1eae29eb",
-        "reason": "A chat being followed stays open and keeps its queued messages when the agent switches branch; how chats, tabs and the Library open otherwise is unchanged"
+        "sha256": "f100e3d7d24c79f3000cc2502b91b799464bd376fe535f78543691d96dca27b3",
+        "reason": "The chat now keeps unsent text and files through a remount and keeps following a run through network drops; nothing the guide says changes"
       }
     },
     {
@@ -210,8 +210,8 @@
         }
       },
       "review": {
-        "sha256": "ec8b26416275b2ba15e51aaf5f4011687c16642fbb8d19cc9350fa76c2f42dd5",
-        "reason": "ResearchView only passes queued messages through a reload of the chat; the chat beside an app is unchanged"
+        "sha256": "d7d8cbd99a3410d611957cf630164de3a5321e63bda298cd9614d5b75f2cb850",
+        "reason": "The chat now keeps unsent text and files through a remount and keeps following a run through network drops; nothing the guide says changes"
       }
     },
     {

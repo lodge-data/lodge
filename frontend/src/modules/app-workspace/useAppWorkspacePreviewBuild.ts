@@ -196,7 +196,10 @@ export function useAppWorkspacePreviewBuild({
           onLoaded: (latest) => {
             revision = latest.revision;
             if (!prepareBuild(latest, generation)) return false;
-            setRunSteps(steps);
+            // The steps were written for the screens of the version asked for.
+            const sameVersion =
+              expectedRevision === undefined || latest.revision === expectedRevision;
+            setRunSteps(sameVersion ? steps : []);
             setWorkspace(latest);
             return true;
           },

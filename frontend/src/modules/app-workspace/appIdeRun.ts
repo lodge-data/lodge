@@ -35,7 +35,9 @@ export async function loadAndCompileAppWorkspace({
   onLoaded?: (workspace: AppWorkspaceRead) => boolean | void;
 }): Promise<{ workspace: AppWorkspaceRead; result: AppCompileResult } | null> {
   const workspace = await load();
-  if (expectedRevision !== undefined && workspace.revision !== expectedRevision) {
+  // A newer save is what the person should see. An older one means this read
+  // has not caught up with the save that was asked for.
+  if (expectedRevision !== undefined && workspace.revision < expectedRevision) {
     throw new Error(
       defineSourceText("revision conflict: expected {value0}, current {value1}", { value0: expectedRevision, value1: workspace.revision }),
     );

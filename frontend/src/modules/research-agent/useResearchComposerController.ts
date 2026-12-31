@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -8,6 +9,7 @@ import {
   type DragEvent,
   type FormEvent,
   type KeyboardEvent,
+  type RefObject,
   type SetStateAction,
 } from "react";
 import { toast } from "sonner";
@@ -24,13 +26,17 @@ import {
 } from "./ResearchViewModel";
 import {
   keepQueuedPrompts,
+  onQueuedPromptKept,
   queuedPromptFromText,
   takeQueuedPrompts,
 } from "./queuedPrompt";
+import { joinDrafts, keepComposerDraft, takeComposerDraft } from "./composerDraft";
 import { defineSourceText, useI18n } from "@/lib/i18n";
 
 interface ComposerControllerArgs {
   projectId: string | null;
+  /** The chat this message box belongs to, from the moment it is asked for. */
+  conversationId: string | null;
   pendingUrlConversationLoad: boolean;
   activeWorkflowAutomation: boolean;
   isStreaming: boolean;
@@ -52,8 +58,13 @@ interface ComposerControllerArgs {
   appendSteeringMessage: (text: string) => void;
 }
 
+function hasCursor(box: RefObject<HTMLElement | null>): boolean {
+  return box.current !== null && document.activeElement === box.current;
+}
+
 export function useResearchComposerController({
   projectId,
+  conversationId,
   pendingUrlConversationLoad,
   activeWorkflowAutomation,
   isStreaming,
@@ -72,10 +83,6 @@ export function useResearchComposerController({
     queuedPromptsRef.current = queuedPrompts;
   }, [queuedPrompts]);
   useEffect(() => () => keepQueuedPrompts(queuedPromptsRef.current), []);
-  const restoreQueuedPrompts = useCallback((conversationId: string) => {
-    const kept = takeQueuedPrompts(conversationId);
-    if (kept.length > 0) setQueuedPrompts((prev) => [...kept, ...prev]);
-  }, []);
   const [composerAttachments, setComposerAttachments] = useState<
     ComposerAttachment[]
   >([]);
@@ -89,11 +96,57 @@ export function useResearchComposerController({
   useEffect(() => {
     composerAttachmentsRef.current = composerAttachments;
   }, [composerAttachments]);
+  const inputRef = useRef("");
+  useEffect(() => {
+    inputRef.current = input;
+  }, [input]);
+  const draftChatRef = useRef(conversationId);
+  useEffect(() => {
+    draftChatRef.current = conversationId;
+  }, [conversationId]);
+  const onScreenRef = useRef(true);
+  const submittingRef = useRef(false);
+  // A layout effect, because the message box still has its cursor then.
+  useLayoutEffect(() => {
+    onScreenRef.current = true;
+    return () => {
+      onScreenRef.current = false;
+      const attachments = composerAttachmentsRef.current;
+      // A message on its way out is not a draft: sending carries on.
+      if (submittingRef.current) return;
+      if (draftChatRef.current === null) {
+        attachments.forEach(revokeAttachmentPreview);
+        return;
+      }
+      keepComposerDraft(draftChatRef.current, {
+        text: inputRef.current,
+        attachments,
+        focused: hasCursor(composerRef),
+      });
+    };
+  }, []);
+
+  const restoredChatRef = useRef<string | null>(null);
+  /** Puts back what this chat had waiting and unsent when it left the screen. */
+  const restoreComposer = useCallback((restoredId: string) => {
+    restoredChatRef.current = restoredId;
+    const kept = takeQueuedPrompts(restoredId);
+    if (kept.length > 0) setQueuedPrompts((prev) => [...kept, ...prev]);
+    const draft = takeComposerDraft(restoredId);
+    if (!draft) return;
+    setInput((prev) => draft.text + prev);
+    setComposerAttachments(
+      (prev) =>
+        joinDrafts(draft, { text: "", attachments: prev, focused: false }).attachments,
+    );
+    if (draft.focused) requestAnimationFrame(() => composerRef.current?.focus());
+  }, []);
   useEffect(
-    () => () => {
-      composerAttachmentsRef.current.forEach(revokeAttachmentPreview);
-    },
-    [],
+    () =>
+      onQueuedPromptKept((keptId) => {
+        if (onScreenRef.current && restoredChatRef.current === keptId) restoreComposer(keptId);
+      }),
+    [restoreComposer],
   );
 
   const trimmedInput = input.trim();
@@ -144,7 +197,11 @@ export function useResearchComposerController({
   );
 
   const queuePrompt = useCallback(
-    (prompt: QueuedPrompt) => setQueuedPrompts((prev) => [...prev, prompt]),
+    (prompt: QueuedPrompt) => {
+      // The chat may have remounted while this message's file uploaded.
+      if (onScreenRef.current) setQueuedPrompts((prev) => [...prev, prompt]);
+      else keepQueuedPrompts([prompt]);
+    },
     [],
   );
 
@@ -186,10 +243,10 @@ export function useResearchComposerController({
   const attachBuildContextFiles = useCallback(
     (files: FileList | null) => {
       if (!files?.length || !projectId || !canAttachBuildContext) return;
-      setComposerAttachments((prev) => [
-        ...prev,
-        ...Array.from(files).map(fileToAttachment),
-      ]);
+      // Read now: clearing the picker below empties this same list, and React
+      // may run the update later, as it does while a reply streams in.
+      const added = Array.from(files).map(fileToAttachment);
+      setComposerAttachments((prev) => [...prev, ...added]);
       if (uploadInputRef.current) uploadInputRef.current.value = "";
     },
     [canAttachBuildContext, projectId],
@@ -285,13 +342,26 @@ export function useResearchComposerController({
       const localAttachments = [...composerAttachments];
       let targetConversationId: string;
       let sentAttachments: ChatAttachmentView[];
+      /** Unsent after all: the message box, if it is back, gets it again. */
+      const keepUnsent = () => {
+        if (onScreenRef.current || draftChatRef.current === null) return;
+        keepComposerDraft(draftChatRef.current, {
+          text: input,
+          attachments: localAttachments,
+          focused: false,
+        });
+      };
+      submittingRef.current = true;
       try {
         targetConversationId = await ensureConversation();
         const materialization = await materializeComposerAttachments(
           localAttachments,
           targetConversationId,
         );
-        if (materialization.failed) return;
+        if (materialization.failed) {
+          keepUnsent();
+          return;
+        }
         sentAttachments = materialization.attachments;
       } catch (err) {
         const message =
@@ -299,7 +369,10 @@ export function useResearchComposerController({
             ? err.message
             : defineSourceText("File upload failed");
         toast.error(message);
+        keepUnsent();
         return;
+      } finally {
+        submittingRef.current = false;
       }
       localAttachments.forEach(revokeAttachmentPreview);
       setComposerAttachments((prev) =>
@@ -337,6 +410,7 @@ export function useResearchComposerController({
       composerAttachments,
       ensureConversation,
       i18nT,
+      input,
       isStreaming,
       materializeComposerAttachments,
       pendingUrlConversationLoad,
@@ -410,7 +484,7 @@ export function useResearchComposerController({
     setSelectedSlashCommandIndex,
     queuedPrompts,
     setQueuedPrompts,
-    restoreQueuedPrompts,
+    restoreComposer,
     queuePrompt,
     composerAttachments,
     uploadingBuildAsset,

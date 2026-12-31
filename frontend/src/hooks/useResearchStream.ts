@@ -4,6 +4,7 @@ import {
   deliverSteering,
   placeSteeringMessage,
 } from "@/modules/research-agent/steeringPlacement";
+import { abortableWait } from "@/lib/abortableWait";
 import { createClientId } from "@/lib/clientId";
 import { fetchPendingApprovals } from "@/modules/research-agent/approvalsApi";
 import { submitPromptDuringRun } from "@/modules/research-agent/composerSteering";
@@ -46,10 +47,12 @@ export type {
   SteeringState,
 } from "./researchStreamTypes";
 
-/** Reconnects within one turn before a drop is reported. Each one already
- *  reached the run, so a stream that keeps breaking right after reconnecting
- *  is not going to settle. */
-const MAX_RECONNECT_ROUNDS = 5;
+/** A reconnected stream that lasted this long worked, so the next drop is a
+ *  new one and is answered straight away. */
+const SETTLED_STREAM_MS = 5_000;
+
+/** The longest wait between reconnects whose streams break straight away. */
+const MAX_RECONNECT_PAUSE_MS = 15_000;
 
 export function useResearchStream() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -155,22 +158,30 @@ export function useResearchStream() {
       let failedTurnId = assistantId;
       let failure = err;
       try {
-        for (
-          let round = 0;
-          controller !== null && round < MAX_RECONNECT_ROUNDS && isDroppedStream(failure);
-          round += 1
-        ) {
+        // As long as the server says the run is going, a drop is not worth
+        // reporting: the run is followed until it ends or cannot be reached.
+        let brokeAtOnce = 0;
+        while (controller !== null && isDroppedStream(failure)) {
+          if (brokeAtOnce > 0) {
+            await abortableWait(
+              Math.min(1_000 * 2 ** (brokeAtOnce - 1), MAX_RECONNECT_PAUSE_MS),
+              controller.signal,
+            );
+          }
           const recovery = await recoverDroppedRun(convId, controller.signal);
           if (recovery === null) break;
           setMessages(chatMessagesFromApiMessages(recovery.transcript));
           if (recovery.kind === "ended") return;
           setStreamEndReason(null);
           failedTurnId = createClientId();
+          const reconnectedAt = Date.now();
           try {
             await tailRunToEnd(convId, recovery.stream, failedTurnId);
             return;
           } catch (tailErr) {
             failure = tailErr;
+            brokeAtOnce =
+              Date.now() - reconnectedAt >= SETTLED_STREAM_MS ? 0 : brokeAtOnce + 1;
           }
         }
       } catch (recoveryErr) {

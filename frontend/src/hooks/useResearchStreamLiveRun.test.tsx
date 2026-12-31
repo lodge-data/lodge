@@ -121,3 +121,61 @@ it("stops watching a run when its chat leaves the page", async () => {
   await act(async () => root.unmount());
   expect(signal?.aborted).toBe(true);
 });
+
+/** Follows a run whose stream breaks ``drops`` times, each after ``lastsMs``. */
+async function followThroughDrops(
+  drops: number,
+  lastsMs: number,
+  seconds = drops * (lastsMs / 1_000 + 2),
+  afterwards: () => Response = liveStream,
+) {
+  vi.useFakeTimers();
+  let attaches = 0;
+  apiFetch.mockImplementation(async (path: string) => (path.endsWith("/approvals") ? [] : saved));
+  apiFetchStream.mockImplementation(async () => {
+    attaches += 1;
+    if (attaches > drops) return afterwards();
+    return new Response(
+      new ReadableStream({
+        start: (body) =>
+          void setTimeout(() => body.error(new TypeError("network error")), lastsMs),
+      }),
+    );
+  });
+  let latest!: ReturnType<typeof useResearchStream>;
+  function Harness() {
+    latest = useResearchStream();
+    return null;
+  }
+  const root = createRoot(document.createElement("div"));
+  await act(async () => root.render(<Harness />));
+  await act(async () => void latest.reattachToRun("c1"));
+  for (let second = 0; second < seconds; second += 1) {
+    await act(async () => vi.advanceTimersByTimeAsync(1_000));
+  }
+  const thread = JSON.stringify(latest.messages);
+  await act(async () => root.unmount());
+  vi.useRealTimers();
+  return thread;
+}
+
+describe("a long run on a connection that keeps dropping", () => {
+  it("is followed to its end when each reconnect works for a while", async () => {
+    const thread = await followThroughDrops(12, 20_000);
+    expect(thread).toContain("Resumed");
+    expect(thread).not.toContain('"type":"error"');
+  });
+
+  it("is still followed when reconnects keep breaking straight away", async () => {
+    const thread = await followThroughDrops(12, 0, 200);
+    expect(thread).toContain("Resumed");
+    expect(thread).not.toContain('"type":"error"');
+  });
+
+  it("reports the drop once the server cannot be reached", async () => {
+    const thread = await followThroughDrops(1, 0, 90, () => {
+      throw new TypeError("Failed to fetch");
+    });
+    expect(thread).toContain('"type":"error"');
+  });
+});

@@ -219,6 +219,7 @@ function ResearchWorkbench() {
   const handleStopResearch = useResearchStopControl(stopResearch);
   const composer = useResearchComposerController({
     projectId,
+    conversationId: urlConversationId ?? conversationId,
     pendingUrlConversationLoad,
     activeWorkflowAutomation:
       activeTab?.workspaceKind === "workflow_automation",
@@ -249,7 +250,7 @@ function ResearchWorkbench() {
     setConversationLoadErrorId,
     resetComposer: composer.resetComposer,
     clearQueuedPrompts: () => composer.setQueuedPrompts([]),
-    restoreQueuedPrompts: composer.restoreQueuedPrompts,
+    restoreComposer: composer.restoreComposer,
     reattachToRun,
     startResearch,
   });
