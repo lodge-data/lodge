@@ -37,7 +37,9 @@ CURRENT_TERMS_VERSION = "2026-12-13"
 #: enough to be the first chat message.
 IDEA_MIN_LENGTH = 20
 IDEA_MAX_LENGTH = 3900
-_EMAIL_RE = re.compile(r"^[^\s@]+@([^\s@]+\.[^\s@]+)$")
+# The dot is the first one that can end the domain's first label, so a long run
+# of dots has one reading and matching stays linear.
+_EMAIL_RE = re.compile(r"[^\s@]+@([^\s@][^\s@.]*\.[^\s@]+)")
 _GENERIC_REFUSAL = "If this email can sign up, a verification message will arrive."
 #: Statuses a new email request may restart from. ``verified`` is a request an
 #: operator never accepted; the person can now finish it on their own.

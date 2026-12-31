@@ -15,6 +15,7 @@ themselves, the change carries the confirmation forward on its own.
 
 from __future__ import annotations
 
+import logging
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -44,6 +45,8 @@ from backend.modules.permissions.data_access.waiting_sheets import (
     SheetRule,
     collect_sheets,
 )
+
+logger = logging.getLogger(__name__)
 
 RuleState = Literal["needs_confirmation", "confirming", "releasing"]
 
@@ -239,11 +242,28 @@ def request_in_savepoint(session: Session, action: Callable[[], object]) -> str 
     except PermissionError:
         savepoint.rollback()
         return "not_allowed"
-    except (RuleError, DBAPIError) as exc:
+    except RuleError as exc:
         savepoint.rollback()
         return str(getattr(exc, "detail", None) or exc).splitlines()[0][:300]
+    except DBAPIError as exc:
+        savepoint.rollback()
+        logger.warning("An access approval request failed in the database", exc_info=True)
+        return _database_reason(exc)
     savepoint.commit()
     return None
+
+
+def _database_reason(exc: DBAPIError) -> str:
+    """What a person may read of a database refusal.
+
+    Lodge's own triggers explain themselves in the message they raise. Anything
+    else names tables, constraints or the statement, which stays in the log.
+    """
+    state = getattr(exc.orig, "sqlstate", None) or getattr(exc.orig, "pgcode", None)
+    diagnostic = getattr(exc.orig, "diag", None)
+    message = getattr(diagnostic, "message_primary", None)
+    raised = state in {"23514", "P0001"} and not getattr(diagnostic, "constraint_name", None)
+    return message if raised and message else "The change could not be saved. Try again."
 
 
 def confirm_sheet(

@@ -6995,7 +6995,7 @@
   },
   "backend/api/admin_ontology/extraction_reviews.py:accept_review:post:/{review_id}/accept": {
     "function": "accept_review",
-    "line": 292,
+    "line": 299,
     "method": "post",
     "module": "backend/api/admin_ontology/extraction_reviews.py",
     "path": "/{review_id}/accept",
@@ -7047,7 +7047,7 @@
   },
   "backend/api/admin_ontology/extraction_reviews.py:get_review:get:/{review_id}": {
     "function": "get_review",
-    "line": 279,
+    "line": 286,
     "method": "get",
     "module": "backend/api/admin_ontology/extraction_reviews.py",
     "path": "/{review_id}",
@@ -7087,7 +7087,7 @@
   },
   "backend/api/admin_ontology/extraction_reviews.py:reject_review:post:/{review_id}/reject": {
     "function": "reject_review",
-    "line": 320,
+    "line": 327,
     "method": "post",
     "module": "backend/api/admin_ontology/extraction_reviews.py",
     "path": "/{review_id}/reject",

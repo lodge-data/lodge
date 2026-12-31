@@ -105,7 +105,7 @@
     "dompurify": "^3.5.0",
     "fast-xml-parser": "^5.12.1",
     "fflate@0.7.4": "0.7.5",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "nanoid@<4": "3.3.18",
     "nanoid@>=4": "5.1.16",
     "parse5": "^8.1.1",
@@ -117,7 +117,10 @@
     "postcss-selector-parser": "7.1.8",
     "sprintf-js": "file:../../../../vendor/sprintf-js",
     "ws": "^8.23.0",
-    "@grpc/grpc-js": "1.14.5",
-    "@humanfs/node": "0.16.8"
+    "@grpc/grpc-js": "1.14.6",
+    "@humanfs/node": "0.16.8",
+    "minimatch@>=7": "11.0.25",
+    "semver@<7": "6.3.2",
+    "semver@>=7": "7.8.6"
   }
 }

@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, col, func, select
 
+from backend.api.admin_ontology import extraction_reviews
 from backend.models.knowledge.entities import Entity
 from backend.models.knowledge.identity_resolution import (
     EntityResolutionContract,
@@ -224,6 +225,30 @@ def test_bulk_decides_each_review_and_reports_failures(
         )
     }
     assert statuses == {first.id: "accepted", second.id: "accepted", decided.id: "rejected"}
+
+
+def test_bulk_failure_keeps_the_exception_text_out_of_the_response(
+    admin_client: TestClient,
+    db_session: Session,
+    project: Project,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_ontology(db_session, project)
+    _, review = _held(db_session, project)
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("INSERT INTO entities VALUES ('private name')")
+
+    monkeypatch.setattr(extraction_reviews, "_decide", fail)
+    response = admin_client.post(
+        f"{BASE}/bulk",
+        json={"project_id": str(project.id), "ids": [str(review.id)], "decision": "accept"},
+    )
+
+    assert response.status_code == 200, response.text
+    (result,) = response.json()["results"]
+    assert result["error"].startswith("accept failed.")
+    assert "private name" not in response.text and "INSERT" not in response.text
 
 
 def test_bulk_reject_and_curation_count(

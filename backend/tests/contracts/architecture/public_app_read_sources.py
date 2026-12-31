@@ -266,12 +266,13 @@ def sdk_calls(sources: Iterable[Path] = APP_SDK_SOURCES) -> tuple[set[Call], lis
 
 _ROUTE_ENTRY = re.compile(
     r"\{\s*method:\s*\"(GET|POST|PATCH)\",\s*pattern:\s*"
-    r"(?P<pattern>/(?:\\.|[^/\n])+/[a-z]*|new RegExp\(\s*`[^`]*`(?:,\s*\"[a-z]*\")?,?\s*\)|[A-Z_]+)"
+    r"(?P<pattern>/(?:\\.|[^/\\\n])+/[a-z]*|"
+    r"new RegExp\(\s*`[^`]*`(?:,\s*\"[a-z]*\")?,?\s*\)|[A-Z_]+)"
     r"(?P<rest>[^{}]*)\}",
     re.S,
 )
 _BINARY_ENTRY = re.compile(
-    r"(/\^(?:\\.|[^/\n])+\$/[a-z]*|new RegExp\(\s*`[^`]*`(?:,\s*\"[a-z]*\")?,?\s*\))"
+    r"(/\^(?:\\.|[^/\\\n])+\$/[a-z]*|new RegExp\(\s*`[^`]*`(?:,\s*\"[a-z]*\")?,?\s*\))"
 )
 _NAMED_PATTERN = re.compile(
     r"const\s+([A-Z_]+)\s*=\s*(new RegExp\(\s*`[^`]*`(?:,\s*\"[a-z]*\")?,?\s*\))"

@@ -252,12 +252,19 @@ def bulk_decide_reviews(
                 session.rollback()
                 results.append({"id": str(review_id), "error": str(exc)})
                 continue
-            except Exception as exc:  # noqa: BLE001 -- reported per review, logged in full
+            except Exception:  # noqa: BLE001 -- reported per review, logged in full
                 # One document failing to persist (an embedding outage, a
                 # constraint) must not hide the decisions already committed.
                 session.rollback()
                 logger.exception("extraction review %s %s failed", review_id, body.decision)
-                results.append({"id": str(review_id), "error": f"{body.decision} failed: {exc}"})
+                # The exception can carry SQL and row values, so only the log has it.
+                results.append(
+                    {
+                        "id": str(review_id),
+                        "error": f"{body.decision} failed. Try again, or ask an operator to "
+                        "check the server log.",
+                    }
+                )
                 continue
             results.append({"id": str(review_id), "status": review.status})
             if body.decision == "accept":

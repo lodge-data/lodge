@@ -506,8 +506,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "656bc053cffcc19ed260f5a778b298db79980c01e60709f14dedac62b9bf6ae7",
-        "reason": "Read the confirmation guidance against the new carry rule and added that leaving out more record types asks for nothing; the rest still holds."
+        "sha256": "325ed14622622cebde0a7d59683dc76a6b940d0aded1748588e5913e7815fc78",
+        "reason": "Sheet confirmation now returns a plain reason instead of database error text; the access guidance does not describe that wording and still holds."
       }
     },
     "library": {

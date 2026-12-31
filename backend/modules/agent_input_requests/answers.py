@@ -7,7 +7,6 @@ so an agent never resumes on a claim that is not true.
 
 from __future__ import annotations
 
-import re
 import uuid
 from typing import Any
 
@@ -21,9 +20,9 @@ from backend.models.connectors.configs import ConnectorConfig
 from backend.models.projects.members import ProjectMember
 from backend.models.projects.projects import Project
 from backend.modules.agent_input_requests.schemas import MAX_FREE_TEXT_ANSWER_CHARS
+from backend.modules.communications.email_sender import is_email_shaped
 
 INVITE_ROLES = ("member", "admin")
-_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class InputAnswerError(ValueError):
@@ -71,7 +70,7 @@ def _validate_invite(session: Session, *, project: Project, answer: Any) -> dict
         raise InputAnswerError('answer must be {"email": ..., "role": "member" or "admin"}')
     email = answer.get("email")
     role = answer.get("role")
-    if not isinstance(email, str) or not _EMAIL.match(email.strip()):
+    if not isinstance(email, str) or not is_email_shaped(email.strip()):
         raise InputAnswerError("answer.email must be an email address")
     if role not in INVITE_ROLES:
         raise InputAnswerError(f"answer.role must be one of {list(INVITE_ROLES)}")

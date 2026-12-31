@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import process from "node:process";
 
@@ -34,7 +35,7 @@ const secondaryEmail =
   `transform-collab-smoke-${Date.now()}@lodge.local`;
 const secondaryPassword =
   stringEnv("LODGE_TRANSFORM_COLLAB_SMOKE_SECONDARY_PASSWORD") ||
-  `transform-collab-smoke-${Math.random().toString(16).slice(2, 10)}`;
+  `transform-collab-smoke-${randomBytes(16).toString("hex")}`;
 const configuredProjectId = stringEnv(
   "LODGE_TRANSFORM_COLLAB_SMOKE_PROJECT_ID",
 );

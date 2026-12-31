@@ -43,7 +43,9 @@ EMAIL_PROVIDERS = ("resend", "gmail", "smtp")
 # Minimal sound address shape: one @, non-empty local part, dotted domain,
 # and no whitespace/control characters anywhere (JSON transport means no real
 # header-injection surface, but reject the malformed early and loudly).
-_RECIPIENT_SHAPE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+# The dot is the first one that can end the domain's first label, so a long run
+# of dots has one reading and matching stays linear.
+_RECIPIENT_SHAPE = re.compile(r"[^@\s]+@[^@\s][^@\s.]*\.[^@\s]+")
 
 
 def is_email_shaped(value: str) -> bool:
