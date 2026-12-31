@@ -16,6 +16,18 @@ export interface StartResearchOptions {
   queueForLater?: () => void;
 }
 
+/** Between tries while the branch the page is on is merging. */
+export const HELD_BRANCH_RETRY_MS = 2_000;
+/** A merge that has not let go by now is reported on the message. */
+export const HELD_BRANCH_LIMIT_MS = 10 * 60_000;
+
+/** The branch is being merged or moved, so nothing can start on it yet. */
+export async function isHeldBranch(response: Response): Promise<boolean> {
+  if (response.status !== 409) return false;
+  const body: unknown = await response.clone().json().catch(() => null);
+  return (body as { code?: unknown } | null)?.code === "branch_not_active";
+}
+
 /** Ask the server to start a turn; the response is its event stream. */
 export function requestResearchStream(
   question: string,

@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import { useLatest } from "@/hooks/useLatest";
 import { useIsMobile } from "@/hooks/useMediaQuery";
-import { begunChatOf } from "./begunChat";
+import { begunChatOf, isChatLeftOpen, noteChatOpen } from "./begunChat";
 import { handedPromptOf } from "./handedPrompt";
 import { useConversations } from "@/providers/ConversationsProvider";
 import {
@@ -146,6 +146,7 @@ function ResearchWorkbench() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatPanelRef = useRef<PanelImperativeHandle>(null);
   const workspacePanelRef = useRef<PanelImperativeHandle>(null);
+  const [chatLeftOpen] = useState(() => isChatLeftOpen(urlConversationId));
   const {
     ready: layoutReady,
     chatCollapsed,
@@ -162,7 +163,11 @@ function ResearchWorkbench() {
     restoredTabs: restore
       ? tabs.length > 0 || restore.restoredPages || restore.fallbackToLibrary
       : null,
+    chatLeftOpen,
   });
+  useEffect(() => {
+    if (layoutReady && conversationId) noteChatOpen(conversationId, !chatCollapsed);
+  }, [chatCollapsed, conversationId, layoutReady]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pageState, setPageState] = useState<PageTabState>({
     hasPages: false,

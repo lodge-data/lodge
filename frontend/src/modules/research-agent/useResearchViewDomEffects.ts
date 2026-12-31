@@ -381,26 +381,27 @@ interface WorkspaceLaunchLayout {
  *  opens its workspace across the full pane with the chat closed: a
  *  workspace launch, a Library or page link, or the restored tabs. Only a
  *  load with nothing to show (a new chat) mounts chat only. The person opens
- *  the chat themself. */
+ *  the chat themself. The agent switching branch also remounts the workbench,
+ *  which is not a load: a chat that was open then stays open. */
 function workspaceLaunchLayout({
   workspaceLaunch,
   collapseAgentOnLaunch,
   libraryRequested,
   pageRequested,
   restoredTabs,
+  chatLeftOpen,
 }: {
   workspaceLaunch: boolean;
   collapseAgentOnLaunch: boolean;
   libraryRequested: boolean;
   pageRequested: boolean;
   restoredTabs: boolean;
+  chatLeftOpen: boolean;
 }): WorkspaceLaunchLayout {
   const chatCollapsed =
     workspaceLaunch ||
     collapseAgentOnLaunch ||
-    libraryRequested ||
-    pageRequested ||
-    restoredTabs;
+    (!chatLeftOpen && (libraryRequested || pageRequested || restoredTabs));
   return {
     chatCollapsed,
     workspaceStartsOpen: chatCollapsed,
@@ -420,6 +421,7 @@ export function useWorkspaceLaunchLayout({
   libraryRequested,
   pageRequested = false,
   restoredTabs,
+  chatLeftOpen = false,
 }: {
   urlWorkspaceKind: string | null;
   urlWorkspaceId: string | null;
@@ -427,6 +429,7 @@ export function useWorkspaceLaunchLayout({
   libraryRequested: boolean;
   pageRequested?: boolean;
   restoredTabs: boolean | null;
+  chatLeftOpen?: boolean;
 }) {
   const workspaceLaunch = Boolean(urlWorkspaceKind && urlWorkspaceId);
   const directWorkspaceLaunchRef = useRef(
@@ -445,6 +448,7 @@ export function useWorkspaceLaunchLayout({
         libraryRequested,
         pageRequested,
         restoredTabs,
+        chatLeftOpen,
       }),
     );
   }

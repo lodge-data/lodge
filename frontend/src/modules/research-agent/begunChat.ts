@@ -15,5 +15,17 @@ export function followChat(conversationId: string): void {
   followedChats.add(conversationId);
 }
 
+/** Chats whose panel is open, so a remount can put it back as it was. */
+const openChats = new Set<string>();
+
+export function noteChatOpen(conversationId: string, open: boolean): void {
+  if (open) openChats.add(conversationId);
+  else openChats.delete(conversationId);
+}
+
+/** The agent switched branch while the person was reading this chat. */
+export const isChatLeftOpen = (conversationId: string | null) =>
+  conversationId !== null && openChats.has(conversationId) && isFollowedChat(conversationId);
+
 export const isFollowedChat = (conversationId: string | null) =>
   conversationId !== null && followedChats.has(conversationId);

@@ -47,8 +47,8 @@
         "frontend/src/modules/library/LibraryCreateTray.tsx"
       ],
       "review": {
-        "sha256": "f100e3d7d24c79f3000cc2502b91b799464bd376fe535f78543691d96dca27b3",
-        "reason": "The chat now keeps unsent text and files through a remount and keeps following a run through network drops; nothing the guide says changes"
+        "sha256": "500e164a8a7a2516d49c4d449540682b12a07e6aa4204bd6beb73adbba10d41f",
+        "reason": "Reloading or reopening a project still opens with the chat closed, as the guide says; only the remount when the agent switches branch keeps an open chat open"
       }
     },
     {
@@ -210,8 +210,8 @@
         }
       },
       "review": {
-        "sha256": "d7d8cbd99a3410d611957cf630164de3a5321e63bda298cd9614d5b75f2cb850",
-        "reason": "The chat now keeps unsent text and files through a remount and keeps following a run through network drops; nothing the guide says changes"
+        "sha256": "6a651707b9d90d91ed4cf6618d628cff1a2274c55d2f1d08f0ba9b686a8585fb",
+        "reason": "Reloading or reopening a project still opens with the chat closed, as the guide says; only the remount when the agent switches branch keeps an open chat open"
       }
     },
     {

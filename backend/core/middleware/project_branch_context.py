@@ -16,6 +16,8 @@ from backend.core.ontology.branch_scope import selected_branch_scope
 BRANCH_HEADER = "X-Lodge-Branch-Id"
 BRANCH_MEDIA_QUERY = "branch_id"
 PROJECT_QUERY = "project_id"
+#: Tells the chat to hold a message until the branch has finished merging.
+BRANCH_NOT_ACTIVE = "branch_not_active"
 #: One body for a branch that does not exist and for one that belongs to another project,
 #: so the header cannot be used to learn which branch ids exist.
 BRANCH_PROJECT_MISMATCH = (
@@ -213,7 +215,7 @@ class ProjectBranchContextMiddleware(BaseHTTPMiddleware):
         ):
             return JSONResponse(
                 status_code=409,
-                content={"detail": "Project branch is not active"},
+                content={"detail": "Project branch is not active", "code": BRANCH_NOT_ACTIVE},
             )
         with selected_branch_scope(branch_id):
             return await call_next(request)
@@ -221,6 +223,7 @@ class ProjectBranchContextMiddleware(BaseHTTPMiddleware):
 
 __all__ = [
     "BRANCH_HEADER",
+    "BRANCH_NOT_ACTIVE",
     "BRANCH_PROJECT_MISMATCH",
     "BRANCH_MEDIA_QUERY",
     "ProjectBranchContextMiddleware",

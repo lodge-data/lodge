@@ -29,7 +29,13 @@ import {
 } from "./researchStreamRecovery";
 import { chatMessagesFromApiMessages } from "@/modules/research-agent/ResearchViewModel";
 import { apiFetchStream } from "@/api/client";
-import { requestResearchStream, type StartResearchOptions } from "./researchStreamRequest";
+import {
+  HELD_BRANCH_LIMIT_MS,
+  HELD_BRANCH_RETRY_MS,
+  isHeldBranch,
+  requestResearchStream,
+  type StartResearchOptions,
+} from "./researchStreamRequest";
 import {
   confirmResearchRunStopped,
   ResearchStopDelayedError,
@@ -72,6 +78,13 @@ export function useResearchStream() {
   // Left open, each stream keeps one of the organization's request slots.
   const tailRef = useRef<AbortController | null>(null);
   useEffect(() => () => tailRef.current?.abort(), []);
+  const onScreenRef = useRef(true);
+  useEffect(() => {
+    onScreenRef.current = true;
+    return () => {
+      onScreenRef.current = false;
+    };
+  }, []);
 
   const tailAttachedRun = useCallback(
     async (
@@ -284,20 +297,35 @@ export function useResearchStream() {
       };
 
       try {
-        const response = await requestResearchStream(
-          question,
-          projectId,
-          activeConvIdRef.current,
-          options,
-          abortRef.current.signal,
-        );
+        const { signal } = abortRef.current;
+        const send = () =>
+          requestResearchStream(question, projectId, activeConvIdRef.current, options, signal);
+        let response = await send();
+        // The agent can end a turn to wait for its branch to merge, which is
+        // when a waiting message is sent. Hold the message until the merge is
+        // done: the agent carries on, or the page moves to another branch.
+        const heldUntil = Date.now() + HELD_BRANCH_LIMIT_MS;
+        while (Date.now() < heldUntil && (await isHeldBranch(response))) {
+          await abortableWait(HELD_BRANCH_RETRY_MS, signal);
+          if (!onScreenRef.current && options?.queueForLater) {
+            options.queueForLater();
+            return;
+          }
+          const heldConvId = activeConvIdRef.current;
+          const resumed = heldConvId ? await findLiveRun(heldConvId, signal) : null;
+          if (heldConvId && resumed) {
+            await joinLiveRun(heldConvId, resumed, question, options);
+            return;
+          }
+          response = await send();
+        }
 
         if (!response.ok || !response.body) {
           const refusal = await streamStartError(response);
           const convId = activeConvIdRef.current;
           const live =
             response.status === 409 && convId
-              ? await findLiveRun(convId, abortRef.current.signal)
+              ? await findLiveRun(convId, signal)
               : null;
           if (convId === null || live === null) throw refusal;
           await joinLiveRun(convId, live, question, options);

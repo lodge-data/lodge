@@ -179,3 +179,64 @@ describe("a long run on a connection that keeps dropping", () => {
     expect(thread).toContain('"type":"error"');
   });
 });
+
+describe("a message sent while the agent's branch is merging", () => {
+  const held = () =>
+    Response.json(
+      { detail: "Project branch is not active", code: "branch_not_active" },
+      { status: 409 },
+    );
+
+  async function sendWhileMerging({ resumes, leaves = false }: { resumes: boolean; leaves?: boolean }) {
+    vi.useFakeTimers();
+    let tries = 0;
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path.endsWith("/steer")) throw new Error("held");
+      return path.endsWith("/approvals") ? [] : saved;
+    });
+    apiFetchStream.mockImplementation(async (path: string) => {
+      if (path === "/research/stream") {
+        tries += 1;
+        return tries < 4 ? held() : liveStream();
+      }
+      return resumes && tries >= 2 ? liveStream() : new Response(null, { status: 404 });
+    });
+    const queueForLater = vi.fn();
+    let latest!: ReturnType<typeof useResearchStream>;
+    function Harness() {
+      latest = useResearchStream();
+      return null;
+    }
+    const root = createRoot(document.createElement("div"));
+    await act(async () => root.render(<Harness />));
+    await act(async () => void latest.startResearch("one more file", "p1", "c1", { queueForLater }));
+    if (leaves) await act(async () => root.unmount());
+    for (let second = 0; second < 12; second += 1) {
+      await act(async () => vi.advanceTimersByTimeAsync(1_000));
+    }
+    const thread = JSON.stringify(latest.messages);
+    if (!leaves) await act(async () => root.unmount());
+    vi.useRealTimers();
+    return { thread, tries, queueForLater };
+  }
+
+  it("is sent once the merge is done", async () => {
+    const { thread, tries } = await sendWhileMerging({ resumes: false });
+    expect(tries).toBe(4);
+    expect(thread).toContain("one more file");
+    expect(thread).toContain("Resumed");
+    expect(thread).not.toContain('"type":"error"');
+  });
+
+  it("waits for the agent when it carries on first", async () => {
+    const { thread, queueForLater } = await sendWhileMerging({ resumes: true });
+    expect(queueForLater).toHaveBeenCalledOnce();
+    expect(thread).not.toContain('"type":"error"');
+  });
+
+  it("goes back to waiting when the page moves to another branch", async () => {
+    const { tries, queueForLater } = await sendWhileMerging({ resumes: false, leaves: true });
+    expect(tries).toBe(1);
+    expect(queueForLater).toHaveBeenCalledOnce();
+  });
+});

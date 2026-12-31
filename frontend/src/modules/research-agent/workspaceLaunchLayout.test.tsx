@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vitest";
+import { followChat, isChatLeftOpen, noteChatOpen } from "./begunChat";
 import { useWorkspaceLaunchLayout } from "./useResearchViewDomEffects";
 
 let root: Root;
@@ -11,10 +12,12 @@ function Layout({
   page = false,
   workspace = false,
   restoredTabs = false,
+  chatLeftOpen = false,
 }: {
   page?: boolean;
   workspace?: boolean;
   restoredTabs?: boolean | null;
+  chatLeftOpen?: boolean;
 }) {
   layout = useWorkspaceLaunchLayout({
     urlWorkspaceKind: workspace ? "ontology" : null,
@@ -23,6 +26,7 @@ function Layout({
     libraryRequested: false,
     pageRequested: page,
     restoredTabs,
+    chatLeftOpen,
   });
   if (layout.ready) commits.push(layout.chatCollapsed);
   return null;
@@ -76,4 +80,17 @@ it("keeps the split it was restored with when tabs change later", async () => {
   await act(async () => root.render(<Layout restoredTabs />));
   expect(layout.chatCollapsed).toBe(false);
   expect(layout.workspaceDefaultSize).toBe("0%");
+});
+it("keeps the chat open when the agent switches branch beside an open app", async () => {
+  await act(async () => root.render(<Layout restoredTabs={null} chatLeftOpen />));
+  await act(async () => root.render(<Layout restoredTabs chatLeftOpen />));
+  expect(layout.chatCollapsed).toBe(false);
+});
+it("remembers an open chat only once its agent has switched branch", () => {
+  noteChatOpen("chat", true);
+  expect(isChatLeftOpen("chat")).toBe(false);
+  followChat("chat");
+  expect(isChatLeftOpen("chat")).toBe(true);
+  noteChatOpen("chat", false);
+  expect(isChatLeftOpen("chat")).toBe(false);
 });
