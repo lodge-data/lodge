@@ -67,7 +67,10 @@ export function ConfigurationWalkthrough({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
+      {/* Setup holds typed answers, so only Close or Escape ends it, never a
+          stray click or one on a message outside the box. */}
       <DialogContent
+        onInteractOutside={(event) => event.preventDefault()}
         className={cn(
           "flex h-[calc(100vh-2rem)] max-h-[42rem] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl",
           className,

@@ -1,12 +1,18 @@
 """Safe connector OAuth redirects and customer-facing error responses."""
 
-import html
+import logging
 from urllib.parse import unquote, urlsplit
 
 from fastapi import HTTPException, Request, status
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import Response
 
+from backend.api.connectors.oauth_popup import failed_sign_in
 from backend.core.connectors.oauth import OAuthConfigError, OAuthFlowError, OAuthProviderSpec
+
+logger = logging.getLogger(__name__)
+
+#: What a provider answers when the saved client ID or secret is wrong.
+_WRONG_KEYS = ("invalid_client", "bad_client_secret", "unauthorized_client")
 
 
 def _is_safe_relative_path(value: str | None) -> bool:
@@ -85,28 +91,42 @@ def _oauth_error(
     connector sign-in settings where a tenant administrator can fix it.
     """
     not_configured = isinstance(exc, OAuthConfigError)
+    logger.warning("%s sign-in failed: %s", connector_type, exc)
     code = status.HTTP_503_SERVICE_UNAVAILABLE if not_configured else status.HTTP_400_BAD_REQUEST
     if "text/html" not in request.headers.get("accept", ""):
         raise HTTPException(
             status_code=code,
             detail="Provider sign-in is unavailable. Try again or contact Lodge administration.",
         ) from exc
-    name = html.escape(provider.display_name)
-    heading = (
-        f"{name} sign-in is not set up" if not_configured else f"{name} did not accept the sign-in"
-    )
-    reason = (
-        "Lodge administration must finish provider setup."
-        if not_configured
-        else "Please try signing in again. If this continues, contact Lodge administration."
-    )
+    name = provider.display_name
+    if not_configured:
+        heading = f"{name} sign-in is not set up"
+        reason = "Lodge administration must finish provider setup."
+    else:
+        heading = f"{name} did not accept the sign-in"
+        reason = "Please try signing in again. If this continues, contact Lodge administration."
+        if any(answer in str(exc) for answer in _WRONG_KEYS):
+            reason = (
+                f"{name} does not recognize the client ID or client secret saved in Lodge. "
+                "An administrator can save them again, then try signing in again."
+            )
+    return failed_sign_in(request, heading, reason, _return_url(request), status_code=code)
+
+
+def _return_url(request: Request) -> str:
     back = request.session.get("oauth_next")
     back = back if isinstance(back, str) and _is_safe_relative_path(back) else "/"
-    settings_url = html.escape(_frontend_redirect_target(back))
-    return HTMLResponse(
-        status_code=code,
-        content=(
-            f"<!doctype html><title>{heading}</title><h1>{heading}</h1><p>{reason}</p>"
-            f'<p><a href="{settings_url}">Return to Lodge</a></p>'
-        ),
-    )
+    return _frontend_redirect_target(back)
+
+
+def _sign_in_stopped(
+    request: Request, provider: OAuthProviderSpec, detail: str, *, cancelled: bool = False
+) -> Response | None:
+    """The readable page for a setup wizard's window; None leaves the JSON error."""
+    from backend.api.connectors.oauth_session import S_SETUP_ONLY
+
+    if request.session.get(S_SETUP_ONLY) is not True:
+        return None
+    name = provider.display_name
+    heading = f"{name} sign-in was cancelled" if cancelled else f"{name} is not connected"
+    return failed_sign_in(request, heading, detail, _return_url(request))

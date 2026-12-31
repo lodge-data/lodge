@@ -317,8 +317,10 @@ export function useConnectorSetup({
     loginHint,
     brokenConnections: matchingBroken,
     setAccountOptions,
-    onSignedIn: (connectedId, hasBroken) => {
-      setAccountIdRaw(connectedId);
+    onSignedIn: (connected, hasBroken) => {
+      setAccountIdRaw(connected.id);
+      // The sign-in can record part of what it reaches, such as a Slack workspace.
+      setConfig((current) => ({ ...current, ...connected.resource_config }));
       userPickedAccount.current = true;
       setRebindPending(hasBroken);
       setStep(1);

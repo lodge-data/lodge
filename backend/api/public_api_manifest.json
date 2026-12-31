@@ -710,8 +710,8 @@
         "backend/api/machine_intake/sources.py"
       ],
       "review": {
-        "sha256": "2048d55eddb5482ef75b10a91a404e78224c66471a0ede0ab55b609a1aa1b44f",
-        "reason": "Added a listing of a Postgres server's tables for the connection screen. It takes a signed-in person only, so the public connector API and the coding-agent flow are unchanged."
+        "sha256": "5bff91cb5fdc34bc964494af6e40f32a1b8bea46171b189e2aa5245f1a24d5ce",
+        "reason": "Section 8 still holds: OAuth sign-in runs only in the browser from Connections. This change only refuses duplicated app keys and explains a refused or cancelled sign-in in that browser flow; no API-key method, scope or response changed."
       }
     },
     "ontology": {

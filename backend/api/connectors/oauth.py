@@ -45,6 +45,7 @@ from backend.api.connectors.oauth_responses import (
     _frontend_redirect_target,
     _is_safe_relative_path,
     _oauth_error,
+    _sign_in_stopped,
 )
 from backend.api.connectors.oauth_session import (
     S_ACCOUNT_ID,
@@ -233,6 +234,16 @@ def complete_oauth(
         if cancelled is not None:
             return cancelled
     if provider_error:
+        logger.warning("%s sign-in stopped by the provider: %s", connector_type, provider_error)
+        if returned_state and returned_state == request.session.get(S_STATE):
+            stopped = _sign_in_stopped(
+                request,
+                _resolve_oauth_connector(connector_type)[1],
+                "Nothing was connected. You can try signing in again.",
+                cancelled=provider_error == "access_denied",
+            )
+            if stopped is not None:
+                return stopped
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"OAuth provider error: {provider_error}",
@@ -298,14 +309,20 @@ def complete_oauth(
         except (OAuthConfigError, OAuthFlowError) as exc:
             return _oauth_error(request, connector_type, provider_spec, exc)
 
-        credentials_data, scopes, provider_resources = build_callback_credentials(
-            source_spec=source_spec,
-            provider_spec=provider_spec,
-            token_response=token_response,
-            tenant_id=tenant_id,
-            tenant_client=tenant_client,
-            quickbooks_realm=quickbooks_realm,
-        )
+        try:
+            credentials_data, scopes, provider_resources = build_callback_credentials(
+                source_spec=source_spec,
+                provider_spec=provider_spec,
+                token_response=token_response,
+                tenant_id=tenant_id,
+                tenant_client=tenant_client,
+                quickbooks_realm=quickbooks_realm,
+            )
+        except HTTPException as exc:
+            stopped = _sign_in_stopped(request, provider_spec, str(exc.detail))
+            if stopped is None:
+                raise
+            return stopped
 
         with get_session() as session:
             project_row = session.get(Project, project_uuid)

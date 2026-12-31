@@ -358,6 +358,20 @@ export function AddConnectorDialog(props: AddConnectorDialogProps) {
                     {defineSourceText("Manage connected accounts")}
                   </button>
                 )}
+                {stage === "account" &&
+                  canConfigureProvider &&
+                  oauthApp?.configuration_scope === "tenant" &&
+                  oauthApp.status === "ready_tenant_client" && (
+                    <button
+                      type="button"
+                      className="text-left text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                      onClick={() => setProviderSetupKey(providerKey)}
+                    >
+                      {defineSourceText("Change the saved {provider} app", {
+                        provider: selectedSpec.display_name,
+                      })}
+                    </button>
+                  )}
               </div>
             )}
               </>

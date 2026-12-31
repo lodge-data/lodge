@@ -32,7 +32,7 @@ export function useOAuthAccountSignIn({
   loginHint?: string;
   brokenConnections: { id: string; display_name: string }[];
   setAccountOptions: (accounts: ConnectedAccount[]) => void;
-  onSignedIn: (accountId: string, hasBroken: boolean) => void;
+  onSignedIn: (account: ConnectedAccount, hasBroken: boolean) => void;
   onRebound?: () => void;
   onClose: () => void;
 }) {
@@ -76,7 +76,7 @@ export function useOAuthAccountSignIn({
           ["active", "configuring"].includes(item.status),
         ),
       );
-      onSignedIn(connected.id, brokenConnections.length > 0);
+      onSignedIn(connected, brokenConnections.length > 0);
     } catch (reason) {
       if (!controller.signal.aborted) {
         setError(

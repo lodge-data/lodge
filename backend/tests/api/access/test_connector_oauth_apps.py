@@ -155,6 +155,7 @@ def test_the_tenant_admin_saves_both_halves_and_nothing_is_echoed(
         "/api/connectors/oauth/gmail/tenant-client",
         json={
             "project_id": str(project.id),
+            "next": f"/projects/{project.id}/connections",
             "client_id": " tenant-client-id\n",
             "client_secret": CLIENT_SECRET,
         },
@@ -325,3 +326,80 @@ def test_github_installation_link_uses_the_registered_tenant_app(
     assert github_installation_url(tenant_id) == (
         "https://github.com/apps/lodge-test-connector/installations/new"
     )
+
+
+@pytest.mark.parametrize("same", ["client_secret", "signing_secret"])
+def test_one_value_pasted_into_two_boxes_is_refused(client: TestClient, acme, same: str) -> None:
+    _tenant_id, project, admin = acme
+    keys = {"client_id": "1.2", "client_secret": "secret-a", "signing_secret": "secret-b"}
+
+    res = _as(client, admin).put(
+        "/api/connectors/oauth/slack/tenant-client",
+        json={"project_id": str(project.id), **keys, same: " 1.2 "},
+    )
+
+    assert res.status_code == 422
+    assert "are the same" in res.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("answer", "said"),
+    [
+        ("bad_client_secret", "does not recognize the client ID or client secret"),
+        ("invalid_code", "try signing in again"),
+    ],
+)
+def test_a_setup_window_reports_why_the_provider_refused(
+    client: TestClient, acme, monkeypatch: pytest.MonkeyPatch, answer: str, said: str
+) -> None:
+    from backend.core.connectors.oauth import OAuthFlowError
+
+    state = _setup_window(client, acme)
+
+    def _reject(*_args, **_kwargs):
+        raise OAuthFlowError(f"Token endpoint refused the request: {answer}")
+
+    monkeypatch.setattr("backend.api.connectors.oauth.exchange_code_for_credentials", _reject)
+    res = client.get(
+        "/api/connectors/oauth/slack/callback",
+        params={"code": "c", "state": state},
+        headers={"Accept": "text/html"},
+    )
+
+    assert res.status_code == 400
+    assert said in res.text
+    assert answer not in res.text
+    assert "lodge.connector.failed" in res.text
+    assert 'src="/connector-sign-in.js"' in res.text
+
+
+def test_cancelling_in_a_setup_window_says_so(client: TestClient, acme) -> None:
+    state = _setup_window(client, acme)
+
+    res = client.get(
+        "/api/connectors/oauth/slack/callback",
+        params={"error": "access_denied", "state": state},
+        headers={"Accept": "text/html"},
+    )
+
+    assert "Slack sign-in was cancelled" in res.text
+    assert "lodge.connector.failed" in res.text
+
+
+def _setup_window(client: TestClient, acme) -> str:
+    _tenant_id, project, admin = acme
+    _as(client, admin).put(
+        "/api/connectors/oauth/slack/tenant-client",
+        json={"project_id": str(project.id), "client_id": "1.2", "client_secret": "s"},
+    )
+    started = client.post(
+        "/api/connectors/oauth/slack/start",
+        json={
+            "project_id": str(project.id),
+            "next": f"/projects/{project.id}/connections",
+            "config": {},
+            "access": {"audience": "projects", "project_ids": [str(project.id)]},
+        },
+    )
+    assert started.status_code == 200, started.text
+    return started.json()["authorize_url"].split("state=")[1].split("&")[0]

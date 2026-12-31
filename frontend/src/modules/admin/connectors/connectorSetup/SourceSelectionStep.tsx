@@ -78,6 +78,9 @@ const ESSENTIAL: Record<string, string[]> = {
   zoominfo: ["searches", "max_enrich_per_run"],
 };
 
+/** What signing in records itself, so nobody has to find and type it. */
+const RECORDED_BY_SIGN_IN: Record<string, string[]> = { slack: ["workspace_id"] };
+
 export function SourceSelectionStep({
   spec,
   accountId,
@@ -126,6 +129,9 @@ export function SourceSelectionStep({
       primary.add(key);
   const hasPicker = Boolean(accountId && RESOURCE_PICKERS[spec.connector_type]);
   const pickerFields = hasPicker ? fieldsForPicker(spec.connector_type) : [];
+  const recorded = accountId
+    ? (RECORDED_BY_SIGN_IN[spec.connector_type] ?? []).filter((key) => reach?.[key])
+    : [];
   const advanced = new Set(
     Object.keys(schema.properties ?? {}).filter((key) => !primary.has(key)),
   );
@@ -166,7 +172,7 @@ export function SourceSelectionStep({
       )}
       <SchemaForm
         {...props}
-        hiddenFields={new Set([...advanced, ...pickerFields])}
+        hiddenFields={new Set([...advanced, ...pickerFields, ...recorded])}
         idPrefix="add-connector-config"
       />
       {advanced.size > 0 && (

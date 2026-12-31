@@ -43,10 +43,15 @@ export async function connectOAuthAccount(
         if (
           event.source !== popup ||
           event.origin !== start.callback_origin ||
-          event.data?.type !== "lodge.connector.connected" ||
           event.data?.account_id !== start.account_id
         )
           return;
+        if (event.data.type === "lodge.connector.failed") {
+          cleanup();
+          reject(new Error(String(event.data.message)));
+          return;
+        }
+        if (event.data.type !== "lodge.connector.connected") return;
         cleanup();
         resolve(start.account_id);
       };

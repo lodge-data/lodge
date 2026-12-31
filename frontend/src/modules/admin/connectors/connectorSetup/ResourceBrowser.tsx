@@ -26,6 +26,8 @@ import { namedLabels } from "./namedLabels";
 import { SelectionSummary } from "./SelectionSummary";
 import { useLoginPaths } from "./useLoginPaths";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { CopyableCode } from "@/modules/admin/adminUxControls";
 import {
   RESOURCE_PICKERS,
   chosenIds,
@@ -261,6 +263,7 @@ export function ResourceBrowser({
 
   const RailIcon = railIcon(provider);
   const currentFolder = path.at(-1);
+  const lockedChannels = page.items.some((item) => item.selectable === false);
   const chosenTotal = items.length + files.length;
 
   return (
@@ -311,6 +314,29 @@ export function ResourceBrowser({
         ))}
       </fieldset>
 
+      {mode === "pick" && provider === "slack" && lockedChannels && (
+        <div className="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm">
+          <p>
+            {defineSourceText(
+              "Slack only lets Lodge read channels it has been added to. In Slack, open the channel and send this, then refresh the list.",
+            )}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <CopyableCode value="/invite @Lodge" />
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={loading}
+              onClick={() => setRetry((n) => n + 1)}
+            >
+              {defineSourceText("Refresh list")}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {defineSourceText("If your Slack app has another name, use that name.")}
+          </p>
+        </div>
+      )}
       {mode === "pick" && (
         <div className="overflow-hidden rounded-lg border">
           <div

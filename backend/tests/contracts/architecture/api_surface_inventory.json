@@ -11367,7 +11367,7 @@
   },
   "backend/api/connectors/oauth.py:oauth_authorize:get:/{connector_type}/authorize": {
     "function": "oauth_authorize",
-    "line": 439,
+    "line": 456,
     "method": "get",
     "module": "backend/api/connectors/oauth.py",
     "path": "/{connector_type}/authorize",
@@ -11395,7 +11395,7 @@
   },
   "backend/api/connectors/oauth.py:oauth_callback:get:/{connector_type}/callback": {
     "function": "oauth_callback",
-    "line": 485,
+    "line": 502,
     "method": "get",
     "module": "backend/api/connectors/oauth.py",
     "path": "/{connector_type}/callback",
@@ -11427,7 +11427,7 @@
   },
   "backend/api/connectors/oauth_apps.py:list_oauth_apps:get:/apps": {
     "function": "list_oauth_apps",
-    "line": 181,
+    "line": 196,
     "method": "get",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/apps",
@@ -11459,7 +11459,7 @@
   },
   "backend/api/connectors/oauth_apps.py:save_platform_oauth_client:put:/{connector_type}/platform-client": {
     "function": "save_platform_oauth_client",
-    "line": 320,
+    "line": 336,
     "method": "put",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/{connector_type}/platform-client",
@@ -11483,7 +11483,7 @@
   },
   "backend/api/connectors/oauth_apps.py:save_tenant_oauth_client:put:/{connector_type}/tenant-client": {
     "function": "save_tenant_oauth_client",
-    "line": 218,
+    "line": 233,
     "method": "put",
     "module": "backend/api/connectors/oauth_apps.py",
     "path": "/{connector_type}/tenant-client",
@@ -26109,7 +26109,7 @@
   },
   "backend/api/research/messages.py:delete_conversation:delete:/conversations/{conversation_id}": {
     "function": "delete_conversation",
-    "line": 261,
+    "line": 269,
     "method": "delete",
     "module": "backend/api/research/messages.py",
     "path": "/conversations/{conversation_id}",
@@ -26157,7 +26157,7 @@
   },
   "backend/api/research/messages.py:get_conversation_messages:get:/conversations/{conversation_id}": {
     "function": "get_conversation_messages",
-    "line": 142,
+    "line": 153,
     "method": "get",
     "module": "backend/api/research/messages.py",
     "path": "/conversations/{conversation_id}",
@@ -26205,7 +26205,7 @@
   },
   "backend/api/research/messages.py:truncate_after_message:post:/conversations/{conversation_id}/messages/{message_id}/truncate": {
     "function": "truncate_after_message",
-    "line": 293,
+    "line": 301,
     "method": "post",
     "module": "backend/api/research/messages.py",
     "path": "/conversations/{conversation_id}/messages/{message_id}/truncate",
@@ -26301,7 +26301,7 @@
   },
   "backend/api/research/stream.py:active_run_status:get:/stream/{conversation_id}/active": {
     "function": "active_run_status",
-    "line": 888,
+    "line": 914,
     "method": "get",
     "module": "backend/api/research/stream.py",
     "path": "/stream/{conversation_id}/active",
@@ -26325,7 +26325,7 @@
   },
   "backend/api/research/stream.py:attach_run:get:/stream/{conversation_id}/attach": {
     "function": "attach_run",
-    "line": 849,
+    "line": 875,
     "method": "get",
     "module": "backend/api/research/stream.py",
     "path": "/stream/{conversation_id}/attach",
@@ -26349,7 +26349,7 @@
   },
   "backend/api/research/stream.py:cancel_run:post:/stream/{conversation_id}/cancel": {
     "function": "cancel_run",
-    "line": 915,
+    "line": 943,
     "method": "post",
     "module": "backend/api/research/stream.py",
     "path": "/stream/{conversation_id}/cancel",

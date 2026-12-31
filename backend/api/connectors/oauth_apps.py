@@ -97,6 +97,21 @@ class OAuthClientWrite(BaseModel):
         return value
 
 
+def _require_different_keys(body: OAuthClientWrite) -> None:
+    """Refuse one value pasted into two boxes: sign-in would only fail later."""
+    named = [("client ID", body.client_id), ("client secret", body.client_secret)]
+    if body.signing_secret:
+        named.append(("signing secret", body.signing_secret.strip()))
+    for index, (name, value) in enumerate(named):
+        for earlier, other in named[:index]:
+            if value == other:
+                raise HTTPException(
+                    422,
+                    f"The {earlier} and {name} are the same. Copy each one from its own "
+                    "field in the app's settings.",
+                )
+
+
 def _oauth_app_tenant(
     session: Session, user: AuthUser, project_id: uuid.UUID | None
 ) -> uuid.UUID | None:
@@ -244,6 +259,7 @@ def save_tenant_oauth_client(
                     f"{provider.display_name} sign-in."
                 ),
             )
+        _require_different_keys(body)
         if connector_type == "github" and not body.app_slug:
             raise HTTPException(422, "Enter the GitHub App name from its installation URL.")
         if connector_type != "quickbooks" and body.environment is not None:
@@ -336,6 +352,7 @@ def save_platform_oauth_client(
         raise HTTPException(400, "This connector does not support shared OAuth app setup.")
     if body.project_id is not None:
         raise HTTPException(422, "Platform setup must not specify a project.")
+    _require_different_keys(body)
     if connector_type == "github" and not body.app_slug:
         raise HTTPException(422, "Enter the GitHub App name from its installation URL.")
     if connector_type != "quickbooks" and body.environment is not None:
