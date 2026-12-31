@@ -16,14 +16,37 @@ const spec = {
   supports_oauth: true,
   config_schema: {
     type: "object",
-    required: ["workspace_id"],
+    required: ["workspace_id", "channel_ids"],
     properties: {
       workspace_id: { type: "string", title: "Workspace ID" },
       channel_ids: { type: "array", title: "Channels", items: { type: "string" }, default: [] },
     },
   },
   credentials_schema: { type: "object", properties: {} },
+  fixed_settings: ["workspace_id"],
 };
+const databaseSpec = {
+  connector_type: "managed_postgres",
+  display_name: "Postgres",
+  supports_oauth: false,
+  config_schema: {
+    type: "object",
+    required: ["endpoint", "table"],
+    properties: {
+      endpoint: { type: "string", title: "Endpoint" },
+      table: { type: "string", title: "Table" },
+      row_limit: { type: "integer", title: "Row limit", default: 1000 },
+    },
+  },
+  credentials_schema: { type: "object", properties: { password: { type: "string" } } },
+  fixed_settings: ["endpoint"],
+};
+const saved = (id, connector_type, display_name, account_id, config_json) => ({
+  id, project_id: "11111111-1111-4111-8111-111111111111", connector_type, display_name, account_id,
+  config_json, status: "active", consecutive_failures: 0, last_error_kind: null, last_sync_at: null,
+});
+let connections = [];
+const changes = [];
 let ready = false;
 let refused = true;
 let invited = false;
@@ -86,7 +109,7 @@ try {
     else if (path === `/projects/${projectId}/entitlements`)
       body = { project_id: projectId, capabilities: ["project.read", "connector.read", "asset.write.content"], role_keys: ["admin"], source: "role" };
     else if (path === "/connectors/login-requests") body = { can_ask: false, incoming: [], outgoing: [] };
-    else if (path === "/connectors/types") body = [spec];
+    else if (path === "/connectors/types") body = [spec, databaseSpec];
     else if (path === "/connectors/oauth/apps") body = { can_configure: true, apps: [app()] };
     else if (path === "/connectors/oauth/slack/tenant-client") {
       ready = true;
@@ -113,11 +136,18 @@ try {
     else if (path === "/i18n/locales")
       body = [{ code: "en", native_name: "English", english_name: "English", rtl: false }];
     else if (path === "/users/me/locale") body = { locale_preference: "en" };
-    else if (path === "/connectors" || /broadcast|subscriptions|branches|conversations|notifications|tables|locales|schedules|definitions/.test(path)) body = [];
+    else if (path === "/connectors") body = connections;
+    else if (request.method() === "PATCH" && connections.some((item) => path === `/connectors/${item.id}`)) {
+      const { config_json } = request.postDataJSON();
+      changes.push(config_json);
+      connections = connections.map((item) => path.endsWith(item.id) ? { ...item, config_json } : item);
+    } else if (path === "/connectors/sync-schedules") body = { connections: [], can_see_pipelines: true };
+    else if (/pipelines|broadcast|subscriptions|branches|conversations|notifications|tables|locales|schedules|definitions/.test(path)) body = [];
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
   page.setDefaultTimeout(6000);
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 500)));
 
   await page.goto(`${origin}/projects/${projectId}/connections`);
   await page.getByRole("button", { name: "Connect", exact: true }).first().click();
@@ -156,6 +186,44 @@ try {
   await channel.check();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByText("Connection name").waitFor();
+
+  // Weeks later: open the saved connection, unlock a channel and add it.
+  invited = false;
+  account.status = "active";
+  account.resource_config = { workspace_id: "T0EXAMPLE", channel_ids: ["C3"] };
+  connections = [
+    saved("44444444-4444-4444-8444-444444444444", "slack", "Team Slack", accountId, {
+      workspace_id: "T0EXAMPLE", channel_ids: ["C3"], resource_labels: { C3: "general" },
+    }),
+    saved("55555555-5555-4555-8555-555555555555", "managed_postgres", "Orders database", null, {
+      endpoint: "db.example.com", table: "orders", row_limit: 1000,
+    }),
+  ];
+  await page.goto(`${origin}/projects/${projectId}/connections`);
+  await page.getByText("Team Slack").first().click();
+  await page.screenshot({ path: `${evidence}/saved.png` });
+  await page.getByRole("button", { name: "Change what's synced" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("/invite @Lodge", { exact: true }).waitFor();
+  await page.screenshot({ path: `${evidence}/change-locked.png` });
+  invited = true;
+  await dialog.getByRole("button", { name: "Refresh list" }).click();
+  await dialog.getByRole("checkbox", { name: "Sync field-notes" }).check();
+  await page.screenshot({ path: `${evidence}/change-added.png` });
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  assert.deepEqual(changes.pop().channel_ids, ["C3", "C1"]);
+
+  // A connection with nothing to browse opens its settings the same way.
+  await page.goto(`${origin}/projects/${projectId}/connections`);
+  await page.getByText("Orders database").first().click();
+  await page.getByRole("button", { name: "Change settings" }).click();
+  await dialog.getByLabel("Table").fill("invoices");
+  assert.equal(await dialog.getByLabel("Endpoint").count(), 0);
+  await page.screenshot({ path: `${evidence}/change-settings.png` });
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(changes.pop().table, "invoices");
   console.log("PASS");
 } catch (error) {
   console.error("URL:", page.url(), "Errors:", errors);

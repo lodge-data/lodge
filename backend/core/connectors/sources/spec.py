@@ -355,6 +355,13 @@ class ConfigSpec(BaseModel):
             "`SCOPE_FIELDS`; pages that say what a connection reads show these."
         ),
     )
+    fixed_settings: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Config keys that say where the key is sent or who it signs in as. They "
+            "change with the key or by signing in again, not with the other settings."
+        ),
+    )
     write_record_types: list[dict[str, Any]] = Field(
         default_factory=list,
         description=(

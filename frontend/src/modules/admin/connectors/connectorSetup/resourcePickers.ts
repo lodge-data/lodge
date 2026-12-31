@@ -209,6 +209,13 @@ export function canBrowseAccount(
   return scopeFields(picker).every((key) => chosenIds(account.resource_config, key).length === 0);
 }
 
+/** Whether a config names something to read, in the picker's keys or the older ones. */
+export function hasScope(provider: string, value: Record<string, unknown>): boolean {
+  const picker = RESOURCE_PICKERS[provider];
+  if (!picker) return false;
+  return scopeFields(picker).some((key) => chosenIds(value, key).length > 0);
+}
+
 /** Whether a source config names at least one item the picker chose. */
 export function hasChosenItems(provider: string, value: Record<string, unknown>): boolean {
   const picker = RESOURCE_PICKERS[provider];

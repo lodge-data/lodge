@@ -50,6 +50,8 @@ class ConfigSpec:
                 handles credential capture.
             documentation_url (None | str | Unset): Operator-facing setup documentation. Optional but recommended.
             features (ConfigSpecFeatures | Unset): Connector capability flags surfaced to admin tooling.
+            fixed_settings (list[str] | Unset): Config keys that say where the key is sent or who it signs in as. They
+                change with the key or by signing in again, not with the other settings.
             handler_categories (list[str] | Unset): Handler categories this connector can emit directly.
             has_connection_setup (bool | Unset): Whether a saved connection may have remaining provider-side setup (GET
                 /api/connectors/{id}/setup). Default: False.
@@ -77,6 +79,7 @@ class ConfigSpec:
     credentials_schema: ConfigSpecCredentialsSchema | Unset = UNSET
     documentation_url: None | str | Unset = UNSET
     features: ConfigSpecFeatures | Unset = UNSET
+    fixed_settings: list[str] | Unset = UNSET
     handler_categories: list[str] | Unset = UNSET
     has_connection_setup: bool | Unset = False
     has_eligibility_check: bool | Unset = False
@@ -120,6 +123,10 @@ class ConfigSpec:
         features: dict[str, Any] | Unset = UNSET
         if not isinstance(self.features, Unset):
             features = self.features.to_dict()
+
+        fixed_settings: list[str] | Unset = UNSET
+        if not isinstance(self.fixed_settings, Unset):
+            fixed_settings = self.fixed_settings
 
         handler_categories: list[str] | Unset = UNSET
         if not isinstance(self.handler_categories, Unset):
@@ -175,6 +182,8 @@ class ConfigSpec:
             field_dict["documentation_url"] = documentation_url
         if features is not UNSET:
             field_dict["features"] = features
+        if fixed_settings is not UNSET:
+            field_dict["fixed_settings"] = fixed_settings
         if handler_categories is not UNSET:
             field_dict["handler_categories"] = handler_categories
         if has_connection_setup is not UNSET:
@@ -252,6 +261,8 @@ class ConfigSpec:
         else:
             features = ConfigSpecFeatures.from_dict(_features)
 
+        fixed_settings = cast(list[str], d.pop("fixed_settings", UNSET))
+
         handler_categories = cast(list[str], d.pop("handler_categories", UNSET))
 
         has_connection_setup = d.pop("has_connection_setup", UNSET)
@@ -306,6 +317,7 @@ class ConfigSpec:
             credentials_schema=credentials_schema,
             documentation_url=documentation_url,
             features=features,
+            fixed_settings=fixed_settings,
             handler_categories=handler_categories,
             has_connection_setup=has_connection_setup,
             has_eligibility_check=has_eligibility_check,

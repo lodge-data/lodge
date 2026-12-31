@@ -710,8 +710,8 @@
         "backend/api/machine_intake/sources.py"
       ],
       "review": {
-        "sha256": "5bff91cb5fdc34bc964494af6e40f32a1b8bea46171b189e2aa5245f1a24d5ce",
-        "reason": "Section 8 still holds: OAuth sign-in runs only in the browser from Connections. This change only refuses duplicated app keys and explains a refused or cancelled sign-in in that browser flow; no API-key method, scope or response changed."
+        "sha256": "64d4167713c8fdc15f38caac1e811104d7fdb6e01d62ee14fefc32dfaadbb44f",
+        "reason": "Section 8 now says how to change a saved connection, who may widen its reach, and what fixed_settings means"
       }
     },
     "ontology": {

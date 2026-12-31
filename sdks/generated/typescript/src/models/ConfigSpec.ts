@@ -94,6 +94,12 @@ export interface ConfigSpec {
      */
     features?: { [key: string]: any; };
     /**
+     * Config keys that say where the key is sent or who it signs in as. They change with the key or by signing in again, not with the other settings.
+     * @type {Array<string>}
+     * @memberof ConfigSpec
+     */
+    fixedSettings?: Array<string>;
+    /**
      * Handler categories this connector can emit directly.
      * @type {Array<string>}
      * @memberof ConfigSpec
@@ -171,6 +177,7 @@ export function ConfigSpecFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'displayName': json['display_name'],
         'documentationUrl': json['documentation_url'] == null ? undefined : json['documentation_url'],
         'features': json['features'] == null ? undefined : json['features'],
+        'fixedSettings': json['fixed_settings'] == null ? undefined : json['fixed_settings'],
         'handlerCategories': json['handler_categories'] == null ? undefined : json['handler_categories'],
         'hasConnectionSetup': json['has_connection_setup'] == null ? undefined : json['has_connection_setup'],
         'hasEligibilityCheck': json['has_eligibility_check'] == null ? undefined : json['has_eligibility_check'],
@@ -201,6 +208,7 @@ export function ConfigSpecToJSONTyped(value?: ConfigSpec | null, ignoreDiscrimin
         'display_name': value['displayName'],
         'documentation_url': value['documentationUrl'],
         'features': value['features'],
+        'fixed_settings': value['fixedSettings'],
         'handler_categories': value['handlerCategories'],
         'has_connection_setup': value['hasConnectionSetup'],
         'has_eligibility_check': value['hasEligibilityCheck'],

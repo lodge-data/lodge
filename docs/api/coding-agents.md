@@ -1830,6 +1830,13 @@ for the full contract.
 
 ## 8. Connect a source
 
+To change what a saved connection reads, open it on Connections and press **Change what's
+synced** (or **Change settings**), or `PATCH /api/connectors/{id}` with `config_json`. Do not
+delete it and connect again. The login's owner, signed in themselves, may pick anything the
+login can read. An API key, an agent or a teammate stays inside what the owner chose. The
+settings in the type's `fixed_settings` say where the key is sent, so they change only by
+connecting a different login.
+
 A connection is a sign-in to an external system and the people allowed to use
 it. It has no schedule and never syncs on its own: data comes in only when a
 pipeline whose connector step uses it runs (section 9). Providers that use

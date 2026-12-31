@@ -25,14 +25,11 @@ from backend.core.connectors.security.key_reuse import (
     require_access_within_project,
     reuse_saved_key,
 )
+from backend.core.connectors.security.owner_changes import SIGN_IN_RECORDED
 from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig
 
 logger = logging.getLogger(__name__)
-
-
-#: Resource keys a provider sign-in records itself; setup may not change them.
-_SIGN_IN_RECORDED_KEYS: dict[str, tuple[str, ...]] = {"slack": ("workspace_id",)}
 
 
 def create_connector_in_session(
@@ -140,7 +137,7 @@ def create_connector_in_session(
                 account.allowed_actions = body.access.allowed_actions
             account.display_name = body.display_name
             # What the sign-in itself recorded (Slack's workspace) stays as recorded.
-            for key in _SIGN_IN_RECORDED_KEYS.get(account.connector_type, ()):
+            for key in SIGN_IN_RECORDED.get(account.connector_type, ()):
                 if account.resource_config.get(key):
                     if body.config.get(key) not in (None, "", account.resource_config[key]):
                         raise HTTPException(

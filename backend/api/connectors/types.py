@@ -29,6 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from backend.api.auth import get_current_user
 from backend.api.deps import get_session
 from backend.core.auth.base import AuthUser
+from backend.core.connectors.security.owner_changes import fixed_settings
 from backend.core.connectors.sources import SourceRegistry
 from backend.core.connectors.sources.registry import SourceRegistryError
 from backend.core.connectors.sources.spec import SECRET_MARKER, ConfigSpec
@@ -53,6 +54,7 @@ def _with_runtime_options(spec: ConfigSpec, model_ids: list[str], source_cls: An
         for field in source_cls.SCOPE_FIELDS
         if not properties.get(field, {}).get(SECRET_MARKER)
     ]
+    resolved.fixed_settings = sorted(fixed_settings(resolved.connector_type))
     resolved.write_record_types = [
         kind.as_dict() for kind in write_record_types(resolved.connector_type)
     ]

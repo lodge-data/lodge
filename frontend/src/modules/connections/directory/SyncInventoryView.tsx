@@ -188,6 +188,7 @@ export function SyncInventoryView({
                   <ul className="divide-y">{group.synced.map((source) => row(source, group))}</ul>
                   {group.idle.length > 0 && (
                     <Disclosure
+                      defaultOpen
                       className="mx-3 my-2"
                       summary={
                         group.idle.length === 1
@@ -209,6 +210,7 @@ export function SyncInventoryView({
       )}
       {quiet.length > 0 && (
         <Disclosure
+          defaultOpen
           summary={
             quiet.length === 1
               ? defineSourceText("1 login connected, nothing syncs from it")

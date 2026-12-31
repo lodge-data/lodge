@@ -1,100 +1,18 @@
 import { useState } from "react";
 
 import { apiFetch } from "@/api/client";
-import type { ConnectorTypeSpec, SchemaFormValue } from "@/api/types";
+import type { ConnectorTypeSpec } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Disclosure } from "@/components/ui/disclosure";
 import { defineSourceText } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { ReachPicker } from "@/modules/admin/connectors/connectorSetup/ReachPicker";
-import { ResourceBrowser } from "@/modules/admin/connectors/connectorSetup/ResourceBrowser";
-import { canBrowseAccount } from "@/modules/admin/connectors/connectorSetup/resourcePickers";
 import type { ConnectedAccount } from "@/modules/admin/connectors/connectorSetup/types";
 import type { ProjectConnection } from "../useProjectConnections";
 import { differentAccounts, groupByProviderAccount } from "./loginIdentity";
 import { ReducedAccessNotice } from "./ReducedAccessNotice";
 import { reducedAccessLost } from "./reducedAccess";
 import { scopeSummary } from "./scopeSummary";
-
-/** Change what an existing source syncs, within what its login reaches. */
-export function ChangeSyncDialog({
-  source,
-  account,
-  spec,
-  projectId,
-  onClose,
-  onSaved,
-}: {
-  source: ProjectConnection & { config_json?: SchemaFormValue | null };
-  account: ConnectedAccount;
-  spec: ConnectorTypeSpec;
-  projectId: string;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
-  const [config, setConfig] = useState<SchemaFormValue>(source.config_json ?? {});
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const save = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await apiFetch(`/connectors/${source.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ config_json: config }),
-      });
-      onSaved();
-      onClose();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : defineSourceText("Could not save."));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-        <DialogTitle>
-          {defineSourceText("What {value0} syncs", { value0: source.display_name })}
-        </DialogTitle>
-        {canBrowseAccount(account, spec.connector_type) ? (
-          <ResourceBrowser
-            accountId={account.id}
-            projectId={projectId}
-            provider={spec.connector_type}
-            providerName={spec.display_name}
-            value={config}
-            onChange={setConfig}
-          />
-        ) : (
-          <ReachPicker
-            provider={spec.connector_type}
-            providerName={spec.display_name}
-            reach={account.resource_config}
-            value={config}
-            onChange={setConfig}
-            accountId={account.id}
-            projectId={projectId}
-          />
-        )}
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {defineSourceText("Cancel")}
-          </Button>
-          <Button disabled={busy} onClick={() => void save()}>
-            {defineSourceText("Save")}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 /** Move a source to another login of the same service, keeping its setup. */
 export function SwitchLoginDialog({

@@ -92,6 +92,7 @@ export function ResourceBrowser({
   onChange,
   everything: controlledEverything,
   onEverythingChange,
+  pickOnly = false,
 }: {
   accountId: string;
   projectId: string;
@@ -104,6 +105,8 @@ export function ResourceBrowser({
    *  keeps the choice itself. */
   everything?: boolean;
   onEverythingChange?: (everything: boolean) => void;
+  /** The provider needs its items named, so "everything" is not offered. */
+  pickOnly?: boolean;
 }) {
   const picker = RESOURCE_PICKERS[provider] as ResourcePicker;
   const { paths } = useLoginPaths(accountId, projectId, provider);
@@ -268,51 +271,53 @@ export function ResourceBrowser({
 
   return (
     <div className="space-y-3">
-      <fieldset className="grid gap-2 sm:grid-cols-2">
-        <legend className="mb-2 text-sm font-semibold">
-          {defineSourceText("What should Lodge sync from {value0}?", { value0: providerName })}
-        </legend>
-        {(
-          [
+      {!pickOnly && (
+        <fieldset className="grid gap-2 sm:grid-cols-2">
+          <legend className="mb-2 text-sm font-semibold">
+            {defineSourceText("What should Lodge sync from {value0}?", { value0: providerName })}
+          </legend>
+          {(
             [
-              "pick",
-              defineSourceText("Only what I pick"),
-              defineSourceText("Choose specific {value0}. Nothing else is read.", {
-                value0: picker.fileField
-                  ? `${picker.noun[1]} ${defineSourceText("and")} ${picker.fileNoun?.[1]}`
-                  : picker.noun[1],
-              }),
-            ],
-            [
-              "all",
-              defineSourceText("Everything this login can see"),
-              defineSourceText("Every {value0} the login reaches, including new ones.", {
-                value0: picker.noun[0],
-              }),
-            ],
-          ] as const
-        ).map(([key, title, detail]) => (
-          <label
-            key={key}
-            className={cn(
-              "flex cursor-pointer gap-3 rounded-lg border p-3",
-              mode === key ? "selection-glass" : "hover:bg-surface-hover",
-            )}
-          >
-            <input
-              type="radio"
-              className="sr-only"
-              name={`sync-scope-${accountId}`}
-              checked={mode === key}
-              onChange={() => (key === "all" ? everything() : setMode("pick"))}
-            />
-            <span>
-              <span className="block text-sm font-medium">{title}</span>
-              <span className="block text-xs text-muted-foreground">{detail}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+              [
+                "pick",
+                defineSourceText("Only what I pick"),
+                defineSourceText("Choose specific {value0}. Nothing else is read.", {
+                  value0: picker.fileField
+                    ? `${picker.noun[1]} ${defineSourceText("and")} ${picker.fileNoun?.[1]}`
+                    : picker.noun[1],
+                }),
+              ],
+              [
+                "all",
+                defineSourceText("Everything this login can see"),
+                defineSourceText("Every {value0} the login reaches, including new ones.", {
+                  value0: picker.noun[0],
+                }),
+              ],
+            ] as const
+          ).map(([key, title, detail]) => (
+            <label
+              key={key}
+              className={cn(
+                "flex cursor-pointer gap-3 rounded-lg border p-3",
+                mode === key ? "selection-glass" : "hover:bg-surface-hover",
+              )}
+            >
+              <input
+                type="radio"
+                className="sr-only"
+                name={`sync-scope-${accountId}`}
+                checked={mode === key}
+                onChange={() => (key === "all" ? everything() : setMode("pick"))}
+              />
+              <span>
+                <span className="block text-sm font-medium">{title}</span>
+                <span className="block text-xs text-muted-foreground">{detail}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       {mode === "pick" && provider === "slack" && lockedChannels && (
         <div className="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm">

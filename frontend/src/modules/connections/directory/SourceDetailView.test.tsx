@@ -53,12 +53,16 @@ const DATA = {
   canShareTenant: false,
 } as unknown as ProjectConnectionsData;
 
-async function render(config: Record<string, unknown>, readsOnly: string[] = []) {
+async function render(
+  config: Record<string, unknown>,
+  readsOnly: string[] = [],
+  shown: Partial<{ source: ProjectConnection; spec: ConnectorTypeSpec }> = {},
+) {
   const noop = vi.fn();
   const { host } = await mount(
     <SourceDetailView
-      source={source(config, readsOnly)}
-      spec={SPEC}
+      source={shown.source ?? source(config, readsOnly)}
+      spec={shown.spec ?? SPEC}
       data={DATA}
       projectId="proj"
       projectNames={new Map()}
@@ -114,5 +118,21 @@ describe("SourceDetailView: what it syncs", () => {
   it("still says it syncs everything when nothing narrows it", async () => {
     const host = await render({});
     expect(host.textContent).toContain("Syncing everything this Google Drive login can see.");
+  });
+
+  it("lets a type this page has never heard of be changed", async () => {
+    const connector_type = "added_next_year";
+    const host = await render({}, [], {
+      source: { ...source({ feed: "a" }), connector_type, account_id: null },
+      spec: {
+        ...SPEC,
+        connector_type,
+        config_schema: { type: "object", properties: { feed: { type: "string" } } },
+      } as unknown as ConnectorTypeSpec,
+    });
+    const change = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent === "Change settings",
+    );
+    expect(change?.disabled).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ from typing import Any
 import jsonschema
 from cryptography.fernet import InvalidToken
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from backend.api.auth import get_current_user
 from backend.api.connectors.schemas import (
@@ -30,15 +30,19 @@ from backend.core.auth.base import AuthUser
 from backend.core.connectors.connection_test import resume_connector
 from backend.core.connectors.reads import connector_read
 from backend.core.connectors.security.accounts import (
+    enforce_resource_config,
     require_connection_owner,
+    require_within_selection,
 )
 from backend.core.connectors.security.crypto import decrypt_credentials
+from backend.core.connectors.security.owner_changes import owner_reach
 from backend.core.connectors.security.resource_ids import FOLDER_ID_RE as _FOLDER_ID_RE
 from backend.core.connectors.sources.base import Source
 from backend.core.connectors.sources.registry import SourceRegistry
 from backend.core.connectors.sources.spec import ConfigSpec
 from backend.core.ontology.branch_scope import visible_scoped_row_or_none
 from backend.core.ops.audit_log import record_event
+from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig, ConnectorConfigRead
 from backend.modules.assets import AssetKind
 from backend.modules.project_branches.copy_on_write import ensure_working_copy
@@ -58,6 +62,79 @@ def _visible_connector_or_404(session: Session, connector_id: uuid.UUID) -> Conn
     if connector is None:
         raise HTTPException(status_code=404, detail="Connector not found")
     return connector
+
+
+def _apply_owner_choice(
+    session: Session, connector: ConnectorConfig, config: dict[str, Any], user: AuthUser
+) -> None:
+    """Let a login's owner, signed in themselves, change what they chose at setup.
+
+    An API key, an agent or a teammate still cannot reach past the owner's choice.
+    """
+    if connector.account_id is None or not user.user_id:
+        return
+    if user.granted_scopes is not None or user.principal_kind != "user":
+        return
+    account = session.exec(
+        select(ConnectorAccount)
+        .where(ConnectorAccount.id == connector.account_id)
+        .with_for_update()
+    ).one_or_none()
+    if (
+        account is None
+        or account.status != "active"
+        or account.tenant_id != connector.tenant_id
+        or str(account.owner_user_id) != user.user_id
+    ):
+        return
+    try:
+        enforce_resource_config(account, config)
+        return
+    except HTTPException:
+        reach = owner_reach(account, config)
+    _keep_other_connections(session, account, reach, connector)
+    previous, account.resource_config = account.resource_config, reach
+    session.add(account)
+    record_event(
+        session=session,
+        event_type="connector.account.reach.update",
+        actor=user,
+        target_type="connector_account",
+        target_id=str(account.id),
+        details={
+            "connector_id": str(connector.id),
+            "previous_resource_config": previous,
+            "resource_config": reach,
+        },
+        required=True,
+    )
+
+
+def _keep_other_connections(
+    session: Session, account: ConnectorAccount, reach: dict[str, Any], changing: ConnectorConfig
+) -> None:
+    """Refuse a change that would stop another connection on the same login from syncing."""
+    others = session.exec(
+        select(ConnectorConfig).where(
+            ConnectorConfig.account_id == account.id, ConnectorConfig.id != changing.id
+        )
+    ).all()
+    for other in others:
+        config = dict(other.config_json or {})
+        try:
+            require_within_selection(account.connector_type, account.resource_config, config)
+        except HTTPException:
+            continue  # It could not sync before this change either.
+        try:
+            require_within_selection(account.connector_type, reach, config)
+        except HTTPException as exc:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Another connection uses this login with the current setting, and this "
+                    "change would stop it. Connect a separate login for this one."
+                ),
+            ) from exc
 
 
 def connector_source(connector_type: str) -> tuple[type[Source], ConfigSpec]:
@@ -259,6 +336,7 @@ def update_connector(
             # successful PATCH. If a future Source needs network reach
             # to validate, route it through `check_connection()` and the
             # /preview endpoint instead.
+            _apply_owner_choice(session, connector, data["config_json"], user)
             creds: dict[str, Any] | None
             try:
                 from backend.core.connectors.security.grants import credentials_for_configuration
@@ -276,8 +354,6 @@ def update_connector(
                 try:
                     source_cls(credentials=creds, config=data["config_json"])
                     validated_credentials = creds
-                    from backend.models.connectors.accounts import ConnectorAccount
-
                     account = (
                         session.get(ConnectorAccount, connector.account_id)
                         if connector.account_id
@@ -331,8 +407,6 @@ def update_connector(
         # (credentialed sources, handled on the /credentials endpoint).
         _graduate_configured_connector(connector, credentials=validated_credentials)
         if connector.account_id and connector.status == "active":
-            from backend.models.connectors.accounts import ConnectorAccount
-
             account = session.get(ConnectorAccount, connector.account_id)
             if account is not None and account.status == "configuring":
                 account.status = "active"

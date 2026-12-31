@@ -1,12 +1,17 @@
 """Account boundaries exercised through real connector and OAuth endpoints."""
 
 import uuid
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from fastapi import HTTPException
 from sqlmodel import select
 
+from backend.api.connectors.update import _apply_owner_choice
 from backend.core.connectors.security.crypto import encrypt_credentials
+from backend.core.connectors.security.owner_changes import owner_reach
+from backend.models.audit.logs import AuditLog
 from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig
 from backend.models.projects.members import ProjectMember
@@ -57,6 +62,92 @@ def test_binding_uses_canonical_account_and_rejects_wider_resources(
     assert connector.credentials_encrypted != account.credentials_encrypted
     denied = bind(admin_client, project, account, config={"repos": ["example/private"]})
     assert denied.status_code == 403, denied.text
+
+
+def _sync(client, connector_id, **config):
+    return client.patch(f"/api/connectors/{connector_id}", json={"config_json": config})
+
+
+def test_the_owner_can_change_what_they_chose_at_setup(admin_client, project, account, db_session):
+    connector_id = bind(admin_client, project, account).json()["id"]
+
+    saved = _sync(
+        admin_client, connector_id, repos=["example/one", "example/three"], include_closed=False
+    )
+
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["config_json"]["repos"] == ["example/one", "example/three"]
+    db_session.refresh(account)
+    assert account.resource_config == {
+        "repos": ["example/one", "example/two", "example/three"],
+        "include_closed": False,
+    }
+    [event] = db_session.exec(
+        select(AuditLog).where(AuditLog.event_type == "connector.account.reach.update")
+    ).all()
+    assert event.details["previous_resource_config"] == {"repos": ["example/one", "example/two"]}
+
+
+def test_a_change_that_would_stop_another_connection_is_refused(
+    admin_client, project, account, db_session
+):
+    changing = bind(admin_client, project, account).json()["id"]
+    other = bind(admin_client, project, account, display_name="Other")
+    assert other.status_code == 200, other.text
+
+    refused = _sync(admin_client, changing, repos=["example/one"], include_closed=False)
+    added = _sync(admin_client, changing, repos=["example/three"])
+
+    assert refused.status_code == 409, refused.text
+    assert "separate login" in refused.json()["detail"]
+    assert added.status_code == 200, added.text
+
+
+def test_only_the_signed_in_owner_can_reach_further(
+    admin_client, project, account, db_session, normal_user, admin_user
+):
+    connector_id = bind(admin_client, project, account).json()["id"]
+    connector = db_session.get(ConnectorConfig, uuid.UUID(connector_id))
+
+    owner = {"user_id": str(admin_user.id), "principal_kind": "user", "granted_scopes": None}
+    for change in (
+        {"user_id": str(normal_user.id)},
+        {"granted_scopes": ["write:entities"]},
+        {"principal_kind": "agent"},
+    ):
+        caller = SimpleNamespace(**{**owner, **change})
+        _apply_owner_choice(db_session, connector, {"repos": ["example/three"]}, caller)
+        assert account.resource_config["repos"] == ["example/one", "example/two"]
+
+
+@pytest.mark.parametrize(
+    ("connector_type", "saved", "changed"),
+    [
+        ("slack", {"workspace_id": "T1", "channel_ids": ["C1"]}, {"workspace_id": "T2"}),
+        ("managed_postgres", {"endpoint": "a.example.com", "table": "x"}, {"endpoint": "b.test"}),
+        ("erpnext", {"site_url": "https://a.example.com"}, {"site_url": "https://b.test"}),
+        ("http_dataset", {"dataset_url": "https://a.example.com/x"}, {"auth_type": "bearer"}),
+    ],
+)
+def test_a_saved_key_is_never_pointed_somewhere_else(connector_type, saved, changed):
+    login = ConnectorAccount(connector_type=connector_type, resource_config=saved)
+
+    with pytest.raises(HTTPException) as refused:
+        owner_reach(login, {**saved, **changed})
+
+    assert refused.value.status_code == 403
+
+
+def test_settings_that_do_not_move_the_key_are_free():
+    login = ConnectorAccount(
+        connector_type="managed_postgres",
+        resource_config={"endpoint": "a.example.com", "table": "x", "schema": "public"},
+    )
+
+    assert owner_reach(login, {"endpoint": "a.example.com", "table": "y"}) == {
+        "endpoint": "a.example.com",
+        "table": "y",
+    }
 
 
 def test_project_member_cannot_list_browse_or_use_personal_account(

@@ -6084,6 +6084,14 @@
             "title": "Features",
             "type": "object"
           },
+          "fixed_settings": {
+            "description": "Config keys that say where the key is sent or who it signs in as. They change with the key or by signing in again, not with the other settings.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fixed Settings",
+            "type": "array"
+          },
           "handler_categories": {
             "description": "Handler categories this connector can emit directly.",
             "items": {

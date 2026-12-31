@@ -95,6 +95,7 @@ export function SourceSelectionStep({
   errors,
   datatableOptions,
   datatablesLoading,
+  fixed = [],
 }: {
   spec: ConnectorTypeSpec;
   accountId?: string;
@@ -111,6 +112,8 @@ export function SourceSelectionStep({
   errors: Record<string, string>;
   datatableOptions: SchemaFormDataTableOption[];
   datatablesLoading: boolean;
+  /** Settings that belong to the sign-in, left out when changing a saved connection. */
+  fixed?: string[];
 }) {
   const schema = stripDisplayName(spec.config_schema);
   const primary = new Set(
@@ -129,11 +132,17 @@ export function SourceSelectionStep({
       primary.add(key);
   const hasPicker = Boolean(accountId && RESOURCE_PICKERS[spec.connector_type]);
   const pickerFields = hasPicker ? fieldsForPicker(spec.connector_type) : [];
+  const needsItems = (schema.required ?? []).includes(
+    RESOURCE_PICKERS[spec.connector_type]?.itemField ?? "",
+  );
   const recorded = accountId
     ? (RECORDED_BY_SIGN_IN[spec.connector_type] ?? []).filter((key) => reach?.[key])
     : [];
+  const hidden = new Set([...pickerFields, ...recorded, ...fixed]);
   const advanced = new Set(
-    Object.keys(schema.properties ?? {}).filter((key) => !primary.has(key)),
+    Object.keys(schema.properties ?? {}).filter(
+      (key) => !primary.has(key) && !hidden.has(key),
+    ),
   );
   const props = {
     schema,
@@ -156,6 +165,7 @@ export function SourceSelectionStep({
           onChange={onChange}
           everything={everything}
           onEverythingChange={onEverythingChange}
+          pickOnly={needsItems}
         />
       )}
       {accountId && hasPicker && !canBrowse && (
@@ -172,7 +182,7 @@ export function SourceSelectionStep({
       )}
       <SchemaForm
         {...props}
-        hiddenFields={new Set([...advanced, ...pickerFields, ...recorded])}
+        hiddenFields={new Set([...advanced, ...hidden])}
         idPrefix="add-connector-config"
       />
       {advanced.size > 0 && (
@@ -188,7 +198,7 @@ export function SourceSelectionStep({
           <div className="pt-3">
             <SchemaForm
               {...props}
-              hiddenFields={new Set([...primary, ...pickerFields])}
+              hiddenFields={new Set([...primary, ...hidden])}
               idPrefix="add-connector-advanced"
             />
           </div>

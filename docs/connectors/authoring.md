@@ -12,6 +12,14 @@ Write setup for someone who has never opened the provider's admin pages. Give th
 
 When the provider must be told about Lodge after the connection exists (a callback or reply URL), implement `connection_setup(connector)` and, where the provider's API allows it, `apply_connection_setup(connector, key, value)`. An item may carry `input` (`{"secret", "placeholder"}`) when only the user can supply the value, such as a key the provider shows once. The window then shows a masked field and passes what was pasted as `value` (never logged or audited), and items without `input` receive `value=None`. The window then ends on **Finish setting up** with a **Set it up for me** button, and the Connections page keeps a **Finish setup** link. Implement `check_project_eligibility(session, project)` when an organization must be enabled first; the window explains it before the user fills anything in, and creation refuses with the same message. A source whose provider always pushes events sets `ALWAYS_RECEIVES_WEBHOOKS = True` instead of relying on a per-connection `webhook_enabled` switch.
 
+## Changing a Connection Later
+
+People must be able to change what a connection reads without deleting it. Declare every
+such choice in `config_schema`, and the Connections page offers it in the change dialog with
+no extra code. A setting that says where the key is sent, or who it signs in as, goes in
+`_KEY_DESTINATION` in `backend/core/connectors/security/owner_changes.py` instead.
+`test_connector_fixed_settings.py` fails for a new type that skips either step.
+
 ## Sync Behavior
 
 Declare streams and stable provider keys. Bound each run, paginate through provider responses, respect rate limits, and report an upstream refusal as an error rather than an empty success. Show progress during long syncs and check cancellation at page, record, and external-call boundaries. Do not replace a table to implement an ordinary incremental sync.

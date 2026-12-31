@@ -234,7 +234,8 @@ describe("SyncInventoryView", () => {
     const host = await view();
     const names = [...host.querySelectorAll(ROWS)].map((node) => node.textContent);
     expect(names).toEqual(["Roster drive"]);
-    const below = host.querySelector(":scope > div > details")!;
+    const below = host.querySelector<HTMLDetailsElement>(":scope > div > details")!;
+    expect(below.open).toBe(true);
     expect(below.querySelector("summary")?.textContent).toContain(
       "1 login connected, nothing syncs from it",
     );

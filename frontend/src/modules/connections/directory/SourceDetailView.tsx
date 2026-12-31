@@ -20,7 +20,9 @@ import { CapabilityPanel } from "./CapabilityPanel";
 import { ingestRules } from "./ingestRules";
 import { ConnectionUsedBy } from "./PipelinesUsingConnection";
 import { WhatComesIn } from "./LoginReach";
-import { ChangeSyncDialog, SwitchLoginDialog } from "./SourceDialogs";
+import { ChangeSourceDialog } from "./ChangeSourceDialog";
+import { hasChangeableSettings } from "./changeSource";
+import { SwitchLoginDialog } from "./SourceDialogs";
 import { ScopeBadge } from "./connectionScope";
 import { SignedInAs } from "./SignedInAs";
 import { changeCapabilities, connectorProfile } from "./connectorCapabilities";
@@ -94,7 +96,8 @@ export function SourceDetailView({
   // Without the type's spec there is no picker to offer, as before.
   const picker = spec ? chosen.picker : undefined;
   const { items: chosenItems, files: chosenFiles, labels } = chosen;
-  const picks = Boolean(picker);
+  const changeable = Boolean(spec && hasChangeableSettings(spec));
+  const mayChange = account ? account.is_owner : !source.account_id;
   const config = (source.config_json ?? {}) as Record<string, unknown>;
   const { paths, loading: pathsLoading, error: pathsError } = useLoginPaths(
     source.account_id,
@@ -222,21 +225,23 @@ export function SourceDetailView({
               }
             />
           )}
-          {account && picks && (
+          {changeable && (
             <Button
               variant="outline"
-              disabled={busy || !account.is_owner}
+              disabled={busy || !mayChange}
               title={
-                account.is_owner
+                mayChange
                   ? undefined
                   : defineSourceText(
                       "Only {value0} can change what their login syncs. Switch to your own login to choose.",
-                      { value0: account.owner_name ?? defineSourceText("its owner") },
+                      { value0: account?.owner_name ?? defineSourceText("its owner") },
                     )
               }
               onClick={() => setDialog("sync")}
             >
-              {defineSourceText("Change what's synced")}
+              {picker
+                ? defineSourceText("Change what's synced")
+                : defineSourceText("Change settings")}
             </Button>
           )}
           {signIn !== "none" && (
@@ -269,7 +274,7 @@ export function SourceDetailView({
         }
         onSwitchAccount={signIn !== "none" ? () => setDialog("switch") : undefined}
         onPickReplacements={
-          account && spec && picks ? () => setDialog("sync") : undefined
+          changeable && mayChange ? () => setDialog("sync") : undefined
         }
       />
 
@@ -400,8 +405,8 @@ export function SourceDetailView({
           )}
         </aside>
       </div>
-      {dialog === "sync" && account && spec && (
-        <ChangeSyncDialog
+      {dialog === "sync" && spec && (
+        <ChangeSourceDialog
           source={source}
           account={account}
           spec={spec}

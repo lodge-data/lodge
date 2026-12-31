@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from backend.tests.api.pipelines.connectors_helpers import *  # noqa: F403
 
 
@@ -139,9 +141,18 @@ class TestPatchConnector:
         assert response.status_code == 200, response.text
         assert response.json()["config_json"] == config
 
+        # A teammate, a key or an agent cannot reach past what the owner chose.
         broadened = {"label_ids": [], "resource_labels": {}}
-        response = admin_client.patch(url, json={"config_json": broadened})
+        chosen = dict(account.resource_config)
+        with patch("backend.api.connectors.update._apply_owner_choice"):
+            response = admin_client.patch(url, json={"config_json": broadened})
         assert response.status_code == 403, response.text
+
+        # The owner, signed in, can go back to every label.
+        response = admin_client.patch(url, json={"config_json": broadened})
+        assert response.status_code == 200, response.text
+        db_session.refresh(account)
+        assert chosen["label_ids"] and not account.resource_config.get("label_ids")
 
     def test_reject_unknown_config_key(self, admin_client: TestClient, connector: ConnectorConfig):
         response = admin_client.patch(

@@ -321,6 +321,8 @@ export interface ConnectorTypeSpec {
   write_record_types: ConnectorWriteRecordType[];
   /** Config keys that choose what a connection reads (entities, channels, feeds…). */
   scope_fields: string[];
+  /** Config keys that change with the key or sign-in, not with the other settings. */
+  fixed_settings?: string[];
   /** Sign-in schemes chosen by a config key; unset when the type has one way to sign in. */
   auth?: ConnectorAuthSchemes | null;
 }

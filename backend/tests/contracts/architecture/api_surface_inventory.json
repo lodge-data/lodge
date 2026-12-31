@@ -11891,7 +11891,7 @@
   },
   "backend/api/connectors/types.py:get_connector_type:get:/types/{connector_type}": {
     "function": "get_connector_type",
-    "line": 101,
+    "line": 103,
     "method": "get",
     "module": "backend/api/connectors/types.py",
     "path": "/types/{connector_type}",
@@ -11907,7 +11907,7 @@
   },
   "backend/api/connectors/types.py:get_connector_type_eligibility:get:/types/{connector_type}/eligibility": {
     "function": "get_connector_type_eligibility",
-    "line": 127,
+    "line": 129,
     "method": "get",
     "module": "backend/api/connectors/types.py",
     "path": "/types/{connector_type}/eligibility",
@@ -11927,7 +11927,7 @@
   },
   "backend/api/connectors/types.py:list_connector_types:get:/types": {
     "function": "list_connector_types",
-    "line": 68,
+    "line": 70,
     "method": "get",
     "module": "backend/api/connectors/types.py",
     "path": "/types",
@@ -11943,7 +11943,7 @@
   },
   "backend/api/connectors/update.py:update_connector:patch:/{connector_id}": {
     "function": "update_connector",
-    "line": 125,
+    "line": 202,
     "method": "patch",
     "module": "backend/api/connectors/update.py",
     "path": "/{connector_id}",
