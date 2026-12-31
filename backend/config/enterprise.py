@@ -42,7 +42,7 @@ class EnterpriseSettings(BaseModel):
     # Lodge's Azure ML (micro-USD). Runs are also metered as compute.
     self_serve_model_compute_monthly_budget_microusd: int = Field(default=1_000_000, ge=0)
     self_serve_model_compute_per_run_limit_microusd: int = Field(default=100_000, ge=0)
-    self_serve_signup_token_ttl_hours: int = Field(default=24, ge=1, le=168)
+    self_serve_signup_token_ttl_hours: int = Field(default=168, ge=1, le=168)
     self_serve_signup_requests_per_hour_ip: int = Field(default=5, ge=1, le=100)
     self_serve_signup_requests_per_day_email: int = Field(default=3, ge=1, le=20)
     # Starting Continue with Google or Microsoft keeps state server-side, so
