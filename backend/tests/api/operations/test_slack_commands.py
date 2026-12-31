@@ -11,11 +11,15 @@ from types import SimpleNamespace
 from urllib.parse import urlencode
 
 import pytest
-from sqlmodel import select
+from sqlmodel import delete, select
 
 from backend.api.connectors import slack_click, slack_commands, slack_interactions
 from backend.core.connectors.providers.slack.buttons import Pointer
 from backend.core.connectors.providers.slack.forms import RECORD, SETTING
+from backend.core.connectors.providers.slack.writeback import bot_token
+from backend.core.connectors.security.crypto import encrypt_credentials
+from backend.models.access.users import TenantMembership
+from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig
 from backend.models.knowledge.entities import Entity
 from backend.models.knowledge.entity_type_definitions import (
@@ -23,6 +27,7 @@ from backend.models.knowledge.entity_type_definitions import (
     EntityTypeDefinition,
 )
 from backend.models.knowledge.ontology_operations import OntologyOperationRun
+from backend.models.tenants.tenants import Tenant
 from backend.modules.permissions.members import add_member, remove_member
 from backend.tests.api.operations.test_slack_interactions import (
     SECRET,
@@ -31,6 +36,7 @@ from backend.tests.api.operations.test_slack_interactions import (
     FakeSlack,
     _join,
 )
+from backend.tests.support.database_roles import owner_role
 from backend.tests.support.http_fixtures import _create_user
 
 pytestmark = pytest.mark.integration
@@ -328,3 +334,49 @@ def test_a_click_cannot_run_an_action_that_is_not_offered(world, admin_client, p
 
     assert world.slack.sent("views.open") == []
     assert "no longer offered" in world.answers[-1]["text"]
+
+
+def test_the_command_works_when_the_project_owner_is_outside_the_organization(
+    world, db_session, project, normal_user, monkeypatch
+):
+    """The connection's real access check runs, as the person whose login it uses."""
+    outsider = _create_user(db_session, email="outsider@test.local")
+    account = ConnectorAccount(
+        tenant_id=project.tenant_id,
+        owner_user_id=normal_user.id,
+        connector_type="slack",
+        display_name="Slack",
+        credentials_encrypted=encrypt_credentials({"access_token": "xoxb-real"}),
+        provider_login="bot",
+        provider_subject="B1",
+        resource_config={"workspace_id": TEAM},
+        audience="projects",
+        project_ids=[str(project.id)],
+        allowed_actions=["read", slack_click.ACTION],
+        background_enabled=True,
+        status="active",
+    )
+    db_session.add(account)
+    db_session.flush()
+    with owner_role(db_session):
+        elsewhere = Tenant(name="Elsewhere", slug=f"else-{uuid.uuid4().hex}")
+        db_session.add(elsewhere)
+        db_session.flush()
+        outsider.tenant_id = elsewhere.id
+        db_session.add(outsider)
+        db_session.flush()
+        db_session.execute(
+            delete(TenantMembership).where(
+                TenantMembership.user_id == outsider.id,
+                TenantMembership.tenant_id == project.tenant_id,
+            )
+        )
+        world.connector.account_id = account.id
+        project.owner_id = outsider.id
+        db_session.add_all([world.connector, project])
+        db_session.commit()
+    monkeypatch.setattr(slack_click, "bot_token", bot_token)
+
+    world.command()
+
+    assert "blocks" in world.answers[-1], world.answers[-1]
