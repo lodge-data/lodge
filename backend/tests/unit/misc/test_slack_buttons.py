@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import uuid
+from dataclasses import replace
 
 import pytest
 
@@ -66,6 +67,11 @@ def test_a_pointer_survives_the_trip_and_nothing_else_passes_for_one():
     assert Pointer.unseal(pointer.seal()) == pointer
     assert Pointer.unseal(form.seal()) == form
     assert Pointer.unseal(form.seal(viewer=("U1", "p"))) == seen
+    on_branch = replace(form, branch_id=uuid.uuid4())
+    assert Pointer.unseal(on_branch.seal()) == on_branch
+    assert Pointer.unseal(on_branch.seal(viewer=("U1", "p"))) == replace(
+        on_branch, viewer=("U1", "p")
+    )
     for forged in ["", "x", None, 7, encrypt_string("{}"), encrypt_string('["other",1,2,3,4]')]:
         assert Pointer.unseal(forged) is None
 

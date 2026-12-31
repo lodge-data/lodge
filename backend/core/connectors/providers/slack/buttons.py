@@ -42,7 +42,8 @@ class Pointer:
 
     ``source`` is a sent message's receipt with the button's ``index``, or, without an
     index, the action a ``/lodge`` form runs. ``viewer`` is the Slack user a form was
-    opened for and the Lodge person they were matched to.
+    opened for and the Lodge person they were matched to. ``branch_id`` is the project
+    branch a form was asked for on, or None for Main.
     """
 
     tenant_id: uuid.UUID | None
@@ -50,14 +51,15 @@ class Pointer:
     source: uuid.UUID
     index: int | None = None
     viewer: tuple[str, str] | None = None
+    branch_id: uuid.UUID | None = None
 
     def seal(self, *, viewer: tuple[str, str] | None = None) -> str:
         tenant = str(self.tenant_id) if self.tenant_id else None
         kind = _FORM_KIND if self.index is None else _KIND
         parts = [kind, tenant, str(self.connector_id), str(self.source), self.index]
-        return encrypt_string(
-            json.dumps([*parts, viewer] if viewer else parts, separators=(",", ":"))
-        )
+        if viewer or self.branch_id:
+            parts += [viewer, str(self.branch_id) if self.branch_id else None]
+        return encrypt_string(json.dumps(parts, separators=(",", ":")))
 
     @classmethod
     def unseal(cls, sealed: Any) -> Pointer | None:
@@ -67,9 +69,11 @@ class Pointer:
                 return None
             tenant_id = uuid.UUID(tenant) if tenant else None
             pointer = cls(tenant_id, uuid.UUID(connector), uuid.UUID(source), index)
-            if rest:
+            if rest and rest[0]:
                 slack_user, person = rest[0]
                 pointer = replace(pointer, viewer=(str(slack_user), str(person)))
+            if rest[1:] and rest[1]:
+                pointer = replace(pointer, branch_id=uuid.UUID(rest[1]))
             return pointer
         except (InvalidToken, AttributeError, TypeError, ValueError):
             return None

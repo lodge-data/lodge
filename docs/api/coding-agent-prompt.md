@@ -386,7 +386,8 @@ Operation and rule configuration
   the object.
 - To let people fill in an action from Slack with `/lodge`, set `x-slack-form` in its
   `parameter_schema`. To let them answer a Slack message, give the message `buttons`.
-  Both formats are in `docs/connectors/collaboration.md`.
+  Both formats are in `docs/connectors/collaboration.md`. On a branch, people try the form
+  by typing `/lodge` and the branch's name.
 - A scheduled overdue rule can use `{"property":"response_due","op":"lt",
   "value":{"relative":"today"}}`. Its IANA timezone comes from
   `trigger_config.timezone`, defaulting to UTC. `{"relative":"now"}` compares

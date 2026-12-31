@@ -50,7 +50,7 @@ class SlackCall:
 
     @property
     def branch_id(self) -> uuid.UUID | None:
-        return None
+        return self.pointer.branch_id
 
     def slack(self, method: str, body: dict[str, Any] | None = None, **params: Any) -> Any:
         """Call Slack with this connection."""

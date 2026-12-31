@@ -231,7 +231,12 @@ input schema:
 | `ask` | Up to ten inputs, as for a button |
 | `values` | Inputs already known. `{{today}}` is the date where the person is, `{{record}}` the record's name, and any other name an answer in the form. An input that is also asked for starts with this value |
 
-The setting is part of the action, so on a branch it takes effect once the branch is merged.
+The setting is part of the action, so plain `/lodge` shows it once the branch is merged. To
+try it before that, type `/lodge` and the branch's name, such as `/lodge spring cleanup`. The
+form and its records come from that branch, and what it saves stays there. A message the
+action sends to Slack, or a change it makes in another connected app, is real. Automations
+run only on Main.
+
 Lodge refuses to save a form that leaves out a required input.
 
 Alerts reach Slack three ways, all through this writer with the connection's

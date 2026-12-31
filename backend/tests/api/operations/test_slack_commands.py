@@ -18,6 +18,7 @@ from backend.core.connectors.providers.slack.buttons import Pointer
 from backend.core.connectors.providers.slack.forms import RECORD, SETTING
 from backend.core.connectors.providers.slack.writeback import bot_token
 from backend.core.connectors.security.crypto import encrypt_credentials
+from backend.core.ontology.branch_scope import project_branch_scope
 from backend.models.access.users import TenantMembership
 from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig
@@ -27,6 +28,7 @@ from backend.models.knowledge.entity_type_definitions import (
     EntityTypeDefinition,
 )
 from backend.models.knowledge.ontology_operations import OntologyOperationRun
+from backend.models.project_branches import ProjectBranch
 from backend.models.tenants.tenants import Tenant
 from backend.modules.permissions.members import add_member, remove_member
 from backend.tests.api.operations.test_slack_interactions import (
@@ -150,17 +152,18 @@ def world(admin_client, db_session, project, normal_user, monkeypatch):
             },
         )
 
-    def command(team=TEAM, **options):
+    def command(team=TEAM, text="", **options):
         fields = {"command": "/lodge", "team_id": team, "user_id": "U1", "response_url": "r"}
+        fields["text"] = text
         return post(fields, **options)
 
     def interact(kind: str, user="U1", **payload):
         body = {"type": kind, "user": {"id": user}, "trigger_id": "t", "response_url": "r"}
         return post({"payload": json.dumps({**body, **payload})})
 
-    def opened() -> dict:
+    def opened(text="") -> dict:
         """Open the only listed form, as a person would."""
-        command()
+        command(text=text)
         [button] = [e for b in answers[-1]["blocks"] if "elements" in b for e in b["elements"]]
         interact("block_actions", actions=[{"value": button["value"]}])
         return slack.sent("views.open")[-1]["view"]
@@ -382,3 +385,84 @@ def test_the_command_works_when_the_project_owner_is_outside_the_organization(
     world.command()
 
     assert "blocks" in world.answers[-1], world.answers[-1]
+
+
+@pytest.fixture
+def branch(db_session, project, world, admin_client):
+    row = ProjectBranch(
+        tenant_id=project.tenant_id, project_id=project.id, name="Spring Cleanup", purpose="user"
+    )
+    db_session.add(row)
+    db_session.commit()
+    listed = admin_client.get(
+        "/api/ontology/operation-types", params={"project_id": str(project.id)}
+    ).json()
+    hidden = next(item for item in listed if item["name"] == "not_offered")
+    offered = admin_client.patch(
+        f"/api/ontology/operation-types/{hidden['id']}",
+        headers={"X-Lodge-Branch-Id": str(row.id)},
+        json={
+            "parameter_schema": {
+                **hidden["parameter_schema"],
+                SETTING: {**FORM, "label": "New form"},
+            }
+        },
+    )
+    assert offered.status_code == 200, offered.text
+    return row
+
+
+def _buttons(answer):
+    return {
+        e["text"]["text"]: e["value"]
+        for b in answer["blocks"]
+        if "elements" in b
+        for e in b["elements"]
+    }
+
+
+def test_a_branch_form_is_tried_from_slack_and_leaves_main_alone(world, branch, db_session):
+    world.command()
+    assert list(_buttons(world.answers[-1])) == ["Log a visit"], "Main does not offer it yet"
+
+    world.command(text=" spring cleanup ")
+    assert "Spring Cleanup branch" in str(world.answers[-1]["blocks"][0])
+    buttons = _buttons(world.answers[-1])
+    assert set(buttons) == {"Log a visit", "New form"}
+
+    world.interact("block_actions", actions=[{"value": buttons["New form"]}])
+    view = world.slack.sent("views.open")[-1]["view"]
+    record = view["blocks"][0]["element"]["options"][0]["value"]
+    world.submit(view, {**world.complete, RECORD: {"selected_option": {"value": record}}})
+
+    shown = str(world.slack.sent("views.update")[-1]["view"]["blocks"])
+    assert "saved on the Spring Cleanup branch." in shown
+    assert world.properties() == {}
+    with project_branch_scope(branch.id):
+        copy = db_session.exec(select(Entity).where(Entity.entity_type == "home")).one()
+        assert copy.project_branch_id == branch.id
+        assert copy.properties["channel"] == "in_person"
+
+
+def test_a_branch_that_closed_after_the_form_opened_saves_nothing(world, branch, db_session):
+    world.command(text="Spring Cleanup")
+    value = _buttons(world.answers[-1])["New form"]
+    world.interact("block_actions", actions=[{"value": value}])
+    view = world.slack.sent("views.open")[-1]["view"]
+    branch.status = "merged"
+    db_session.add(branch)
+    db_session.commit()
+
+    world.submit(view, world.complete)
+
+    assert "merged or closed" in str(world.slack.sent("views.update")[-1]["view"]["blocks"][0])
+    assert world.properties() == {}
+    world.command(text="Spring Cleanup")
+    assert "blocks" not in world.answers[-1]
+
+
+def test_an_unknown_branch_names_the_open_ones(world, branch):
+    world.command(text="autumn")
+
+    assert "no open branch with that name" in world.answers[-1]["text"]
+    assert "Spring Cleanup" in world.answers[-1]["text"]

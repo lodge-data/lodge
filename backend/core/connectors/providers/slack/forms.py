@@ -155,12 +155,14 @@ def filled(values: dict[str, Any], facts: dict[str, Any], schema: dict[str, Any]
     return out
 
 
-def menu_blocks(sections: list[tuple[str, list[tuple[str, Pointer]]]]) -> list[dict[str, Any]]:
-    """The forms someone can open, under each project's name when there are several."""
+def menu_blocks(
+    sections: list[tuple[str, list[tuple[str, Pointer]]]], *, named: bool = False
+) -> list[dict[str, Any]]:
+    """The forms someone can open, under each heading when there are several or it is asked."""
     blocks: list[dict[str, Any]] = []
     number = 0
     for heading, forms in sections:
-        blocks += text_blocks(heading if len(sections) > 1 else "What do you want to do?")
+        blocks += text_blocks(heading if named or len(sections) > 1 else "What do you want to do?")
         for start in range(0, len(forms), _PER_ROW):
             row = []
             for label, pointer in forms[start : start + _PER_ROW]:

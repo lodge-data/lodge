@@ -4,6 +4,7 @@ Slack says only which workspace the command came from. Lodge finds the connectio
 in to it whose Slack app signed the request, matches the person in each one's
 organization, and lists the actions there that are offered in Slack. From then on a click
 carries an encrypted pointer to one action, and the form runs it as that person.
+``/lodge <branch name>`` does the same on that branch, to try a form before it is merged.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import text
+from sqlalchemy import func, text
 from sqlmodel import Session, col, select
 
 from backend.api.connectors.slack_click import (
@@ -55,10 +56,12 @@ from backend.core.connectors.providers.slack.signing import signing_secret
 from backend.core.connectors.providers.slack.writeback import escape_text
 from backend.core.connectors.writers import ConnectorWriteError, WriteContext
 from backend.core.db.session import get_session
+from backend.core.ontology.branch_lookup import branch_project_and_status
 from backend.models.connectors.configs import ConnectorConfig
 from backend.models.knowledge.entities import Entity
 from backend.models.knowledge.entity_type_definitions import EntityTypeDefinition
 from backend.models.knowledge.ontology_operations import OntologyOperationTypeDefinition
+from backend.models.project_branches import ProjectBranch
 from backend.models.projects.projects import Project
 
 logger = logging.getLogger(__name__)
@@ -130,24 +133,30 @@ def receive_command(
             raise HTTPException(403, REFUSED)
         return _note(_NOT_CONNECTED), None
     # Slack cannot take back a note sent here, so the list is the first thing shown.
-    return None, lambda: send_menu(calls, team)
+    return None, lambda: send_menu(calls, team, fields.get("text", "").strip())
 
 
 def _note(said: str) -> dict[str, Any]:
     return {"response_type": "ephemeral", "text": said}
 
 
-def send_menu(calls: list[CommandCall], team: str) -> None:
+def send_menu(calls: list[CommandCall], team: str, branch: str = "") -> None:
     sections, problems = [], []
     for call in calls:
         try:
             call = identified(call, team=team)
             with as_person(call) as person, get_session() as session:
                 may_act(session, call, person)
-                forms = _forms(session, call)
                 project = session.get(Project, call.context.project_id)
-                if forms:
-                    sections.append((escape_text(project.name if project else ""), forms))
+                heading = project.name if project else ""
+                if branch:
+                    found = _branch(session, call, branch)
+                    call = replace(call, pointer=replace(call.pointer, branch_id=found.id))
+                    heading = f"{heading}, {found.name} branch"
+            with as_person(call), get_session() as session:
+                forms = _forms(session, call)
+            if forms:
+                sections.append((escape_text(heading), forms))
         except (ConnectorWriteError, HTTPException) as exc:
             problems.append(explained(exc))
         except Exception:
@@ -155,8 +164,35 @@ def send_menu(calls: list[CommandCall], team: str) -> None:
             problems.append(explained(ConnectorWriteError("")))
     message = _note("Lodge" if sections else problems[0] if problems else _NO_FORMS)
     if sections:
-        message["blocks"] = menu_blocks(sections)
+        message["blocks"] = menu_blocks(sections, named=bool(branch))
     calls[0].tell(message)
+
+
+def _branch(session: Session, call: CommandCall, name: str) -> ProjectBranch:
+    """The project's open branch with this name, however it was capitalized."""
+    branches = session.exec(
+        select(ProjectBranch)
+        .where(
+            ProjectBranch.project_id == call.context.project_id,
+            ProjectBranch.status == "active",
+            ProjectBranch.purpose == "user",
+            col(ProjectBranch.archived_at).is_(None),
+        )
+        .order_by(func.lower(ProjectBranch.name))
+        .execution_options(include_all_project_branches=True)
+    ).all()
+    exact = [row for row in branches if row.name == name]
+    alike = [row for row in branches if row.name.strip().lower() == name.lower()]
+    if len(exact or alike) == 1:
+        return (exact or alike)[0]
+    if alike:
+        raise ConnectorWriteError("Several branches have that name. Type it exactly as in Lodge.")
+    listed = ", ".join(row.name for row in branches[:10])
+    raise ConnectorWriteError(
+        f"There is no open branch with that name. Open branches: {listed}."
+        if listed
+        else "This project has no open branches. Type /lodge for its forms."
+    )
 
 
 def _forms(session: Session, call: CommandCall) -> list[tuple[str, Pointer]]:
@@ -195,6 +231,12 @@ def _form(session: Session, action: OntologyOperationTypeDefinition) -> dict[str
 def _offered(
     session: Session, call: CommandCall
 ) -> tuple[OntologyOperationTypeDefinition, dict[str, Any]]:
+    # Its records have moved to Main, or are gone, so the form cannot save where it said.
+    if call.branch_id and branch_project_and_status(call.branch_id, session) != (
+        call.context.project_id,
+        "active",
+    ):
+        raise ConnectorWriteError("This branch was merged or closed. Type /lodge again.")
     action = active_action(session, call, OntologyOperationTypeDefinition.id == call.pointer.source)
     form = _form(session, action)
     if form is None:
@@ -298,6 +340,8 @@ def _run(call: CommandCall, view: dict[str, Any], state: dict[str, Any]) -> str:
             facts = {**answers, "today": call.today, "record": record.canonical_name}
             parameters = {**filled(form["values"], facts, schema), **answers}
             action_id, name = action.id, record.canonical_name
+            branch = call.branch_id and session.get(ProjectBranch, call.branch_id)
+            where = f" on the {branch.name} branch" if branch else ""
         run = post_operation_run(
             OperationRunCreate(
                 operation_type_id=action_id,
@@ -317,5 +361,5 @@ def _run(call: CommandCall, view: dict[str, Any], state: dict[str, Any]) -> str:
     if run.status in ("failed", "cancelled", "rejected"):
         raise ConnectorWriteError("Lodge could not finish it.")
     if run.status == "pending_approval":
-        return f"{form['label']} for {name}: sent for approval."
-    return f"{form['label']} for {name}: saved."
+        return f"{form['label']} for {name}: sent for approval{where}."
+    return f"{form['label']} for {name}: saved{where}."

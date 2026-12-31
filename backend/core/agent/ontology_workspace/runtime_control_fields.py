@@ -229,7 +229,8 @@ RUNTIME_CONTROL_FIELDS = {
             "record_label, ask (up to ten of {name, label, optional, choose: <object type "
             "to pick from>}), and values for inputs already known, where {{today}}, "
             "{{record}} and {{<asked input>}} are filled in. Every required input must be "
-            "asked for or given a value. It needs a Slack connection on Main that may send."
+            "asked for or given a value. It needs a Slack connection on Main that may send. "
+            "On a branch, people try it by typing /lodge and the branch's name."
         ),
     },
     "allowed_source_states": {"type": "array"},
