@@ -378,6 +378,15 @@ Operation and rule configuration
   keeps the old value in the history. The new value holds from the moment the
   run executed, or from a date the effect binds:
   `{"stage":{"value":{"parameter":"stage"},"valid_from":{"parameter":"since"}}}`.
+- A rule input can read the object itself with `{"record":"id"}` or `{"record":"name"}`,
+  and an object linked to it with
+  `{"linked":{"relationship":"responsible_for","property":"email"}}` (the one linked last;
+  `"direction":"in"` follows the link backwards). An object with no such link does not
+  fire. Use this to message the person responsible instead of copying their email onto
+  the object.
+- To let people fill in an action from Slack with `/lodge`, set `x-slack-form` in its
+  `parameter_schema`. To let them answer a Slack message, give the message `buttons`.
+  Both formats are in `docs/connectors/collaboration.md`.
 - A scheduled overdue rule can use `{"property":"response_due","op":"lt",
   "value":{"relative":"today"}}`. Its IANA timezone comes from
   `trigger_config.timezone`, defaulting to UTC. `{"relative":"now"}` compares

@@ -11,8 +11,10 @@ T = TypeVar("T", bound="OperationalRuleWriteParameterBindings")
 
 @_attrs_define
 class OperationalRuleWriteParameterBindings:
-    """Each operation parameter is a scalar literal or exactly one of {'literal': value}, {'property': 'name'}, or
-    {'event': 'name'}.
+    """Each operation parameter is a scalar literal or exactly one of {'literal': value}, {'property': 'name'}, {'event':
+    'name'}, {'record': 'id' or 'name'} for the object itself, or {'linked': {'relationship': 'name', 'property':
+    'name'}} for the object linked last by that relationship; 'direction': 'in' follows it backwards, and 'record' in
+    place of 'property' takes the linked object's ID or name.
 
     """
 

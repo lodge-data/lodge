@@ -49,5 +49,18 @@ describe("pipeline input bindings", () => {
     expect(bindingSummary({ literal: "Needs attention" })).toBe(
       "Fixed value: Needs attention",
     );
+    expect(bindingSummary({ record: "id" })).toBe("This object's ID");
+    expect(
+      bindingSummary({ linked: { relationship: "assigned_to", property: "email" } }),
+    ).toBe("Linked object: email through assigned_to");
+  });
+
+  it("counts a linked value as supplied", () => {
+    const inputs = actionInputDefinitions({
+      required: ["email"],
+      properties: { email: {} },
+    });
+    const linked = { relationship: "assigned_to", property: "email" };
+    expect(requiredBindingsComplete(inputs, { email: { linked } })).toBe(true);
   });
 });

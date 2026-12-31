@@ -32,6 +32,7 @@ from backend.modules.ontology.operations.errors import (
 )
 from backend.modules.ontology.operations.protected_values import effect_properties
 from backend.modules.ontology.rules.conditions import condition_holds
+from backend.modules.ontology.rules.record_inputs import LinkMissing, record_input
 
 
 #: What the rule proposed, and whether it got that far.
@@ -61,15 +62,17 @@ def already_claimed(session: Session, *, rule: OperationalRule, occurrence_key: 
 
 
 def bind_parameters(
+    session: Session,
     rule: OperationalRule,
+    entity: Entity,
     properties: dict[str, Any],
     *,
     event_payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Resolve the rule's parameter bindings against this object.
 
-    Three sources, in the order an author would expect: a literal, a property
-    of the object, or a field of the event that woke the rule.
+    A literal, a property of the object, a field of the event that woke the
+    rule, the object's own ID or name, or a value from an object linked to it.
     """
     resolved: dict[str, Any] = {}
     payload = dict(event_payload or {})
@@ -83,9 +86,12 @@ def bind_parameters(
             resolved[name] = properties.get(str(binding["property"]))
         elif "event" in binding:
             resolved[name] = payload.get(str(binding["event"]))
+        elif "record" in binding or "linked" in binding:
+            resolved[name] = record_input(session, entity, binding)
         else:
             raise OperationValidationError(
-                f"parameter binding {name!r} must name a literal, property, or event field"
+                f"parameter binding {name!r} must name a literal, property, event field, "
+                "record field, or linked object"
             )
     return resolved
 
@@ -187,7 +193,10 @@ def _evaluate_rule(
     if not condition_holds(rule.condition or {}, properties, timezone_name=rule.timezone_name):
         return RuleEvaluation(fired=False, reason="condition does not hold")
 
-    parameters = bind_parameters(rule, properties, event_payload=event_payload)
+    try:
+        parameters = bind_parameters(session, rule, entity, properties, event_payload=event_payload)
+    except (LinkMissing, OperationValidationError) as exc:
+        return RuleEvaluation(fired=False, reason=str(exc))
     if dry_run:
         # The planning half only. The effect stage is never entered, which is
         # what makes simulate contractually read-only rather than merely

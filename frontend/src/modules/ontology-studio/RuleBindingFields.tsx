@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import type { EntityType } from "@/modules/admin/entityTypes/types";
 import {
   bindingSource,
+  bindingValue,
   recordValue,
   stringValue,
   type ActionInputDefinition,
@@ -62,7 +63,7 @@ function BindingField({
 }) {
   const binding = recordValue(value);
   const source = bindingSource(binding);
-  const current = stringValue(binding[source]);
+  const current = bindingValue(value);
 
   return (
     <div className="space-y-3 px-3 py-3">
@@ -87,7 +88,11 @@ function BindingField({
             }
           >
             <option value="property">A property from this object</option>
+            <option value="record">This object's ID or name</option>
             <option value="event">A field from the triggering event</option>
+            {source === "linked" ? (
+              <option value="linked">A value from a linked object</option>
+            ) : null}
             <option value="literal">The same fixed value every time</option>
           </select>
         </label>
@@ -143,6 +148,35 @@ function BindingValueField({
               {property.label}
             </option>
           ))}
+        </select>
+      </label>
+    );
+  }
+
+  if (source === "linked") {
+    return (
+      <div className="text-xs font-medium">
+        Linked object
+        <p className="mt-1 flex min-h-9 items-center text-sm font-normal [overflow-wrap:anywhere]">
+          {value}
+        </p>
+      </div>
+    );
+  }
+
+  if (source === "record") {
+    return (
+      <label className="text-xs font-medium">
+        ID or name
+        <select
+          aria-label={`ID or name for ${input.label}`}
+          className="mt-1 h-9 w-full border border-border bg-background px-2 text-sm"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          <option value="">Choose ID or name</option>
+          <option value="id">ID</option>
+          <option value="name">Name</option>
         </select>
       </label>
     );

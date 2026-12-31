@@ -9,7 +9,7 @@ import pytest
 from sqlmodel import Session, select
 
 from backend.models.events.domain_events import DomainEvent
-from backend.models.knowledge.entities import Entity
+from backend.models.knowledge.entities import Entity, EntityRelationship
 from backend.models.knowledge.entity_type_definitions import (
     STRATUM_OPERATIONAL,
     EntityTypeDefinition,
@@ -20,6 +20,7 @@ from backend.models.knowledge.operational_rules import (
 )
 from backend.models.projects.projects import Project
 from backend.modules.ontology.operations import create_operation_type
+from backend.modules.ontology.rules.authorship import validate_parameter_bindings
 from backend.modules.ontology.rules.evaluate import evaluate_rule
 from backend.modules.ontology.rules.occurrence import (
     event_key,
@@ -372,3 +373,111 @@ def test_an_executing_rule_never_bypasses_required_approval(
     assert run is not None and run.status == "pending_approval"
     db_session.refresh(entity)
     assert "triage" not in (entity.properties or {})
+
+
+def _person(session, project, church, name, *, minute, relationship="led_by", **options):
+    person = Entity(
+        tenant_id=project.tenant_id,
+        project_id=project.id,
+        entity_type="person",
+        canonical_name=name,
+        properties={"email": f"{name.lower()}@example.com"},
+        **options,
+    )
+    session.add(person)
+    session.flush()
+    session.add(
+        EntityRelationship(
+            tenant_id=project.tenant_id,
+            project_id=project.id,
+            from_entity_id=church.id,
+            to_entity_id=person.id,
+            relationship_type=relationship,
+            created_at=datetime(2026, 1, 1, 0, minute, tzinfo=timezone.utc),
+        )
+    )
+    session.flush()
+    return person
+
+
+def test_inputs_can_come_from_the_object_and_whoever_was_linked_last(
+    db_session: Session, project: Project, admin_user
+) -> None:
+    church = _seed(db_session, project)
+    _person(db_session, project, church, "Ana", minute=1)
+    ben = _person(db_session, project, church, "Ben", minute=2)
+    _person(db_session, project, church, "Cal", minute=3, relationship="visited_by")
+    _person(
+        db_session, project, church, "Dee", minute=4, archived_at=datetime.now(timezone.utc)
+    )
+    link = {"relationship": "led_by"}
+    rule = _rule(
+        db_session,
+        project,
+        admin_user,
+        parameter_bindings={
+            "church_id": {"record": "id"},
+            "church": {"record": "name"},
+            "email": {"linked": {**link, "property": "email"}},
+            "person_id": {"linked": {**link, "record": "id"}},
+        },
+    )
+
+    def planned(entity):
+        return evaluate_rule(
+            db_session,
+            rule=rule,
+            entity=entity,
+            occurrence_key="k",
+            actor_id=admin_user.id,
+            dry_run=True,
+        )
+
+    assert planned(church).planned_parameters == {
+        "church_id": str(church.id),
+        "church": "Grace Church",
+        "email": "ben@example.com",
+        "person_id": str(ben.id),
+    }
+    rule.parameter_bindings = {"church": {"linked": {**link, "direction": "in", "record": "name"}}}
+    db_session.flush()
+    assert planned(ben).planned_parameters == {"church": "Grace Church"}
+
+
+def test_a_rule_does_not_fire_when_nobody_is_linked(
+    db_session: Session, project: Project, admin_user
+) -> None:
+    church = _seed(db_session, project)
+    rule = _rule(
+        db_session,
+        project,
+        admin_user,
+        parameter_bindings={
+            "email": {"linked": {"relationship": "led_by", "property": "email"}}
+        },
+    )
+
+    result = evaluate_rule(
+        db_session, rule=rule, entity=church, occurrence_key="k", actor_id=admin_user.id
+    )
+
+    assert result.fired is False
+    assert "nothing is linked by led_by" in result.reason
+    assert db_session.exec(select(OperationalRuleFiring)).all() == []
+
+
+@pytest.mark.parametrize(
+    "binding",
+    [
+        {"record": "email"},
+        {"linked": "led_by"},
+        {"linked": {"relationship": "led_by"}},
+        {"linked": {"relationship": "led_by", "property": "email", "record": "id"}},
+        {"linked": {"relationship": "led_by", "property": "email", "direction": "up"}},
+        {"linked": {"relationship": "", "property": "email"}},
+        {"linked": {"relationship": "led_by", "property": "email"}, "literal": "x"},
+    ],
+)
+def test_a_wrong_record_or_linked_input_is_refused(binding) -> None:
+    with pytest.raises(ValueError, match="parameter binding 'to'"):
+        validate_parameter_bindings({"to": binding})

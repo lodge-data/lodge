@@ -33,7 +33,10 @@ class OperationalRuleWrite:
         description (None | str | Unset):
         effect_kind (str | Unset):  Default: 'propose_operation'.
         parameter_bindings (OperationalRuleWriteParameterBindings | Unset): Each operation parameter is a scalar literal
-            or exactly one of {'literal': value}, {'property': 'name'}, or {'event': 'name'}.
+            or exactly one of {'literal': value}, {'property': 'name'}, {'event': 'name'}, {'record': 'id' or 'name'} for
+            the object itself, or {'linked': {'relationship': 'name', 'property': 'name'}} for the object linked last by
+            that relationship; 'direction': 'in' follows it backwards, and 'record' in place of 'property' takes the linked
+            object's ID or name.
         severity (str | Unset):  Default: 'warning'.
         trigger_config (OperationalRuleWriteTriggerConfig | Unset): Trigger-specific fields: schedule uses schedule
             (cron) and optional state; state_dwell uses state and threshold_seconds; property_changed uses property; all

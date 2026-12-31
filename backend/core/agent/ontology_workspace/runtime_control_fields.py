@@ -221,7 +221,17 @@ RUNTIME_CONTROL_FIELDS = {
             "state."
         ),
     },
-    "parameter_schema": {"type": "object"},
+    "parameter_schema": {
+        "type": "object",
+        "description": (
+            "JSON Schema of the action's inputs. To let people run the action from Slack "
+            "with /lodge, add x-slack-form beside properties: label (24 characters), "
+            "record_label, ask (up to ten of {name, label, optional, choose: <object type "
+            "to pick from>}), and values for inputs already known, where {{today}}, "
+            "{{record}} and {{<asked input>}} are filled in. Every required input must be "
+            "asked for or given a value. It needs a Slack connection on Main that may send."
+        ),
+    },
     "allowed_source_states": {"type": "array"},
     "resulting_state": {"type": "string"},
     "approval_policy": {
@@ -320,8 +330,13 @@ RUNTIME_CONTROL_FIELDS = {
         "type": "object",
         "description": (
             'Operation parameters, each bound to {"literal": ...}, '
-            '{"property": "<object property>"}, or '
-            '{"event": "<field of the event that woke the rule>"}.'
+            '{"property": "<object property>"}, '
+            '{"event": "<field of the event that woke the rule>"}, '
+            '{"record": "id"} or {"record": "name"} for the object itself, or '
+            '{"linked": {"relationship": "<type>", "property": "<property there>"}} for the '
+            "object linked last by that relationship (add direction in to follow it backwards, "
+            "or use record id or name in place of property). The rule does not fire for an "
+            "object with no such link. This is how a message reaches the person responsible."
         ),
     },
     "execution_adapter": {

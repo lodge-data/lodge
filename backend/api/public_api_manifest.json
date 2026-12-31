@@ -594,8 +594,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "20ad91dc93aad21ce04fbeb2e802e2bda51b79a315ad5c596be4d7c1f2a8c251",
-        "reason": "listEntities now reads a large page of whole records in parts; publishing guidance does not describe page size and is unchanged."
+        "sha256": "116f70d56c3db8f177bd87378ae20b3c75fcea2023c35724325c1cb4623a22f8",
+        "reason": "Only template rebinding of linked rule inputs changed; app publishing guidance is unaffected"
       }
     },
     "branches": {
@@ -769,8 +769,8 @@
         "backend/api/tabular_ontology/source_writeback.py"
       ],
       "review": {
-        "sha256": "6cdbf6dd414313ee521effd3e70a224fd1b2e002643d64a5707302301fadc711",
-        "reason": "Reviewed the operating prompt against the open-link type limit in the public read wrapper: it covers signed-in and API-key reads, which are unchanged, and sends publishing questions to the apps topic, which describes the limit."
+        "sha256": "cd59fd54a4802690763a272cfe6b477511b6826b6f421a47b04f08abb2280eb0",
+        "reason": "Rules bind inputs to the object or a linked object; guidance, field descriptions and docs state the exact format, last-link choice and no-link behaviour, checked against the new unit tests"
       }
     },
     "sources": {

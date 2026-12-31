@@ -242,7 +242,11 @@ grants and a receipt per message:
   for example `user` = `{{owner}}`, `copy` = `{{backup}}`, and `text` =
   `{{athlete}} has not replied in 3 days`. An automation binds those inputs to the
   object's properties, so each firing messages that object's owner with the
-  backup copied.
+  backup copied. When the person is a linked record, bind the input to them:
+  `{"linked": {"relationship": "responsible_for", "property": "email"}}` reads the email
+  of whoever was linked last, and `{"record": "id"}` gives a button the object to act on.
+  An object with nobody linked sends nothing. Automations check for changes every two
+  minutes.
 - **Pipeline notifications.** A notification step with destination **Slack**,
   the project's Slack connection, and **Send to** set to a channel ID, Slack user
   ID, or email posts the step's message (and any upstream rows and deliverable

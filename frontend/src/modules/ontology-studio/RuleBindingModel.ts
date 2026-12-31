@@ -1,4 +1,9 @@
-export type BindingSource = "literal" | "property" | "event";
+export type BindingSource =
+  | "literal"
+  | "property"
+  | "event"
+  | "record"
+  | "linked";
 
 export interface ActionInputDefinition {
   name: string;
@@ -43,8 +48,10 @@ export function requiredBindingsComplete(
 export function bindingSummary(value: unknown): string {
   const binding = recordValue(value);
   const source = bindingSource(binding);
-  const boundValue = stringValue(binding[source]);
+  const boundValue = bindingValue(value);
   if (!boundValue) return "Not supplied";
+  if (source === "linked") return `Linked object: ${boundValue}`;
+  if (source === "record") return `This object's ${recordFieldLabel(boundValue)}`;
   if (source === "property") return `Object property: ${boundValue}`;
   if (source === "event") return `Event field: ${boundValue}`;
   return `Fixed value: ${boundValue}`;
@@ -53,6 +60,8 @@ export function bindingSummary(value: unknown): string {
 export function bindingSource(binding: Record<string, unknown>): BindingSource {
   if ("property" in binding) return "property";
   if ("event" in binding) return "event";
+  if ("record" in binding) return "record";
+  if ("linked" in binding) return "linked";
   return "literal";
 }
 
@@ -66,9 +75,19 @@ export function stringValue(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-function bindingValue(value: unknown): string {
+export function bindingValue(value: unknown): string {
   const binding = recordValue(value);
-  return stringValue(binding[bindingSource(binding)]);
+  const source = bindingSource(binding);
+  if (source !== "linked") return stringValue(binding[source]);
+  const link = recordValue(binding.linked);
+  const relationship = stringValue(link.relationship);
+  const read =
+    stringValue(link.property) || recordFieldLabel(stringValue(link.record));
+  return relationship && read ? `${read} through ${relationship}` : "";
+}
+
+function recordFieldLabel(field: string): string {
+  return field === "id" ? "ID" : field;
 }
 
 function humanize(value: string): string {

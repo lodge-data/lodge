@@ -47,10 +47,14 @@ def walk_rule(payload: dict[str, Any], walk: Walk) -> dict[str, Any]:
     walk.state(trigger.get("state"), entity_type)
     walk.prop(trigger.get("property"), entity_type)
     walk.prop((payload["condition"] or {}).get("property"), entity_type)
-    for binding in (payload["parameter_bindings"] or {}).values():
+    for binding in (out["parameter_bindings"] or {}).values():
         if isinstance(binding, dict) and "property" in binding:
             walk.prop(binding["property"], entity_type)
-        else:
+        elif isinstance(binding, dict) and "linked" in binding:
+            link = binding["linked"]
+            walk.prop(link.get("property"), walk.other_end(link["relationship"], entity_type))
+            link["relationship"] = walk.relationship(link["relationship"])
+        elif not (isinstance(binding, dict) and "record" in binding):
             walk.keep_opaque(binding)
     return out
 

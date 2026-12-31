@@ -16,6 +16,7 @@ from backend.models.knowledge.operational_rules import (
     OperationalRule,
 )
 from backend.modules.ontology.rules.conditions import validate_condition
+from backend.modules.ontology.rules.record_inputs import binding_problem
 from backend.modules.project_branches.copy_on_write import ensure_working_copy
 
 REQUIRED_TRIGGER_CONFIG: dict[str, tuple[str, ...]] = {
@@ -39,6 +40,8 @@ _TRIGGER_FIELDS = {
     "zone_exited": {"geofence_id"},
     "zone_dwell": {"geofence_id", "threshold_seconds"},
 }
+
+_BINDING_SOURCES = {"literal", "property", "event", "record", "linked"}
 
 
 class OperationalRuleValidationError(ValueError):
@@ -89,11 +92,15 @@ def validate_parameter_bindings(bindings: dict[str, Any]) -> None:
     for name, binding in bindings.items():
         if not isinstance(binding, dict):
             continue  # A scalar is a literal.
-        if len(binding) != 1 or not set(binding) <= {"literal", "property", "event"}:
+        if len(binding) != 1 or not set(binding) <= _BINDING_SOURCES:
             raise OperationalRuleValidationError(
                 f"parameter binding {name!r} must contain exactly one of "
-                "literal, property, or event"
+                "literal, property, event, record, or linked"
             )
+        if "record" in binding or "linked" in binding:
+            problem = binding_problem(binding)
+            if problem:
+                raise OperationalRuleValidationError(f"parameter binding {name!r}: {problem}")
         for key in ("property", "event"):
             if key in binding and (not isinstance(binding[key], str) or not binding[key].strip()):
                 raise OperationalRuleValidationError(
