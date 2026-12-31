@@ -154,6 +154,8 @@ summarize the resulting URL and API endpoints I can explore next.
 
 Files uploaded through the API without a folder land in **My files** of the account that uploaded them, so look there first if you do not see them in the project.
 
+Lodge's MCP server is also [listed on Glama](https://glama.ai/mcp/servers/lodge-data/lodge), a directory of MCP servers.
+
 ---
 
 ## Architecture
