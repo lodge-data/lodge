@@ -8,20 +8,17 @@ const CLAIMED_KEY_PREFIX = "lodge.tour.claimed.";
  * finished it here must not have their first account claim start it again. */
 const LEGACY_SEEN_KEY_PREFIX = "lodge.tour.v1.seen.";
 
-/** The person's own AI just built something: the tour shows what it made and
- * sends them back to that AI. Null for the full tour. */
-export interface BuiltTour {
+/** The person's AI is building something: the tour shows where things are while
+ * it works. Null for the full tour. */
+export interface BuildingTour {
   aiName: string;
   aiLink: string | null;
-  /** They work with Lodge's own chat, so the tour ends on it. */
+  /** They work with Lodge's own chat, so the tour points at it. */
   chatHere: boolean;
-  /** Where the app opens, so going back to its step opens it again. Null
-   * when the AI made no app. */
-  appPath: string | null;
 }
 
 let running = false;
-let built: BuiltTour | null = null;
+let building: BuildingTour | null = null;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -35,18 +32,18 @@ function run() {
 }
 
 export function startTour() {
-  if (!running) built = null;
+  if (!running) building = null;
   run();
 }
 
-/** Starts the short tour over what the person's AI just made. */
-export function startBuiltTour(tour: BuiltTour) {
-  if (!running) built = tour;
+/** Starts the short tour a person takes while their AI builds. */
+export function startBuildingTour(tour: BuildingTour) {
+  if (!running) building = tour;
   run();
 }
 
-export function currentBuiltTour(): BuiltTour | null {
-  return built;
+export function currentBuildingTour(): BuildingTour | null {
+  return building;
 }
 
 export function stopTour() {

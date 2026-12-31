@@ -25,6 +25,7 @@ export function useWorkbenchRestore({
   hasWorkspaceTabs,
   requestedPage,
   explicitRequest,
+  begunChat = null,
 }: {
   projectId: string | null;
   conversationId: string | null;
@@ -33,6 +34,8 @@ export function useWorkbenchRestore({
   hasWorkspaceTabs: boolean;
   requestedPage: string | null;
   explicitRequest: boolean;
+  /** The chat another page started and then opened here. */
+  begunChat?: string | null;
 }): WorkbenchRestore | null {
   // The URL names the conversation being restored before it has loaded.
   const { storageKey } = useAssetTabsScope(
@@ -47,7 +50,9 @@ export function useWorkbenchRestore({
   const entitlements = useProjectEntitlements(projectId);
   // A chat that began here gets its URL while the split still waits below. It
   // is the chat the person just started, not one being reopened.
-  const [beganAsNewChat] = useState(urlConversationId === null);
+  const [beganAsNewChat] = useState(
+    urlConversationId === null || urlConversationId === begunChat,
+  );
   useEffect(() => {
     // Download the tab set and the page it is likely to select while the
     // conversation loads, so the restored split paints with its content

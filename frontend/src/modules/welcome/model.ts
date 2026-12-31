@@ -29,8 +29,8 @@ export interface WelcomeProgress {
   sent: boolean;
   /** Setup tasks already done when they asked, so a new one means it started. */
   doneBefore: number;
-  /** The chat the AI inside Lodge is building in. */
-  chat: string | null;
+  /** Whether they closed the pop-up that says their AI is building. */
+  quiet: boolean;
 }
 
 export const FIRST_PROGRESS: WelcomeProgress = {
@@ -41,7 +41,7 @@ export const FIRST_PROGRESS: WelcomeProgress = {
   known: [],
   sent: false,
   doneBefore: 0,
-  chat: null,
+  quiet: false,
 };
 
 /** Product names, the same in every language. */
@@ -64,8 +64,7 @@ export const AI_LINKS: Partial<Record<WelcomeAI, string>> = {
 export const STEP_LABELS: readonly LocalizedText[] = [
   defineText("Connect your AI"),
   defineText("Ask for it"),
-  defineText("Watch it build"),
-  defineText("Use it"),
+  defineText("Watch it in Lodge"),
 ];
 
 export const NEW_PROJECT_IDEAS: readonly LocalizedText[] = [
@@ -88,6 +87,11 @@ export const SUGGEST_IDEA: LocalizedText = defineText(
 );
 export const SUGGEST_REQUEST: LocalizedText = defineText(
   "Look at what you know about me and my work, and tell me the three most useful things you could build for me in Lodge. For each one, say what it does, what it saves me and which of my data it needs. Then build the one I pick",
+);
+
+/** For the AI that is already building, about what could come after. */
+export const NEXT_QUESTION: LocalizedText = defineText(
+  "While you work on that: from what you know about me and my work, what else could Lodge do for me? Tell me the three most useful things, and for each one what it does, what it saves me and which of my data it needs. Finish what you are building first.",
 );
 
 /** The same question for an AI that has never heard of Lodge. */
@@ -120,7 +124,7 @@ export function readProgress(userId: string, projectId: string): WelcomeProgress
       known: Array.isArray(saved.known) ? saved.known : [],
       sent: saved.sent === true,
       doneBefore: typeof saved.doneBefore === "number" ? saved.doneBefore : 0,
-      chat: typeof saved.chat === "string" ? saved.chat : null,
+      quiet: saved.quiet === true,
     };
   } catch {
     return FIRST_PROGRESS;
@@ -156,7 +160,7 @@ export function firstMessage(
   want: string,
   project: { id: string; name: string },
 ): string {
-  return `Use Lodge. Work in the project "${project.name}" (${project.id}). ${want.trim().replace(/[.!?]*$/, "")}. Ask me what you need to know, then walk me through it one step at a time.`;
+  return `Use Lodge. Work in the project "${project.name}" (${project.id}). ${want.trim().replace(/[.!?]*$/, "")}. Ask me what you need to know, then walk me through it one step at a time. When there is something to open, give me its link in Lodge.`;
 }
 
 export interface BuildResult {

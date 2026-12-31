@@ -7,6 +7,7 @@ import { ShellSplitLayout } from "./ShellSplitLayout";
 import { TopBar } from "./TopBar";
 import { useI18n } from "@/lib/i18n";
 import { ProductTourMount } from "@/modules/onboarding/ProductTourMount";
+import { OutsideBuildMount } from "@/modules/welcome/OutsideBuildMount";
 
 const LazyConversationRouteProvider = lazy(
   () => import("./ConversationRouteProvider"),
@@ -74,6 +75,7 @@ export function FullWorkspaceShell({
           </main>
         </div>
       </ShellSplitLayout>
+      <OutsideBuildMount projectId={activeProjectId} />
       <ProductTourMount projectId={activeProjectId} />
     </div>
   );

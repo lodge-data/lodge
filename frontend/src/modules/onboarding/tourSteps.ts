@@ -13,18 +13,8 @@ export interface TourStep {
   optional?: boolean;
   /** Points at something a phone keeps closed, so a phone passes it over. */
   wideOnly?: boolean;
-  /** About the app the AI made: opened again when it is not on screen, and
-   * left out when there is no app. */
-  app?: boolean;
-  /** The app the AI made is put back on screen, if there is one, before the
-   * target is looked for. */
-  reopensApp?: boolean;
   /** Only when the AI they chose is the one here (true) or elsewhere (false). */
   chatHere?: boolean;
-  /** Clicked once when it appears, so the step shows what is behind it. */
-  opens?: boolean;
-  /** Puts the card in the corner, clear of a target that fills the page. */
-  corner?: boolean;
   /** A clay picture over the text (public/welcome/clay/portrait-*.webp). */
   picture?: string;
   title: LocalizedText;
@@ -162,47 +152,49 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
 ];
 
-/** After the person's own AI built their first app. ``{value0}`` is that AI. */
-export const BUILT_TOUR_STEPS: readonly TourStep[] = [
+/** While the person's AI builds their first app. ``{value0}`` is that AI. */
+export const BUILDING_TOUR_STEPS: readonly TourStep[] = [
   {
-    id: "built-app",
+    id: "building-chat",
+    picture: "message",
+    chatHere: true,
+    target: '[data-tour="agent-composer"]',
+    title: defineText("This is Lodge, building what you asked for"),
+    body: defineText(
+      "The work happens in this chat, and your app opens here by itself. While it works, here is where everything goes.",
+    ),
+  },
+  {
+    id: "building-elsewhere",
+    picture: "message",
+    chatHere: false,
+    title: defineText("This is Lodge, where {value0} is building"),
+    body: defineText(
+      "Everything {value0} makes ends up in here. While it works, here is where to find it.",
+    ),
+  },
+  {
+    id: "building-library",
     picture: "app",
-    target: '[data-tour="app"]',
-    app: true,
+    target: '[data-tour="nav-workspace"]',
     optional: true,
-    corner: true,
-    title: defineText("This is Lodge, with your app open"),
-    body: defineText(
-      "Everything {value0} made is in here, and you can see how it works. You don't have to build anything here yourself.",
-    ),
-  },
-  {
-    id: "built-objects",
-    picture: "record",
-    target: '[data-tour="data-map-items"]',
-    via: DATA_MAP_NAV,
-    optional: true,
-    corner: true,
-    title: defineText("Data Map: what your app runs on"),
-    body: defineText(
-      "These are the objects you watched {value0} make. Open one to see its details, where they came from and what it links to.",
-    ),
-  },
-  {
-    id: "built-files",
-    picture: "contract",
-    target: '[data-tour="my-files"]',
-    via: LIBRARY_NAV,
-    opens: true,
-    optional: true,
-    wideOnly: true,
     title: defineText("Library: your apps and files"),
     body: defineText(
-      "Your app and the data {value0} brought in are in My files. Only you can see them until you share them.",
+      "Your apps, tables and files are kept here. New ones start in My files, and only you see them until you share them.",
     ),
   },
   {
-    id: "built-connections",
+    id: "building-map",
+    picture: "record",
+    target: DATA_MAP_NAV,
+    optional: true,
+    title: defineText("Data Map: what your apps run on"),
+    body: defineText(
+      "The real things in your data, like customers and orders, and how they connect. Every app you build uses the same ones.",
+    ),
+  },
+  {
+    id: "building-connections",
     picture: "plug",
     target: '[data-tour="nav-connections"]',
     optional: true,
@@ -212,35 +204,25 @@ export const BUILT_TOUR_STEPS: readonly TourStep[] = [
     ),
   },
   {
-    id: "built-branches",
-    picture: "copies",
-    target: '[data-tour="branch-control"]',
-    optional: true,
-    title: defineText("Try changes without breaking anything"),
-    body: defineText(
-      "Main is the version everyone uses. Ask {value0} for a test version and it works in a copy until you say it is ready.",
-    ),
-  },
-  {
-    id: "built-done-here",
-    picture: "message",
+    id: "building-done-here",
+    picture: "app",
     chatHere: true,
-    reopensApp: true,
     target: '[data-tour="agent-composer"]',
-    via: '[data-tour="open-agent-chat"]',
-    title: defineText("From here, just talk to {value0}"),
+    optional: true,
+    title: defineText("Keep talking to it here"),
     body: defineText(
-      "Ask for changes to your app, a new app or answers from your data. The chat stays right here next to your work.",
+      "It asks here when it needs something from you. Later, ask for changes, another app or an answer from your data.",
     ),
   },
   {
-    id: "built-done",
-    picture: "message",
+    id: "building-done",
+    picture: "app",
     chatHere: false,
-    reopensApp: true,
-    title: defineText("From here, just talk to {value0}"),
+    target: '[data-testid="outside-build"]',
+    optional: true,
+    title: defineText("This tells you when it is ready"),
     body: defineText(
-      "Ask {value0} for changes, new apps or answers from your data, the same way you just did. Open Lodge to use your apps or see what changed.",
+      "Go back to {value0} and answer its questions. When there is something to open, or a question for you here, it pops up in this corner.",
     ),
   },
 ];

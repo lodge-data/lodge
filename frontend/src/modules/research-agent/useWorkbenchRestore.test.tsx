@@ -27,6 +27,7 @@ const at = (conversationId: string | null) => ({
   hasWorkspaceTabs: false,
   requestedPage: null,
   explicitRequest: false,
+  begunChat: null as string | null,
 });
 
 let root: Root;
@@ -61,4 +62,10 @@ it("opens the Library over an older chat with nothing to restore", async () => {
   await show("old-chat");
   await act(async () => finishDownload());
   expect(latest?.fallbackToLibrary).toBe(true);
+});
+
+it("opens on a chat another page just started", async () => {
+  await act(async () => root.render(<Probe {...at("begun")} begunChat="begun" />));
+  await act(async () => finishDownload());
+  expect(latest?.fallbackToLibrary).toBe(false);
 });

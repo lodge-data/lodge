@@ -23,7 +23,7 @@ The top bar carries the project switcher and the **Project version** control
 
 Opening a project lands on its Library. The first project you ever open starts
 with guided setup instead: connect your AI, say what you want, and watch it get
-built. **Finish later** leaves it. In a new Lodge Free organization that takes
+built in Lodge. **Finish later** leaves it. In a new Lodge Free organization that takes
 you to **Start from an app**: the featured apps, ready to install, with links to
 the empty project and the setup checklist.
 

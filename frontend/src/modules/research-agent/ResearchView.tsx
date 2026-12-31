@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import { useLatest } from "@/hooks/useLatest";
 import { useIsMobile } from "@/hooks/useMediaQuery";
+import { begunChatOf } from "./begunChat";
 import { handedPromptOf } from "./handedPrompt";
 import { useConversations } from "@/providers/ConversationsProvider";
 import {
@@ -126,6 +127,7 @@ function ResearchWorkbench() {
     !!urlConversationId &&
     urlConversationId !== conversationId &&
     conversationLoadErrorId !== urlConversationId;
+  const location = useLocation();
   const restore = useWorkbenchRestore({
     projectId,
     conversationId,
@@ -137,8 +139,8 @@ function ResearchWorkbench() {
       searchParams.has("page") ||
       searchParams.get("library") === "1" ||
       Boolean(urlWorkspaceKind && urlWorkspaceId),
+    begunChat: begunChatOf(location.state),
   });
-  const location = useLocation();
   const onePane = useIsMobile();
   const groupRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);

@@ -47,8 +47,8 @@
         "frontend/src/modules/library/LibraryCreateTray.tsx"
       ],
       "review": {
-        "sha256": "88c148c93904440dab12b714ea63381e8a26efb7cda590369b93fc116f85df55",
-        "reason": "ResearchView only passes an empty waiting state while the server has not answered yet; nothing the guide describes changed"
+        "sha256": "6e6f7dac4a729dab865b3ae92373fcec2addaa3c76e70bf35f0eb032e030d08b",
+        "reason": "A chat guided setup just started opens with the chat showing; how chats, tabs and the Library open otherwise is unchanged"
       }
     },
     {
@@ -126,7 +126,7 @@
     {"path": "/projects/:projectId/home", "name": "Project home (redirect)", "audience": "member", "purpose": "Redirects to the project Library."},
     {"path": "/projects/:projectId/research", "name": "Project chat and workspaces", "audience": "member", "purpose": "The chat with the project agent beside workspace tabs. See the Chat beside workspace tabs region for link parameters."},
     {"path": "/projects/:projectId/workspace", "name": "Library", "audience": "member", "purpose": "The project Library: every durable asset, with folders, filters and the plus button to create or upload."},
-    {"path": "/projects/:projectId/welcome", "name": "Guided setup", "audience": "member", "purpose": "Full-screen first run: connect an AI, say what to get done, watch it get built. Opens on a person's first visit; reopen it with Connect your AI in the profile menu, or Walk me through it in Setup."},
+    {"path": "/projects/:projectId/welcome", "name": "Guided setup", "audience": "member", "purpose": "Full-screen first run: connect an AI and say what to get done. The AI inside Lodge then builds in its ordinary chat with the app next to it; with an AI elsewhere, Lodge opens with a short tour and a corner pop-up says when it needs an answer or has something to open. Opens on a person's first visit; reopen it with Connect your AI in the profile menu, or Walk me through it in Setup."},
     {"path": "/projects/:projectId/setup", "name": "Setup", "audience": "member", "purpose": "The project's goal, setup checklist and open decision cards."},
     {"path": "/projects/:projectId/store", "name": "App store", "audience": "member", "purpose": "App templates the project can install, with search, a category filter, each template's listing and Install. Needs app.write."},
     {"path": "/projects/:projectId/start", "name": "Start from an app", "audience": "member", "purpose": "Where a new self-serve organization's first login lands: the featured app templates to install, with links to the App store, the Library and the setup checklist."},
@@ -210,8 +210,8 @@
         }
       },
       "review": {
-        "sha256": "288ab007188858ccc17a29b8c0a57401ca49ad9713e6e4e22b7e9445b9292999",
-        "reason": "ResearchView only passes an empty waiting state while the server has not answered yet; nothing the guide describes changed"
+        "sha256": "d6fe03e098562d1a650171ef4949a3a51c50adc32eaf2bff53c55b5dd1b56e13",
+        "reason": "ResearchView only opens on a chat another page just started; the chat beside an app is unchanged"
       }
     },
     {

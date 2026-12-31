@@ -24,19 +24,17 @@ import { claimSetupAutoOpen } from "@/modules/setup/setupModel";
 import { useProjectSetup } from "@/modules/setup/useProjectSetup";
 import { AILogo } from "@/modules/welcome/AILogo";
 import { AskYourAI } from "@/modules/welcome/AskYourAI";
-import { AppStage } from "@/modules/welcome/AppStage";
 import { Arrow } from "@/modules/welcome/Arrow";
 import { BrewView } from "@/modules/welcome/BrewView";
-import { BuildStep } from "@/modules/welcome/BuildStep";
 import { ConnectStep } from "@/modules/welcome/ConnectStep";
 import { copyText } from "@/modules/welcome/copyText";
 import {
   AI_LINKS,
   AI_NAMES,
   buildRequest,
-  hasData,
   CHAT_AIS,
   CODING_AIS,
+  FIRST_PROGRESS,
   firstMessage,
   isChatAI,
   isCodingAI,
@@ -57,28 +55,24 @@ import { OutOfReach } from "@/modules/welcome/OutOfReach";
 import { PasteStep } from "@/modules/welcome/PasteStep";
 import { DropFiles } from "@/modules/welcome/DropFiles";
 import { FilePicker } from "@/modules/welcome/FilePicker";
-import { LodgeBuildStep } from "@/modules/welcome/LodgeBuildStep";
 import { webAICanReach } from "@/modules/welcome/reach";
 import { sampleOrders } from "@/modules/welcome/sampleOrders";
-import { useChatQuestions } from "@/modules/welcome/useChatQuestions";
-import { useLodgeBuild } from "@/modules/welcome/useLodgeBuild";
+import { startLodgeBuild } from "@/modules/welcome/startLodgeBuild";
 import { useStepHistory } from "@/modules/welcome/useStepHistory";
 import { Picture } from "@/modules/welcome/Picture";
 import { brewTiles } from "@/modules/welcome/brewTiles";
-import { useBuildMap } from "@/modules/welcome/useBuildMap";
 import { useConnectParts } from "@/modules/welcome/useConnectParts";
 import { listWork, useNewWork } from "@/modules/welcome/useNewWork";
-import { getWorkspaceOpenPath } from "@/hooks/workspaceRegistry";
-import { claimWelcome, startBuiltTour } from "@/modules/onboarding/tourStore";
+import { claimWelcome, startBuildingTour } from "@/modules/onboarding/tourStore";
 import { useAuth } from "@/providers/AuthProvider";
+import { begunChatState } from "@/modules/research-agent/begunChat";
 import "@/modules/welcome/welcome.css";
 
 const CONNECT_POLL_MS = 3_000;
-const NOTHING_YET = { app: null, version: null };
 
 /** The first thing a person sees in a project: connect your AI, say what you
- * want, watch it get built. Full screen, one action at a time, and it resumes
- * where they left off. */
+ * want. Full screen, one action at a time, and it resumes where they left off.
+ * The building itself is watched in Lodge, where the app will be. */
 export function WelcomePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
   const { user } = useAuth();
@@ -171,29 +165,32 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     };
   }, [apply, change, connected, connecting, projectId, recordStep]);
 
-  const building = step === "build";
+  // The message is written and waits to be pasted into their own AI.
+  const pasting = step === "build";
   useEffect(() => {
-    if (!building) return;
+    if (!pasting) return;
     const timer = window.setInterval(() => !document.hidden && refresh(), 3_000);
     return () => window.clearInterval(timer);
-  }, [building, refresh]);
-  const result = useNewWork(projectId, progress.known, userId, canReadBranches, building);
+  }, [pasting, refresh]);
   const inside = ai === "lodge";
-  const lodge = useLodgeBuild(projectId, progress.chat, building && inside);
-  const questions = useChatQuestions(projectId, progress.chat, building && inside);
-  // Lodge saves the app before it is done with it, so its own turn has to end too.
-  const finished =
-    building &&
-    (result.app !== null || result.version !== null) &&
-    (!inside || (lodge.phase === "waiting" && lodge.failed === null));
+  const result = useNewWork(projectId, progress.known, userId, canReadBranches, pasting);
   // Work arriving means the message got there, whether or not they said so.
-  const started =
-    inside ||
-    progress.sent ||
+  const arrived =
+    result.app !== null ||
+    result.version !== null ||
     (setup !== null &&
       (setup.pending_input_requests > 0 || tasksDone(setup) > progress.doneBefore));
-  const pasting = building && !finished && !started;
-  const map = useBuildMap(projectId, building && !pasting);
+
+  /** Into Lodge, where their AI is building, with a short look around. */
+  const watch = useCallback(() => {
+    if (!ai) return;
+    saveProgress(userId, projectId, { ...progress, sent: true, quiet: false });
+    startBuildingTour({ aiName: AI_NAMES[ai], aiLink: AI_LINKS[ai] ?? null, chatHere: false });
+    navigate(`/projects/${projectId}/workspace`);
+  }, [ai, navigate, progress, projectId, userId]);
+  useEffect(() => {
+    if (pasting && arrived) watch();
+  }, [arrived, pasting, watch]);
 
   const ideas = useMemo(
     () =>
@@ -275,15 +272,22 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
         apply(latest);
       }
       const { apps, branches } = await listWork(projectId, canReadBranches);
-      const chat = ai === "lodge" ? await lodge.start(buildRequest(goal), files) : null;
-      setFiles([]);
+      if (ai === "lodge") {
+        const chat = await startLodgeBuild(projectId, buildRequest(goal), files);
+        // The next visit starts fresh: this one goes on in the chat.
+        saveProgress(userId, projectId, FIRST_PROGRESS);
+        startBuildingTour({ aiName, aiLink: null, chatHere: true });
+        navigate(`/projects/${projectId}/research?conversation=${chat}`, {
+          state: begunChatState(chat),
+        });
+        return;
+      }
       go({
         want: goal,
         step: "build",
         known: [...apps, ...branches].map((item) => item.id),
         sent: false,
         doneBefore: latest ? tasksDone(latest) : 0,
-        chat,
       });
     } catch (cause) {
       setProblem(cause instanceof Error ? cause.message : i18nT("Could not save that. Try again."));
@@ -312,11 +316,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
     );
   }
 
-  // A build goes on without this page, so going back a step must not lose it.
-  const canReturn = !building && (progress.chat !== null || progress.sent);
-  const returnToBuild = () =>
-    go({ step: "build", ...(progress.chat ? { ai: "lodge" as const } : {}) });
-  const stepIndex = finished ? 3 : { pick: 0, connect: 0, ask: 1, build: pasting ? 1 : 2 }[step];
+  const stepIndex = { pick: 0, connect: 0, ask: 1, build: 1 }[step];
 
   const picture =
     step === "connect" && !outOfReach
@@ -330,24 +330,10 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
         ))
       : null;
   const tiles = brewTiles({
-    stage: finished ? "done" : pasting ? "paste" : step,
+    stage: step === "build" ? "paste" : step,
     ai,
-    sources: map.data,
-    systems: map.systems,
     onPick: (choice) => void pick(choice),
   });
-  // Once the work is done, the next visit starts fresh. Not a step in the
-  // browser's history: the page they go to comes next there.
-  const startOver = () =>
-    change({ step: "pick", part: 0, want: "", known: [], chat: null, sent: false });
-  // Lodge opens with a short tour of what their AI made.
-  const openApp = () => {
-    if (!result.app || !ai) return;
-    const appPath = getWorkspaceOpenPath("app", projectId, result.app.id);
-    startBuiltTour({ aiName, aiLink: AI_LINKS[ai] ?? null, chatHere: ai === "lodge", appPath });
-    startOver();
-    navigate(appPath);
-  };
   const hover = (choice: WelcomeAI) => ({
     onPointerEnter: () => setFocus(`ai:${choice}`),
     onPointerLeave: () => setFocus(null),
@@ -356,33 +342,28 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
   });
 
   return (
-    <div className="lw" data-stage={building && !pasting ? "build" : "talk"}>
+    <div className="lw">
       <section className="lw-panel">
         <div className="lw-top">
           <img src="/branding/lodge-horizontal-white.svg" alt="Lodge" />
-          {finished ? null : (
-            <button type="button" className="lw-link" onClick={leave}>
-              {i18nT("Finish later")}
-            </button>
-          )}
+          <button type="button" className="lw-link" onClick={leave}>
+            {i18nT("Finish later")}
+          </button>
         </div>
         <div className="lw-col">
           <ol className="lw-steps" aria-label={i18nT("Steps")}>
             {STEP_LABELS.map((label, index) => {
-              const forward = index === 2 && canReturn;
               const state =
-                index < stepIndex || finished || forward ? "done" : index === stepIndex ? "now" : "next";
-              const back = index < 2 && (index < stepIndex || (index === 0 && step === "connect"));
+                index < stepIndex ? "done" : index === stepIndex ? "now" : "next";
+              const back = index < 2 && (index < stepIndex || step === "connect" && index === 0);
               return (
                 <li key={index}>
                   <button
                     type="button"
                     data-state={state}
-                    disabled={!back && !forward}
+                    disabled={!back}
                     aria-current={index === stepIndex ? "step" : undefined}
-                    onClick={() =>
-                      forward ? returnToBuild() : go({ step: index === 0 ? "pick" : "ask", part: 0 })
-                    }
+                    onClick={() => go({ step: index === 0 ? "pick" : "ask", part: 0 })}
                   >
                     {i18nT(label)}
                   </button>
@@ -390,7 +371,7 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
               );
             })}
           </ol>
-          <div className="lw-body" key={`${step}:${part}:${finished}:${pasting}`} aria-live="polite">
+          <div className="lw-body" key={`${step}:${part}`} aria-live="polite">
             {step === "pick" ? (
               <>
                 <h1>
@@ -536,54 +517,9 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
                 aiName={aiName}
                 message={message}
                 copied={copied}
-                onSent={() => go({ sent: true })}
+                onSent={watch}
                 onChange={() => go({ step: "ask" })}
               />
-            ) : null}
-            {building && inside && !finished ? (
-              <LodgeBuildStep
-                projectId={projectId}
-                build={lodge}
-                map={map}
-                dataIn={hasData(setup)}
-                appName={result.app?.name ?? null}
-                questions={questions.count}
-                chat={progress.chat}
-                seatsLeft={
-                  setup.seats_limit === null
-                    ? null
-                    : Math.max(0, setup.seats_limit - setup.seats_used)
-                }
-                onChanged={() => {
-                  refresh();
-                  questions.reload();
-                }}
-                onAgain={() => go({ step: "ask", want: "" })}
-              />
-            ) : null}
-            {building && !pasting && ai && (!inside || finished) ? (
-              <BuildStep
-                projectId={projectId}
-                ai={ai}
-                aiName={aiName}
-                joining={joining}
-                setup={setup}
-                result={result}
-                map={map}
-                onChanged={refresh}
-                onAgain={() => go({ step: "ask", want: "" })}
-                onShowMessage={() => {
-                  setCopied(false);
-                  go({ sent: false, doneBefore: tasksDone(setup) });
-                }}
-                onLeave={() => finished && startOver()}
-                onOpenApp={openApp}
-              />
-            ) : null}
-            {canReturn ? (
-              <button type="button" className="lw-link" onClick={returnToBuild}>
-                {i18nT("Go back to your build")}
-              </button>
             ) : null}
             {problem ? (
               <p className="lw-error" role="alert">
@@ -596,22 +532,19 @@ function Welcome({ projectId, userId }: { projectId: string; userId: string }) {
       <aside className="lw-art">
         <BrewView
           tiles={tiles}
-          map={map}
-          result={finished ? result : NOTHING_YET}
-          working={building && !pasting && !finished && (inside ? lodge.phase !== "waiting" && questions.count === 0 : setup.pending_input_requests === 0)}
           focus={focus}
           onFocus={setFocus}
           above={picture ? <div key={part}>{picture}</div> : null}
           caption={
             pasting
-              ? i18nT("Once {value0} has your message, you watch it build here.", { value0: aiName })
+              ? i18nT("Once {value0} has your message, Lodge shows you around while it works.", {
+                  value0: aiName,
+                })
               : null
           }
           poke={want}
-          onOpenApp={result.app ? openApp : null}
         />
       </aside>
-      {building && result.app ? <AppStage projectId={projectId} appId={result.app.id} /> : null}
       {connectingAI && workspaceAI.status ? (
         <ConnectAIWalkthrough
           status={workspaceAI.status}

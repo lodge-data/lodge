@@ -37,7 +37,7 @@
 - /projects/:projectId/home (Project home (redirect)): Redirects to the project Library.
 - /projects/:projectId/research (Project chat and workspaces): The chat with the project agent beside workspace tabs. See the Chat beside workspace tabs region for link parameters.
 - /projects/:projectId/workspace (Library): The project Library: every durable asset, with folders, filters and the plus button to create or upload.
-- /projects/:projectId/welcome (Guided setup): Full-screen first run: connect an AI, say what to get done, watch it get built. Opens on a person's first visit; reopen it with Connect your AI in the profile menu, or Walk me through it in Setup.
+- /projects/:projectId/welcome (Guided setup): Full-screen first run: connect an AI and say what to get done. The AI inside Lodge then builds in its ordinary chat with the app next to it; with an AI elsewhere, Lodge opens with a short tour and a corner pop-up says when it needs an answer or has something to open. Opens on a person's first visit; reopen it with Connect your AI in the profile menu, or Walk me through it in Setup.
 - /projects/:projectId/setup (Setup): The project's goal, setup checklist and open decision cards.
 - /projects/:projectId/store (App store): App templates the project can install, with search, a category filter, each template's listing and Install. Needs app.write.
 - /projects/:projectId/start (Start from an app): Where a new self-serve organization's first login lands: the featured app templates to install, with links to the App store, the Library and the setup checklist.

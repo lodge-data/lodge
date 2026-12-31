@@ -1,13 +1,5 @@
-import {
-  cardsShown,
-  CARD_RATIO,
-  finishedSlots,
-  objectSlots,
-  type Slot,
-  type Stage,
-} from "./brewLayout";
 import { Particles } from "./brewParticles";
-import { clay, Frames, paintFrames, POT } from "./potion";
+import { Frames, paintFrames, POT } from "./potion";
 
 /** What a tile is doing: circling the pot, held over it, or thrown in. */
 export type TileRole = "orbit" | "hold" | "pour" | "gone";
@@ -15,13 +7,7 @@ export type TileRole = "orbit" | "hold" | "pour" | "gone";
 export interface SceneState {
   /** ``inside`` tiles went in before this page opened, so they are not thrown again. */
   tiles: { id: string; role: TileRole; inside?: boolean }[];
-  /** Object cards in the order they were made. The app's card is ``app``. */
-  cards: string[];
-  app: string | null;
-  links: { id: string; from: string; to: string }[];
-  /** The AI is at work: the liquid boils and the pot hops. */
-  working: boolean;
-  /** The tile or card the person is pointing at, here or in the text. */
+  /** The tile the person is pointing at, here or in the text. */
   focus: string | null;
   /** Room kept clear at the top for something else, in pixels. */
   above: number;
@@ -38,10 +24,8 @@ export interface SceneParts {
   raysA: HTMLElement;
   raysB: HTMLElement;
   haze: HTMLElement;
-  burst: HTMLElement;
   potion: HTMLCanvasElement;
   splash: HTMLCanvasElement;
-  threads: HTMLCanvasElement;
   sparks: HTMLCanvasElement;
 }
 
@@ -52,6 +36,14 @@ interface Pose {
   r: number;
   o: number;
 }
+/** The size of the element the scene draws in, and where the pot is in it. */
+interface Stage {
+  width: number;
+  height: number;
+  /** Top of the liquid, and how wide the pot is. */
+  mouthY: number;
+  potWidth: number;
+}
 interface Tile {
   role: TileRole;
   pose: Pose;
@@ -61,28 +53,12 @@ interface Tile {
   from: Pose;
   splashed: boolean;
 }
-interface Card {
-  pose: Pose & { rx: number; ry: number };
-  speed: Pose;
-  /** Seconds since it left the pot; null while it waits inside. */
-  t: number | null;
-  slot: Slot | null;
-}
-
 const THROW = 0.95;
 const HELD = 1.15;
-const OUT = 1.05;
-const DRAW = 0.9;
-const BETWEEN_CARDS = 0.42;
-const HOP_EVERY = 3.8;
 
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const easeOut = (k: number) => 1 - (1 - k) ** 3;
 const easeIn = (k: number) => k ** 3;
-const over = (k: number) => 1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2;
-const elastic = (k: number) =>
-  k <= 0 ? 0 : k >= 1 ? 1 : 2 ** (-9 * k) * Math.sin(((k * 10 - 0.75) * 2 * Math.PI) / 3) + 1;
 const still = (): Pose => ({ x: 0, y: 0, s: 0, r: 0, o: 0 });
 
 /** Moves a pose toward a target like a spring that settles with one small
@@ -94,19 +70,16 @@ function spring(pose: Pose, speed: Pose, target: Pose, dt: number, stiff = 90, d
   }
 }
 
-/** The landing page's pot, but nothing in it is on a loop: tiles go in when a
- * system or a file really arrives, and a card comes out for each object. */
+/** The landing page's pot. What the person picks goes in, and it answers when
+ * they type. */
 export class BrewScene {
   private state: SceneState = {
-    tiles: [], cards: [], app: null, links: [], working: false, focus: null, above: 0, pot: 1,
+    tiles: [], focus: null, above: 0, pot: 1,
   };
   private readonly tiles = new Map<string, Tile>();
-  private readonly cards = new Map<string, Card>();
-  private readonly drawn = new Map<string, number>();
   private readonly nodes = new Map<string, HTMLElement>();
-  private readonly particles: Particles;
+  private readonly particles = new Particles();
   private readonly calm = new Frames("potion", 24, POT.potion);
-  private readonly boil = new Frames("potion-boil", 24, POT.potion);
   private readonly crown = new Frames("splash", 16, POT.splash);
   private readonly aborter = new AbortController();
   private readonly calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -117,40 +90,30 @@ export class BrewScene {
   private potionClock = 0;
   private splashAge = 9;
   private ripple = 0;
-  private heat = 0;
   private hop = 9;
   private hopPower = 0;
-  private pop = 9;
-  private popPower = 0;
-  private sinceCard = 9;
-  private sinceHop = 0;
   private motes = 0;
   private frame = 0;
   private last = 0;
   private visible = true;
   private pointer = { x: 0, y: 0 };
-  private tilt = { x: 0, y: 0 };
 
   private readonly parts: SceneParts;
 
   constructor(parts: SceneParts) {
     this.parts = parts;
-    const sparkle = new Image();
-    sparkle.src = clay("sparkle");
-    this.particles = new Particles(sparkle);
     this.resize();
     const { signal } = this.aborter;
     void this.calm.load(signal).then(() => {
       if (this.calmMotion) this.settle();
       if (!signal.aborted) void this.crown.load(signal);
-      if (!signal.aborted) void this.boil.load(signal);
     });
   }
 
   destroy() {
     this.aborter.abort();
     this.stop();
-    for (const frames of [this.calm, this.boil, this.crown]) frames.close();
+    for (const frames of [this.calm, this.crown]) frames.close();
   }
 
   /** Lets the scene move an element React made. */
@@ -213,13 +176,6 @@ export class BrewScene {
       }
       known.role = role;
     });
-    const all = new Set(state.app ? [...state.cards, state.app] : state.cards);
-    for (const id of [...this.cards.keys()]) if (!all.has(id)) this.cards.delete(id);
-    for (const id of all) {
-      if (this.cards.has(id)) continue;
-      this.cards.set(id, { pose: { ...still(), rx: 0, ry: 180 }, speed: still(), t: null, slot: null });
-    }
-    this.place();
     if (this.calmMotion) this.settle();
   }
 
@@ -238,22 +194,16 @@ export class BrewScene {
     this.pointer = { x, y };
   }
 
-  tiltCard(x: number, y: number) {
-    this.tilt = { x, y };
-  }
-
   resize() {
-    const { stage, potion, splash, threads, sparks, back, front, shadow } = this.parts;
+    const { stage, potion, splash, sparks, back, front, shadow } = this.parts;
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     if (!width || !height) return;
     const pot = Math.min(width * 0.4, height * 0.42, 340);
     this.box = pot / POT.body;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    for (const canvas of [threads, sparks]) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-    }
+    sparks.width = Math.round(width * ratio);
+    sparks.height = Math.round(height * ratio);
     for (const node of [back, front, shadow]) {
       Object.assign(node.style, { width: `${this.box}px`, height: `${this.box}px` });
     }
@@ -269,7 +219,6 @@ export class BrewScene {
     }
     this.stage = { ...this.stage, width, height };
     this.measure();
-    this.place();
     if (this.calmMotion) this.settle();
   }
 
@@ -282,37 +231,6 @@ export class BrewScene {
       mouthY: height - 16 - box * (POT.bottom - POT.mouth.y),
       potWidth: box * POT.body,
     };
-  }
-
-  /** Where every card belongs now, from the pot's final size for this step. */
-  private place() {
-    const { cards, app, pot } = this.state;
-    const box = this.box * pot;
-    const stage = {
-      ...this.stage,
-      mouthY: this.stage.height - 16 - box * (POT.bottom - POT.mouth.y),
-      potWidth: box * POT.body,
-    };
-    const shown = cards.slice(0, cardsShown(stage.width));
-    const done = app ? finishedSlots(shown.length, stage) : null;
-    const slots = done?.objects ?? objectSlots(shown.length, stage);
-    shown.forEach((id, index) => this.slot(id, slots[index]));
-    if (app && done) this.slot(app, done.app);
-  }
-
-  private slot(id: string, slot: Slot) {
-    const card = this.cards.get(id);
-    const node = this.nodes.get(id);
-    if (card) {
-      // The new width applies at once, so the scale takes up the difference.
-      if (card.slot && card.t !== null) card.pose.s *= card.slot.width / slot.width;
-      card.slot = slot;
-    }
-    if (!node) return;
-    node.style.width = `${slot.width}px`;
-    node.style.height = `${slot.width * CARD_RATIO}px`;
-    node.style.fontSize = `${Math.max(9, slot.width / 14.5)}px`;
-    node.dataset.small = String(slot.width < 132);
   }
 
   private wave(power: number) {
@@ -329,21 +247,11 @@ export class BrewScene {
     this.hopPower = power;
   }
 
-  private burst(power: number) {
-    this.pop = 0;
-    this.popPower = power;
-    const { width, mouthY, potWidth } = this.stage;
-    this.particles.splash(width / 2, mouthY, Math.round(14 + power * 46), 0.8 + power * 0.5);
-    this.particles.sparkles(width / 2, mouthY - 30, potWidth * 0.9, Math.round(4 + power * 24), 120 + power * 110);
-  }
-
   /** Everything where it ends up, for people who asked for less motion. */
   private settle() {
     this.potScale = this.state.pot;
     this.measure();
     this.splashAge = 9;
-    for (const card of this.cards.values()) card.t = OUT;
-    for (const link of this.state.links) this.drawn.set(link.id, 1);
     for (const tile of this.tiles.values()) if (tile.role === "pour") tile.splashed = true;
     this.render(0, true);
   }
@@ -352,25 +260,15 @@ export class BrewScene {
     this.clock += dt;
     this.potScale += (this.state.pot - this.potScale) * (1 - Math.exp(-dt * 4));
     this.measure();
-    this.heat += ((this.state.working ? 1 : 0) - this.heat) * (1 - Math.exp(-dt * 1.6));
     this.ripple = Math.max(0, this.ripple - dt * 1.8);
     this.splashAge += dt;
     this.hop += dt;
-    this.pop += dt;
-    this.sinceCard += dt;
-    this.sinceHop += dt;
-    if (this.state.working && !this.state.app && this.sinceHop > HOP_EVERY) {
-      this.sinceHop = 0;
-      this.jump(0.75);
-    }
     this.renderTiles(dt, final);
-    this.renderCards(dt, final);
     this.renderPot(dt);
-    this.renderThreads(dt);
     const context = this.clear(this.parts.sparks);
     if (context) {
       this.particles.step(dt);
-      this.particles.draw(context, false);
+      this.particles.draw(context);
     }
   }
 
@@ -385,10 +283,9 @@ export class BrewScene {
   }
 
   private renderPot(dt: number) {
-    const { parts, stage, heat, clock } = this;
-    const flare = this.pop < 0.9 ? (1 - this.pop / 0.9) ** 2 * this.popPower : 0;
+    const { parts, stage, clock } = this;
     let lift = 0;
-    let turn = Math.sin(clock * 40) * 0.35 * heat;
+    let turn = 0;
     let wide = 1;
     let tall = 1;
     const k = this.hop / 0.46;
@@ -410,12 +307,6 @@ export class BrewScene {
         turn += Math.sin(q * Math.PI * 3) * 3 * power * (1 - q);
       }
     }
-    const settle = this.pop / 1.1;
-    if (settle < 1) {
-      const e = elastic(settle);
-      tall *= mix(1 + 0.18 * this.popPower, 1, e);
-      wide *= mix(1 - 0.1 * this.popPower, 1, e);
-    }
     const left = stage.width / 2 - this.box / 2;
     const top = stage.height - 16 - this.box * POT.bottom;
     const place = (y: number, r: number, x: number, z: number) =>
@@ -425,33 +316,23 @@ export class BrewScene {
     parts.shadow.style.transform = place(0, 0, wide * (1 - air * 0.18), 1 - air * 0.1);
     parts.shadow.style.opacity = (1 - air * 0.45).toFixed(3);
 
-    const boiling = heat > 0.35 && this.boil.bitmaps[0] !== null;
-    this.potionClock += dt * 18 * (0.65 + heat * 0.6 + this.ripple * 0.5);
-    paintFrames(
-      parts.potion, boiling ? this.boil : this.calm, this.potionClock, true,
-      1 + heat * 0.22 + this.ripple * 0.3 + flare * 0.5,
-    );
+    this.potionClock += dt * 18 * (0.65 + this.ripple * 0.5);
+    paintFrames(parts.potion, this.calm, this.potionClock, true, 1 + this.ripple * 0.3);
     paintFrames(parts.splash, this.crown, this.splashAge * 24, false);
 
     const x = stage.width / 2;
-    const light = clamp(0.34 + heat * 0.32 + this.ripple * 0.2 + flare * 0.6);
-    const reach = 0.72 + heat * 0.16 + this.ripple * 0.05 + flare * 0.25;
+    const light = clamp(0.34 + this.ripple * 0.2);
+    const reach = 0.72 + this.ripple * 0.05;
     const lean = this.pointer.x * 5;
     parts.raysA.style.opacity = light.toFixed(3);
     parts.raysB.style.opacity = (light * 0.8).toFixed(3);
     parts.raysA.style.transform = `translate(${x}px, ${stage.mouthY}px) rotate(${(Math.sin(clock * 0.23) * 5 + lean).toFixed(2)}deg) scale(${reach.toFixed(3)})`;
     parts.raysB.style.transform = `translate(${x}px, ${stage.mouthY}px) rotate(${(Math.sin(clock * 0.17 + 1.3) * -7 + lean).toFixed(2)}deg) scale(${reach.toFixed(3)}, ${(reach * 0.94).toFixed(3)})`;
-    parts.haze.style.opacity = clamp(0.45 + heat * 0.35 + this.ripple * 0.3 + flare * 0.5).toFixed(3);
+    parts.haze.style.opacity = clamp(0.45 + this.ripple * 0.3).toFixed(3);
     parts.haze.style.transform = `translate(${x}px, ${stage.mouthY}px) scale(${(stage.potWidth / 300).toFixed(3)})`;
-    parts.pool.style.opacity = clamp(0.6 + heat * 0.35 + flare * 0.4).toFixed(3);
+    parts.pool.style.opacity = 0.6.toFixed(3);
     parts.pool.style.transform = `translate(${x}px, ${stage.height - 40}px)`;
-    const shine = clamp(this.pop / 1.25);
-    parts.burst.style.visibility = shine < 1 && this.popPower > 0 ? "visible" : "hidden";
-    if (shine < 1) {
-      parts.burst.style.opacity = ((1 - shine) ** 1.6 * Math.min(1, this.popPower + 0.2)).toFixed(3);
-      parts.burst.style.transform = `translate(${x}px, ${stage.mouthY - 40}px) scale(${((0.3 + easeOut(shine) * 1.1) * (0.45 + this.popPower * 0.6)).toFixed(3)}) rotate(${(shine * 40).toFixed(1)}deg)`;
-    }
-    this.motes += dt * (2.4 + heat * 4 + this.ripple * 6);
+    this.motes += dt * (2.4 + this.ripple * 6);
     while (this.motes > 1) {
       this.motes -= 1;
       this.particles.mote(x, stage.mouthY, stage.potWidth * 0.6);
@@ -552,141 +433,6 @@ export class BrewScene {
       pose.o = 0;
       this.wave(1);
       this.jump(0.55);
-      this.sinceHop = 0;
-    }
-  }
-
-  private renderCards(dt: number, final: boolean) {
-    const { stage, clock } = this;
-    const { app, focus } = this.state;
-    const middle = stage.width / 2;
-    // Nothing comes out while something is still on its way in.
-    const inbound = [...this.tiles.values()].some(
-      (tile) => tile.role === "pour" && !tile.splashed && tile.t > -HELD - 1.5,
-    );
-    let index = 0;
-    for (const [id, card] of this.cards) {
-      const node = this.nodes.get(id);
-      const { slot, pose } = card;
-      if (!node) continue;
-      if (!slot) {
-        node.style.visibility = "hidden";
-        continue;
-      }
-      const main = id === app;
-      if (card.t === null) {
-        if (inbound || this.sinceCard < BETWEEN_CARDS) {
-          node.style.visibility = "hidden";
-          continue;
-        }
-        card.t = 0;
-        this.sinceCard = 0;
-        this.sinceHop = 0;
-        this.burst(main ? 1 : 0.38);
-      }
-      const lifted = id === focus;
-      const bob = Math.sin(clock * 1.35 + index * 0.9) * 2.5;
-      const target = {
-        x: slot.x,
-        y: slot.y + (final ? 0 : bob) - (lifted ? 12 : 0),
-        s: lifted ? 1.07 : 1,
-        r: lifted ? 0 : slot.tilt,
-        o: 1,
-      };
-      const ease = 1 - Math.exp(-dt * 12);
-      if (final || card.t >= OUT) {
-        if (final) Object.assign(pose, target, { rx: 0, ry: 0 });
-        else spring(pose, card.speed, target, dt);
-        pose.rx += ((lifted ? -this.tilt.y * 11 : 0) - pose.rx) * ease;
-        pose.ry += ((lifted ? this.tilt.x * 14 : 0) - pose.ry) * ease;
-      } else {
-        card.t += dt;
-        const k = clamp(card.t / OUT);
-        const e = easeOut(k);
-        pose.x = mix(middle, target.x, e);
-        pose.y = mix(stage.mouthY, target.y, e) - Math.sin(k * Math.PI) * (main ? 90 : 54);
-        pose.s = mix(0.2, 1, over(k));
-        pose.r = mix((index % 2 ? 1 : -1) * 24, target.r, k);
-        pose.rx = (1 - k) * 25;
-        pose.ry = mix(main ? 540 : 900, 0, e);
-        pose.o = 1;
-        if (k >= 1) card.speed = still();
-      }
-      const w = slot.width;
-      node.style.visibility = "visible";
-      node.style.zIndex = String(lifted ? 90 : main ? 60 : card.t < OUT ? 70 : 20 + index);
-      node.style.transform = `translate(${(pose.x - w / 2).toFixed(2)}px, ${(pose.y - (w * CARD_RATIO) / 2).toFixed(2)}px) rotateX(${pose.rx.toFixed(2)}deg) rotateY(${pose.ry.toFixed(2)}deg) rotateZ(${pose.r.toFixed(2)}deg) scale(${pose.s.toFixed(4)})`;
-      const shine = lifted ? 0.5 + this.tilt.x * 0.55 : ((clock * 0.3 + index * 0.17) % 2.4) - 0.3;
-      node.style.setProperty("--shine", `${((shine - 0.5) * 160).toFixed(1)}%`);
-      index += 1;
-    }
-  }
-
-  /** A line of light for each link, leaving from the cards' own edges. */
-  private renderThreads(dt: number) {
-    const context = this.clear(this.parts.threads);
-    if (!context) return;
-    this.particles.draw(context, true);
-    const { links, focus, app, cards } = this.state;
-    const wanted = app
-      ? cards.map((id) => ({ id: `${id}>app`, from: id, to: app }))
-      : links;
-    const arrivals = new Map<string, number>();
-    for (const link of wanted) {
-      const a = this.cards.get(link.from);
-      const b = this.cards.get(link.to);
-      if (!a?.slot || !b?.slot || a.t === null || b.t === null) continue;
-      if (a.t < OUT || b.t < OUT) continue;
-      const progress = Math.min(1, (this.drawn.get(link.id) ?? 0) + dt / DRAW);
-      this.drawn.set(link.id, progress);
-      const nth = arrivals.get(link.to) ?? 0;
-      arrivals.set(link.to, nth + 1);
-      const leaves = arrivals.get(`${link.from}<`) ?? 0;
-      arrivals.set(`${link.from}<`, leaves + 1);
-      const side = Math.sign(b.pose.x - a.pose.x) || 1;
-      const half = (card: Card) => ((card.slot?.width ?? 0) * CARD_RATIO * card.pose.s) / 2 - 3;
-      const same = Math.abs(a.pose.y - b.pose.y) < half(a);
-      const down = b.pose.y > a.pose.y;
-      const ax = a.pose.x + side * a.slot.width * (0.14 + (leaves % 3) * 0.1);
-      const bx = b.pose.x - side * b.slot.width * (0.14 + (nth % 3) * 0.1);
-      const ay = a.pose.y + (same || !down ? -half(a) : half(a));
-      const by = b.pose.y + (same || down ? -half(b) : half(b));
-      const bow = same
-        ? -Math.min(52, 18 + Math.abs(bx - ax) * 0.07)
-        : (down ? 1 : -1) * Math.max(26, Math.abs(by - ay) * 0.5);
-      const points: [number, number][] = [];
-      const e = easeOut(progress);
-      for (let i = 0; i <= 32; i += 1) {
-        const t = (i / 32) * e;
-        const u = 1 - t;
-        points.push([
-          u ** 3 * ax + 3 * u * u * t * mix(ax, bx, same ? 0.12 : 0) + 3 * u * t * t * mix(ax, bx, same ? 0.88 : 1) + t ** 3 * bx,
-          u ** 3 * ay + 3 * u * u * t * (ay + bow) + 3 * u * t * t * (same ? by + bow : by - bow) + t ** 3 * by,
-        ]);
-      }
-      const about = focus === link.from || focus === link.to;
-      const strength = focus && this.cards.has(focus) ? (about ? 1 : 0.22) : 0.72;
-      const trace = () => {
-        context.beginPath();
-        points.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
-        context.stroke();
-      };
-      context.lineCap = "round";
-      context.strokeStyle = `rgba(90,155,255,${0.16 * strength})`;
-      context.lineWidth = about ? 11 : 8;
-      trace();
-      context.strokeStyle = `rgba(160,205,255,${0.95 * strength})`;
-      context.lineWidth = about ? 2.2 : 1.6;
-      trace();
-      if (progress < 1) {
-        const [x, y] = points[points.length - 1];
-        const glow = context.createRadialGradient(x, y, 0, x, y, 18);
-        glow.addColorStop(0, "rgba(240,248,255,0.95)");
-        glow.addColorStop(0.3, "rgba(129,186,255,0.6)");
-        glow.addColorStop(1, "rgba(129,186,255,0)");
-        context.fillStyle = glow;
-        context.fillRect(x - 18, y - 18, 36, 36);
-      }
     }
   }
 }

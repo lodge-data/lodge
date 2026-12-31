@@ -9,13 +9,12 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
 
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/useMediaQuery";
-import { cornerCard, padded, placeCard, TOUR_LAYER, type Box } from "./tourGeometry";
-import { currentBuiltTour, stopTour } from "./tourStore";
-import { BUILT_TOUR_STEPS, SETUP_NAV, TOUR_STEPS } from "./tourSteps";
+import { padded, placeCard, TOUR_LAYER, type Box } from "./tourGeometry";
+import { currentBuildingTour, stopTour } from "./tourStore";
+import { BUILDING_TOUR_STEPS, SETUP_NAV, TOUR_STEPS } from "./tourSteps";
 import { useTourTarget } from "./useTourTarget";
 import "./tour.css";
 
@@ -57,25 +56,19 @@ function Spotlight({ hole, clickable }: { hole: Box | null; clickable: boolean }
 export function ProductTour() {
   const { t } = useI18n();
   const phone = useIsMobile();
-  const [built] = useState(currentBuiltTour);
+  const [building] = useState(currentBuildingTour);
   const steps = useMemo(() => {
-    const all = built
-      ? BUILT_TOUR_STEPS.filter(
-          (item) =>
-            (!item.app || built.appPath) &&
-            (item.chatHere === undefined || item.chatHere === built.chatHere),
+    const all = building
+      ? BUILDING_TOUR_STEPS.filter(
+          (item) => item.chatHere === undefined || item.chatHere === building.chatHere,
         )
       : TOUR_STEPS;
     return phone ? all.filter((item) => !item.wideOnly) : all;
-  }, [built, phone]);
-  const names = { value0: built?.aiName ?? "" };
+  }, [building, phone]);
+  const names = { value0: building?.aiName ?? "" };
   const [index, setIndex] = useState(0);
   const forward = useRef(true);
   const cardRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-  const openApp = useCallback(() => {
-    if (built?.appPath) navigate(built.appPath);
-  }, [built, navigate]);
   const [cardSize, setCardSize] = useState(CARD_FALLBACK);
   const [view, setView] = useState(viewport);
   const titleId = useId();
@@ -83,7 +76,7 @@ export function ProductTour() {
   const last = index >= steps.length - 1;
   const [setupPending, setSetupPending] = useState(false);
 
-  const { box, state } = useTourTarget(step, openApp);
+  const { box, state } = useTourTarget(step);
 
   const end = stopTour;
   const move = useCallback(
@@ -102,7 +95,7 @@ export function ProductTour() {
   const next = useCallback(() => {
     if (last) {
       end();
-      if (!built) document.querySelector<HTMLElement>(SETUP_NAV)?.click();
+      if (!building) document.querySelector<HTMLElement>(SETUP_NAV)?.click();
       return;
     }
     const target = step.advanceOnClick && step.target
@@ -110,7 +103,7 @@ export function ProductTour() {
       : null;
     if (target) target.click();
     else move(1);
-  }, [built, last, step, move, end]);
+  }, [building, last, step, move, end]);
 
   useEffect(() => {
     if (last) setSetupPending(document.querySelector(SETUP_NAV) !== null);
@@ -165,8 +158,7 @@ export function ProductTour() {
   }, [step, move]);
 
   const hole = box ? padded(box) : null;
-  const position =
-    step.corner && hole ? cornerCard(cardSize, view) : placeCard(hole, cardSize, view);
+  const position = placeCard(hole, cardSize, view);
   const waiting = state === "waiting";
 
   return createPortal(
@@ -212,14 +204,14 @@ export function ProductTour() {
                 {t("Back")}
               </button>
             ) : null}
-            {last && built?.aiLink ? (
-              <a href={built.aiLink} target="_blank" rel="noreferrer" onClick={end}>
+            {last && building?.aiLink ? (
+              <a href={building.aiLink} target="_blank" rel="noreferrer" onClick={end}>
                 {t("Open {value0}", names)}
               </a>
             ) : null}
             <button type="button" data-main onClick={next}>
               {last
-                ? setupPending && !built
+                ? setupPending && !building
                   ? t("Go to setup")
                   : t("Done")
                 : index === 0

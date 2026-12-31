@@ -1,5 +1,5 @@
 interface Particle {
-  kind: "drop" | "spark" | "mote";
+  kind: "drop" | "mote";
   x: number;
   y: number;
   vx: number;
@@ -14,13 +14,9 @@ interface Particle {
 const FULL = Math.PI * 2;
 const some = (low: number, high: number) => low + Math.random() * (high - low);
 
-/** Droplets, sparkles and the motes that drift off the liquid. */
+/** Droplets and the motes that drift off the liquid. */
 export class Particles {
   private items: Particle[] = [];
-  private readonly sparkle: HTMLImageElement;
-  constructor(sparkle: HTMLImageElement) {
-    this.sparkle = sparkle;
-  }
 
   splash(x: number, y: number, count: number, power: number) {
     for (let i = 0; i < count; i += 1) {
@@ -30,16 +26,6 @@ export class Particles {
         kind: "drop", x, y,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
         r: some(1.6, 5), life: 0, max: some(0.7, 1.3), turn: 0, floor: y + 6,
-      });
-    }
-  }
-
-  sparkles(x: number, y: number, spread: number, count: number, rise: number) {
-    for (let i = 0; i < count; i += 1) {
-      this.items.push({
-        kind: "spark", x: x + some(-spread / 2, spread / 2), y: y + some(-10, 10),
-        vx: some(-20, 20), vy: -rise * some(0.5, 1.5),
-        r: some(10, 28), life: 0, max: some(0.8, 1.7), turn: some(0, 6), floor: 0,
       });
     }
   }
@@ -58,8 +44,7 @@ export class Particles {
       item.x += item.vx * dt;
       item.y += item.vy * dt;
       if (item.kind === "drop") item.vy += 900 * dt;
-      else if (item.kind === "mote") item.x += Math.sin(item.turn + item.life * 1.7) * 9 * dt;
-      else item.vy *= 1 - dt * 0.6;
+      else item.x += Math.sin(item.turn + item.life * 1.7) * 9 * dt;
     }
     this.items = this.items.filter(
       (item) =>
@@ -67,21 +52,9 @@ export class Particles {
     );
   }
 
-  /** Motes belong behind the cards; what splashes and sparkles, in front. */
-  draw(context: CanvasRenderingContext2D, motes: boolean) {
+  draw(context: CanvasRenderingContext2D) {
     for (const item of this.items) {
-      if ((item.kind === "mote") !== motes) continue;
       const age = item.life / item.max;
-      if (item.kind === "spark") {
-        if (!this.sparkle.naturalWidth) continue;
-        context.save();
-        context.globalAlpha = Math.sin(Math.PI * age);
-        context.translate(item.x, item.y);
-        context.rotate(item.turn + item.life * 2);
-        context.drawImage(this.sparkle, -item.r / 2, -item.r / 2, item.r, item.r);
-        context.restore();
-        continue;
-      }
       const mote = item.kind === "mote";
       const r = mote ? item.r * 3 : item.r;
       const shift = mote ? 0 : r * 0.3;
