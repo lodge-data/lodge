@@ -180,6 +180,9 @@ export async function pumpResearchStream(
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  // Kept between reads: a large event arrives in pieces, with its name in one
+  // and the end of its data in another.
+  let eventType = "";
 
   const flush = () => {
     ctx.setMessages((prev) =>
@@ -200,7 +203,6 @@ export async function pumpResearchStream(
     const lines = buffer.split("\n");
     buffer = lines.pop() || "";
 
-    let eventType = "";
     for (const line of lines) {
       if (line.startsWith("event: ")) {
         eventType = line.slice(7).trim();

@@ -105,6 +105,62 @@ describe("agent project-branch checkout", () => {
     });
   });
 
+  it("follows a switch whose event arrives in several pieces", async () => {
+    const listener = vi.fn();
+    window.addEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);
+    const data = {
+      tool: "execute_shell",
+      tool_call_id: "large-switch",
+      is_error: false,
+      result: {
+        checked_out: true,
+        project_id: "project-456",
+        conversation_id: "conversation-789",
+        branch: { id: null, name: "Main", is_main: true },
+        stdout_preview: "x".repeat(20_000),
+      },
+    };
+    const bytes = new TextEncoder().encode(
+      `event: tool_result\ndata: ${JSON.stringify(data)}\n\nevent: done\ndata: {}\n\n`,
+    );
+    const pieces = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let at = 0; at < bytes.length; at += 4_096) {
+          controller.enqueue(bytes.slice(at, at + 4_096));
+        }
+        controller.close();
+      },
+    });
+
+    try {
+      await pumpResearchStream(pieces, context());
+    } finally {
+      window.removeEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);
+    }
+
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it("reads every event wherever the stream is cut", async () => {
+    const bytes = new TextEncoder().encode(
+      'event: text_delta\ndata: {"text":"Hé"}\n\nevent: text_delta\ndata: {"text":"llo"}\n\nevent: done\ndata: {}\n\n',
+    );
+    for (let cut = 1; cut < bytes.length; cut += 1) {
+      const ctx = context();
+      await pumpResearchStream(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(bytes.slice(0, cut));
+            controller.enqueue(bytes.slice(cut));
+            controller.close();
+          },
+        }),
+        ctx,
+      );
+      expect(JSON.stringify(ctx.blocks), `cut at ${cut}`).toContain("Héllo");
+    }
+  });
+
   it("does not switch branches for ordinary branch inspection", async () => {
     const listener = vi.fn();
     window.addEventListener(AGENT_BRANCH_CHECKOUT_EVENT, listener);
