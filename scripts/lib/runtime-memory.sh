@@ -52,12 +52,16 @@ runtime_swap_is_blocked() {
   return 1
 }
 
+# The most one API replica may use. docker-compose.yml sets the same limit, and
+# a replica allowed more than this never takes traffic.
+API_MEMORY_LIMIT_BYTES=4294967296
+
 runtime_api_candidates_are_contained() {
   local id
   [ -n "$1" ] || { log "memory: no API candidates to verify"; return 1; }
   for id in $1; do
     if ! runtime_container_is_contained "$id" \
-        || ! runtime_container_has_limit "$id" 2147483648; then
+        || ! runtime_container_has_limit "$id" "$API_MEMORY_LIMIT_BYTES"; then
       log "memory: API replica $id is missing an enforced memory or swap limit"
       return 1
     fi
@@ -167,7 +171,7 @@ retire_uncontained_api_replicas() {
   [ -n "$candidate_names" ] || { log "memory: no replacement API replicas to verify"; return 1; }
   for id in $candidate_names; do
     if ! runtime_container_is_contained "$id" \
-        || ! runtime_container_has_limit "$id" 2147483648; then
+        || ! runtime_container_has_limit "$id" "$API_MEMORY_LIMIT_BYTES"; then
       log "memory: new API replica $id is outside the runtime slice"
       return 1
     fi

@@ -111,7 +111,7 @@ the same expensive read from exhausting the remaining replicas in turn.
 On the Azure consumption host, the application containers share the
 `lodge-runtime.slice` cgroup, limited to 65% of host memory with no swap. The
 remaining memory is available to the host, monitoring, Docker, SSH, and nginx.
-Each API replica is limited to 2 GiB and each sandbox runner to 3 GiB, with
+Each API replica is limited to 4 GiB and each sandbox runner to 3 GiB, with
 no additional swap; the worker retains its 4 GiB ceiling. A container can be
 killed and restarted when its limit or the shared limit is reached.
 The deploy gate checks each container's own memory limit and accepts the
