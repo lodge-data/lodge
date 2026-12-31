@@ -6,6 +6,11 @@ import { click, mount } from "@/components/ui/__tests__/mount";
 import { AccountDetailView } from "./AccountDetailView";
 
 vi.mock("@/providers/ConfirmProvider", () => ({ useConfirm: () => vi.fn() }));
+vi.mock("./ChangeSourceDialog", () => ({
+  ChangeSourceDialog: ({ source }: { source: { id: string } }) => (
+    <p>Changing {source.id}</p>
+  ),
+}));
 vi.mock("./LoginReach", () => ({ LoginReach: () => null }));
 vi.mock("@/modules/admin/connectors/ConnectorLogo", () => ({
   ConnectorLogo: () => null,
@@ -166,4 +171,86 @@ it("explains a canceled directory sign-in on the original login", async () => {
   );
   const { host } = await renderDirectory();
   expect(host.textContent).toContain("Staff editing is still off");
+});
+
+async function renderSlack(owner: boolean, connections: number) {
+  const noop = vi.fn();
+  const { host } = await mount(
+    <AccountDetailView
+      account={
+        {
+          id: "s1",
+          connector_type: "slack",
+          display_name: "Slack",
+          owner_name: "Owner",
+          is_owner: owner,
+          status: "active",
+          resource_config: { workspace_id: "T1", channel_ids: ["C1"] },
+          audience: "projects",
+          project_ids: ["proj"],
+          background_enabled: true,
+          allowed_actions: ["read"],
+        } as Props["account"]
+      }
+      spec={
+        {
+          connector_type: "slack",
+          display_name: "Slack",
+          config_schema: {
+            properties: { workspace_id: {}, channel_ids: { type: "array" } },
+          },
+          fixed_settings: ["workspace_id"],
+        } as unknown as Props["spec"]
+      }
+      data={
+        {
+          connections: Array.from({ length: connections }, (_, n) => ({
+            id: `c${n}`,
+            account_id: "s1",
+            connector_type: "slack",
+            display_name: "Slack",
+            status: "active",
+          })),
+          policy: { allow_writes: true, allow_background: true },
+          supportedActions: { slack: ["read"] },
+        } as unknown as Props["data"]
+      }
+      projectId="proj"
+      projects={[{ id: "proj", name: "Project" }]}
+      projectNames={new Map([["proj", "Project"]])}
+      syncs={{}}
+      onBack={noop}
+      onChanged={noop}
+      onBringIn={noop}
+      onOpenSource={noop}
+    />,
+  );
+  const button = [...host.querySelectorAll("button")].find(
+    (item) => item.textContent === "Change what's synced",
+  );
+  return { host, button };
+}
+
+it("lets the owner change the channels where the page lists them", async () => {
+  const { host, button } = await renderSlack(true, 1);
+  await click(button!);
+  expect(host.textContent).toContain("Changing c0");
+});
+
+it("asks which one to change when the login feeds several", async () => {
+  const { host, button } = await renderSlack(true, 2);
+  await click(button!);
+  const rows = document.querySelectorAll<HTMLButtonElement>(
+    "[role=dialog] li button",
+  );
+  expect(rows).toHaveLength(2);
+  await click(rows[1]);
+  expect(host.textContent).toContain("Changing c1");
+});
+
+it("shows a teammate who can change it, and nothing when nothing is synced", async () => {
+  const teammate = await renderSlack(false, 1);
+  expect(teammate.button!.disabled).toBe(true);
+  expect(teammate.button!.title).toContain("Only Owner can change");
+  expect((await renderSlack(true, 0)).button).toBeUndefined();
 });

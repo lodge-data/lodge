@@ -7,6 +7,8 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from sqlmodel import select
 
+from backend.api.connectors import oauth_identity
+from backend.api.connectors.oauth_identity import current_identity as real_current_identity
 from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig
 from backend.models.pipelines import ManagedPipelineDefinition, ManagedPipelineRun
@@ -198,3 +200,86 @@ def test_cancelled_sign_in_again_returns_to_the_page_and_changes_nothing(
     for connector in connectors.values():
         assert db_session.get(ConnectorConfig, connector.id).status == "error"
     assert db_session.exec(select(ManagedPipelineRun)).all() == []
+
+
+def test_a_slack_login_pasted_from_another_app_moves_to_the_lodge_app(
+    admin_client, db_session, project, admin_user, monkeypatch
+):
+    """The old token names no login, so its workspace alone says it is the same one."""
+    from backend.core.connectors.oauth import identity
+    from backend.core.connectors.security.crypto import decrypt_credentials, encrypt_credentials
+    from backend.core.connectors.security.grants import bind_account
+
+    reads = {"workspace_id": "T1", "channel_ids": ["C1", "C2"]}
+    account = ConnectorAccount(
+        tenant_id=project.tenant_id,
+        owner_user_id=admin_user.id,
+        connector_type="slack",
+        display_name="Slack",
+        resource_config=reads,
+        audience="projects",
+        project_ids=[str(project.id)],
+        allowed_actions=["read", "slack.Message.create"],
+        background_enabled=True,
+        credentials_encrypted=encrypt_credentials({"access_token": "xoxb-old"}),
+        status="active",
+    )
+    db_session.add(account)
+    db_session.flush()
+    connector = ConnectorConfig(
+        project_id=project.id,
+        tenant_id=project.tenant_id,
+        connector_type="slack",
+        display_name="Slack",
+        config_json=reads,
+        status="error",
+        last_error_kind="permission_drift",
+    )
+    bind_account(connector, account)
+    connector.status = "error"
+    db_session.add(connector)
+    db_session.commit()
+    account_id, connector_id = account.id, connector.id
+    saved = admin_client.put(
+        "/api/connectors/oauth/slack/tenant-client",
+        json={"project_id": str(project.id), "client_id": "1.2", "client_secret": "s"},
+    )
+    assert saved.status_code < 300, saved.text
+    monkeypatch.setattr(
+        "backend.api.connectors.oauth.exchange_code_for_credentials",
+        lambda *_args, **_kwargs: {
+            "access_token": "xoxb-new",
+            "team": {"id": "T1", "name": "Acme"},
+        },
+    )
+    workspace = identity._identity("T1", "Acme", fallback_login="T1")
+    asked: list[str] = []
+    monkeypatch.setitem(identity._WHOAMI, "slack", lambda token: asked.append(token) or workspace)
+    monkeypatch.setattr(oauth_identity, "current_identity", real_current_identity)
+    monkeypatch.setattr(oauth_identity, "identity_from_sign_in", identity.identity_from_sign_in)
+
+    started = admin_client.get(
+        "/api/connectors/oauth/slack/authorize",
+        params={"project_id": str(project.id), "account_id": str(account_id), "next": NEXT},
+        follow_redirects=False,
+    )
+    assert started.status_code == 307, started.text
+    state = parse_qs(urlparse(started.headers["location"]).query)["state"][0]
+    done = admin_client.get(
+        "/api/connectors/oauth/slack/callback",
+        params={"code": "test-code", "state": state},
+        follow_redirects=False,
+    )
+
+    assert done.status_code == 302, done.text
+    assert parse_qs(urlparse(done.headers["location"]).query)["signin"] == ["done"]
+    assert "xoxb-old" in asked
+    db_session.expire_all()
+    moved = db_session.exec(select(ConnectorAccount)).one()
+    assert moved.id == account_id
+    assert decrypt_credentials(moved.credentials_encrypted)["access_token"] == "xoxb-new"
+    assert moved.resource_config["channel_ids"] == ["C1", "C2"]
+    assert moved.allowed_actions == ["read", "slack.Message.create"]
+    kept = db_session.get(ConnectorConfig, connector_id)
+    assert (kept.status, kept.last_error_kind) == ("active", None)
+    assert kept.config_json["channel_ids"] == ["C1", "C2"]

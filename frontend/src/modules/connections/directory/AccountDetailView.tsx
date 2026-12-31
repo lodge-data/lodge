@@ -4,9 +4,15 @@ import { IconArrowLeft, IconPlus } from "@tabler/icons-react";
 import { apiFetch } from "@/api/client";
 import type { ConnectorTypeSpec } from "@/api/types";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Pill } from "@/components/ui/pill";
 import { defineSourceText } from "@/lib/i18n";
 import { ConnectorLogo } from "@/modules/admin/connectors/ConnectorLogo";
+import { RESOURCE_PICKERS } from "@/modules/admin/connectors/connectorSetup/resourcePickers";
 import type {
   ConnectedAccount,
   ConnectionAccess,
@@ -23,6 +29,8 @@ import { loginProblem } from "./loginProblem";
 import { LoginProblemBanner, SignInAgainButton } from "./SignInAgain";
 import { AudiencePicker } from "./AudiencePicker";
 import { CapabilityPanel } from "./CapabilityPanel";
+import { hasChangeableSettings } from "./changeSource";
+import { ChangeSourceDialog } from "./ChangeSourceDialog";
 import { LoginReach } from "./LoginReach";
 import { ScopeBadge } from "./connectionScope";
 import { scopeSummary } from "./scopeSummary";
@@ -136,6 +144,16 @@ export function AccountDetailView({
   const sources = data.connections.filter(
     (item) => item.account_id === account.id,
   );
+  // What it feeds here is changed from the top of this page. When that is more
+  // than one connection, the person picks which first.
+  const [changing, setChanging] = useState<ProjectConnection | "pick" | null>(
+    null,
+  );
+  const changeable =
+    sources.length > 0 && spec && hasChangeableSettings(spec);
+  const changeWords = RESOURCE_PICKERS[account.connector_type]
+    ? defineSourceText("Change what's synced")
+    : defineSourceText("Change settings");
   const scope = scopeSummary(saved, {
     ownerName: account.owner_name,
     isOwner: account.is_owner,
@@ -328,9 +346,34 @@ export function AccountDetailView({
       )}
 
       <section className="space-y-2">
-        <h2 className="text-base font-semibold">
-          {defineSourceText("What it can reach")}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">
+            {defineSourceText("What it can reach")}
+          </h2>
+          {changeable && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy || !account.is_owner}
+              title={
+                account.is_owner
+                  ? undefined
+                  : defineSourceText(
+                      "Only {value0} can change what their login syncs. Switch to your own login to choose.",
+                      {
+                        value0:
+                          account.owner_name ?? defineSourceText("its owner"),
+                      },
+                    )
+              }
+              onClick={() =>
+                setChanging(sources.length === 1 ? sources[0] : "pick")
+              }
+            >
+              {changeWords}
+            </Button>
+          )}
+        </div>
         <LoginReach
           provider={provider}
           spec={spec}
@@ -463,6 +506,36 @@ export function AccountDetailView({
           </ul>
         )}
       </section>
+      {changing === "pick" && (
+        <Dialog open onOpenChange={(open) => !open && setChanging(null)}>
+          <DialogContent>
+            <DialogTitle>{changeWords}</DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              {defineSourceText("Choose the one to change.")}
+            </p>
+            <ul className="max-h-[60vh] divide-y overflow-y-auto rounded-lg border">
+              {sources.map((source) => (
+                <SourceRow
+                  key={source.id}
+                  source={source}
+                  sync={syncs[source.id]}
+                  onOpen={() => setChanging(source)}
+                />
+              ))}
+            </ul>
+          </DialogContent>
+        </Dialog>
+      )}
+      {changing && changing !== "pick" && spec && (
+        <ChangeSourceDialog
+          source={changing}
+          account={account}
+          spec={spec}
+          projectId={projectId}
+          onClose={() => setChanging(null)}
+          onSaved={onChanged}
+        />
+      )}
     </div>
   );
 }

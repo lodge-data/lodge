@@ -98,7 +98,9 @@ async def test_slack_fails_when_no_channel_can_be_read(monkeypatch):
         await rows(instance)
 
     assert "any of the selected Slack channels (C1, C2)" in str(error.value)
-    assert instance.categorize_error(error.value).kind == "permission_drift"
+    # Inviting Lodge fixes it, so the connection stays in service and tries again.
+    failure = instance.categorize_error(error.value)
+    assert (failure.kind, failure.is_terminal) == ("unknown", False)
 
 
 @pytest.mark.asyncio

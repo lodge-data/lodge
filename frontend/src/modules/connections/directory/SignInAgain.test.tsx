@@ -70,7 +70,8 @@ async function render({
           connector_type: "google_drive",
           display_name: "Google Drive",
           supports_oauth: true,
-        } as Props["spec"]
+          config_schema: { properties: {} },
+        } as unknown as Props["spec"]
       }
       data={
         {

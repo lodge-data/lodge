@@ -297,6 +297,21 @@ def test_a_command_lodge_cannot_trust_or_place_reads_nothing(world, unsigned):
     assert world.answers == [] and world.slack.calls == []
 
 
+@pytest.mark.parametrize(("kind", "listed"), [("unknown", True), ("auth_revoked", False)])
+def test_forms_stay_while_a_sync_is_retried_but_not_after_a_lost_sign_in(
+    world, db_session, kind, listed
+):
+    """Lodge in no channel yet fails the sync, never the sign-in the forms use."""
+    world.connector.status, world.connector.last_error_kind = "error", kind
+    db_session.add(world.connector)
+    db_session.commit()
+
+    response = world.command()
+
+    assert bool(world.answers) is listed
+    assert ("not connected" in response.text) is not listed
+
+
 def test_a_connection_that_only_claims_the_workspace_shows_nothing(world):
     """Its own sign-in is to another workspace, whatever its settings say."""
     world.slack.team = "T2"

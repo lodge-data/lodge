@@ -13,6 +13,7 @@ from backend.core.connectors.sources.collaboration_api import (
     required_text,
     with_context,
 )
+from backend.core.connectors.sources.errors import ConnectorError, ConnectorErrorKind
 from backend.core.connectors.sources.manufacturing_api import ManufacturingApiError, ReadOnlyApi
 from backend.core.connectors.sources.registry import SourceRegistry
 from backend.core.connectors.sources.spec import SECRET_MARKER, SetupGuide
@@ -92,6 +93,13 @@ class SlackChannelRefused(ManufacturingApiError):
 
     def __init__(self, code: str) -> None:
         super().__init__(CHANNEL_REFUSALS[code], status=HTTPStatus.FORBIDDEN)
+
+
+class SlackChannelsUnreadable(ManufacturingApiError):
+    """Lodge is in none of the chosen channels. Inviting it to one fixes this, in Slack."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, status=HTTPStatus.FORBIDDEN)
 
 
 class SlackApi(ReadOnlyApi):
@@ -246,8 +254,8 @@ class SlackSource(CollaborationSource):
                 except ManufacturingApiError:
                     # Named by ID; the refusal below is what the test reports.
                     pass
-                raise ManufacturingApiError(
-                    f"Slack channel {self.channel_label(channel)}: {exc}", status=exc.status
+                raise SlackChannelsUnreadable(
+                    f"Slack channel {self.channel_label(channel)}: {exc}"
                 ) from exc
 
     def check_workspace(self, payload: dict) -> None:
@@ -290,10 +298,18 @@ class SlackSource(CollaborationSource):
                     "Slack channel", channel, str(exc), label=self.channel_label(channel)
                 )
         self._warn_unnamed()
-        self.skipped_items.fail_if_all_skipped(
-            self.channels,
-            lambda summary: ManufacturingApiError(summary, status=HTTPStatus.FORBIDDEN),
-        )
+        self.skipped_items.fail_if_all_skipped(self.channels, SlackChannelsUnreadable)
+
+    @staticmethod
+    def categorize_error(exc: BaseException) -> ConnectorError:
+        """Being in no channel yet is not a broken sign-in.
+
+        The login still works, so forms and messages keep working, and the sync
+        is tried again: it succeeds on its own once someone invites Lodge.
+        """
+        if isinstance(exc, (SlackChannelRefused, SlackChannelsUnreadable)):
+            return ConnectorError.from_kind(ConnectorErrorKind.UNKNOWN, message=str(exc))
+        return CollaborationSource.categorize_error(exc)
 
     async def _channel_records(self, channel: str):
         """Every message and thread reply in one channel, with the channel's name
