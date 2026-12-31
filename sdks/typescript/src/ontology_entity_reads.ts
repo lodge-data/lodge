@@ -8,6 +8,11 @@ type Options = <T extends object>(
   allowed: readonly (keyof T & string)[],
 ) => T;
 
+/** Lodge returns at most this many records a page with every property on them. */
+const MAX_FULL_PAGE = 200;
+/** The largest page Lodge accepts; a larger limit is refused, never cut short. */
+const MAX_PAGE = 10_000;
+
 type EntityReadDependencies = {
   transport: Types.OntologyTransport;
   projectId: string;
@@ -222,26 +227,58 @@ export function createOntologyEntityReads({
             );
       if (cohort !== undefined && !query.relationship_type)
         invalid("relatedEntityIds requires relationshipType.");
-      const result = record(
-        await (cohort === undefined
-          ? transport.get("/ontology/entities/page", query)
-          : transport.post("/ontology/entities/page", query, {
-              entity_ids: cohort,
-            }, { read: true })),
+      const readPage = async (page: Types.Query) =>
+        record(
+          await (cohort === undefined
+            ? transport.get("/ontology/entities/page", page)
+            : transport.post("/ontology/entities/page", page, {
+                entity_ids: cohort,
+              }, { read: true })),
+        );
+      // Without `fields` every property comes back, and Lodge sends those in
+      // smaller pages. Read as many as the caller asked for.
+      const inParts =
+        !fields.length &&
+        query.view !== "summary" &&
+        limit > MAX_FULL_PAGE &&
+        limit <= MAX_PAGE;
+      let result = await readPage(
+        inParts ? { ...query, limit: MAX_FULL_PAGE } : query,
       );
-      const items = (result.items as Types.EntityRecord[]) ?? [];
+      const total = result.total;
+      const items = [...((result.items as Types.EntityRecord[]) ?? [])];
+      while (
+        inParts &&
+        items.length < limit &&
+        result.has_more === true &&
+        typeof result.next_cursor === "string"
+      ) {
+        result = await readPage({
+          ...query,
+          limit: Math.min(MAX_FULL_PAGE, limit - items.length),
+          cursor: result.next_cursor,
+          offset: undefined,
+          include_total: undefined,
+        });
+        items.push(...((result.items as Types.EntityRecord[]) ?? []));
+      }
       const hasMore = result.has_more === true;
+      const effectiveLimit = inParts
+        ? limit
+        : Number(result.effective_limit ?? result.limit ?? limit);
       return {
         items,
-        limit: Number(result.effective_limit ?? result.limit ?? limit),
-        requestedLimit: Number(result.requested_limit ?? limit),
-        effectiveLimit: Number(result.effective_limit ?? result.limit ?? limit),
+        limit: effectiveLimit,
+        requestedLimit: inParts
+          ? limit
+          : Number(result.requested_limit ?? limit),
+        effectiveLimit,
         offset,
         hasMore,
         nextCursor:
           typeof result.next_cursor === "string" ? result.next_cursor : null,
         nextOffset: hasMore && !cursor ? offset + items.length : null,
-        total: typeof result.total === "number" ? result.total : null,
+        total: typeof total === "number" ? total : null,
       };
     },
 

@@ -13758,6 +13758,8 @@
   "Enter your current password and a 6-digit authenticator code (or unused recovery code) to turn off two-factor authentication.": "輸入目前的密碼和 6 位數驗證碼（或未使用的復原碼），即可關閉雙重驗證。",
   "Filter and arrange apps": "篩選及排列應用程式",
   "Finish later": "稍後完成",
+  "The AI service is having trouble": "AI 服務發生問題",
+  "Trying again. Everything done so far is saved.": "正在重試。目前已完成的內容均已儲存。",
   "{value0} is building. Answer its questions over there, and this tells you when there is something to open.": "{value0} 正在建置。請在那邊回答它的問題，有內容可以開啟時這裡會通知你。",
   "{value0} made {value1}. It may still be adding to it.": "{value0} 建立了 {value1}，可能還在繼續補充。",
   "{value0} started a test version called {value1}": "{value0} 開始了一個名為 {value1} 的測試版本",

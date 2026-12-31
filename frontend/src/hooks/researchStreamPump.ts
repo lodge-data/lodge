@@ -265,7 +265,10 @@ function applyStreamEvent(
     );
     flush();
   } else if (eventType === "agent_phase") {
-    const phase = data.phase === "compacting" ? "compacting" : "thinking";
+    const phase =
+      data.phase === "compacting" || data.phase === "waiting"
+        ? data.phase
+        : "thinking";
     pruneTransientBlocks(ctx.blocks);
     ctx.blocks.push({ type: "phase", phase });
     flush();

@@ -32,6 +32,12 @@ from lodge_sdk.summary_retry import SummaryRetryPolicy
 EntityView = Literal["full", "summary"]
 
 
+#: Lodge returns at most this many records a page with every property on them.
+MAX_FULL_PAGE = 200
+#: The largest page Lodge accepts; a larger limit is refused, never cut short.
+MAX_PAGE = 10_000
+
+
 class OntologyReads(
     OntologyTimeSeriesReadsMixin,
     OntologyTraversalReadsMixin,
@@ -116,40 +122,70 @@ class OntologyReads(
         token = _text(cursor, "cursor")
         if token and start:
             raise OntologyRequestError("cursor and offset cannot be combined.")
-        result = self._client.get(
-            "/api/ontology/entities/page",
-            params=self._params(
-                entity_type=_text(entity_type, "entity_type"),
-                prop=_strings(prop, "prop"),
-                order_by=_text(order_by, "order_by"),
-                fields=projected,
-                snapshot_as_of=snapshot_time,
-                snapshot_fields=temporal,
-                relationship_limit=(
-                    None
-                    if relationship_limit is None
-                    else _integer(relationship_limit, "relationship_limit", 0, 0)
+        # Without ``fields`` every property comes back, and Lodge sends those in
+        # smaller pages. Read as many as the caller asked for.
+        in_parts = not projected and view != "summary" and MAX_FULL_PAGE < bounded <= MAX_PAGE
+
+        def read_page(
+            page_limit: int,
+            page_cursor: Optional[str],
+            page_offset: int,
+            with_total: Optional[bool],
+        ) -> dict[str, Any]:
+            return self._client.get(
+                "/api/ontology/entities/page",
+                params=self._params(
+                    entity_type=_text(entity_type, "entity_type"),
+                    prop=_strings(prop, "prop"),
+                    order_by=_text(order_by, "order_by"),
+                    fields=projected,
+                    snapshot_as_of=snapshot_time,
+                    snapshot_fields=temporal,
+                    relationship_limit=(
+                        None
+                        if relationship_limit is None
+                        else _integer(relationship_limit, "relationship_limit", 0, 0)
+                    ),
+                    limit=page_limit,
+                    cursor=page_cursor,
+                    offset=page_offset or None,
+                    include_all=include_all,
+                    include_total=with_total,
+                    view=_view(view),
                 ),
-                limit=bounded,
-                cursor=token,
-                offset=start or None,
-                include_all=include_all,
-                include_total=include_total,
-                view=_view(view),
-            ),
-        )
+            )
+
+        result = read_page(MAX_FULL_PAGE if in_parts else bounded, token, start, include_total)
+        total = result.get("total")
         items = list(result.get("items") or [])
+        while (
+            in_parts
+            and len(items) < bounded
+            and result.get("has_more") is True
+            and result.get("next_cursor")
+        ):
+            result = read_page(
+                min(MAX_FULL_PAGE, bounded - len(items)), result["next_cursor"], 0, None
+            )
+            items.extend(result.get("items") or [])
         has_more = result.get("has_more") is True
+        effective = (
+            bounded
+            if in_parts
+            else int(result.get("effective_limit", result.get("limit", bounded)))
+        )
         return {
             "items": items,
-            "limit": int(result.get("effective_limit", result.get("limit", bounded))),
-            "requested_limit": int(result.get("requested_limit", bounded)),
-            "effective_limit": int(result.get("effective_limit", result.get("limit", bounded))),
+            "limit": effective,
+            "requested_limit": (
+                bounded if in_parts else int(result.get("requested_limit", bounded))
+            ),
+            "effective_limit": effective,
             "offset": start,
             "has_more": has_more,
             "next_cursor": result.get("next_cursor"),
             "next_offset": start + len(items) if has_more and not token else None,
-            "total": result.get("total"),
+            "total": total,
         }
 
     def iter_entities(self, **options: Any) -> Any:

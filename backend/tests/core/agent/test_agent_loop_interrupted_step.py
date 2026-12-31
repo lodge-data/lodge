@@ -12,7 +12,11 @@ from websockets.asyncio.server import ServerConnection, serve
 
 from backend.core.agent.loop import runner as runner_module
 from backend.core.agent.loop.error_messages import PROVIDER_INTERRUPTED_MESSAGE
-from backend.core.agent.loop.interrupted import STEP_RETRY_WAITS_S, ResponsesInterrupted
+from backend.core.agent.loop.interrupted import (
+    STEP_RETRY_WAITS_S,
+    UNREACHABLE_RETRY_WAITS_S,
+    ResponsesInterrupted,
+)
 from backend.core.agent.loop.runner import AgentLoop
 from backend.tests.core.agent.agent_loop_regression_helpers import FakeClient, _chunk
 from backend.tests.core.agent.test_responses_session_recovery import complete, drain, session_for
@@ -46,6 +50,17 @@ def _loop(streams: list[Any]) -> tuple[AgentLoop, FakeClient]:
     return loop, client
 
 
+def _shown(events: list[Any]) -> str:
+    """The text left on screen, as the page applies the stream."""
+    text = ""
+    for event in events:
+        if event.type == "text_delta":
+            text += event.data["text"]
+        elif event.type == "text_final":
+            text = event.data["text"]
+    return text
+
+
 async def _run(loop: AgentLoop) -> list[Any]:
     return [event async for event in loop.run([{"role": "user", "content": "go"}])]
 
@@ -60,8 +75,9 @@ async def test_a_step_that_breaks_off_is_asked_again(waits: list[float]) -> None
     events = await _run(loop)
 
     assert not [event for event in events if event.type == "error"]
-    final = next(event for event in events if event.type == "text_final")
-    assert final.data == {"text": "The app is ready.", "replaces_stream": True}
+    assert _shown(events) == "The app is ready."
+    phases = [event.data["phase"] for event in events if event.type == "agent_phase"]
+    assert phases == ["thinking", "waiting", "waiting"]
     first, second = client.completions.messages_seen
     assert first == second
     assert waits == [STEP_RETRY_WAITS_S[0]]
@@ -69,7 +85,25 @@ async def test_a_step_that_breaks_off_is_asked_again(waits: list[float]) -> None
 
 @pytest.mark.unit
 @pytest.mark.asyncio
-async def test_a_provider_that_stays_down_ends_the_turn_as_interrupted(
+async def test_an_outage_of_minutes_ends_in_one_answer(waits: list[float]) -> None:
+    failed = [[_chunk(text="The records are loaded."), _BreaksOff()] for _ in STEP_RETRY_WAITS_S]
+    loop, client = _loop([*failed, [_chunk(text="The app is ready.")]])
+
+    events = await _run(loop)
+
+    assert not [event for event in events if event.type == "error"]
+    assert _shown(events) == "The app is ready."
+    cleared = {"text": "", "replaces_stream": True}
+    finals = [event.data for event in events if event.type == "text_final"]
+    assert finals[:-1] == [cleared] * len(STEP_RETRY_WAITS_S)
+    assert waits == list(STEP_RETRY_WAITS_S)
+    assert sum(waits) > 240
+    assert len(client.completions.messages_seen) == len(STEP_RETRY_WAITS_S) + 1
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_a_provider_that_cannot_be_reached_is_reported_sooner(
     waits: list[float],
 ) -> None:
     down = openai.APIConnectionError(request=httpx.Request("POST", "https://provider.example"))
@@ -80,7 +114,7 @@ async def test_a_provider_that_stays_down_ends_the_turn_as_interrupted(
     (error,) = [event for event in events if event.type == "error"]
     assert error.data["message"] == PROVIDER_INTERRUPTED_MESSAGE
     assert error.data["code"] == "run_interrupted"
-    assert waits == list(STEP_RETRY_WAITS_S)
+    assert waits == list(UNREACHABLE_RETRY_WAITS_S)
     assert len(client.completions.messages_seen) == 4
 
 

@@ -11,7 +11,8 @@ Text streaming protocol:
   nudges, and claim-citation validation resolve. Clients replace the text
   accumulated from deltas since the last tool event with this text;
   ``replaces_stream`` is true when the streamed deltas diverge from it
-  (repair rewrote the text, or an empty final clears stale deltas).
+  (repair rewrote the text, or an empty final clears stale deltas). An empty
+  final can also arrive mid-turn: the provider broke off and the step is asked again.
 
 Persistence stores consolidated ``text`` entries (narration segments plus
 the final text), never individual deltas.

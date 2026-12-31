@@ -165,6 +165,15 @@ describe("live progress markers", () => {
     expect(status?.label).toBe("Compacting context");
   });
 
+  it("says the AI service is failing while the step is asked again", () => {
+    const status = getLiveAgentStatusFromBlocks(
+      [{ type: "phase", phase: "waiting" }],
+      true,
+    );
+    expect(status?.label).toBe("The AI service is having trouble");
+    expect(status && describeAgentStatusAtElapsed(status, 120)).toEqual(status);
+  });
+
   it("shows thinking while the model call is in flight", () => {
     const status = getLiveAgentStatusFromBlocks(
       [

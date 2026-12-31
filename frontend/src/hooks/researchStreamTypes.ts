@@ -67,9 +67,9 @@ export type ContentBlock =
        *  errors replayed from history never auto-retry. */
       autoRetry: boolean;
     }
-  /** Live-only phase marker (thinking / compacting). Pruned when superseded
+  /** Live-only phase marker (thinking / compacting / waiting for the AI service). Pruned when superseded
    *  by real output; never persisted or rendered in the transcript. */
-  | { type: "phase"; phase: "thinking" | "compacting" }
+  | { type: "phase"; phase: "thinking" | "compacting" | "waiting" }
   /** Live-only: the model is streaming a tool call's argument payload —
    *  the tool is known but not yet executing. ``chars`` grows as the
    *  payload streams so big writes visibly make progress. */

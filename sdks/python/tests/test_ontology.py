@@ -100,6 +100,35 @@ def test_iter_entities_follows_cursors_to_the_end() -> None:
     assert cursors == [None, "c2"]
 
 
+def test_a_large_page_of_whole_records_is_read_in_parts() -> None:
+    asked: list[dict[str, list[str]]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        query = parse_qs(request.url.query.decode())
+        asked.append(query)
+        limit = int(query["limit"][0])
+        assert limit <= 200
+        start = int(query.get("cursor", query.get("offset", ["0"]))[0])
+        end = min(450, start + limit)
+        return httpx.Response(
+            200,
+            json={
+                "items": [{"id": f"r{index}"} for index in range(start, end)],
+                "has_more": end < 450,
+                "next_cursor": str(end) if end < 450 else None,
+                "total": 450 if "include_total" in query else None,
+            },
+        )
+
+    with _client(handler) as client:
+        page = client.ontology(PROJECT).list_entities(
+            entity_type="pen", fields=[], limit=1000, include_total=True
+        )
+    assert [row["id"] for row in page["items"]] == [f"r{index}" for index in range(450)]
+    assert (page["has_more"], page["total"], page["effective_limit"]) == (False, 450, 1000)
+    assert len(asked) == 3
+
+
 def test_batch_reads_post_bounded_bodies() -> None:
     bodies: list[dict] = []
 

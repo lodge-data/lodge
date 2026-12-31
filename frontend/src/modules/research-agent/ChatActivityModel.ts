@@ -21,7 +21,8 @@ export type AgentStatusSummary = {
     | "retry"
     | "respond"
     | "draft"
-    | "compact";
+    | "compact"
+    | "waiting";
   tool: string | null;
 };
 
@@ -258,6 +259,16 @@ export function getLiveAgentStatusFromBlocks(
           "Compressing earlier steps so the run can keep working",
         ),
         phase: "compact",
+        tool: null,
+      };
+    }
+    if (trailing.phase === "waiting") {
+      return {
+        label: defineSourceText("The AI service is having trouble"),
+        detail: defineSourceText(
+          "Trying again. Everything done so far is saved.",
+        ),
+        phase: "waiting",
         tool: null,
       };
     }

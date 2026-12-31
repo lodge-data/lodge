@@ -594,8 +594,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "fbcc952ad955efb9dd148b528cf3f49ff8d484c627b2a4f254fc17924b016146",
-        "reason": "Reviewed the publishing guidance against the open-link type limit: the link mode now says visitors read only the types the app reads, when read_entity_types is null, and how to declare reads; build warnings and hardcoded data guidance match the code."
+        "sha256": "20ad91dc93aad21ce04fbeb2e802e2bda51b79a315ad5c596be4d7c1f2a8c251",
+        "reason": "listEntities now reads a large page of whole records in parts; publishing guidance does not describe page size and is unchanged."
       }
     },
     "branches": {

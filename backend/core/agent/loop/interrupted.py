@@ -14,8 +14,12 @@ import openai
 
 from backend.core.agent.loop.responses_socket import ResponsesStreamStalled
 
-# Before the second, third and fourth try of the same step.
-STEP_RETRY_WAITS_S = (2.0, 10.0, 30.0)
+# Before each further try of the same step, when the provider itself says it is
+# failing. An outage lasts minutes, so the tries together outlast a short one.
+STEP_RETRY_WAITS_S = (2.0, 10.0, 30.0, 60.0, 60.0, 60.0, 60.0)
+# A provider that cannot be reached, or goes silent, may be a wrong address or a
+# stall that already took minutes to notice, so the person hears of it sooner.
+UNREACHABLE_RETRY_WAITS_S = STEP_RETRY_WAITS_S[:3]
 
 _PROVIDER_FAULT_CODES = frozenset(
     {
@@ -39,6 +43,15 @@ def is_provider_fault(detail: Any) -> bool:
     return isinstance(detail, dict) and bool(
         {str(detail.get("code") or ""), str(detail.get("type") or "")} & _PROVIDER_FAULT_CODES
     )
+
+
+def step_retry_wait(exc: Exception, tries: int) -> float | None:
+    """Seconds to wait before asking again after ``tries`` retries, or None to give up."""
+    if not step_was_interrupted(exc):
+        return None
+    provider_failed = isinstance(exc, (ResponsesInterrupted, openai.InternalServerError))
+    waits = STEP_RETRY_WAITS_S if provider_failed else UNREACHABLE_RETRY_WAITS_S
+    return waits[tries] if tries < len(waits) else None
 
 
 def step_was_interrupted(exc: Exception) -> bool:

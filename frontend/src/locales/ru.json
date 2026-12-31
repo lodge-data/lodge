@@ -13758,6 +13758,8 @@
   "Enter your current password and a 6-digit authenticator code (or unused recovery code) to turn off two-factor authentication.": "Чтобы отключить двухфакторную аутентификацию, введите текущий пароль и шестизначный код из приложения-аутентификатора или неиспользованный код восстановления.",
   "Filter and arrange apps": "Фильтрация и сортировка приложений",
   "Finish later": "Завершить позже",
+  "The AI service is having trouble": "Сбой в работе сервиса ИИ",
+  "Trying again. Everything done so far is saved.": "Пробуем ещё раз. Всё сделанное сохранено.",
   "{value0} is building. Answer its questions over there, and this tells you when there is something to open.": "{value0} работает над вашей задачей. Отвечайте на вопросы там, а здесь появится сообщение, когда будет что открыть.",
   "{value0} made {value1}. It may still be adding to it.": "{value0}: готово приложение {value1}. Возможно, работа над ним ещё идёт.",
   "{value0} started a test version called {value1}": "{value0}: начата тестовая версия {value1}",

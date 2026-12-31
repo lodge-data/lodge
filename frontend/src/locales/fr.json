@@ -13758,6 +13758,8 @@
   "Enter your current password and a 6-digit authenticator code (or unused recovery code) to turn off two-factor authentication.": "Pour désactiver l’authentification à deux facteurs, saisissez votre mot de passe actuel et un code à 6 chiffres de votre application d’authentification (ou un code de récupération non utilisé).",
   "Filter and arrange apps": "Filtrer et organiser les applications",
   "Finish later": "Terminer plus tard",
+  "The AI service is having trouble": "Le service d'IA rencontre un problème",
+  "Trying again. Everything done so far is saved.": "Nouvelle tentative en cours. Tout ce qui a été fait est enregistré.",
   "{value0} is building. Answer its questions over there, and this tells you when there is something to open.": "{value0} est en train de construire. Répondez à ses questions là-bas ; vous serez prévenu ici dès qu'il y a quelque chose à ouvrir.",
   "{value0} made {value1}. It may still be adding to it.": "{value0} a créé {value1}. Des ajouts sont peut-être encore en cours.",
   "{value0} started a test version called {value1}": "{value0} a commencé une version de test appelée {value1}",

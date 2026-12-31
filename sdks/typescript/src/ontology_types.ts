@@ -289,7 +289,7 @@ export interface ListEntitiesOptions {
   snapshotFields?: string[];
   /** Include up to 10 visible relationship summaries per entity; 0 omits them. */
   relationshipLimit?: number;
-  /** Up to 200 unprojected full rows, or 10,000 with `fields` or the summary view. */
+  /** Up to 10,000. Without `fields` or the summary view, whole records arrive in several requests, so name the fields you need. */
   limit?: number;
   cursor?: string;
   offset?: number;

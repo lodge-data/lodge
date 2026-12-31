@@ -58,6 +58,32 @@ def _is_branch_lifecycle_path(path: str, method: str = "GET") -> bool:
     )
 
 
+def _is_chat_shell_read(path: str, method: str) -> bool:
+    """Reads that show the page and its chat, and none of the project's data.
+
+    Reloading while the agent merges its branch must bring the conversation back.
+    The branch's data stays refused: a running merge moves its rows, so a read
+    could miss some.
+    """
+
+    if method not in {"GET", "HEAD"}:
+        return False
+    parts = path.strip("/").split("/")
+    if parts[:1] != ["api"]:
+        return False
+    tail = parts[1:]
+    return (
+        tail[:2] == ["auth", "me"]
+        or tail in (["research", "capabilities"], ["research", "models"])
+        or tail[:2] == ["research", "conversations"]
+        or (len(tail) == 4 and tail[:2] == ["research", "stream"])
+        or tail == ["notifications", "unread-count"]
+        or tail == ["broadcast", "active", "authenticated"]
+        or (len(tail) == 3 and tail[0] == "projects" and tail[2] == "entitlements")
+        or (tail[:1] == ["projects"] and tail[2:] == ["activity", "active-work"])
+    )
+
+
 def _project_id_from_path(path: str) -> uuid.UUID | None:
     parts = path.strip("/").split("/")
     if len(parts) < 3 or parts[:2] != ["api", "projects"]:
@@ -180,7 +206,11 @@ class ProjectBranchContextMiddleware(BaseHTTPMiddleware):
         addressed = path_project_id or _project_id_from_query(request)
         if addressed is not None and found[0] != addressed:
             return JSONResponse(status_code=404, content={"detail": BRANCH_PROJECT_MISMATCH})
-        if found[1] != "active" and not _is_branch_lifecycle_path(request.url.path, request.method):
+        if (
+            found[1] != "active"
+            and not _is_branch_lifecycle_path(request.url.path, request.method)
+            and not _is_chat_shell_read(request.url.path, request.method)
+        ):
             return JSONResponse(
                 status_code=409,
                 content={"detail": "Project branch is not active"},

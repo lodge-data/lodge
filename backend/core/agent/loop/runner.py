@@ -61,7 +61,7 @@ from backend.core.agent.loop.helpers import (
     _tool_error_message,
     _tool_result_has_evidence,
 )
-from backend.core.agent.loop.interrupted import STEP_RETRY_WAITS_S, step_was_interrupted
+from backend.core.agent.loop.interrupted import step_retry_wait
 from backend.core.agent.loop.messages import (
     build_assistant_tool_calls,
     build_tool_history_content,
@@ -640,7 +640,10 @@ class AgentLoop:
 
             # The model call is in flight from here until the first delta
             # arrives — tell the operator instead of going silent.
-            yield AgentEvent(type="agent_phase", data={"phase": "thinking"})
+            yield AgentEvent(
+                type="agent_phase",
+                data={"phase": "waiting" if interrupted_tries else "thinking"},
+            )
 
             # Call LLM with streaming
             tool_calls_by_index: dict[int, dict] = {}
@@ -861,13 +864,24 @@ class AgentLoop:
                 iteration -= 1
                 continue
             except Exception as exc:
-                retry_step = step_was_interrupted(exc) and interrupted_tries < len(
-                    STEP_RETRY_WAITS_S
-                )
-                if retry_step:
+                retry_wait = step_retry_wait(exc, interrupted_tries)
+                if retry_wait is not None:
                     logger.warning("Model step interrupted; asking again: %s", exc)
-                else:
-                    logger.error("LLM API error: %s", exc, exc_info=True)
+                    if segment_streamed_text:
+                        # The next try says it again from the start.
+                        yield AgentEvent(
+                            type="text_final",
+                            data={"text": "", "replaces_stream": True},
+                        )
+                        segment_streamed_text = ""
+                    pending_delta = ""
+                    yield AgentEvent(type="agent_phase", data={"phase": "waiting"})
+                    await asyncio.sleep(retry_wait)
+                    interrupted_tries += 1
+                    # The step never happened, so it takes no iteration slot.
+                    iteration -= 1
+                    continue
+                logger.error("LLM API error: %s", exc, exc_info=True)
                 if pending_delta:
                     # Flush the unsent tail so the partial text the
                     # operator already watched stream stays complete
@@ -875,17 +889,6 @@ class AgentLoop:
                     yield AgentEvent(type="text_delta", data={"text": pending_delta})
                     segment_streamed_text += pending_delta
                     pending_delta = ""
-                if retry_step:
-                    if segment_streamed_text:
-                        # The next try starts its own paragraph; the final
-                        # text replaces everything streamed before it.
-                        yield AgentEvent(type="text_delta", data={"text": "\n\n"})
-                        segment_streamed_text += "\n\n"
-                    await asyncio.sleep(STEP_RETRY_WAITS_S[interrupted_tries])
-                    interrupted_tries += 1
-                    # The step never happened, so it takes no iteration slot.
-                    iteration -= 1
-                    continue
                 yield AgentEvent(
                     type="error",
                     data={
