@@ -47,9 +47,10 @@ _MAX_BODY_BYTES = 50 * 1024 * 1024  # nginx's client_max_body_size
 _NO_STORE = {"Cache-Control": "no-store"}
 
 
-def _unauthorized(detail: str, *, invalid_token: bool) -> JSONResponse:
+def _unauthorized(request: Request, detail: str, *, invalid_token: bool) -> JSONResponse:
+    metadata_url = protected_resource_metadata_url(request.headers.get("host"))
     challenge = (
-        f'Bearer realm="lodge", resource_metadata="{protected_resource_metadata_url()}", '
+        f'Bearer realm="lodge", resource_metadata="{metadata_url}", '
         f'scope="{" ".join(grantable_scopes())}"'
     )
     if invalid_token:
@@ -84,7 +85,11 @@ async def _principal(call: McpCall) -> dict[str, Any] | Response:
         call.request, method="GET", path="/api/auth/me", authorization=call.authorization
     )
     if response.status == 401:
-        return _unauthorized("The access token is invalid, expired or revoked.", invalid_token=True)
+        return _unauthorized(
+            call.request,
+            "The access token is invalid, expired or revoked.",
+            invalid_token=True,
+        )
     if response.status != 200:
         passthrough = {
             key: value
@@ -102,6 +107,7 @@ async def mcp_post(request: Request) -> Response:
     token = _bearer(request)
     if token is None:
         return _unauthorized(
+            request,
             "Send a Lodge API key or OAuth access token as a Bearer token.",
             invalid_token="authorization" in request.headers,
         )
@@ -141,7 +147,9 @@ async def mcp_post(request: Request) -> Response:
         async with watch_caller(request):
             body = await handle_request(call, message)
     except UpstreamUnauthorized:
-        return _unauthorized("The access token is invalid, expired or revoked.", invalid_token=True)
+        return _unauthorized(
+            request, "The access token is invalid, expired or revoked.", invalid_token=True
+        )
     return JSONResponse(body, headers=_NO_STORE)
 
 

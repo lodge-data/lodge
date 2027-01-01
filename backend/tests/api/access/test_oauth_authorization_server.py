@@ -284,6 +284,46 @@ def test_code_exchange_issues_a_project_scoped_key_with_the_approved_scopes(
     assert key is not None and key.expires_at is not None and key.user_id == person.id
 
 
+def test_an_app_connects_through_an_earlier_configured_address(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    earlier = "https://earlier.test"
+    resource = f"{earlier}/api/mcp"
+    monkeypatch.setattr(settings, "cors_origins", [ORIGIN, earlier])
+    path = "/.well-known/oauth-protected-resource/api/mcp"
+    host = {"Host": "earlier.test"}
+
+    # MCP clients refuse metadata naming another origin than the URL they were given.
+    challenge = client.post("/api/mcp", json={}, headers=host).headers["www-authenticate"]
+    assert f'resource_metadata="{earlier}{path}"' in challenge
+    metadata = client.get(path, headers=host).json()
+    assert metadata["resource"] == resource
+    assert metadata["authorization_servers"] == [ORIGIN]
+
+    person = make_user(db_session)
+    registered = register(client)
+    verifier, code_challenge = pkce_pair()
+    params = authorize_params(registered["client_id"], code_challenge, resource=resource)
+    code = approve(client, person, make_project(db_session, person), params)
+    other_address = exchange(client, registered["client_id"], code, verifier)
+    assert other_address.json()["error"] == "invalid_target"
+    tokens = exchange(client, registered["client_id"], code, verifier, resource=resource)
+    assert tokens.status_code == 200, tokens.text
+    assert _me(client, tokens.json()["access_token"]).status_code == 200
+    refreshed = _refresh(
+        client, registered["client_id"], tokens.json()["refresh_token"], resource=resource
+    )
+    assert refreshed.status_code == 200, refreshed.text
+
+
+def test_an_unknown_host_is_never_named_as_the_resource(client: TestClient) -> None:
+    path = "/.well-known/oauth-protected-resource/api/mcp"
+    for host in ("evil.example", "lodge.test.evil.example", "lodge.test@evil.example", ""):
+        assert client.get(path, headers={"Host": host}).json()["resource"] == RESOURCE
+        challenge = client.post("/api/mcp", json={}, headers={"Host": host})
+        assert f'resource_metadata="{ORIGIN}{path}"' in challenge.headers["www-authenticate"]
+
+
 def test_code_exchange_enforces_pkce_redirect_uri_and_client(
     client: TestClient, db_session: Session
 ) -> None:

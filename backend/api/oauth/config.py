@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from backend.api.public_contract import public_operations
 from backend.config import settings
@@ -42,18 +43,39 @@ def issuer() -> str:
     return public_origin()
 
 
-def mcp_resource_url() -> str:
-    return f"{public_origin()}{MCP_PATH}"
+def _mcp_origins() -> tuple[str, ...]:
+    """Every configured origin the MCP endpoint answers at, the public one first."""
+
+    return (public_origin(), *(origin.rstrip("/") for origin in settings.cors_origins))
 
 
-def protected_resource_metadata_url() -> str:
-    return f"{public_origin()}{PROTECTED_RESOURCE_METADATA_PATH}{MCP_PATH}"
+def _mcp_origin(host: str | None) -> str:
+    """The configured origin ``host`` names, or the public origin.
+
+    Clients refuse metadata whose resource is on another origin than the URL
+    they were given, so an earlier domain or ``localhost`` must be named back.
+    Only configured origins are: an unknown Host still gets the public one.
+    """
+
+    wanted = (host or "").lower()
+    return next(
+        (origin for origin in _mcp_origins() if urlsplit(origin).netloc.lower() == wanted),
+        public_origin(),
+    )
+
+
+def mcp_resource_url(host: str | None = None) -> str:
+    return f"{_mcp_origin(host)}{MCP_PATH}"
+
+
+def protected_resource_metadata_url(host: str | None = None) -> str:
+    return f"{_mcp_origin(host)}{PROTECTED_RESOURCE_METADATA_PATH}{MCP_PATH}"
 
 
 def resource_matches(value: str) -> bool:
     """Whether an RFC 8707 ``resource`` names this MCP endpoint."""
 
-    return value.rstrip("/") == mcp_resource_url()
+    return value.rstrip("/") in {f"{origin}{MCP_PATH}" for origin in _mcp_origins()}
 
 
 @lru_cache(maxsize=1)

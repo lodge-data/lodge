@@ -8,7 +8,7 @@ and the scope vocabulary.
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from backend.api.oauth.clients import AUTH_METHODS
@@ -29,10 +29,10 @@ router = APIRouter(tags=["oauth"])
 
 @router.get("/.well-known/oauth-protected-resource", include_in_schema=False)
 @router.get("/.well-known/oauth-protected-resource/api/mcp", include_in_schema=False)
-def protected_resource_metadata() -> JSONResponse:
+def protected_resource_metadata(request: Request) -> JSONResponse:
     return JSONResponse(
         {
-            "resource": mcp_resource_url(),
+            "resource": mcp_resource_url(request.headers.get("host")),
             "authorization_servers": [issuer()],
             "scopes_supported": list(grantable_scopes()),
             "bearer_methods_supported": ["header"],

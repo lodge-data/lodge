@@ -482,8 +482,8 @@
         "scripts/check-guidance-build-context.sh"
       ],
       "review": {
-        "sha256": "c9e030306929aba6ed5276e7ea75736a1ca3f219df7f15392e54ff25b980b9cb",
-        "reason": "Read the operating prompt: only the API container memory limit changed, which it does not describe."
+        "sha256": "b1558b8619cf69cfae28b2785252bed7b681d30962f07fc876b419f351568b8b",
+        "reason": "MCP sign-in discovery now names the configured address the app connected at. The operating prompt says to authenticate with the supplied key or app connection and names no sign-in address, so its guidance is unchanged."
       }
     },
     "access": {

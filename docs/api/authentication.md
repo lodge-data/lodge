@@ -105,6 +105,11 @@ Lodge is an OAuth 2.1 authorization server for its MCP endpoint,
 the person to Lodge to approve the app. PKCE (S256) is required and redirect
 URIs must match exactly.
 
+An app can connect at the address in `LODGE_FRONTEND_URL` or at any address in
+`LODGE_CORS_ORIGINS`, such as an earlier domain that still serves Lodge.
+Discovery names the address the app used. For any other host it names the
+`LODGE_FRONTEND_URL` address.
+
 By default the approval covers the person's projects across their
 organization. The access token the app receives is an API key named
 `MCP: <app name>` with no project list: it acts as the person, reaches exactly

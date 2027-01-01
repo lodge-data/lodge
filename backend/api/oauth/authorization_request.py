@@ -120,7 +120,7 @@ def validate_authorization_request(
         redirect_uri=redirect_uri,
         code_challenge=challenge,
         scopes=scopes,
-        resource=mcp_resource_url(),
+        resource=resource.rstrip("/") if resource is not None else mcp_resource_url(),
         state=state,
     )
 

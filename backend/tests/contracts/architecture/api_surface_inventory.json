@@ -16813,7 +16813,7 @@
   "backend/api/mcp/routes.py:mcp_delete:delete:/mcp": {
     "exemption": "Answers 405 only: the stateless endpoint has no sessions to end.",
     "function": "mcp_delete",
-    "line": 156,
+    "line": 164,
     "method": "delete",
     "module": "backend/api/mcp/routes.py",
     "path": "/mcp",
@@ -16824,7 +16824,7 @@
   "backend/api/mcp/routes.py:mcp_get:get:/mcp": {
     "exemption": "Answers 405 only: the endpoint offers no server-initiated stream and reads no data.",
     "function": "mcp_get",
-    "line": 149,
+    "line": 157,
     "method": "get",
     "module": "backend/api/mcp/routes.py",
     "path": "/mcp",
@@ -16834,7 +16834,7 @@
   },
   "backend/api/mcp/routes.py:mcp_post:post:/mcp": {
     "function": "mcp_post",
-    "line": 99,
+    "line": 104,
     "method": "post",
     "module": "backend/api/mcp/routes.py",
     "path": "/mcp",
