@@ -482,8 +482,8 @@
         "scripts/check-guidance-build-context.sh"
       ],
       "review": {
-        "sha256": "b1558b8619cf69cfae28b2785252bed7b681d30962f07fc876b419f351568b8b",
-        "reason": "MCP sign-in discovery now names the configured address the app connected at. The operating prompt says to authenticate with the supplied key or app connection and names no sign-in address, so its guidance is unchanged."
+        "sha256": "e017ba929fc030f4f8505d031f8804d5ef03c7fc7041c267f4bc7d3a5e139ac7",
+        "reason": "The effective ontology read adds each type icon and color, and the apps topic now names what a new app starts with; the operating prompt needs no change."
       }
     },
     "access": {
@@ -769,8 +769,8 @@
         "backend/api/tabular_ontology/source_writeback.py"
       ],
       "review": {
-        "sha256": "cd59fd54a4802690763a272cfe6b477511b6826b6f421a47b04f08abb2280eb0",
-        "reason": "Rules bind inputs to the object or a linked object; guidance, field descriptions and docs state the exact format, last-link choice and no-link behaviour, checked against the new unit tests"
+        "sha256": "10a39a93da791136e81b7a146d599c8a0447cc85375460068fdb7419ae0befbb",
+        "reason": "The effective ontology read adds each type icon and color, and the apps topic now names what a new app starts with; the operating prompt needs no change."
       }
     },
     "sources": {

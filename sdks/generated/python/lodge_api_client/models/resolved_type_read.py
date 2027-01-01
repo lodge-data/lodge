@@ -7,6 +7,8 @@ from uuid import UUID
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import UNSET, Unset
+
 if TYPE_CHECKING:
     from ..models.resolved_type_read_extras import ResolvedTypeReadExtras
     from ..models.resolved_type_read_properties_item import ResolvedTypeReadPropertiesItem
@@ -26,6 +28,8 @@ class ResolvedTypeRead:
         name (str):
         properties (list[ResolvedTypeReadPropertiesItem]):
         source (str):
+        color (None | str | Unset):
+        icon (None | str | Unset):
     """
 
     deprecated: bool
@@ -35,6 +39,8 @@ class ResolvedTypeRead:
     name: str
     properties: list[ResolvedTypeReadPropertiesItem]
     source: str
+    color: None | str | Unset = UNSET
+    icon: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -59,6 +65,18 @@ class ResolvedTypeRead:
 
         source = self.source
 
+        color: None | str | Unset
+        if isinstance(self.color, Unset):
+            color = UNSET
+        else:
+            color = self.color
+
+        icon: None | str | Unset
+        if isinstance(self.icon, Unset):
+            icon = UNSET
+        else:
+            icon = self.icon
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -72,6 +90,10 @@ class ResolvedTypeRead:
                 "source": source,
             }
         )
+        if color is not UNSET:
+            field_dict["color"] = color
+        if icon is not UNSET:
+            field_dict["icon"] = icon
 
         return field_dict
 
@@ -113,6 +135,24 @@ class ResolvedTypeRead:
 
         source = d.pop("source")
 
+        def _parse_color(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        color = _parse_color(d.pop("color", UNSET))
+
+        def _parse_icon(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        icon = _parse_icon(d.pop("icon", UNSET))
+
         resolved_type_read = cls(
             deprecated=deprecated,
             display_name=display_name,
@@ -121,6 +161,8 @@ class ResolvedTypeRead:
             name=name,
             properties=properties,
             source=source,
+            color=color,
+            icon=icon,
         )
 
         resolved_type_read.additional_properties = d

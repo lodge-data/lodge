@@ -57,9 +57,9 @@ def test_crud_uses_live_template_and_summary_omits_source(
     assert created["revision"] == 1
     assert created["dependencies"] == DEFAULT_DEPENDENCIES
     assert "@lodge/sdk" in created["source_files"]["src/App.tsx"]
-    assert "bg-background" in created["source_files"]["src/App.tsx"]
+    assert "bg-background" in created["source_files"]["src/components/ui.tsx"]
     assert "#0b1020" not in created["source_files"]["src/styles.css"]
-    assert created["source_directories"] == ["src"]
+    assert created["source_directories"] == ["src", "src/components", "src/lib"]
 
     listed = admin_client.get(_BASE, params={"project_id": str(project.id)})
     assert listed.status_code == 200, listed.text
@@ -248,7 +248,8 @@ def test_empty_directories_persist_and_create_a_versioned_revision(
     project: Project,
 ) -> None:
     created = _create(admin_client, project)
-    directories = ["public", "public/generated", "public/generated/icons", "src"]
+    starting = created["source_directories"]
+    directories = ["public", "public/generated", "public/generated/icons", *starting]
     updated = admin_client.patch(
         f"{_BASE}/{created['id']}",
         json={"expected_revision": 1, "source_directories": directories},
@@ -268,7 +269,7 @@ def test_empty_directories_persist_and_create_a_versioned_revision(
             col(AssetVersion.asset_id) == uuid.UUID(created["id"]),
         )
     ).one()
-    assert version.snapshot["source_directories"] == ["src"]
+    assert version.snapshot["source_directories"] == starting
 
 
 def test_metadata_validation_is_shared_by_service_and_agent_entry_points(
@@ -598,7 +599,7 @@ def test_branch_ide_save_creates_only_branch_working_copy(
         )
         db_session.commit()
         app_path = Path(launch.row.workspace_path) / "src/App.tsx"
-        app_path.write_text("export default () => <main>Branch IDE</main>;\n", encoding="utf-8")
+        app_path.write_text("export default () => <p>Saved in the IDE</p>;\n", encoding="utf-8")
         updated = save_ide_session(
             db_session,
             requested_workspace_id=main_id,
@@ -608,13 +609,13 @@ def test_branch_ide_save_creates_only_branch_working_copy(
         db_session.commit()
         assert updated.id != main_id
         assert updated.project_branch_id == branch.id
-        assert "Branch IDE" in updated.source_files["src/App.tsx"]
+        assert "Saved in the IDE" in updated.source_files["src/App.tsx"]
 
     with selected_branch_scope(None):
         persisted_main = visible_scoped_row_or_none(db_session, AppWorkspace, main_id)
         assert persisted_main.id == main_id
         assert persisted_main.revision == 1
-        assert "Branch IDE" not in persisted_main.source_files["src/App.tsx"]
+        assert "Saved in the IDE" not in persisted_main.source_files["src/App.tsx"]
 
 
 def test_ide_save_without_matching_editor_ack_does_not_persist(

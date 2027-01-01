@@ -10,6 +10,7 @@ from backend.core.agent.app_workspace.building_rules import (
     NATIVE_VIEWS_RULE,
     NONFUNCTIONAL_CONTENT,
     NONFUNCTIONAL_CONTENT_RULE,
+    STARTER_APP_RULE,
 )
 from backend.core.agent.app_workspace.patch_reference import SOURCE_CONVENTIONS
 from backend.core.agent.workspace_capabilities.contracts import WorkspaceCapability
@@ -42,6 +43,8 @@ APP_WORKSPACE_CAPABILITY = WorkspaceCapability(
         "guide_key from query_app_workspace action=read_building_guide. Before coding, "
         "separate transient view state from durable business state. Keep transient selection, "
         "filters, and open panels in React state. "
+        + STARTER_APP_RULE
+        + " "
         + DURABLE_STATE_RULE
         + " "
         + APP_FRAME_RULE

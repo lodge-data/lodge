@@ -265,49 +265,43 @@ def test_extracts_a_component_out_of_the_real_default_scaffold() -> None:
     result = apply_source_patch(
         DEFAULT_SOURCE_FILES,
         """*** Begin Patch
-*** Add File: src/components/EntityRow.tsx
-+type EntityRowProps = {
-+  name: string;
-+  kind: string;
+*** Add File: src/components/Panel.tsx
++type PanelProps = {
++  title: string;
++  children: React.ReactNode;
 +};
 +
-+export function EntityRow({ name, kind }: EntityRowProps) {
++export function Panel({ title, children }: PanelProps) {
 +  return (
-+    <li>
-+      <strong>{name}</strong>
-+      <span>{kind}</span>
-+    </li>
++    <section>
++      <h2>{title}</h2>
++      {children}
++    </section>
 +  );
 +}
 *** Update File: src/App.tsx
 @@
- import { useEffect, useState } from 'react';
- import { listEntities, listEntityTypes } from '@lodge/sdk';
-+import { EntityRow } from './components/EntityRow';
-@@ entities.map
--          <li className="flex min-h-9 items-center justify-between gap-3 px-1" key={entity.id}>
--            <strong className="min-w-0 truncate font-medium">
--              {entity.canonical_name ?? entity.id}
--            </strong>
--            <span className="shrink-0 text-xs text-muted-foreground">
--              {entity.entity_type ?? 'Entity'}
--            </span>
--          </li>
-+          <EntityRow
-+            key={entity.id}
-+            name={entity.canonical_name ?? entity.id}
-+            kind={entity.entity_type ?? 'Entity'}
-+          />
+ import { LayoutDashboard, RefreshCw } from 'lucide-react';
++import { Panel } from './components/Panel';
+ import { RecordDialog } from './components/RecordDialog';
+@@ fullest(all).map
+-            <section key={type.name}>
+-              <h2 className="mb-2 text-sm font-semibold">{type.display_name}</h2>
++            <Panel key={type.name} title={type.display_name}>
+               <RecordList
+@@
+                 onOpen={(row) => setOpened({ row, type })}
+               />
+-            </section>
++            </Panel>
 *** End Patch""",
     )
 
     app_source = result.files["src/App.tsx"]
-    assert "import { EntityRow } from './components/EntityRow';" in app_source
-    assert "<EntityRow" in app_source
-    assert "<strong>{entity.canonical_name" not in app_source
+    assert "import { Panel } from './components/Panel';" in app_source
+    assert "<Panel key={type.name} title={type.display_name}>" in app_source
+    assert "<section" not in app_source
     # The untouched parts of the file keep their original formatting.
-    assert (
-        "  if (loading) return <main className={shell}>Loading project data…</main>;" in app_source
-    )
-    assert result.files["src/components/EntityRow.tsx"].startswith("type EntityRowProps = {\n")
-    assert result.changed_paths == ("src/components/EntityRow.tsx", "src/App.tsx")
+    assert '{!types && !loaded.error && <Loading what="records" />}' in app_source
+    assert result.files["src/components/Panel.tsx"].startswith("type PanelProps = {\n")
+    assert result.changed_paths == ("src/components/Panel.tsx", "src/App.tsx")

@@ -72,6 +72,27 @@ def _tab_for_workspace(session, conversation_id, workspace_id, active_tab_id):
     return next((tab for tab in tabs if tab.id == active_tab_id), tabs[0] if tabs else None)
 
 
+def _starting_point(session, kind: str, workspace_id: uuid.UUID) -> dict[str, Any]:
+    """For an app nobody has edited, what it already holds, so none of it is written again."""
+    if kind != "app":
+        return {}
+    from backend.core.agent.app_workspace.building_rules import STARTER_APP_RULE
+    from backend.models.workspaces.app import AppWorkspace
+    from backend.modules.app_workspaces.starter_source import starter_source
+
+    app = session.get(AppWorkspace, workspace_id)
+    if app is None or app.source_files != starter_source(app.name):
+        return {}
+    return {
+        "starting_point": {
+            "revision": app.revision,
+            "files": sorted(app.source_files),
+            "dependencies": dict(app.dependencies),
+            "use": STARTER_APP_RULE,
+        }
+    }
+
+
 class OpenWorkspaceTabTool(Tool):
     """Open or create-then-open a workspace as a tab.
 
@@ -181,6 +202,7 @@ class OpenWorkspaceTabTool(Tool):
             names = resolve_tab_names(session, final_tabs)
             return {
                 "opened_tab": tab_dict(tab, conv.active_tab_id, names),
+                **_starting_point(session, kind, workspace_id),
                 **tabs_state_dict(session, conv, final_tabs, names),
             }
 

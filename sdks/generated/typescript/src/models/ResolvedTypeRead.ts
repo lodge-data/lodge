@@ -21,6 +21,12 @@ import { mapValues } from '../runtime';
 export interface ResolvedTypeRead {
     /**
      *
+     * @type {string}
+     * @memberof ResolvedTypeRead
+     */
+    color?: string | null;
+    /**
+     *
      * @type {boolean}
      * @memberof ResolvedTypeRead
      */
@@ -37,6 +43,12 @@ export interface ResolvedTypeRead {
      * @memberof ResolvedTypeRead
      */
     extras: { [key: string]: any; };
+    /**
+     *
+     * @type {string}
+     * @memberof ResolvedTypeRead
+     */
+    icon?: string | null;
     /**
      *
      * @type {string}
@@ -87,9 +99,11 @@ export function ResolvedTypeReadFromJSONTyped(json: any, ignoreDiscriminator: bo
     }
     return {
 
+        'color': json['color'] == null ? undefined : json['color'],
         'deprecated': json['deprecated'],
         'displayName': json['display_name'],
         'extras': json['extras'],
+        'icon': json['icon'] == null ? undefined : json['icon'],
         'libraryId': json['library_id'],
         'name': json['name'],
         'properties': json['properties'],
@@ -108,9 +122,11 @@ export function ResolvedTypeReadToJSONTyped(value?: ResolvedTypeRead | null, ign
 
     return {
 
+        'color': value['color'],
         'deprecated': value['deprecated'],
         'display_name': value['displayName'],
         'extras': value['extras'],
+        'icon': value['icon'],
         'library_id': value['libraryId'],
         'name': value['name'],
         'properties': value['properties'],

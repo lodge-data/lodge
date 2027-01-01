@@ -46,6 +46,8 @@ class ResolvedTypeRead(BaseModel):
     deprecated: bool
     properties: list[dict[str, Any]]
     extras: dict[str, Any]
+    icon: Optional[str] = None
+    color: Optional[str] = None
 
 
 class EffectiveOntologyRead(BaseModel):
@@ -113,6 +115,8 @@ def get_effective(
                     deprecated=r.deprecated,
                     properties=_with_locks(r.name, list(r.properties or []), locks),
                     extras=r.extras,
+                    icon=r.icon,
+                    color=r.color,
                 )
                 for r in view.entity_types
             ],

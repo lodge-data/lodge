@@ -30279,6 +30279,17 @@
       },
       "ResolvedTypeRead": {
         "properties": {
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
           "deprecated": {
             "title": "Deprecated",
             "type": "boolean"
@@ -30291,6 +30302,17 @@
             "additionalProperties": true,
             "title": "Extras",
             "type": "object"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
           },
           "library_id": {
             "anyOf": [

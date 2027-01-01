@@ -7,6 +7,25 @@ steps stay with that agent: the app capability names its internal tools, and
 the MCP apps topic names the public ones.
 """
 
+STARTER_APP_RULE = (
+    "A new app opens as a working one: every record type in the sidebar with its icon and "
+    "count, an overview, searchable tables, and a dialog for each record with its links. Keep "
+    "its pieces and write only what this app adds: change src/App.tsx and add components "
+    "beside them. Import the pieces without reading them first. "
+    "./lib/records: loadRecords(type, fields) and loadLinks(relationshipType) page to the end, "
+    "types Row and Link. ./lib/format: nameOf(row), label(name), "
+    "formatNumber(value, digits), formatDate(value), formatValue(value, property), "
+    "compareText. ./components/ui: "
+    "useLoad(key, load) returning { data, error, reload }, Tiles({ tiles: [{ id, label, value, "
+    "icon, tone, onClick? }] }), DataTable({ rows, columns: [{ key, label, render(row), align?, "
+    "property? }], onOpen?, first?, empty? }), Dialog({ title, subtitle?, icon?, footer?, "
+    "onClose, children }), Button({ primary? }), SearchBox({ value, onChange, label }), "
+    "LoadError({ what, error, onRetry }), Loading({ what }), IconTile({ icon, tone }), "
+    "typeIcon(key), toneAt(index). Once no screen lists every type, delete "
+    "src/components/RecordDialog.tsx, src/components/RecordList.tsx and src/lib/everyType.ts. "
+    "lucide-react is installed; add recharts for charts."
+)
+
 NATIVE_VIEWS_RULE = (
     "When the user asks to embed, show, or "
     "add Lodge's existing ontology graph, network, or relationship view, use "
@@ -359,6 +378,7 @@ __all__ = [
     "REQUEST_FEEDBACK_RULE",
     "REUSE_EXISTING_SOURCES_RULE",
     "SCREEN_TEXT_RULE",
+    "STARTER_APP_RULE",
     "TIME_SERIES_RULE",
     "VISUAL_LANGUAGE_RULE",
 ]

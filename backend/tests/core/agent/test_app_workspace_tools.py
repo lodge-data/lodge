@@ -32,6 +32,7 @@ from backend.modules.app_workspaces.service import (
     DEFAULT_SOURCE_FILES,
     create_app_workspace,
 )
+from backend.modules.app_workspaces.starter_source import starter_source
 from backend.tests.core.agent.workspace_build_tool_test_helpers import auth_user
 
 
@@ -372,9 +373,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
     assert "error" not in updated
     assert updated["workspace"]["revision"] == 2
     assert {item["path"] for item in updated["workspace"]["files"]} == {
-        "package.json",
-        "src/main.tsx",
-        "src/App.tsx",
+        *(path for path in DEFAULT_SOURCE_FILES if path != "src/styles.css"),
         "src/Feature.tsx",
     }
     assert updated["command"]["reload"] is True
@@ -397,7 +396,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
 @@
    "dependencies": {
 +    "date-fns": "4.1.0",
-     "react": "19.2.5",
+     "lucide-react": "0.468.0",
 *** End Patch""",
             }
         )
@@ -514,7 +513,7 @@ def test_control_tool_executes_file_edits_and_rejects_invalid_or_stale_updates(
                 "action": "update_files",
                 "guide_key": building_guide()["guide_key"],
                 "expected_revision": 4,
-                "files_upsert": {"src/App.tsx": DEFAULT_SOURCE_FILES["src/App.tsx"]},
+                "files_upsert": {"src/App.tsx": starter_source("Agent app")["src/App.tsx"]},
             }
         )
     )

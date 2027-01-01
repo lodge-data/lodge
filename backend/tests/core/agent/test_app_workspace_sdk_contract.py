@@ -13,14 +13,25 @@ def test_default_app_is_live_data_react_source() -> None:
         "src/main.tsx",
         "src/App.tsx",
         "src/styles.css",
+        "src/components/RecordDialog.tsx",
+        "src/components/RecordList.tsx",
+        "src/components/ui.tsx",
+        "src/lib/everyType.ts",
+        "src/lib/format.ts",
+        "src/lib/records.ts",
     }
     assert '"react": "19.2.5"' in DEFAULT_SOURCE_FILES["package.json"]
-    assert "@lodge/sdk" in DEFAULT_SOURCE_FILES["src/App.tsx"]
-    assert "listEntities({ view: 'summary' })" in DEFAULT_SOURCE_FILES["src/App.tsx"]
-    assert "listEntityTypes" in DEFAULT_SOURCE_FILES["src/App.tsx"]
+    records = DEFAULT_SOURCE_FILES["src/lib/records.ts"]
+    assert "@lodge/sdk" in records
+    assert "listEntityTypes" in DEFAULT_SOURCE_FILES["src/lib/everyType.ts"]
+    assert "if (!page.hasMore" in records
     assert "neutral workbench theme is inherited" in DEFAULT_SOURCE_FILES["src/styles.css"]
-    assert DEFAULT_DEPENDENCIES == {"react": "19.2.5", "react-dom": "19.2.5"}
-    assert DEFAULT_SOURCE_DIRECTORIES == ["src"]
+    assert DEFAULT_DEPENDENCIES == {
+        "lucide-react": "0.468.0",
+        "react": "19.2.5",
+        "react-dom": "19.2.5",
+    }
+    assert DEFAULT_SOURCE_DIRECTORIES == ["src", "src/components", "src/lib"]
     assert "@lodge/sdk" not in DEFAULT_DEPENDENCIES
 
 

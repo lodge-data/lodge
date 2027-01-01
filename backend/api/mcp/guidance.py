@@ -66,6 +66,7 @@ def app_building_instructions() -> str:
         LAYOUT_RULES,
         NATIVE_VIEWS_RULE,
         NONFUNCTIONAL_CONTENT_RULE,
+        STARTER_APP_RULE,
     )
 
     layout = "".join(f"- {rule}\n" for rule in LAYOUT_RULES)
@@ -83,6 +84,7 @@ def app_building_instructions() -> str:
         "and revision, get_effective_ontology and list_operation_types for the records, "
         "properties and governed actions the app will use. Model missing state and actions "
         "in the ontology before writing the app.\n"
+        f"- {STARTER_APP_RULE} create_app_workspace without source_files makes this app.\n"
         f"- {NATIVE_VIEWS_RULE}\n"
         f"- {DURABLE_STATE_RULE} {COMPANION_OBJECT_RULE}\n"
         f"- {APP_FRAME_RULE}\n"
