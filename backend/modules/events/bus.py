@@ -156,7 +156,18 @@ def publish_and_persist(session: Session, event: DomainEvent) -> DomainEvent:
         # persistence stays atomic with the work that produced it; only the
         # synchronous fan-out waits, because a handler that ran and then had
         # its event rolled back is a notification with no event behind it.
-        pending.append(event)
+        #
+        # A copy waits, not the row: the window usually closes after the commit
+        # that expires the row and after its session is gone, when reading it
+        # raises. Handlers get what ``publish_and_persist_many`` gives them.
+        pending.append(
+            DomainEvent(
+                **{
+                    attribute.key: getattr(event, attribute.key)
+                    for attribute in inspect(DomainEvent).column_attrs
+                }
+            )
+        )
     return event
 
 

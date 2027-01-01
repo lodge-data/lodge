@@ -249,6 +249,39 @@ def test_actor_hands_off_after_its_run_completes(
     assert offers == [waiter_id]
 
 
+def test_actor_hands_off_after_its_run_raises(
+    db_session: Session,
+    session_factory,
+    project: Project,
+    strict_admission: None,
+    offers: list[uuid.UUID],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    holder = _enqueue(db_session, project)
+    waiter = _enqueue(db_session, project)
+    holder_id, waiter_id = holder.id, waiter.id
+
+    def failing_projection(_session: Session, **_kwargs) -> TabularOntologyMaterializationRun:
+        with session_factory() as other:
+            refused = claim_materialization_run(other, run_id=waiter_id)
+            other.commit()
+        assert not isinstance(refused, Claimed)
+        raise RuntimeError("the load broke")
+
+    monkeypatch.setattr(worker_runtime, "get_session", session_factory)
+    monkeypatch.setattr(worker_runtime, "refresh_settings_overrides", lambda: None)
+    monkeypatch.setattr(projection_runner, "run_tabular_mapping_projection", failing_projection)
+    monkeypatch.setattr(drain_lease, "hold_drain_lease", lambda *_args, **_kwargs: nullcontext())
+
+    with pytest.raises(RuntimeError, match="the load broke"):
+        run_tabular_materialization_actor.fn(str(holder_id))
+
+    db_session.expire_all()
+    finished = db_session.get(TabularOntologyMaterializationRun, holder_id)
+    assert finished is not None and finished.status == "failed"
+    assert offers == [waiter_id]
+
+
 def test_tenant_share_refuses_another_project_of_the_same_tenant(
     db_session: Session,
     project: Project,

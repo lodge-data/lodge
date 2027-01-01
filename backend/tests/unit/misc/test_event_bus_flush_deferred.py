@@ -13,8 +13,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import pytest
+from sqlmodel import Session
 
 import backend.modules.events.bus as bus
+from backend.models.events.domain_events import DomainEvent
+from backend.models.projects.projects import Project
 
 
 @dataclass
@@ -75,3 +78,29 @@ def test_flush_outside_any_window_is_a_noop(
     seen = _dispatched(monkeypatch)
     bus.flush_deferred_dispatch()
     assert seen == []
+
+
+def test_a_held_event_can_be_read_after_its_session_is_gone(
+    db_session: Session, project: Project, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A load's window closes after its commit expired the row and closed the session."""
+    monkeypatch.setattr(bus, "_registry", bus._Registry())
+    seen: list[tuple] = []
+    bus.subscribe(lambda event: seen.append((event.id, event.verb, event.payload)))
+
+    with bus.deferred_dispatch():
+        event = bus.publish_and_persist(
+            db_session,
+            DomainEvent(
+                verb="entity.created",
+                tenant_id=project.tenant_id,
+                project_id=project.id,
+                payload={"count": 3},
+            ),
+        )
+        event_id = event.id
+        db_session.commit()
+        db_session.expunge(event)
+        assert seen == []
+
+    assert seen == [(event_id, "entity.created", {"count": 3})]

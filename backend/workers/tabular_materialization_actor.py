@@ -257,28 +257,35 @@ def _run_materialization(
         def failure_message(exc: Exception) -> str:
             return deterministic_failure_message(exc) or native_failure_message(exc)
 
-        guard_run(
-            run_id=parsed_run_id,
-            lease_token=token,
-            label="materialization run",
-            work=work,
-            record_failure=record_failure,
-            record_interruption=interruption_handoff_recorder(
-                runtime.get_session, RUN_KIND, label="materialization"
-            ),
-            cancelled_exception=MaterializationCancelled,
-            on_cancelled=on_cancelled,
-            failure_message=failure_message,
-        )
-        # This run no longer holds project or tenant admission, whether it
-        # completed, failed or was cancelled. A run refused for that slot
-        # waits on no one else, so hand it the slot now rather than after the
-        # sweep.
-        offer_next_admission_waiter(
-            runtime.get_session,
-            project_id=persisted_run.project_id,
-            tenant_id=persisted_run.tenant_id,
-        )
+        def free_admission() -> None:
+            # This run no longer holds project or tenant admission, whether it
+            # completed, failed or was cancelled. A run refused for that slot
+            # waits on no one else, so hand it the slot now rather than after
+            # the sweep.
+            offer_next_admission_waiter(
+                runtime.get_session,
+                project_id=persisted_run.project_id,
+                tenant_id=persisted_run.tenant_id,
+            )
+
+        try:
+            guard_run(
+                run_id=parsed_run_id,
+                lease_token=token,
+                label="materialization run",
+                work=work,
+                record_failure=record_failure,
+                record_interruption=interruption_handoff_recorder(
+                    runtime.get_session, RUN_KIND, label="materialization"
+                ),
+                cancelled_exception=MaterializationCancelled,
+                on_cancelled=on_cancelled,
+                failure_message=failure_message,
+            )
+        except Exception:
+            free_admission()
+            raise
+        free_admission()
 
 
 @dramatiq.actor(
