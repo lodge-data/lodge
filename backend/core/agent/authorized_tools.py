@@ -21,7 +21,7 @@ from backend.core.middleware.tenant_context import tenant_scope
 from backend.models.access.users import User
 from backend.models.projects.projects import Project
 from backend.modules.permissions.unrestricted_reads import (
-    caller_sees_every_tuple,
+    caller_misses_only_private_items,
     unrestricted_project_read,
 )
 
@@ -76,7 +76,11 @@ def agent_principal(session, user_id, auth_user=None):
 
 
 def raw_tool_allowed(session, project, caller, authz, tool):
-    """Tools outside the governed set read unfiltered and need full visibility."""
+    """Tools outside the governed set rely on row security alone.
+
+    They need a caller for whom that is enough: nothing hidden, or only whole
+    items that are private to someone else.
+    """
     name = tool.name()
     if name in _PARTIAL_VISIBILITY_TOOLS:
         return True
@@ -86,7 +90,7 @@ def raw_tool_allowed(session, project, caller, authz, tool):
         requirements & {"asset.read.metadata", "asset.read.content", "asset.write.content"}
     )
     if not (ontology or assets):
-        return caller_sees_every_tuple(session, project, caller)
+        return caller_misses_only_private_items(session, project, caller)
     return unrestricted_project_read(
         session,
         project_id=project.id,
@@ -94,6 +98,7 @@ def raw_tool_allowed(session, project, caller, authz, tool):
         authz=authz,
         ontology=ontology,
         assets=assets,
+        private_items_hidden=True,
     )
 
 

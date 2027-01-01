@@ -209,3 +209,16 @@ def test_every_supported_provider_receives_the_same_complete_discovery_contract(
     assert loop._tools["control_ontology_workspace"].schema() == deferred.schema()
     assert loop._tools["control_ontology_workspace"].history_token_budget() == 12_345
     assert set(loop._tools["control_ontology_workspace"].paged_collections()) == {"rows"}
+
+
+async def test_tool_search_says_when_a_data_access_rule_removed_tools() -> None:
+    tools = [DeferredTool(_Tool("query_ontology", "Read records"), source="ontology")]
+
+    limited = await ToolSearchTool(tools, limited_by_data_access=True).execute(
+        {"query": "zzz unknown"}
+    )
+    open_access = await ToolSearchTool(tools).execute({"query": "zzz unknown"})
+
+    assert "data access rule" in limited["message"]
+    assert "role is not the cause" in limited["message"]
+    assert "data access rule" not in open_access["message"]

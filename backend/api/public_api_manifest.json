@@ -506,8 +506,8 @@
         "backend/modules/permissions/**/*.py"
       ],
       "review": {
-        "sha256": "325ed14622622cebde0a7d59683dc76a6b940d0aded1748588e5913e7815fc78",
-        "reason": "Sheet confirmation now returns a plain reason instead of database error text; the access guidance does not describe that wording and still holds."
+        "sha256": "8e1a2d7e3c9e560b64fd76e9df85ccdaabac7101212599a9848a1dbe5a5a7478",
+        "reason": "External agent guidance unchanged: this only stops a colleague's private item from removing the in-app agent tools; roles, credentials and sharing rules behave as described"
       }
     },
     "library": {

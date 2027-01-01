@@ -25,7 +25,11 @@ def visible_agent_context(session_factory, project_id, user_id, auth_user, regis
         allowed = delegated_agent_tool_names(registry.all_tools, authz.capabilities)
         # Counts, connector names and attachment metadata are corpus reads too.
         unrestricted = unrestricted_project_read(
-            session, project_id=project_id, caller=caller, authz=authz
+            session,
+            project_id=project_id,
+            caller=caller,
+            authz=authz,
+            private_items_hidden=True,
         )
         visible = [
             source

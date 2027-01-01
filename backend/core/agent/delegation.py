@@ -10,7 +10,7 @@ from backend.core.agent.tool_authority import domain_allows
 from backend.core.auth.base import AuthUser
 from backend.core.authz.resolver import resolve_project_authz
 from backend.models.projects.projects import Project
-from backend.modules.permissions.unrestricted_reads import caller_sees_every_tuple
+from backend.modules.permissions.unrestricted_reads import caller_misses_only_private_items
 
 _KERNEL_TOOLS = frozenset(
     {
@@ -33,8 +33,8 @@ _WEB_TOOLS = frozenset(
         "inspect_web_image",
     }
 )
-# Tools that read only through governed, per-record admission. A caller who
-# cannot see every tuple of the project is limited to these.
+# Tools that read only through governed, per-record admission. A caller the
+# project restricts by more than other people's private items is limited to these.
 _PARTIAL_VISIBILITY_TOOLS = (
     _KERNEL_TOOLS
     | _WEB_TOOLS
@@ -51,6 +51,8 @@ _PARTIAL_VISIBILITY_TOOLS = (
 class AgentDelegation:
     shell_allowed: bool
     tool_names: frozenset[str]
+    #: Tools the caller's role allows were withheld because of a data access rule.
+    limited_by_data_access: bool = False
 
 
 def delegated_agent_tool_names(
@@ -110,13 +112,17 @@ def resolve_agent_delegation(
         authz = resolve_project_authz(session, project_id, caller)
         capabilities = authz.capabilities if authz is not None else frozenset()
         project = session.get(Project, project_id)
-        sees_everything = project is not None and caller_sees_every_tuple(session, project, caller)
+        row_security_suffices = project is not None and caller_misses_only_private_items(
+            session, project, caller
+        )
     tool_names = delegated_agent_tool_names(tools, capabilities)
-    if not sees_everything:
+    limited = not row_security_suffices and not tool_names <= _PARTIAL_VISIBILITY_TOOLS
+    if limited:
         tool_names &= _PARTIAL_VISIBILITY_TOOLS
     return AgentDelegation(
         shell_allowed="agent.shell.use" in capabilities,
         tool_names=tool_names,
+        limited_by_data_access=limited,
     )
 
 

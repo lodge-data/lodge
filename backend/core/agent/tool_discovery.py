@@ -171,11 +171,22 @@ class DeferredTool(ToolWrapper):
         return True
 
 
+_LIMITED_BY_DATA_ACCESS = (
+    "Some tools, including the ones that change apps, files and record types, are off in "
+    "this chat because a data access rule limits what this person can see or edit here. "
+    "Their role is not the cause and retrying will not help. If they need such a tool, tell "
+    "them this, and that a project administrator can change the rule."
+)
+
+
 class ToolSearchTool(Tool):
     """Search deferred tool metadata and load matching real tool schemas."""
 
-    def __init__(self, tools: Iterable[DeferredTool]) -> None:
+    def __init__(
+        self, tools: Iterable[DeferredTool], *, limited_by_data_access: bool = False
+    ) -> None:
         self._tools = tuple(tools)
+        self._limited_by_data_access = limited_by_data_access
         # Tokenised once here: every search scores every document, so
         # re-tokenising the tool text per query would redo this work each call.
         self._document_terms = tuple(
@@ -263,6 +274,8 @@ class ToolSearchTool(Tool):
                 "No tool matched the query's terms; loaded_tool_names are the nearest "
                 "suggestions by spelling and name. " + message
             )
+            if self._limited_by_data_access:
+                message = f"{_LIMITED_BY_DATA_ACCESS} {message}"
         return {
             "loaded_tool_names": [tool.name() for tool in tools],
             "loaded_count": len(tools),

@@ -1124,6 +1124,13 @@ person's id in `owner_user_id`, which every folder created inside it inherits.
   not grant the whole dimension. A database trigger on `access_rules` refuses
   anything else, so an administrator cannot write a rule that grants them
   another person's private item.
+- **No effect on other people's agent tools.** The in-app agent offers its full
+  tool set only to a person whom row security alone restricts correctly. Another
+  person's private item qualifies: it is hidden whole, and
+  `lodge_project_hides_only_private_items` is true when such items are all a
+  person misses. A record, field or operation rule, or an item shared to view
+  only, still limits that person's agent to the governed reading tools, and
+  tool search then says a data access rule is the cause.
 - **Owners share their own items.** The owner of an item in My files may change
   its sharing list without the project's sharing capability, as in Drive,
   including which recipients are viewers and which are editors. The durable

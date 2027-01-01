@@ -109,5 +109,5 @@ def test_scoped_agents_use_governed_sdk_calls_with_shell() -> None:
     authority = (_BACKEND / "core/agent/authorized_tools.py").read_text()
     assert 'shell_allowed="agent.shell.use" in capabilities' in delegation
     assert "raw_tool_allowed" in authority
-    assert "caller_sees_every_tuple" in authority
+    assert "caller_misses_only_private_items" in authority
     assert 'operation="agent"' in query_tool

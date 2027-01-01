@@ -316,6 +316,7 @@ class ToolRegistry:
         allow_goal_creation: bool = True,
         goal_tools_visible: bool = True,
         allowed_tool_names: frozenset[str] | None = None,
+        limited_by_data_access: bool = False,
     ) -> list[Tool]:
         """Return the model-facing manifest used by the shell runtime.
 
@@ -356,7 +357,11 @@ class ToolRegistry:
         # present: a role that withholds the shell keeps its delegated
         # capabilities, and a shell-enabled model can call any capability as a
         # typed tool instead of scripting it.
-        search = [ToolSearchTool(deferred)] if deferred else []
+        search = (
+            [ToolSearchTool(deferred, limited_by_data_access=limited_by_data_access)]
+            if deferred
+            else []
+        )
         if shell is not None:
             return [*core, *native, shell, *search, *deferred]
         return [*core, *search, *deferred]

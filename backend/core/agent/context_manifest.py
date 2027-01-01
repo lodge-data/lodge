@@ -137,4 +137,5 @@ def _build_agent_context(
         allow_goal_creation=allow_goal_creation,
         goal_tools_visible=goal_tools_visible,
         allowed_tool_names=allowed_tool_names,
+        limited_by_data_access=delegation is not None and delegation.limited_by_data_access,
     ), data_sources
