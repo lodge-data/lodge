@@ -8661,7 +8661,7 @@
   "People and hiring": "People and hiring",
   "People are chosen by": "People are chosen by",
   "people can read": "people can read",
-  "People can type /lodge in Slack and fill in this action as a form. It runs with their own access in Lodge. To try it on a branch, type /lodge and the branch's name.": "People can type /lodge in Slack and fill in this action as a form. It runs with their own access in Lodge. To try it on a branch, type /lodge and the branch's name.",
+  "People can type /lodge in Slack and fill in this action as a form. It runs with their own access in Lodge. Forms from a branch are listed under the branch's name.": "People can type /lodge in Slack and fill in this action as a form. It runs with their own access in Lodge. Forms from a branch are listed under the branch's name.",
   "People gaining access": "People gaining access",
   "People in your organization can open {value0} from this link by signing in to Lodge. Each sees only what their access allows.": "People in your organization can open {value0} from this link by signing in to Lodge. Each sees only what their access allows.",
   "People in your organization can run actions that their existing permissions allow.": "People in your organization can run actions that their existing permissions allow.",

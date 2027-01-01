@@ -4,7 +4,8 @@ Slack says only which workspace the command came from. Lodge finds the connectio
 in to it whose Slack app signed the request, matches the person in each one's
 organization, and lists the actions there that are offered in Slack. From then on a click
 carries an encrypted pointer to one action, and the form runs it as that person.
-``/lodge <branch name>`` does the same on that branch, to try a form before it is merged.
+Forms added or changed on an open branch are listed under that branch's name, so they can
+be tried before they are merged. ``/lodge <branch name>`` lists every form as it is there.
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ from backend.core.connectors.providers.slack.buttons import (
     answered_values,
     form_view,
     modal,
+    note_block,
     record_options,
     refilled,
     text_blocks,
@@ -72,6 +74,11 @@ _NOT_CONNECTED = (
 _NO_FORMS = (
     "There is nothing for you here yet. Someone who edits actions in Lodge can offer one in Slack."
 )
+
+
+#: The most branches one answer lists; Slack takes a limited number of blocks.
+_BRANCHES_LISTED = 5
+_MORE_BRANCHES = "More branches have forms. Type /lodge and a branch's name to see them."
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -141,7 +148,7 @@ def _note(said: str) -> dict[str, Any]:
 
 
 def send_menu(calls: list[CommandCall], team: str, branch: str = "") -> None:
-    sections, problems = [], []
+    sections, problems, more = [], [], False
     for call in calls:
         try:
             call = identified(call, team=team)
@@ -150,13 +157,18 @@ def send_menu(calls: list[CommandCall], team: str, branch: str = "") -> None:
                 project = session.get(Project, call.context.project_id)
                 heading = project.name if project else ""
                 if branch:
-                    found = _branch(session, call, branch)
-                    call = replace(call, pointer=replace(call.pointer, branch_id=found.id))
-                    heading = f"{heading}, {found.name} branch"
-            with as_person(call), get_session() as session:
-                forms = _forms(session, call)
-            if forms:
-                sections.append((escape_text(heading), forms))
+                    branches = [_branch(session, call, branch)]
+                else:
+                    if forms := _forms(session, call):
+                        sections.append((escape_text(heading), forms))
+                    branches = _branches_with_forms(session, call)
+                named = [(row.id, f"{heading}, {row.name} branch") for row in branches]
+            more = more or len(named) > _BRANCHES_LISTED
+            for branch_id, title in named[:_BRANCHES_LISTED]:
+                there = replace(call, pointer=replace(call.pointer, branch_id=branch_id))
+                with as_person(there), get_session() as session:
+                    if forms := _forms(session, there, only_changed=not branch):
+                        sections.append((escape_text(title), forms))
         except (ConnectorWriteError, HTTPException) as exc:
             problems.append(explained(exc))
         except Exception:
@@ -164,20 +176,46 @@ def send_menu(calls: list[CommandCall], team: str, branch: str = "") -> None:
             problems.append(explained(ConnectorWriteError("")))
     message = _note("Lodge" if sections else problems[0] if problems else _NO_FORMS)
     if sections:
-        message["blocks"] = menu_blocks(sections, named=bool(branch))
+        on_branch = any(pointer.branch_id for _, forms in sections for _, pointer in forms)
+        message["blocks"] = menu_blocks(sections, named=on_branch)
+        if more:
+            message["blocks"] += text_blocks(_MORE_BRANCHES)
     calls[0].tell(message)
+
+
+def _open_branches(call: CommandCall) -> tuple[Any, ...]:
+    return (
+        ProjectBranch.project_id == call.context.project_id,
+        ProjectBranch.status == "active",
+        ProjectBranch.purpose == "user",
+        col(ProjectBranch.archived_at).is_(None),
+    )
+
+
+def _branches_with_forms(session: Session, call: CommandCall) -> list[ProjectBranch]:
+    """The newest open branches where an action offered in Slack was added or changed."""
+    offered = select(OntologyOperationTypeDefinition.project_branch_id).where(
+        OntologyOperationTypeDefinition.project_id == call.context.project_id,
+        OntologyOperationTypeDefinition.status == "active",
+        col(OntologyOperationTypeDefinition.parameter_schema).op("?")(SETTING),
+        col(OntologyOperationTypeDefinition.project_branch_id).is_not(None),
+    )
+    return list(
+        session.exec(
+            select(ProjectBranch)
+            .where(*_open_branches(call), col(ProjectBranch.id).in_(offered))
+            .order_by(col(ProjectBranch.created_at).desc(), col(ProjectBranch.id))
+            .limit(_BRANCHES_LISTED + 1)
+            .execution_options(include_all_project_branches=True)
+        ).all()
+    )
 
 
 def _branch(session: Session, call: CommandCall, name: str) -> ProjectBranch:
     """The project's open branch with this name, however it was capitalized."""
     branches = session.exec(
         select(ProjectBranch)
-        .where(
-            ProjectBranch.project_id == call.context.project_id,
-            ProjectBranch.status == "active",
-            ProjectBranch.purpose == "user",
-            col(ProjectBranch.archived_at).is_(None),
-        )
+        .where(*_open_branches(call))
         .order_by(func.lower(ProjectBranch.name))
         .execution_options(include_all_project_branches=True)
     ).all()
@@ -195,13 +233,18 @@ def _branch(session: Session, call: CommandCall, name: str) -> ProjectBranch:
     )
 
 
-def _forms(session: Session, call: CommandCall) -> list[tuple[str, Pointer]]:
+def _forms(
+    session: Session, call: CommandCall, *, only_changed: bool = False
+) -> list[tuple[str, Pointer]]:
+    """The forms offered here, or only those this branch added or changed."""
+    own = [OntologyOperationTypeDefinition.project_branch_id == call.branch_id]
     actions = session.exec(
         select(OntologyOperationTypeDefinition)
         .where(
             OntologyOperationTypeDefinition.project_id == call.context.project_id,
             OntologyOperationTypeDefinition.status == "active",
             col(OntologyOperationTypeDefinition.parameter_schema).op("?")(SETTING),
+            *(own if only_changed else []),
         )
         .order_by(col(OntologyOperationTypeDefinition.display_name))
     ).all()
@@ -226,6 +269,10 @@ def _form(session: Session, action: OntologyOperationTypeDefinition) -> dict[str
         title=action.display_name,
         target=(action.target_entity_type, kind or action.target_entity_type),
     )
+
+
+def _branch_of(session: Session, call: CommandCall) -> ProjectBranch | None:
+    return session.get(ProjectBranch, call.branch_id) if call.branch_id else None
 
 
 def _offered(
@@ -278,6 +325,9 @@ def _open_form(call: CommandCall, payload: dict[str, Any]) -> None:
                 sealed=call.pointer.seal(viewer=(call.slack_user, person.user_id)),
                 choices=choices_for(session, call.context.project_id),
             )
+            if branch := _branch_of(session, call):
+                said = f"This saves on the {escape_text(branch.name)} branch, not Main."
+                view["blocks"].insert(0, note_block(said))
         call.slack("views.open", {"trigger_id": payload["trigger_id"], "view": view})
     except (ConnectorWriteError, HTTPException) as exc:
         call.tell({**_note(explained(exc)), "replace_original": False})
@@ -340,7 +390,7 @@ def _run(call: CommandCall, view: dict[str, Any], state: dict[str, Any]) -> str:
             facts = {**answers, "today": call.today, "record": record.canonical_name}
             parameters = {**filled(form["values"], facts, schema), **answers}
             action_id, name = action.id, record.canonical_name
-            branch = call.branch_id and session.get(ProjectBranch, call.branch_id)
+            branch = _branch_of(session, call)
             where = f" on the {branch.name} branch" if branch else ""
         run = post_operation_run(
             OperationRunCreate(

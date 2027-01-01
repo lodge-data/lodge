@@ -13639,7 +13639,7 @@
   },
   "backend/api/files/promote.py:promote_file_asset:post:/{file_id}/promote": {
     "function": "promote_file_asset",
-    "line": 46,
+    "line": 45,
     "method": "post",
     "module": "backend/api/files/promote.py",
     "path": "/{file_id}/promote",

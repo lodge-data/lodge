@@ -438,17 +438,27 @@ def _buttons(answer):
 
 def test_a_branch_form_is_tried_from_slack_and_leaves_main_alone(world, branch, db_session):
     world.command()
-    assert list(_buttons(world.answers[-1])) == ["Log a visit"], "Main does not offer it yet"
+    blocks = world.answers[-1]["blocks"]
+    assert [b["type"] for b in blocks] == ["section", "actions"] * 2
+    assert "branch" not in str(blocks[0]) and "Spring Cleanup branch" in str(blocks[2])
+    labels = [[e["text"]["text"] for e in blocks[n]["elements"]] for n in (1, 3)]
+    assert labels == [["Log a visit"], ["New form"]], "a branch lists only what it changed"
+    listed = _buttons(world.answers[-1])["New form"]
 
     world.command(text=" spring cleanup ")
     assert "Spring Cleanup branch" in str(world.answers[-1]["blocks"][0])
     buttons = _buttons(world.answers[-1])
     assert set(buttons) == {"Log a visit", "New form"}
 
-    world.interact("block_actions", actions=[{"value": buttons["New form"]}])
+    world.interact("block_actions", actions=[{"value": listed}])
     view = world.slack.sent("views.open")[-1]["view"]
-    record = view["blocks"][0]["element"]["options"][0]["value"]
-    world.submit(view, {**world.complete, RECORD: {"selected_option": {"value": record}}})
+    assert "saves on the Spring Cleanup branch, not Main" in str(view["blocks"][0])
+    record = view["blocks"][1]["element"]["options"][0]["value"]
+    answers = {**world.complete, RECORD: {"selected_option": {"value": record}}}
+    world.submit(view, {k: v for k, v in answers.items() if k != "channel"})
+    back = world.slack.sent("views.update")[-1]["view"]
+    assert "not Main" in str(back["blocks"][1]), "a form sent back still says where it saves"
+    world.submit(back, answers, view_hash="2")
 
     shown = str(world.slack.sent("views.update")[-1]["view"]["blocks"])
     assert "saved on the Spring Cleanup branch." in shown
@@ -481,3 +491,30 @@ def test_an_unknown_branch_names_the_open_ones(world, branch):
 
     assert "no open branch with that name" in world.answers[-1]["text"]
     assert "Spring Cleanup" in world.answers[-1]["text"]
+
+
+def test_forms_that_are_only_on_a_branch_need_no_branch_name(
+    world, branch, db_session, admin_client, project
+):
+    admin_client.delete(f"/api/ontology/operation-types/{world.visit}")
+
+    world.command()
+
+    blocks = world.answers[-1]["blocks"]
+    assert "Spring Cleanup branch" in str(blocks[0])
+    assert list(_buttons(world.answers[-1])) == ["New form"]
+
+    branch.status = "merged"
+    db_session.add(branch)
+    db_session.commit()
+    world.command()
+    assert "blocks" not in world.answers[-1]
+
+
+def test_a_long_list_of_branches_says_how_to_see_the_rest(world, branch, monkeypatch):
+    monkeypatch.setattr(slack_commands, "_BRANCHES_LISTED", 0)
+
+    world.command()
+
+    assert list(_buttons(world.answers[-1])) == ["Log a visit"]
+    assert "Type /lodge and a branch's name" in str(world.answers[-1]["blocks"][-1])

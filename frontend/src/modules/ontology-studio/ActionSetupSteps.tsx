@@ -190,7 +190,7 @@ export function ActionInputsStep(props: FormProps) {
           </span>
           <span className="mt-0.5 block text-xs text-muted-foreground">
             {i18nT(
-              "People can type /lodge in Slack and fill in this action as a form. It runs with their own access in Lodge. To try it on a branch, type /lodge and the branch's name.",
+              "People can type /lodge in Slack and fill in this action as a form. It runs with their own access in Lodge. Forms from a branch are listed under the branch's name.",
             )}
           </span>
         </span>

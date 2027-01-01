@@ -137,6 +137,11 @@ def text_blocks(text: str) -> list[dict[str, Any]]:
     return blocks
 
 
+def note_block(text: str) -> dict[str, Any]:
+    """A small line that stays on a form, even when the form comes back to be corrected."""
+    return {"type": "context", "elements": [{"type": "mrkdwn", "text": text}]}
+
+
 def message_blocks(
     text: str,
     buttons: list[dict[str, Any]],
@@ -230,6 +235,8 @@ def refilled(blocks: list[dict[str, Any]], state: dict[str, Any]) -> list[dict[s
     """A submitted form's own fields, still holding what the person gave them."""
     out = []
     for block in blocks:
+        if block.get("type") == "context":
+            out.append(block)
         if block.get("type") != "input":
             continue
         given = (state.get(str(block.get("block_id"))) or {}).get("value") or {}
