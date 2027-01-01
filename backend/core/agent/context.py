@@ -295,6 +295,7 @@ def build_tool_registry(
         project_id=project_id,
         user_id=user_id,
         auth_user=auth_user,
+        conversation_id=conversation_id,
     )
     if entity_count > 0:
         data_sources.append(

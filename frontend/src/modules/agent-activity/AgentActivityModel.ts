@@ -43,6 +43,7 @@ const TOOL_LABELS: Record<string, LocalizedText> = {
   control_workflow_automation: defineText("Updated pipeline"),
   query_ontology_workspace: defineText("Checked data map"),
   control_ontology_workspace: defineText("Edited data map"),
+  load_records: defineText("Loaded records"),
   build_workspace_asset: defineText("Updated workspace"),
   control_document_workspace: defineText("Read document"),
   query_network_workspace: defineText("Checked network"),

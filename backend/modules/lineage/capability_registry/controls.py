@@ -113,6 +113,18 @@ AGENT_CONTROL_CAPABILITIES = (
         tests=("backend/tests/core/agent/test_artifact_source_edges.py",),
     ),
     _control_cap(
+        "load_records",
+        label="File and Table Record Loads",
+        locator_types=(LocatorType.ONTOLOGY_DEFINITION,),
+        related_asset_kinds=(
+            AssetKind.ONTOLOGY_STUDIO,
+            AssetKind.FILE,
+            AssetKind.DATATABLE,
+        ),
+        emits_provenance_envelope=True,
+        tests=("backend/tests/core/agent/test_load_records.py",),
+    ),
+    _control_cap(
         "control_ontology_workspace",
         label="Ontology Workspace Control",
         # OPERATIONS_DEFINITION came across with the retired Operations

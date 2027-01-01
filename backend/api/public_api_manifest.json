@@ -820,8 +820,8 @@
         "backend/api/video.py"
       ],
       "review": {
-        "sha256": "8e51d50492ca112562bd254b36ab35e085577c6f32c23d7ff115e3e26726dbad",
-        "reason": "Read each guidance section against the changes: sharing, identifier namespaces, draft sources, table metadata, connector guides and sandbox limits. The documented calls and rules are unchanged."
+        "sha256": "b07a08cfb4168d0b321081c3dbab0e5c1820ee2340cb35b5f68c412c5ad0205c",
+        "reason": "load_records is an in-app agent tool; the external API and bulk-load steps are unchanged"
       }
     }
   }

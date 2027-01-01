@@ -261,6 +261,12 @@ def resolve_workspace_id(
         if resolved.id != project_id:
             return None, "The Data Map was not found or not accessible"
         return project_id, None
+    if workspace_id == "" and not any(
+        tab.workspace_kind == workspace_kind for tab in list_open_tabs(session, conversation_id)
+    ):
+        # Some models fill every parameter, so an empty id is an omitted one.
+        # With one open it may be that one that was meant, so that stays an error.
+        workspace_id = None
     if workspace_id is not None:
         try:
             parsed = uuid.UUID(str(workspace_id))

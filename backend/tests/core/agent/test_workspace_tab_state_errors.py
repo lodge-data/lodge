@@ -85,6 +85,19 @@ def test_empty_workspace_id_error_lists_open_tabs_and_id_format(
     assert f"transform:{workspace.id}" in err
 
 
+def test_empty_workspace_id_creates_one_when_none_of_that_kind_is_open(
+    db_session: Session, project: Project, admin_user: User
+) -> None:
+    conv = _seed_conversation(db_session, project, admin_user)
+
+    workspace_id, err = resolve_workspace_id(
+        db_session, conv.id, "app", "", admin_user.id, project.id, None, "Cattle"
+    )
+
+    assert err is None
+    assert workspace_id is not None
+
+
 def test_invalid_workspace_id_error_reports_no_open_tabs(
     db_session: Session, project: Project, admin_user: User
 ) -> None:

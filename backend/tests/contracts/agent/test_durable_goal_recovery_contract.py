@@ -76,7 +76,7 @@ def test_a_chat_resumes_only_after_its_turn_released_the_conversation() -> None:
     stream_source = inspect.getsource(_stream_research)
 
     assert "on_released=resume_when_work_finishes" in stream_source
-    assert "if chat_waits and not cancel_event.is_set():" in stream_source
+    assert "if not chat_waits or cancel_event.is_set():" in stream_source
 
 
 def test_managed_pipeline_continuations_advance_durable_goal_turns() -> None:

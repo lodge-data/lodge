@@ -27,7 +27,11 @@ from backend.modules.lineage.emitter_manifest import LINEAGE_EMITTER_MANIFEST
 
 pytestmark = pytest.mark.unit
 
-_INTERNAL_AGENT_CONTROL_SURFACES = {"agent_provenance", "update_network_workspace"}
+_INTERNAL_AGENT_CONTROL_SURFACES = {
+    "agent_provenance",
+    "load_records",
+    "update_network_workspace",
+}
 
 
 def _surface_ids(surface_kind: LineageSurfaceKind) -> set[str]:

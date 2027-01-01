@@ -56,6 +56,9 @@ _SHELL_VISIBLE_CORE_TOOLS = frozenset(
         # agent guesses.
         "ask_user",
         "load_skill",
+        # Loading someone's data is the first step of nearly every build, and
+        # hunting for how to do it used to take longer than the load.
+        "load_records",
     }
 )
 

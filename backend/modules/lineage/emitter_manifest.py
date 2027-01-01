@@ -176,7 +176,7 @@ LINEAGE_EMITTER_MANIFEST: tuple[LineageEmitterManifestEntry, ...] = (
         locator_contract="source file to registered video asset",
     ),
     _entry(
-        "backend/api/files/promote.py::_promote_to_datatables::record_edge:1",
+        "backend/modules/files/table_promotion.py::promote_file_to_tables::record_edge:1",
         call_kind=EmitterCallKind.RECORD_EDGE,
         surface_kind=LineageSurfaceKind.ASSET_KIND,
         surface_id="file",

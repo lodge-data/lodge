@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
-from hashlib import sha256
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -25,7 +24,7 @@ from backend.core.auth.file_creation import verify_file_creation
 from backend.core.ingestion.categories import classify
 from backend.core.ingestion.filefilter import should_allow_file
 from backend.core.ontology.branch_scope import current_project_branch_id
-from backend.models.assets.edges import EMITTER_KIND_USER_DIRECT, AssetEdge, EmitterEnvelope
+from backend.models.assets.edges import EMITTER_KIND_USER_DIRECT, EmitterEnvelope
 from backend.modules.assets import AssetKind
 from backend.modules.lineage import record_edge
 
@@ -309,13 +308,6 @@ async def _promote_to_document(
     return FilePromotionResult.model_validate(result)
 
 
-def _promotion_table_hash(data: bytes, suffix: Optional[str]) -> str:
-    """Deterministic per-table idempotency hash."""
-    if not suffix:
-        return sha256(data).hexdigest()
-    return sha256(data + b"\x00" + suffix.encode("utf-8")).hexdigest()
-
-
 def _promote_to_datatables(
     *,
     project_id: uuid.UUID,
@@ -326,100 +318,36 @@ def _promote_to_datatables(
     data: bytes,
 ) -> FilePromotionResult:
     """Materialize the file's bytes as DataTables and link them to the File."""
-    from backend.core.ingestion.structured_tables import parse_file_tables
-    from backend.core.tables.ingestion.core import create_table_from_dataframe
-    from backend.core.tables.producers import UPLOAD_PRODUCER_KIND
+    from backend.modules.files.table_promotion import TablePromotionError, promote_file_to_tables
 
     try:
-        parsed_tables = parse_file_tables(data, filename)
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Promotion parse failed for %s: %s", file_id, exc)
-        raise HTTPException(
-            status_code=422,
-            detail=f"Could not parse file: {type(exc).__name__}",
-        ) from None
-    if not parsed_tables:
-        raise HTTPException(status_code=422, detail="No materializable tables found")
-
-    with get_session() as session:
-        already_linked: set[uuid.UUID] = set(
-            session.exec(
-                select(AssetEdge.downstream_id).where(
-                    AssetEdge.upstream_kind == AssetKind.FILE.value,
-                    AssetEdge.upstream_id == file_id,
-                    AssetEdge.downstream_kind == AssetKind.DATATABLE.value,
-                    AssetEdge.edge_type == "produces",
-                )
-            ).all()
+        tables = promote_file_to_tables(
+            session_factory=get_session,
+            project_id=project_id,
+            file_id=file_id,
+            actor_id=actor_id,
+            tenant_id=tenant_id,
+            filename=filename,
+            data=data,
+            emitter=EmitterEnvelope(
+                emitter_kind=EMITTER_KIND_USER_DIRECT,
+                user_id=actor_id,
+                tool_name="file_promotion",
+            ),
         )
-
-        assets: list[FilePromotedAssetRead] = []
-        created_any = False
-        for parsed in parsed_tables:
-            try:
-                table = create_table_from_dataframe(
-                    session=session,
-                    project_id=project_id,
-                    display_name=parsed.display_name,
-                    df=parsed.dataframe,
-                    source_filename=parsed.source_filename,
-                    content_hash=_promotion_table_hash(data, parsed.source_path_suffix),
-                    # A person uploaded this file, so its tables take a newer
-                    # upload of the same file as their next version.
-                    producer_kind=UPLOAD_PRODUCER_KIND,
-                )
-            except Exception as exc:  # noqa: BLE001
-                session.rollback()
-                logger.warning(
-                    "Promotion create_table failed for file=%s sheet=%s: %s",
-                    file_id,
-                    parsed.sheet_name,
-                    exc,
-                )
-                raise HTTPException(
-                    status_code=422,
-                    detail=f"Table creation failed: {type(exc).__name__}",
-                ) from None
-            if table.id not in already_linked:
-                created_any = True
-            record_edge(
-                session,
-                upstream_kind=AssetKind.FILE,
-                upstream_id=file_id,
-                downstream_kind=AssetKind.DATATABLE,
-                downstream_id=table.id,
-                edge_type="produces",
-                edge_metadata={
-                    "kind": "structured_table_extraction",
-                    "source": "file_promotion",
-                    "source_filename": filename,
-                    "sheet_name": parsed.sheet_name,
-                    "sheet_index": parsed.sheet_index,
-                    "table_index": parsed.table_index,
-                    "table_count": parsed.table_count,
-                },
-                downstream_locator={"table_index": parsed.table_index},
-                tenant_id=tenant_id,
-                created_by=actor_id,
-                emitter=EmitterEnvelope(
-                    emitter_kind=EMITTER_KIND_USER_DIRECT,
-                    user_id=actor_id,
-                    tool_name="file_promotion",
-                ),
+    except TablePromotionError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    return FilePromotionResult(
+        target_kind=AssetKind.DATATABLE.value,
+        status="created" if any(table.created for table in tables) else "existing",
+        assets=[
+            FilePromotedAssetRead(
+                kind=AssetKind.DATATABLE.value,
+                id=table.id,
+                name=table.name,
+                sheet_name=table.sheet_name,
+                row_count=table.row_count,
             )
-            session.commit()
-            assets.append(
-                FilePromotedAssetRead(
-                    kind=AssetKind.DATATABLE.value,
-                    id=table.id,
-                    name=table.display_name,
-                    sheet_name=parsed.sheet_name,
-                    row_count=table.row_count,
-                )
-            )
-
-        return FilePromotionResult(
-            target_kind=AssetKind.DATATABLE.value,
-            status="created" if created_any else "existing",
-            assets=assets,
-        )
+            for table in tables
+        ],
+    )

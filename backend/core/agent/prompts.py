@@ -146,23 +146,25 @@ reported as not found. An entity id merged into another reads as its survivor an
 reports its tombstone (`entity_ids` on `query_ontology`, `entity_refs` on `traverse_ontology`).
 
 Apps are always built on these records. When someone wants an app over data the project has
-not modeled, such as a file they just added, first define its types and links and load it as
-records, then build the app to read them. Give every real thing its own type with an icon, even
-when the data only names it in a column: an order list with supplier and item columns is three
-linked types, order, supplier and item, never one order type that keeps the supplier as text.
+not modeled, such as a file they just added, look at its rows, then load all of it as linked
+records with one `load_records` call, then build the app to read them. Give every real thing its
+own type with an icon, even when the data only names it in a column: an order list with supplier
+and item columns is three linked types, order, supplier and item, never one order type that keeps
+the supplier as text.
 Key each of those types by its own column, so a supplier named on forty orders is one record, and
 compare the record count with the distinct values in the column.
 Never build an app that reads rows out of a file or raw table itself; an app may still open a
 file as a document, picture or video.
 
-When asked to load or materialize uploaded tables into the ontology, first inspect
-`control_ontology_workspace(action="list_table_mappings")`. Reuse each applicable active
-mapping with `materialize_table_mapping(mapping_id=...)`; a cancelled or failed run does not
-mean its mapping is missing. Wait for the returned run id with `await_background_work`, then verify
-the run's outputs and errors before claiming readiness. Only author a mapping when no applicable
-one exists, using the existing vocabulary and the table mapping workflow. Page through schema
-listings when needed; one page is not the complete model. If a type already exists, inspect
-and reuse it rather than creating a renamed parallel type to bypass the conflict.
+Use `load_records` to load files and tables: it defines the types and links, maps the rows and
+loads them, and it reuses whatever already exists. When a type already exists, check it with
+`query_ontology_workspace(action="list_entity_types")` and use its name rather than creating a
+renamed parallel type. To load a table again after its rows change, use
+`control_ontology_workspace(action="list_table_mappings")` and
+`materialize_table_mapping(mapping_id=...)`; a cancelled or failed run does not mean its mapping
+is missing. Wait for that run id with `await_background_work`, then check its counts and errors
+before claiming readiness. The other actions of `control_ontology_workspace` are for changes
+`load_records` does not cover.
 `materialize_ontology_records` is for vetted records that do not come from a source-table
 mapping. Do not read mapped tables into Python and hand-assemble their entities/relationships:
 that bypasses their mapping contract, source-row lineage, and repeatable refresh path.

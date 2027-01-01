@@ -362,7 +362,11 @@ class OntologyWorkspaceControlTool(
         return project
 
     def _workspace_id(self, tool_input: dict[str, Any]) -> uuid.UUID:
-        return _uuid(tool_input.get("workspace_id") or self._fallback_workspace_id, "workspace_id")
+        # A project has one Data Map, so naming it is optional.
+        return _uuid(
+            tool_input.get("workspace_id") or self._fallback_workspace_id or self._project_id,
+            "workspace_id",
+        )
 
     def _anchor_workspace(self, session, tool_input: dict[str, Any]) -> OntologyWorkspace:
         return _resolve_workspace(

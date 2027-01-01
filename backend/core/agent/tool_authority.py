@@ -50,7 +50,7 @@ _require(
     "correct_ontology_records refine_spatial_reconstruction",
     "ontology.data.write",
 )
-_require("control_ontology_workspace", "ontology.schema.write")
+_require("control_ontology_workspace load_records", "ontology.schema.write")
 _require("control_app_workspace", "app.write")
 _require("control_transform_workspace", "transform.write")
 _require("control_workflow_automation", "pipeline.automation.manage")

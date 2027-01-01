@@ -22,6 +22,7 @@ from backend.core.agent.ontology_operation_tools import (
     ProposeOntologyOperationTool,
 )
 from backend.core.agent.ontology_query_tool import QueryOntologyTool
+from backend.core.agent.record_setup import LoadRecordsTool
 from backend.core.agent.registry import ToolRegistry
 from backend.core.agent.resolution_name_rule_tools import (
     ApplyResolutionNameRulesTool,
@@ -44,6 +45,7 @@ def register_ontology_tools(
     project_id: uuid.UUID,
     user_id: uuid.UUID,
     auth_user: AuthUser | None,
+    conversation_id: uuid.UUID | None = None,
 ) -> int:
     """Register ontology capabilities and return the project's entity count."""
     with session_factory() as session:
@@ -86,6 +88,16 @@ def register_ontology_tools(
                 auth_user=auth_user,
             )
         )
+
+    registry.register_query(
+        LoadRecordsTool(
+            session_factory,
+            project_id,
+            conversation_id=conversation_id,
+            user_id=user_id,
+            auth_user=auth_user,
+        )
+    )
 
     # These write tools must also be available for an empty graph so the
     # agent can materialize researched records or correct records by stable ID.

@@ -226,9 +226,11 @@ def test_agent_context_routes_every_provider_from_latest_request_and_goal(
     # typed read workhorses (overview, search, ontology query and traversal,
     # SQL, there before a project has data): about 4k tokens of schemas buy
     # direct calls with no discovery step.
+    # ``load_records`` (~6k) is there too: nearly every build starts by loading
+    # someone's data, and finding the way to do it took about 20 calls.
     # Every other capability stays deferred, so this ceiling does not grow
     # with the catalog.
-    assert routed_chars < 58_000
+    assert routed_chars < 63_000
 
     assert (
         conversation_request_text(
