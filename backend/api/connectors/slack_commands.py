@@ -30,11 +30,13 @@ from backend.api.connectors.slack_click import (
     explained,
     identified,
     may_act,
+    may_see_branches,
     service_scope,
     viewing,
 )
 from backend.api.ontology.operations import post_operation_run
 from backend.api.ontology.operations_schemas import OperationRunCreate
+from backend.core.authz.resolver import has_capability
 from backend.core.connectors.providers.slack.buttons import (
     Pointer,
     answered_values,
@@ -157,11 +159,15 @@ def send_menu(calls: list[CommandCall], team: str, branch: str = "") -> None:
                 project = session.get(Project, call.context.project_id)
                 heading = project.name if project else ""
                 if branch:
+                    may_see_branches(session, call, person)
                     branches = [_branch(session, call, branch)]
                 else:
                     if forms := _forms(session, call):
                         sections.append((escape_text(heading), forms))
-                    branches = _branches_with_forms(session, call)
+                    sees_branches = has_capability(
+                        session, call.context.project_id, person, "branch.read"
+                    )
+                    branches = _branches_with_forms(session, call) if sees_branches else []
                 named = [(row.id, f"{heading}, {row.name} branch") for row in branches]
             more = more or len(named) > _BRANCHES_LISTED
             for branch_id, title in named[:_BRANCHES_LISTED]:

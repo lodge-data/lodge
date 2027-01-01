@@ -14,11 +14,13 @@ import pytest
 from sqlmodel import delete, select
 
 from backend.api.connectors import slack_click, slack_commands, slack_interactions
+from backend.core.authz.builtin_roles import BUILTIN_ROLE_CAPABILITIES
 from backend.core.connectors.providers.slack.buttons import Pointer
 from backend.core.connectors.providers.slack.forms import RECORD, SETTING
 from backend.core.connectors.providers.slack.writeback import bot_token
 from backend.core.connectors.security.crypto import encrypt_credentials
 from backend.core.ontology.branch_scope import project_branch_scope
+from backend.models.access.role_definitions import RoleDefinition
 from backend.models.access.users import TenantMembership
 from backend.models.connectors.accounts import ConnectorAccount
 from backend.models.connectors.configs import ConnectorConfig
@@ -30,7 +32,11 @@ from backend.models.knowledge.entity_type_definitions import (
 from backend.models.knowledge.ontology_operations import OntologyOperationRun
 from backend.models.project_branches import ProjectBranch
 from backend.models.tenants.tenants import Tenant
-from backend.modules.permissions.members import add_member, remove_member
+from backend.modules.permissions.members import (
+    add_member,
+    add_member_with_role_id,
+    remove_member,
+)
 from backend.tests.api.operations.test_slack_interactions import (
     SECRET,
     TEAM,
@@ -518,3 +524,45 @@ def test_a_long_list_of_branches_says_how_to_see_the_rest(world, branch, monkeyp
 
     assert list(_buttons(world.answers[-1])) == ["Log a visit"]
     assert "Type /lodge and a branch's name" in str(world.answers[-1]["blocks"][-1])
+
+
+def test_branch_forms_are_only_for_people_who_can_see_branches(
+    world, branch, db_session, project, normal_user
+):
+    world.command()
+    value = _buttons(world.answers[-1])["New form"]
+    world.interact("block_actions", actions=[{"value": value}])
+    view = world.slack.sent("views.open")[-1]["view"]
+    # The same access as before, except for seeing branches.
+    role = RoleDefinition(
+        key="no_branches",
+        name="No branches",
+        scope="project",
+        tenant_id=project.tenant_id,
+        project_id=project.id,
+        capabilities=sorted(BUILTIN_ROLE_CAPABILITIES["editor"] - {"branch.read", "branch.write"}),
+    )
+    db_session.add(role)
+    db_session.flush()
+    remove_member(db_session, project_id=project.id, user_id=normal_user.id)
+    add_member_with_role_id(
+        db_session, project_id=project.id, user_id=normal_user.id, role_id=role.id
+    )
+    db_session.commit()
+    opened = len(world.slack.sent("views.open"))
+
+    world.command()
+    assert list(_buttons(world.answers[-1])) == ["Log a visit"]
+    assert "Spring Cleanup" not in str(world.answers[-1])
+
+    for name in ("Spring Cleanup", "autumn"):
+        world.command(text=name)
+        assert "do not have access" in world.answers[-1]["text"]
+        assert "Spring Cleanup" not in str(world.answers[-1])
+
+    world.interact("block_actions", actions=[{"value": value}])
+    assert len(world.slack.sent("views.open")) == opened
+    world.submit(view, world.complete)
+    shown = world.slack.sent("views.update")[-1]["view"]["blocks"]
+    assert "do not have access" in str(shown[0])
+    assert db_session.exec(select(OntologyOperationRun)).all() == []

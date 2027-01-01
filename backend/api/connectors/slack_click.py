@@ -141,6 +141,14 @@ def may_act(session: Session, call: SlackCall, person: AuthUser) -> None:
     verify_project_capability(
         session, call.context.project_id, person, "operation.run.propose", detail="Not allowed"
     )
+    if call.branch_id:
+        may_see_branches(session, call, person)
+
+
+def may_see_branches(session: Session, call: SlackCall, person: AuthUser) -> None:
+    verify_project_capability(
+        session, call.context.project_id, person, "branch.read", detail="Not allowed"
+    )
 
 
 def active_action(
