@@ -594,8 +594,8 @@
         "sdks/typescript/src/*.ts"
       ],
       "review": {
-        "sha256": "116f70d56c3db8f177bd87378ae20b3c75fcea2023c35724325c1cb4623a22f8",
-        "reason": "Only template rebinding of linked rule inputs changed; app publishing guidance is unaffected"
+        "sha256": "6d2874c88b197b3b5ee0d642e064a9f87c5b9060b994682772c9e86f26651685",
+        "reason": "App SDK reference contents are unchanged; added a lookup by method name and edits that run the app and return its report. Publishing guidance does not mention either."
       }
     },
     "branches": {

@@ -5,8 +5,14 @@ import json
 
 import pytest
 
-from backend.core.agent.app_workspace import ControlAppWorkspaceTool, QueryAppWorkspaceTool
+from backend.core.agent.app_workspace import (
+    ControlAppWorkspaceTool,
+    QueryAppWorkspaceTool,
+    diagnostics,
+    preview_run,
+)
 from backend.core.agent.app_workspace.building_guide import building_guide
+from backend.core.agent.app_workspace.sdk_reference import find_in_sdk_reference
 from backend.core.agent.contracts import AgentInvocationContext
 from backend.core.agent.loop.messages import build_tool_history_content, split_tool_result_payload
 from backend.core.agent.loop.model_payload import PageSpec
@@ -21,6 +27,7 @@ from backend.models.workspaces.app_contracts import (
     validate_source_directories,
     validate_source_files,
 )
+from backend.modules.app_workspaces.runtime_diagnostics import normalize_report
 from backend.modules.app_workspaces.service import (
     DEFAULT_SOURCE_FILES,
     create_app_workspace,
@@ -196,6 +203,124 @@ def test_control_tool_requests_an_approved_current_revision_preview_run(
 
     stale = asyncio.run(tool.execute({"action": "run_preview", "expected_revision": 99}))
     assert "revision conflict" in stale["error"]
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("acting_admin")
+def test_an_edit_can_run_the_app_and_answer_with_what_it_showed(
+    db_session,
+    session_factory,
+    project: Project,
+    admin_user: User,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workspace = create_app_workspace(
+        db_session,
+        project_id=project.id,
+        tenant_id=project.tenant_id,
+        actor_id=admin_user.id,
+        name="Seen app",
+    )
+    db_session.commit()
+    tool = ControlAppWorkspaceTool(
+        session_factory,
+        project.id,
+        user_id=admin_user.id,
+        auth_user=auth_user(admin_user),
+        fallback_workspace_id=str(workspace.id),
+    )
+    tool.set_invocation_context(
+        AgentInvocationContext(
+            conversation_id=None,
+            model_id="codex-test",
+            tool_name=tool.name(),
+            tool_call_id="app-run-call",
+            turn_index=0,
+            user_id=admin_user.id,
+        )
+    )
+    edit = {
+        "action": "update_files",
+        "guide_key": building_guide()["guide_key"],
+        "files_upsert": {"src/Feature.tsx": "export default () => <p>Live</p>;"},
+        "steps": [{"do": "click", "on": "Lot 1"}],
+        "run_after": True,
+    }
+    preview = tool.preview(edit)
+    assert preview is not None and preview.reversible is False
+
+    # The queue is Redis, which has its own tests; here it is one slot.
+    queue: dict = {}
+
+    def ask(workspace_id, revision, *, requested_by, steps=None):
+        queue.update(revision=revision, claimed_at=None, steps=steps)
+        return True
+
+    reports: dict = {}
+    monkeypatch.setattr(preview_run, "record_preview_request", ask)
+    monkeypatch.setattr(preview_run, "read_preview_request", lambda _id: queue or None)
+    monkeypatch.setattr(diagnostics, "read_preview_request", lambda _id: queue or None)
+    monkeypatch.setattr(preview_run, "clear_report", lambda _id: reports.clear())
+    monkeypatch.setattr(diagnostics, "read_report", lambda _id: reports or None)
+
+    # Nobody has it open: the chat gets the command that opens it.
+    monkeypatch.setattr(preview_run, "OPEN_APP_GRACE_SECONDS", 0.0)
+    unopened = asyncio.run(tool.execute({**edit, "expected_revision": 1}))
+    assert unopened["command"]["action"] == "run_preview"
+    assert unopened["command"]["workspace_revision"] == 2
+    assert "Revision is now 2" in unopened["_llm_summary"]
+    assert "wait_for_diagnostics" in unopened["_llm_summary"]
+
+    asked: list[dict] = []
+
+    def open_page(workspace_id, *, revision, **_wait):
+        """A page with the app open: it takes the run and reports."""
+        asked.append(dict(queue))
+        queue.clear()
+        reports.update(
+            normalize_report(
+                {"build_status": "ready", "rendered": {"body_text_sample": "Lot 1 gained"}},
+                revision=revision,
+            )
+        )
+        return reports
+
+    monkeypatch.setattr(preview_run, "wait_for_report", open_page)
+    seen = asyncio.run(
+        tool.execute(
+            {
+                **edit,
+                "expected_revision": 2,
+                "files_upsert": {"src/Feature.tsx": "export default () => <p>New</p>;"},
+            }
+        )
+    )
+    assert "error" not in seen, seen
+    assert asked[0]["steps"] == [{"do": "click", "on": "Lot 1"}]
+    assert "Revision is now 3" in seen["_llm_summary"]
+    assert "Lot 1 gained" in seen["_llm_summary"]
+    # It has run, so the page is told to reload and never to run it again.
+    assert (seen["command"]["action"], seen["command"]["run"]) == ("update_files", False)
+
+    # Leaving the revision out runs the saved one.
+    again = asyncio.run(tool.execute({"action": "run_preview"}))
+    assert again["runtime"]["reported_revision"] == 3
+    assert "command" not in again and "_llm_summary" not in again
+
+    refused = asyncio.run(
+        tool.execute({**edit, "expected_revision": 3, "steps": [{"do": "hover", "on": "x"}]})
+    )
+    assert "step 1" in refused["error"]
+    db_session.refresh(workspace)
+    assert workspace.revision == 3
+
+
+def test_the_sdk_reference_answers_a_lookup_by_name() -> None:
+    found = find_in_sdk_reference("lodgeDerivedRef valueRef")
+    assert {"lodgeDerivedRef", "valueRef"} <= {m["name"] for m in found["methods"]}
+    assert len(found["methods"]) < 6
+    missing = find_in_sdk_reference("teleport")
+    assert missing["methods"] == [] and "lodgeRef" in missing["method_names"]
 
 
 @pytest.mark.integration

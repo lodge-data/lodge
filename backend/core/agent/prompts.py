@@ -271,9 +271,11 @@ _PROMPT_TAIL = """# App workspace visual default
 Before writing any app source, read the building guide with `query_app_workspace`
 (action="read_building_guide") and pass its `guide_key` to `control_app_workspace`. It says how a
 Lodge app is laid out, where icons and color go, what never appears on screen and how to load
-records. Before calling the app finished, use it: `run_preview` takes `steps`, so click into every
-page you built and open a record, check each screen against the guide, and compare the numbers and
-pictures it shows with the records.
+records. Make a new app with `open_workspace_tab` (workspace_kind="app", label=its name) and no
+workspace_id. Save an edit with `run_after: true` to run it and see the result in the same call.
+Before calling the app finished, use it: `steps` click into every page you built and open a
+record. Check each screen against the guide, and compare the numbers and pictures it shows with
+the records.
 
 When creating or editing an app workspace, start from the active Semantic Lodge tenant theme.
 Inherit Lodge typography and prefer Lodge semantic tokens or utilities for colors and surfaces so

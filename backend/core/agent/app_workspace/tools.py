@@ -16,7 +16,10 @@ from backend.core.agent.app_workspace.diagnostics import (
     full_diagnostics,
 )
 from backend.core.agent.app_workspace.manifest import workspace_manifest
-from backend.core.agent.app_workspace.sdk_reference import app_sdk_reference
+from backend.core.agent.app_workspace.sdk_reference import (
+    app_sdk_reference,
+    find_in_sdk_reference,
+)
 from backend.core.agent.asset_access import admitted_agent_page, require_agent_asset
 from backend.core.agent.contracts import Tool
 from backend.core.agent.loop.model_payload import PageSpec
@@ -90,7 +93,8 @@ class QueryAppWorkspaceTool(Tool):
             "name": self.name(),
             "description": (
                 "Read React app workspace metadata, files, dependencies, versions, "
-                "and diagnostics. wait_for_diagnostics waits briefly for browser evidence "
+                "and diagnostics. read_sdk_reference takes a pattern of one or more method names. "
+                "wait_for_diagnostics waits briefly for browser evidence "
                 "from the current revision and also reports static defects. When no report "
                 "for the current revision exists yet, runtime.state says what happened to "
                 "the requested run: running_in_browser or waiting_for_browser (wait again, "
@@ -193,7 +197,15 @@ class QueryAppWorkspaceTool(Tool):
             if action == READ_BUILDING_GUIDE:
                 return building_guide()
             if action == "read_sdk_reference":
-                return app_sdk_reference()
+                pattern = str(tool_input.get("pattern") or "").strip()
+                if pattern:
+                    return find_in_sdk_reference(pattern)
+                reference = app_sdk_reference()
+                return {
+                    "method_names": [method["name"] for method in reference["methods"]],
+                    "find_one_with": "the same action with pattern set to method names",
+                    **reference,
+                }
             workspace = self._workspace(session, tool_input)
             if action == "read_workspace":
                 return workspace_manifest(workspace, tool_input)

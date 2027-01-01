@@ -193,10 +193,9 @@ class CapabilityBroker:
                 note_changed_ids(result)
         if (
             name == "control_app_workspace"
-            and arguments.get("action") == "run_preview"
+            and (arguments.get("action") == "run_preview" or arguments.get("run_after") is True)
             and isinstance(result, dict)
             and not result.get("error")
-            and result.get("action") == "run_preview"
             and result.get("render_hint") == "app_workspace_command"
             and isinstance(result.get("command"), dict)
             and result["command"].get("action") == "run_preview"

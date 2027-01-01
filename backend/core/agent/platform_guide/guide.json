@@ -210,8 +210,8 @@
         }
       },
       "review": {
-        "sha256": "6a651707b9d90d91ed4cf6618d628cff1a2274c55d2f1d08f0ba9b686a8585fb",
-        "reason": "Reloading or reopening a project still opens with the chat closed, as the guide says; only the remount when the agent switches branch keeps an open chat open"
+        "sha256": "11c3d55657216fbc212a087ab2d991a0a0c64693d0547fbe5635e9a9cfbd5e5b",
+        "reason": "publishContext contract unchanged; sdk_reference.py only gained a lookup by method name."
       }
     },
     {

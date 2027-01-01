@@ -3,19 +3,24 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import uuid
 from typing import Any
 
 from fastapi import HTTPException
 
 from backend.core.agent.app_workspace.building_guide import require_building_guide
-from backend.core.agent.app_workspace.diagnostics import source_diagnostics
+from backend.core.agent.app_workspace.diagnostics import full_diagnostics, source_diagnostics
 from backend.core.agent.app_workspace.manifest import workspace_manifest
 from backend.core.agent.app_workspace.patch_reference import app_patch_reference
-from backend.core.agent.app_workspace.preview_run import request_preview_run
+from backend.core.agent.app_workspace.preview_run import (
+    request_preview_run,
+    wait_for_open_app,
+)
 from backend.core.agent.app_workspace.write_summary import summarize_workspace_write
 from backend.core.agent.asset_access import require_agent_asset
 from backend.core.agent.contracts import Tool
+from backend.core.agent.loop.vision import without_vision_keys
 from backend.core.agent.permissions import ToolPreview
 from backend.core.agent.project_capabilities import require_project_capabilities
 from backend.core.agent.provenance import (
@@ -37,7 +42,7 @@ from backend.models.workspaces.app import AppWorkspace
 from backend.modules.app_workspaces.ide_filesystem import (
     canonical_package_json,
 )
-from backend.modules.app_workspaces.preview_steps import STEPS_SCHEMA
+from backend.modules.app_workspaces.preview_steps import STEPS_SCHEMA, parse_steps
 from backend.modules.app_workspaces.service import update_app_workspace
 from backend.modules.app_workspaces.source_changes import plan_source_changes
 from backend.modules.app_workspaces.source_diff import diff_source_trees
@@ -69,13 +74,19 @@ class ControlAppWorkspaceTool(Tool):
     def name(self) -> str:
         return "control_app_workspace"
 
+    def history_token_budget(self) -> int | None:
+        return APP_READ_HISTORY_TOKENS
+
     def schema(self) -> dict:
         return {
             "name": self.name(),
             "description": (
                 "Edit or request an approved run of a React app workspace. Running the "
                 "preview executes project-authored code, which may invoke governed actions, "
-                "so run_preview is operator-gated like other controls.\n\n" + app_patch_reference()
+                "so run_preview is operator-gated like other controls. A run answers with what the "
+                "app showed: build and runtime errors, the steps, the text and a picture. Send "
+                "run_after with an edit to save it and see it in one call.\n\n"
+                + app_patch_reference()
             ),
             "parameters": {
                 "type": "object",
@@ -130,6 +141,13 @@ class ControlAppWorkspaceTool(Tool):
                     "dependencies": {"type": "object", "additionalProperties": {"type": "string"}},
                     "name": {"type": "string"},
                     "description": {"type": "string"},
+                    "run_after": {
+                        "type": "boolean",
+                        "description": (
+                            "With apply_patch, update_files or replace_dependencies: run the "
+                            "saved app, with steps if given, and return what it showed."
+                        ),
+                    },
                     "steps": STEPS_SCHEMA,
                 },
                 "required": ["action"],
@@ -138,9 +156,45 @@ class ControlAppWorkspaceTool(Tool):
 
     async def execute(self, tool_input: dict) -> Any:
         try:
-            return await asyncio.to_thread(self._execute_sync, tool_input)
+            result = await asyncio.to_thread(self._execute_sync, tool_input)
         except Exception as exc:  # noqa: BLE001 - tool errors are structured for the model
             return {"error": str(exc)}
+        if _runs_app(tool_input):
+            return await asyncio.to_thread(self._with_what_it_showed, result)
+        return result
+
+    def _with_what_it_showed(self, result: dict[str, Any]) -> dict[str, Any]:
+        """The result with the run's report, when a page already has the app open.
+
+        Otherwise the command goes to the chat as it is: opening the app there is
+        what lets it run at all.
+        """
+
+        command = result["command"]
+        if not wait_for_open_app(
+            uuid.UUID(command["workspace_id"]), int(command["workspace_revision"])
+        ):
+            return result
+        with self._session_factory() as session:
+            workspace = self._workspace(session, {"workspace_id": command["workspace_id"]})
+            shown = full_diagnostics(workspace)
+        edited = result.pop("_edit_summary", None)
+        if edited is None:
+            # The page has run it, so the command would only run it again.
+            return {
+                key: value
+                for key, value in {**result, **shown}.items()
+                if key not in {"_llm_summary", "command", "render_hint"}
+            }
+        return {
+            **result,
+            **shown,
+            "command": {**command, "action": result["action"], "run": False, "reload": True},
+            "_llm_summary": (
+                f"{edited}\n\nThe saved app ran. What it showed:\n"
+                f"{json.dumps(without_vision_keys(shown), default=str)}"
+            ),
+        }
 
     def _execute_sync(self, tool_input: dict[str, Any]) -> Any:
         action = str(tool_input.get("action") or "")
@@ -155,6 +209,8 @@ class ControlAppWorkspaceTool(Tool):
                     invocation_context=self._invocation_context,
                     user_id=self._user_id,
                 )
+            # Before the save, so a bad step cannot leave the edit saved and unreported.
+            parse_steps(tool_input.get("steps"))
             # The tree as it stands, kept to diff against once the write lands.
             # Taken from the row rather than reconstructed afterwards, because
             # update_app_workspace mutates this instance in place.
@@ -285,7 +341,26 @@ class ControlAppWorkspaceTool(Tool):
                     unchanged=before == (updated.revision, updated.name, updated.description),
                 ),
             }
-            return provenance_marker(payload, records=1 if emitted else 0)
+            records = 1 if emitted else 0
+            if not _runs_app(tool_input):
+                return provenance_marker(payload, records=records)
+            ran = request_preview_run(
+                session,
+                updated,
+                {"expected_revision": updated.revision, "steps": tool_input.get("steps")},
+                invocation_context=self._invocation_context,
+                user_id=self._user_id,
+            )
+            edited = payload["_llm_summary"]
+            return provenance_marker(
+                {
+                    **payload,
+                    "command": ran["command"],
+                    "_edit_summary": edited,
+                    "_llm_summary": f"{edited}\n{ran['_llm_summary']}",
+                },
+                records=records,
+            )
 
     def _require_editor(self, session, workspace: AppWorkspace) -> None:
         # app.write, matching backend/api/workspaces/app.py. Write grade, so the
@@ -345,8 +420,17 @@ class ControlAppWorkspaceTool(Tool):
             tool_input,
             workspace_kind="app_workspace",
             mutation_kind=self.mutation_kind(tool_input),
-            irreversible_actions=("run_preview",),
+            # An edit that also runs the app is judged as the run it asks for.
+            irreversible_actions=(str(tool_input.get("action")),) if _runs_app(tool_input) else (),
         )
+
+
+def _runs_app(tool_input: dict[str, Any]) -> bool:
+    action = tool_input.get("action")
+    return action == "run_preview" or (
+        tool_input.get("run_after") is True
+        and action in {"apply_patch", "update_files", "replace_dependencies"}
+    )
 
 
 __all__ = ["ControlAppWorkspaceTool"]

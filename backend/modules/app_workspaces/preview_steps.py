@@ -20,9 +20,10 @@ STEPS_SCHEMA: dict[str, Any] = {
     "type": "array",
     "maxItems": MAX_STEPS,
     "description": (
-        "run_preview only: use the app before it is inspected, in order, so you see the screens "
-        "behind the first one. `on` is what a person would point at: the visible text of a "
-        "button, tab, row or link, or a field's label or placeholder. A CSS selector works too. "
+        "With run_preview or run_after: use the app before it is inspected, in order, so you "
+        "see the screens behind the first one. `on` is what a person would point at: the "
+        "visible text of a button, tab, row or link, or a field's label or placeholder. A CSS "
+        "selector works too. "
         "click presses it; type replaces a field's contents with `text`; choose picks the option "
         "named `text`; press sends the key named in `on`, such as Enter or Escape; scroll "
         "brings it into view. The app cannot save anything while steps run. Look at one screen "

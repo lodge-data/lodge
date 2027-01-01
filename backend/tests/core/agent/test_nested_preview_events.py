@@ -69,6 +69,14 @@ def test_broker_relays_only_authorized_real_preview_results(tmp_path: Path) -> N
     broker._dispatch(
         {"action": "call", "name": tool.name(), "arguments": {"action": "apply_patch"}}
     )
+    broker._dispatch(
+        {
+            "action": "call",
+            "name": tool.name(),
+            "arguments": {"action": "apply_patch", "run_after": True},
+        }
+    )
+    assert len(events) == 2
     tool.result = {**_preview_result(), "error": "refused"}
     broker._dispatch(
         {"action": "call", "name": tool.name(), "arguments": {"action": "run_preview"}}
@@ -77,7 +85,7 @@ def test_broker_relays_only_authorized_real_preview_results(tmp_path: Path) -> N
     broker._dispatch(
         {"action": "call", "name": tool.name(), "arguments": {"action": "run_preview"}}
     )
-    assert len(events) == 1
+    assert len(events) == 2
 
 
 class WaitingShell(Tool):

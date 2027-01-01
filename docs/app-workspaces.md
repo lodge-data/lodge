@@ -178,9 +178,12 @@ reports and withholds the
 console, rendered text, counts, and screenshot from stale reports instead of
 presenting old output as evidence about new source; a current build failure is
 reported even when no preview iframe starts.
-The agent can use `wait_for_diagnostics` to wait at most 15 seconds for the
-browser to report that exact revision, closing the asynchronous command race
-without an unbounded worker or request.
+A `run_preview` call answers with the report itself when a page already has the
+app open, waiting at most 15 seconds. `run_after: true` on an edit saves it, runs
+that revision and answers the same way, and is approved as the run it asks for.
+When no page has the app open, the call returns after about five seconds with the command that
+opens it in the chat, and the agent reads the report with
+`wait_for_diagnostics`, which also waits at most 15 seconds.
 
 `run_preview` takes `steps`: up to 12 clicks, typed values, choices, key presses
 and scrolls the browser performs in the app, in order, before it reports. Each

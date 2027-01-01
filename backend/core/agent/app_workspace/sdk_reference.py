@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 from copy import deepcopy
 from typing import Any
 
@@ -502,4 +504,28 @@ def app_sdk_reference() -> dict[str, Any]:
     return deepcopy(_APP_SDK_REFERENCE)
 
 
-__all__ = ["app_sdk_reference"]
+def find_in_sdk_reference(pattern: str) -> dict[str, Any]:
+    """Only the methods whose entry mentions any word of ``pattern``.
+
+    The whole contract is longer than one result can hold, so a lookup by name
+    has to be answered with that name's entry and not the document's beginning.
+    """
+
+    words = [word for word in re.split(r"[^a-z0-9_]+", pattern.lower()) if word]
+    methods = _APP_SDK_REFERENCE["methods"]
+    # A name says what was meant; the prose around other methods only mentions it.
+    found = [m for m in methods if any(word in m["name"].lower() for word in words)] or [
+        m for m in methods if any(word in json.dumps(m).lower() for word in words)
+    ]
+    result: dict[str, Any] = {
+        "module": _APP_SDK_REFERENCE["module"],
+        "pattern": pattern,
+        "methods": deepcopy(found),
+    }
+    if not found:
+        result["note"] = f"No @lodge/sdk method matches {pattern!r}."
+        result["method_names"] = [m["name"] for m in methods]
+    return result
+
+
+__all__ = ["app_sdk_reference", "find_in_sdk_reference"]
