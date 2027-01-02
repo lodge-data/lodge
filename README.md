@@ -18,6 +18,7 @@
   <a href="ARCHITECTURE.md"><img alt="Architecture" src="https://img.shields.io/badge/docs-ARCHITECTURE.md-2d2d2d?style=flat-square&labelColor=1d1d1c" /></a>
   <a href="docker-compose.core.yml"><img alt="Self-Host: Core Compose" src="https://img.shields.io/badge/self--host-docker--compose.core.yml-2d2d2d?style=flat-square&labelColor=1d1d1c" /></a>
   <a href="https://lodgelabs.ai"><img alt="Website" src="https://img.shields.io/badge/web-lodgelabs.ai-2d2d2d?style=flat-square&labelColor=1d1d1c" /></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-lodge-data-lodge-7ef688ce"><img src="https://mcp-index.tensorblock.co/v1/servers/github-lodge-data-lodge-7ef688ce/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 ---
